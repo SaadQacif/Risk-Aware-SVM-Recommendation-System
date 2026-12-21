@@ -14,13 +14,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("datasets", nargs="*", help="default: all")
     ap.add_argument("--root", default="data")
     ap.add_argument("--from", dest="src", help="local folder for 'install'")
+    ap.add_argument("--archives", help="folder of already downloaded archives for 'fetch'")
     args = ap.parse_args(argv)
 
     status = 0
     for name in names(args.datasets):
         try:
             if args.command == "fetch":
-                fetch(args.root, name)
+                fetch(args.root, name, archives=args.archives)
             elif args.command == "install":
                 if not args.src:
                     ap.error("install needs --from DIR")

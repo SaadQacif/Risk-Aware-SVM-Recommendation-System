@@ -20,11 +20,24 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -e ".[dev]" -c requirements/constraints.txt
+      - name: Download archives
+        run: |
+          mkdir -p archives
+          for url in \
+            https://files.grouplens.org/datasets/movielens/ml-100k.zip \
+            https://eigentaste.berkeley.edu/dataset/jester_dataset_1_1.zip \
+            https://eigentaste.berkeley.edu/dataset/jester_dataset_1_2.zip \
+            https://eigentaste.berkeley.edu/dataset/jester_dataset_1_3.zip; do
+            curl -fsSL --retry 3 --max-time 300 -o "archives/$(basename "$url")" "$url" \
+              || echo "download failed: $url"
+          done
+          sha256sum archives/* || true
       - name: MovieLens 100k
-        run: python -m rasvm.data fetch ml-100k --root data
+        if: always()
+        run: python -m rasvm.data fetch ml-100k --root data --archives archives
       - name: Jester dataset 1
         if: always()
-        run: python -m rasvm.data fetch jester-1 --root data
+        run: python -m rasvm.data fetch jester-1 --root data --archives archives
       - name: Check installed files
         if: always()
         run: RASVM_DATA=data pytest tests/test_data.py -k installed -v -rs

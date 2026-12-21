@@ -228,3 +228,26 @@ def test_download_failure_is_reported_not_raised(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "jester-1: FAILED" in out and "ml-100k: FAILED" in out
     assert "could not download" in out
+
+
+def test_fetch_from_downloaded_archives_folder(tmp_path):
+    from rasvm.data.store import archive_filename, fetch
+
+    ds = toy_dataset({"a.txt": b"alpha"})
+    assert archive_filename(ds.archives[0]) == "toy.zip"
+    (tmp_path / "zips").mkdir()
+    make_zip(tmp_path / "zips" / "toy.zip", {"toy/a.txt": b"alpha"})
+    fetch(tmp_path / "data", ds, archives=tmp_path / "zips")
+    assert verify(tmp_path / "data", ds) == []
+    with pytest.raises(DataIntegrityError, match="not found"):
+        fetch(tmp_path / "other", ds, archives=tmp_path / "empty")
+
+
+def test_served_archive_names():
+    from rasvm.data.store import archive_filename
+
+    got = [archive_filename(a) for ds in DATASETS.values() for a in ds.archives]
+    assert "ml-100k.zip" in got
+    assert sorted(n for n in got if n.startswith("jester")) == [
+        f"jester_dataset_1_{k}.zip" for k in (1, 2, 3)
+    ]

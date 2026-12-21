@@ -8,6 +8,7 @@ import shutil
 import stat
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 import zipfile
 from collections.abc import Iterable
@@ -138,16 +139,34 @@ def _download(url: str, path: Path, timeout: float = 120.0, tries: int = 3) -> N
             time.sleep(5 * attempt)
 
 
-def fetch(root: str | os.PathLike, name: str | Dataset) -> Path:
-    """Download the dataset's archives and install the pinned files under `root`."""
+def archive_filename(archive: Archive) -> str:
+    """File name of an archive as served, e.g. 'ml-100k.zip'."""
+    return PurePosixPath(urllib.parse.urlsplit(archive.url).path).name
+
+
+def fetch(
+    root: str | os.PathLike, name: str | Dataset, archives: str | os.PathLike | None = None
+) -> Path:
+    """Install the pinned files under `root`.
+
+    Archives are downloaded unless `archives` names a folder that already holds them under their
+    served file names (useful where Python's TLS setup cannot reach a host but curl or a browser
+    can). Either way every extracted file is checked against its pinned digest.
+    """
     ds = _get(name)
     dest = Path(root) / ds.subdir
     if not verify(root, ds):
         return dest
     with tempfile.TemporaryDirectory() as tmp:
-        for i, archive in enumerate(ds.archives):
-            zpath = Path(tmp) / f"archive-{i}.zip"
-            _download(archive.url, zpath)
+        for archive in ds.archives:
+            fname = archive_filename(archive)
+            if archives is not None:
+                zpath = Path(archives) / fname
+                if not zpath.is_file():
+                    raise DataIntegrityError(f"{zpath} not found")
+            else:
+                zpath = Path(tmp) / fname
+                _download(archive.url, zpath)
             extract_archive(zpath, archive, dest)
     return ensure(root, ds)
 
