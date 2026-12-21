@@ -1,0 +1,24 @@
+name: data-check
+
+# Downloads the official archives and checks every file against the pinned digests.
+# Kept apart from ci so an upstream outage cannot turn the main checks red.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/rasvm/data/**"
+      - ".github/workflows/data-check.yml"
+  schedule:
+    - cron: "0 6 1 * *"
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]" -c requirements/constraints.txt
+      - run: python -m rasvm.data fetch --root data
+      - run: RASVM_DATA=data pytest tests/test_data.py -k installed -v

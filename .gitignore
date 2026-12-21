@@ -9,5 +9,5 @@ dist/
 .ipynb_checkpoints/
 
 # Datasets are downloaded, never committed (MovieLens terms forbid redistribution).
-data/
-results/raw/
+/data/
+/results/raw/

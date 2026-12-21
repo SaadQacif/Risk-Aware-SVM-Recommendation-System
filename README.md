@@ -17,6 +17,17 @@ pip install -e ".[dev]" -c requirements/constraints.txt
 pytest
 ```
 
+## Data
+
+The datasets are not in this repository. Every file the code reads is pinned by SHA-256 in
+`src/rasvm/data/registry.py`, and loading refuses a file that differs.
+
+```bash
+python -m rasvm.data fetch --root data     # download from GroupLens and UC Berkeley
+python -m rasvm.data install --from DIR    # or install from a local copy
+python -m rasvm.data verify --root data
+```
+
 ## Licence
 
 Code: MIT. The datasets are not included and keep their own terms.
