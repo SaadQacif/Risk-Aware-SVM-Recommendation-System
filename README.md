@@ -32,6 +32,11 @@ python -m rasvm.data install --from DIR    # or install from a local copy
 python -m rasvm.data verify --root data
 ```
 
+If `fetch` fails (on 2026-12-21 the GroupLens server failed certificate verification on Ubuntu
+and the Jester server could not be reached from GitHub), download the archives in a browser and
+run `python -m rasvm.data fetch --archives DIR`, or unzip them and use `install --from DIR`. The
+digests are checked either way.
+
 ## Licence
 
 Code: MIT. The datasets are not included and keep their own terms.

@@ -1,15 +1,11 @@
 name: data-check
 
 # Downloads the official archives and checks every file against the pinned digests.
-# Kept apart from ci so an upstream outage cannot turn the main checks red.
+# Manual only: on 2026-12-21 neither source could be reached from GitHub's runners
+# (files.grouplens.org failed certificate verification, eigentaste.berkeley.edu refused to
+# connect). Re-enable a schedule once both work.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "src/rasvm/data/**"
-      - ".github/workflows/data-check.yml"
-  schedule:
-    - cron: "0 6 1 * *"
 
 jobs:
   fetch:
@@ -28,7 +24,7 @@ jobs:
             https://eigentaste.berkeley.edu/dataset/jester_dataset_1_1.zip \
             https://eigentaste.berkeley.edu/dataset/jester_dataset_1_2.zip \
             https://eigentaste.berkeley.edu/dataset/jester_dataset_1_3.zip; do
-            curl -fsSL --retry 3 --max-time 300 -o "archives/$(basename "$url")" "$url" \
+            curl -fsSL --retry 2 --connect-timeout 30 --max-time 300 -o "archives/$(basename "$url")" "$url" \
               || echo "download failed: $url"
           done
           sha256sum archives/* || true
