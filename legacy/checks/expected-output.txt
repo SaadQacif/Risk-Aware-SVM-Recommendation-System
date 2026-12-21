@@ -1,0 +1,18 @@
+films with more than one genre flag: 849 of 1682
+SVM test AUC: 0.9017
+item popularity alone, AUC: 0.8340
+logistic on the two item features, AUC: 0.8284
+recency/1e+09 user   5: min 0.0407 max 0.9952 distinct 1156
+recency/1e+09 user  10: min 0.0140 max 0.9084 distinct 1157
+recency/1e+09 user  15: min 0.0216 max 0.9870 distinct 1156
+recency/1e+09 user 100: min 0.0609 max 0.9411 distinct 1147
+recency/1e+06 user   5: min 0.2813 max 0.2813 distinct 1
+recency/1e+06 user  10: min 0.2813 max 0.2813 distinct 1
+recency/1e+06 user  15: min 0.2813 max 0.2813 distinct 1
+recency/1e+06 user 100: min 0.2813 max 0.2813 distinct 1
+users 73421, ratings 4136360
+accuracy of rating_deviation + joke_mean > 0 (no learning): 1.0000
+test rows whose user is also in train (row-level split): 0.8890
+coverage of the 10 dense jokes: min 0.9997
+users who rated all 10: 0.9990
+toy losses: VaR90 0.000, coded CVaR90 0.0147, correct CVaR90 0.1471

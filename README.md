@@ -9,6 +9,9 @@ Work in progress. The question this project studies:
 
 Data: MovieLens 100k (official folds u1-u5) and Jester dataset 1.
 
+The first version of this project was a single notebook. Its results do not hold; it is kept
+unchanged in `legacy/` with an errata and scripts that reproduce each problem.
+
 ## Setup
 
 ```bash
