@@ -1,0 +1,9 @@
+# Exact versions used for the results in this repository.
+# Install with: pip install -e ".[dev]" -c requirements/constraints.txt
+numpy==2.5.3
+scipy==1.18.1
+pandas==3.0.5
+scikit-learn==1.10.0
+xlrd==2.0.2
+pytest==9.1.1
+ruff==0.17.8
