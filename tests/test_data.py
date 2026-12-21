@@ -211,3 +211,20 @@ def test_fetch_end_to_end_with_local_archive(tmp_path, monkeypatch):
     assert (folder / "b.txt").read_bytes() == b"beta"
     fetch_mod.fetch(tmp_path / "data", ds)  # already installed: no second download
     assert len(calls) == 1
+
+
+def test_download_failure_is_reported_not_raised(tmp_path, monkeypatch, capsys):
+    import urllib.request
+
+    from rasvm.data import store
+
+    def boom(*a, **k):
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(urllib.request, "urlopen", boom)
+    monkeypatch.setattr(store.time, "sleep", lambda s: None)
+    # every dataset is attempted even when the first one fails
+    assert main(["fetch", "--root", str(tmp_path)]) == 1
+    out = capsys.readouterr().out
+    assert "jester-1: FAILED" in out and "ml-100k: FAILED" in out
+    assert "could not download" in out

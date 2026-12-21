@@ -7,6 +7,7 @@ import os
 import shutil
 import stat
 import tempfile
+import time
 import urllib.request
 import zipfile
 from collections.abc import Iterable
@@ -124,10 +125,17 @@ def ensure(root: str | os.PathLike, name: str | Dataset) -> Path:
     return Path(root) / ds.subdir
 
 
-def _download(url: str, path: Path, timeout: float = 60.0) -> None:
+def _download(url: str, path: Path, timeout: float = 120.0, tries: int = 3) -> None:
     req = urllib.request.Request(url, headers={"User-Agent": "rasvm-data/0.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp, open(path, "wb") as out:
-        shutil.copyfileobj(resp, out, _CHUNK)
+    for attempt in range(1, tries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp, open(path, "wb") as out:
+                shutil.copyfileobj(resp, out, _CHUNK)
+            return
+        except OSError as e:  # URLError and timeouts are OSError subclasses
+            if attempt == tries:
+                raise DataIntegrityError(f"could not download {url}: {e}") from e
+            time.sleep(5 * attempt)
 
 
 def fetch(root: str | os.PathLike, name: str | Dataset) -> Path:

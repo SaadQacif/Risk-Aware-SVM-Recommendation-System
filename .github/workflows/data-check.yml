@@ -20,5 +20,11 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -e ".[dev]" -c requirements/constraints.txt
-      - run: python -m rasvm.data fetch --root data
-      - run: RASVM_DATA=data pytest tests/test_data.py -k installed -v
+      - name: MovieLens 100k
+        run: python -m rasvm.data fetch ml-100k --root data
+      - name: Jester dataset 1
+        if: always()
+        run: python -m rasvm.data fetch jester-1 --root data
+      - name: Check installed files
+        if: always()
+        run: RASVM_DATA=data pytest tests/test_data.py -k installed -v -rs
