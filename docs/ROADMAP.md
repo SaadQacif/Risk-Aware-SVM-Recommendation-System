@@ -50,12 +50,34 @@ rational arithmetic, as in RL-A.
 
 ## Evaluation protocol
 
-- MovieLens: the official u1-u5 folds (and ua/ub for a per-user split check). All features,
-  scalers and calibrators fit on `uX.base` only. Full ranking over all unrated items, never
-  sampled metrics (Krichene and Rendle 2020).
-- Jester: split by user, features from training users only; the dense block is the test bed for H3.
-- Metrics: RMSE and MAE (sanity), NDCG@10 and Recall@10 on held-out items, bad-hit rate@10,
-  weighted ECE and Brier on `P(r <= 2)`, catalogue coverage, genre entropy using all genre flags.
+Two ranking protocols, because a bad recommendation can only be counted where a rating exists.
+
+- **P1, rated items.** For each test user, rank only the items they rated in the test split. Bad-hit
+  rate@10 (share of the top 10 with a disliked rating), NDCG@10 with graded gains, and calibration
+  are exact here. On MovieLens this conditions on what users chose to rate, so it is biased in a
+  direction we cannot measure from these data (missing not at random); on the Jester dense block
+  almost every rating exists, so the bias is negligible there.
+- **P2, full catalogue.** Rank every item the user has not rated in the training split; Recall@10
+  and NDCG@10 against held-out ratings >= 4, coverage and genre entropy. Never sampled metrics
+  (Krichene and Rendle 2020). P2 cannot measure the bad-hit rate and is reported for comparability.
+
+Data splits:
+
+- MovieLens: the official u1-u5 folds for all tests, ua/ub (10 held-out ratings per user) as a
+  per-user check. Everything that is fitted (features, scalers, SVMs, calibrators) sees `uX.base`
+  only. Hyperparameters, CVaR level and risk weights are chosen by inner validation inside
+  `uX.base`, never on `uX.test`.
+- Jester: users split 80/20 with a fixed seed. Joke statistics come from training users only. For a
+  test user, ratings outside the dense block are their observed history; their dense-block ratings
+  are the targets and never reach any feature. The disliked cut is fixed in the preregistration.
+
+Risk measures on a discrete rating distribution: `CVaR_a` of the rating is the mean of the worst
+a-fraction of probability mass (exact for discrete distributions). For small a many items share
+CVaR = 1, so a is chosen from a preset grid on validation data and ties are broken by the mean;
+both rules are frozen in the preregistration.
+
+- Metrics: RMSE and MAE (sanity), the P1 and P2 metrics above, weighted ECE and Brier on
+  `P(r <= 2)`, with all genre flags used for diversity.
 - Baselines (strong ones, per Dacrema et al. 2019): popularity, item mean, user + item biases,
   biased MF (Koren et al. 2009), item kNN, ordinal logistic regression.
 - Statistics: per-user paired tests, fold-level replication, effect sizes with CIs, seeds fixed and
