@@ -24,7 +24,10 @@ jobs:
             https://eigentaste.berkeley.edu/dataset/jester_dataset_1_1.zip \
             https://eigentaste.berkeley.edu/dataset/jester_dataset_1_2.zip \
             https://eigentaste.berkeley.edu/dataset/jester_dataset_1_3.zip; do
-            curl -fsSL --retry 2 --connect-timeout 30 --max-time 300 -o "archives/$(basename "$url")" "$url" \
+            out="archives/$(basename "$url")"
+            # Plain HTTP is a fallback only: the files are accepted solely on their pinned SHA-256.
+            curl -fsSL --retry 2 --connect-timeout 30 --max-time 300 -o "$out" "$url" \
+              || curl -fsSL --retry 2 --connect-timeout 30 --max-time 300 -o "$out" "${url/https:/http:}" \
               || echo "download failed: $url"
           done
           sha256sum archives/* || true
