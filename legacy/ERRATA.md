@@ -15,13 +15,15 @@ Exact outputs are in `checks/expected-output.txt`.
 
 **A1. The SVM returns one constant probability when recommending.** *(reproduced)*
 Training features divide the last timestamp by 1e9 (cell 17); the scoring helper
-`_get_features` (cell 22), used by every recommender, divides by 1e6. That feature then sits about
-1,000 standard deviations from the training data, every RBF kernel term is close to 0, and the
-output collapses to the intercept: one value for every user and every item. Re-run: with 1e9,
-user 15's scores range from 0.02 to 0.99 over 1,682 items; with 1e6, all users and items get
-0.2813. In the saved notebook this is the "Engagement 0.2607 ± 0.0000" seen for every method.
-So sections 6-14 rank only by item mean rating and popularity, which is why the hybrid method
-returns the same five films for users 15, 20, 25 and 30.
+`_get_features` (cell 22), used by every recommender, divides by 1e6. After the scaler fitted on
+training rows (mean 0.8857, sd 0.0055), that feature sits about 160,000 standard deviations from
+the training data, every RBF kernel term underflows to 0, and the output collapses to the
+intercept: one value for every user and every item. Re-run: with 1e9, user 15's scores range
+from 0.02 to 0.99 over 1,682 items; with 1e6, all users and items get 0.2813. In the saved
+notebook the constant is 0.2607 in cells 22-39 and 0.3209 in the summary table of cell 42, which
+comes from a different kernel session. So sections 6-14 rank only by item mean rating and
+popularity, which is why the hybrid method returns the same five films, `[408, 318, 169, 483,
+64]`, for users 15, 20, 25 and 30.
 
 **A2. Jester: the label can be computed from two features.** *(reproduced)*
 `rating_deviation = rating - joke_mean` and `joke_mean` are both features and the label is
@@ -45,8 +47,10 @@ not used, and the 20-user comparisons have no confidence intervals or tests.
 - B4. Negatives are uniform random unseen pairs, so the task mostly detects popularity: item
   popularity alone gives AUC 0.834 against 0.902 for the SVM *(reproduced)*. Unseen is not
   disliked.
-- B5. Unseeded sampling (cells 17, 24, 32); outputs printed twice show the notebook was not run
-  top to bottom in one kernel; a hard-coded Windows path for Jester.
+- B5. Unseeded sampling (cells 17, 24, 32). The saved outputs come from at least two kernel
+  sessions (execution counts run 4-23 in the MovieLens part, restart at 7 in the Jester part, and
+  cell 42 has none), so the notebook as saved cannot be re-run to the same numbers. The Jester
+  path is hard-coded to a Windows desktop folder.
 
 ## C. Mathematical and modelling errors
 

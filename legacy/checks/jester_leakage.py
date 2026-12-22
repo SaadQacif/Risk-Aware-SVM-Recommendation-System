@@ -46,9 +46,11 @@ def main(root: str) -> None:
     # CVaR as coded in cell 59: mean(err[err >= VaR]). With a tie at VaR = 0 it averages all rows.
     err = np.r_[np.zeros(9700), rng.uniform(0, 1, 300)]
     a = 0.90
-    var = np.quantile(err, a)
+    var = np.quantile(err, a, method="inverted_cdf")  # lower a-quantile, a minimiser below
     coded = err[err >= var].mean()
     ru = var + np.maximum(err - var, 0).mean() / (1 - a)  # Rockafellar-Uryasev
+    worst = np.sort(err)[::-1][: round((1 - a) * len(err))].mean()  # mean of the worst 10%
+    assert abs(ru - worst) < 1e-12
     print(f"toy losses: VaR90 {var:.3f}, coded CVaR90 {coded:.4f}, correct CVaR90 {ru:.4f}")
 
 

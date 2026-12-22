@@ -3,9 +3,10 @@
 Every file the experiments read is listed here with its SHA-256. A run refuses to start if any
 file differs, so results cannot silently depend on a different copy of the data.
 
-The digests were computed from the copies the project started from (MovieLens 100k as released
-by GroupLens, Jester dataset 1 as released by UC Berkeley). The `data-check` workflow downloads
-the official archives and checks them against these digests.
+The digests were computed from the copies the project started from. Whether those copies are
+byte-identical to the current official archives has not been confirmed yet (see the README);
+`tests/test_movielens.py` and `tests/test_jester.py` check the structural facts documented by
+the dataset authors, and the `data-check` workflow compares against the official downloads.
 """
 
 from __future__ import annotations
