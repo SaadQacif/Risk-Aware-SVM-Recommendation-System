@@ -4,7 +4,7 @@ Research plan for this repository. Hypotheses here are a draft; they are frozen,
 analysis code hash, in `PREREGISTRATION.md` (step 8) before any test fold is used. Anything that
 changes after that is reported as a deviation.
 
-Status: step 1 done.
+Status: steps 1 and 2 done.
 
 ## Research question
 
@@ -88,7 +88,7 @@ both rules are frozen in the preregistration.
 1. [done] Repo scaffold: package layout, pyproject, CI, pinned environment, data download script with
    checksums (MovieLens terms say the data may not be redistributed, so the data stays out of the
    repo), the original notebook archived unchanged under `legacy/` with a short errata note.
-2. Data layer: loaders for the official folds and Jester, fold-safe feature builder, tests that
+2. [done] Data layer: loaders for the official folds and Jester, fold-safe feature builder, tests that
    prove no test rating reaches a training feature.
 3. Metrics: NDCG, recall, bad-hit rate, ECE, Brier, exact discrete CVaR, each tested against
    hand-computed cases and properties.
