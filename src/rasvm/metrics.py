@@ -16,41 +16,45 @@ from __future__ import annotations
 import numpy as np
 
 
-def _groups(scores: np.ndarray):
-    """Yield (indices, start) for each tie group in descending score order."""
+def _tie_groups(scores):
+    """For each item: (start, size) of its tie group in descending score order."""
     scores = np.asarray(scores, dtype=float)
+    if scores.ndim != 1:
+        raise ValueError("scores must be 1-d")
     if np.isnan(scores).any():
         raise ValueError("scores contain NaN")
+    n = len(scores)
     order = np.argsort(-scores, kind="stable")
     s = scores[order]
-    cuts = np.flatnonzero(np.diff(s) != 0) + 1
-    start = 0
-    for block in np.split(order, cuts):
-        yield block, start
-        start += len(block)
+    new_group = np.r_[True, s[1:] != s[:-1]] if n else np.zeros(0, bool)
+    gid = np.cumsum(new_group) - 1
+    starts = np.flatnonzero(new_group)
+    sizes = np.diff(np.r_[starts, n])
+    start, size = np.empty(n, dtype=np.int64), np.empty(n, dtype=np.int64)
+    start[order], size[order] = starts[gid], sizes[gid]
+    return start, size
 
 
 def topk_inclusion(scores, k: int) -> np.ndarray:
     """Probability that each item is in the top k under random tie-breaking."""
     if k < 1:
         raise ValueError("k must be >= 1")
-    p = np.zeros(len(scores))
-    for idx, s in _groups(scores):
-        g = len(idx)
-        p[idx] = min(max(k - s, 0), g) / g
-    return p
+    start, size = _tie_groups(scores)
+    return np.clip(k - start, 0, size) / np.maximum(size, 1)
 
 
 def expected_discount(scores, k: int) -> np.ndarray:
     """Expected DCG discount of each item, truncated at rank k."""
     if k < 1:
         raise ValueError("k must be >= 1")
-    d = np.zeros(len(scores))
-    for idx, s in _groups(scores):
-        g = len(idx)
-        q = np.arange(s + 1, min(s + g, k) + 1)
-        d[idx] = (1.0 / np.log2(q + 1)).sum() / g if len(q) else 0.0
-    return d
+    start, size = _tie_groups(scores)
+    n = len(start)
+    # D[q] = sum_{i=1}^{q} 1/log2(i+1), D[0] = 0, for q up to min(n, k)
+    m = min(n, k)
+    D = np.r_[0.0, np.cumsum(1.0 / np.log2(np.arange(2, m + 2)))]
+    lo = np.minimum(start, m)
+    hi = np.minimum(start + size, m)
+    return (D[hi] - D[lo]) / np.maximum(size, 1)
 
 
 def dcg_at_k(scores, gains, k: int) -> float:
