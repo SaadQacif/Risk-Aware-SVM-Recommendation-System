@@ -1,0 +1,81 @@
+"""Risk summaries of discrete rating distributions.
+
+A predictive distribution over ratings is a probability vector over sorted rating levels
+v_1 < ... < v_K. Arrays of distributions have shape (n, K), one row per (user, item) pair.
+
+Lower-tail CVaR at level a in (0, 1] is the mean of the worst a-fraction of probability mass:
+
+    CVaR_a = (1/a) * sum_j v_j * min(p_j, max(0, a - F_{j-1})),    F_j = p_1 + ... + p_j.
+
+Equivalently (Rockafellar and Uryasev 2000), CVaR_a = max_c { c - E[(c - X)^+] / a }, attained at
+the lower a-quantile. CVaR_1 is the mean; as a -> 0 it tends to the smallest level with positive
+probability. Higher is better here, because X is a rating.
+"""
+
+from __future__ import annotations
+
+from fractions import Fraction
+from numbers import Rational
+
+import numpy as np
+
+
+def _check(levels, P, atol: float = 1e-9):
+    levels = np.asarray(levels, dtype=float)
+    P = np.atleast_2d(np.asarray(P, dtype=float))
+    if levels.ndim != 1 or np.any(np.diff(levels) <= 0):
+        raise ValueError("levels must be strictly increasing")
+    if P.shape[1] != len(levels):
+        raise ValueError(f"distributions have {P.shape[1]} columns, expected {len(levels)}")
+    if np.any(P < -atol) or not np.allclose(P.sum(axis=1), 1.0, atol=atol):
+        raise ValueError("each row must be a probability vector")
+    return levels, np.clip(P, 0.0, None)
+
+
+def mean(levels, P) -> np.ndarray:
+    levels, P = _check(levels, P)
+    return P @ levels
+
+
+def variance(levels, P) -> np.ndarray:
+    levels, P = _check(levels, P)
+    m = P @ levels
+    return P @ levels**2 - m**2
+
+
+def prob_at_most(levels, P, t: float) -> np.ndarray:
+    """P(X <= t) for each row."""
+    levels, P = _check(levels, P)
+    return P[:, levels <= t].sum(axis=1)
+
+
+def lower_cvar(levels, P, alpha: float) -> np.ndarray:
+    """Lower-tail CVaR_alpha of each row (vectorised, floating point)."""
+    if not 0 < alpha <= 1:
+        raise ValueError("alpha must be in (0, 1]")
+    levels, P = _check(levels, P)
+    before = np.cumsum(P, axis=1) - P  # F_{j-1}
+    taken = np.minimum(P, np.clip(alpha - before, 0.0, None))
+    return (taken @ levels) / alpha
+
+
+def lower_cvar_exact(levels, probs, alpha) -> Fraction:
+    """Reference implementation in exact rational arithmetic, for one distribution."""
+    if not all(isinstance(x, Rational) for x in (*levels, *probs, alpha)):
+        raise TypeError("exact CVaR needs int or Fraction inputs, not floats")
+    levels = [Fraction(v) for v in levels]
+    probs = [Fraction(p) for p in probs]
+    alpha = Fraction(alpha)
+    if sum(probs) != 1 or any(p < 0 for p in probs):
+        raise ValueError("probs must be a probability vector")
+    if not 0 < alpha <= 1:
+        raise ValueError("alpha must be in (0, 1]")
+    order = sorted(range(len(levels)), key=lambda j: levels[j])
+    remaining, total = alpha, Fraction(0)
+    for j in order:
+        take = min(probs[j], remaining)
+        total += take * levels[j]
+        remaining -= take
+        if remaining == 0:
+            break
+    return total / alpha
