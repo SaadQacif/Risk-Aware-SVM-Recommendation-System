@@ -4,7 +4,7 @@ Research plan for this repository. Hypotheses here are a draft; they are frozen,
 analysis code hash, in `PREREGISTRATION.md` (step 8) before any test fold is used. Anything that
 changes after that is reported as a deviation.
 
-Status: steps 1 and 2 done.
+Status: steps 1-3 done.
 
 ## Research question
 
@@ -71,6 +71,10 @@ Data splits:
   test user, ratings outside the dense block are their observed history; their dense-block ratings
   are the targets and never reach any feature. The disliked cut is fixed in the preregistration.
 
+Ties: every ranking metric is the exact expectation over a uniformly random order of tied items
+(McSherry and Najork 2008), so a model that scores everything the same gets the random-ranking
+value rather than whatever order the data happened to be stored in.
+
 Risk measures on a discrete rating distribution: `CVaR_a` of the rating is the mean of the worst
 a-fraction of probability mass (exact for discrete distributions). For small a many items share
 CVaR = 1, so a is chosen from a preset grid on validation data and ties are broken by the mean;
@@ -90,7 +94,7 @@ both rules are frozen in the preregistration.
    repo), the original notebook archived unchanged under `legacy/` with a short errata note.
 2. [done] Data layer: loaders for the official folds and Jester, fold-safe feature builder, tests that
    prove no test rating reaches a training feature.
-3. Metrics: NDCG, recall, bad-hit rate, ECE, Brier, exact discrete CVaR, each tested against
+3. [done] Metrics: NDCG, recall, bad-hit rate, ECE, Brier, exact discrete CVaR, each tested against
    hand-computed cases and properties.
 4. Baselines with fold-level results and CIs.
 5. Ordinal SVM (threshold decomposition, linear on sparse features, kernel approximation as an
@@ -116,6 +120,8 @@ Goldberg, Roeder, Gupta, Perkins. Eigentaste. Information Retrieval 2001.
 Harper, Konstan. The MovieLens Datasets. ACM TiiS 2015.
 Koren, Bell, Volinsky. Matrix Factorization Techniques for Recommender Systems. Computer 2009.
 Krichene, Rendle. On Sampled Metrics for Item Recommendation. KDD 2020.
+Kumar, Liang, Ma. Verified Uncertainty Calibration. NeurIPS 2019.
+McSherry, Najork. Computing Information Retrieval Performance Measures Efficiently in the Presence of Tied Scores. ECIR 2008.
 Nadeau, Bengio. Inference for the Generalization Error. Machine Learning 2003.
 Niculescu-Mizil, Caruana. Predicting Good Probabilities with Supervised Learning. ICML 2005.
 Platt. Probabilistic Outputs for Support Vector Machines. 1999.

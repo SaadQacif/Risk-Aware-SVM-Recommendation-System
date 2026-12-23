@@ -137,6 +137,10 @@ def reliability(p, y, n_bins: int = 15, strategy: str = "uniform"):
 
 
 def ece(p, y, n_bins: int = 15, strategy: str = "uniform") -> float:
-    """Expected calibration error: sum over bins of (n_b / n) * |freq_b - conf_b|."""
+    """Expected calibration error: sum over bins of (n_b / n) * |freq_b - conf_b|.
+
+    With fixed bins this estimate is biased upwards on finite samples and depends on the bin
+    count (Kumar, Liang and Ma 2019), so report the bin count and read it next to the Brier score.
+    """
     count, conf, freq = reliability(p, y, n_bins, strategy)
     return float(np.sum(count / count.sum() * np.abs(freq - conf)))
