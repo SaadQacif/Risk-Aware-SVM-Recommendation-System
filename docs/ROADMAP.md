@@ -4,7 +4,7 @@ Research plan for this repository. Hypotheses here are a draft; they are frozen,
 analysis code hash, in `PREREGISTRATION.md` (step 8) before any test fold is used. Anything that
 changes after that is reported as a deviation.
 
-Status: steps 1-3 done.
+Status: steps 1-4 done. Baseline results: `results/baselines.md`.
 
 ## Research question
 
@@ -96,7 +96,7 @@ both rules are frozen in the preregistration.
    prove no test rating reaches a training feature.
 3. [done] Metrics: NDCG, recall, bad-hit rate, ECE, Brier, exact discrete CVaR, each tested against
    hand-computed cases and properties.
-4. Baselines with fold-level results and CIs.
+4. [done] Baselines with fold-level results and CIs.
 5. Ordinal SVM (threshold decomposition, linear on sparse features, kernel approximation as an
    option), cross-fitted calibration, monotonicity fix.
 6. Synthetic oracle generator, exact CVaR and regret, tests.
@@ -118,7 +118,10 @@ Dietterich. Approximate statistical tests for comparing supervised classificatio
 Frank, Hall. A Simple Approach to Ordinal Classification. ECML 2001.
 Goldberg, Roeder, Gupta, Perkins. Eigentaste. Information Retrieval 2001.
 Harper, Konstan. The MovieLens Datasets. ACM TiiS 2015.
+Bengio, Grandvalet. No Unbiased Estimator of the Variance of K-Fold Cross-Validation. JMLR 2004.
 Koren, Bell, Volinsky. Matrix Factorization Techniques for Recommender Systems. Computer 2009.
+Koren. Factor in the Neighbors: Scalable and Accurate Collaborative Filtering. ACM TKDD 2010.
+McCullagh. Regression Models for Ordinal Data. JRSS B 1980.
 Krichene, Rendle. On Sampled Metrics for Item Recommendation. KDD 2020.
 Kumar, Liang, Ma. Verified Uncertainty Calibration. NeurIPS 2019.
 McSherry, Najork. Computing Information Retrieval Performance Measures Efficiently in the Presence of Tied Scores. ECIR 2008.

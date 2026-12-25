@@ -13,6 +13,12 @@ Data: MovieLens 100k (official folds u1-u5) and Jester dataset 1. Plan, hypothes
 The first version of this project was a single notebook. Its results do not hold; it is kept
 unchanged in `legacy/` with an errata and scripts that reproduce each problem.
 
+## Results
+
+Nothing here should be read as a result until it appears in `results/` with the code that
+produced it. So far that is the baseline table, `results/baselines.md`, made by
+`python experiments/baselines.py --root data`. The hypotheses are not tested yet.
+
 ## Setup
 
 ```bash
