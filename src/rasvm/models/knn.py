@@ -68,16 +68,17 @@ class ItemKNN:
         return base + adj
 
     def predict(self, users, items) -> np.ndarray:
+        """Look-up in the full score matrix; users or items unseen in training get the baseline.
+
+        The matrix (training users x training items) is computed once and cached; computing it
+        is two sparse products, which is far cheaper than per-pair neighbour sums for large
+        batches.
+        """
+        if not hasattr(self, "_scores"):
+            self._scores = self.score_matrix()
         users, items = np.asarray(users), np.asarray(items)
         pu, qi = self.users_.get_indexer(users), self.items_.get_indexer(items)
         out = self.base_.predict(users, items)
         ok = (pu >= 0) & (qi >= 0)
-        if ok.any():
-            Zu = self.Z_[pu[ok]]
-            Bu = self.B_[pu[ok]]
-            Si = self.S_[qi[ok]]
-            num = np.asarray(Zu.multiply(Si).sum(axis=1)).ravel()
-            den = np.asarray(Bu.multiply(Si).sum(axis=1)).ravel()
-            with np.errstate(invalid="ignore", divide="ignore"):
-                out[ok] += np.where(den > 0, num / den, 0.0)
+        out[ok] = self._scores[pu[ok], qi[ok]]
         return out

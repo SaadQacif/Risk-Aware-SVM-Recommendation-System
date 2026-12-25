@@ -113,15 +113,22 @@ def test_mf_unseen_falls_back_to_biases():
 # --- item kNN -----------------------------------------------------------------------------------
 
 
-def test_knn_predict_agrees_with_score_matrix():
+def test_knn_score_matrix_matches_the_neighbour_formula():
     df, _ = low_rank_ratings(noise=0.3, seed=4)
     m = ItemKNN(k=10, shrink=5).fit(df)
     S = m.score_matrix()
     rng = np.random.default_rng(1)
     users = rng.choice(m.users_, 200)
     items = rng.choice(m.items_, 200)
-    want = S[m.users_.get_indexer(users), m.items_.get_indexer(items)]
-    assert np.allclose(m.predict(users, items), want)
+    Sim = m.S_.toarray()
+    Z, Bm = m.Z_.toarray(), m.B_.toarray()
+    for u, i in zip(users, items, strict=True):
+        a, b = m.users_.get_loc(u), m.items_.get_loc(i)
+        w = Sim[b] * Bm[a]  # neighbours of i that u rated
+        base = m.base_.mu_ + m.base_.bu_[a] + m.base_.bi_[b]
+        want = base + (w @ Z[a]) / w.sum() if w.sum() > 0 else base
+        assert S[a, b] == pytest.approx(want)
+        assert m.predict([u], [i])[0] == pytest.approx(want)
 
 
 def test_knn_similarity_by_hand():
