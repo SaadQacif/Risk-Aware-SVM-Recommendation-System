@@ -3,7 +3,8 @@
 Ranking metrics are tie-aware: when several items share a score, the reported value is the
 exact expectation over a uniformly random order of the tied items (McSherry and Najork 2008).
 A model that outputs the same score for every item therefore gets the score of a random ranking,
-not whatever order the items happened to be stored in.
+not whatever order the items happened to be stored in. Scores tie only when exactly equal as
+floats; no tolerance is applied.
 
 For a tie group occupying positions s+1..s+g of the ranking (1-based), each member
 
@@ -116,7 +117,8 @@ def reliability(p, y, n_bins: int = 15, strategy: str = "uniform"):
     """Per-bin (count, mean prediction, observed frequency).
 
     uniform: bins [0, 1/B), ..., [(B-1)/B, 1], so p = 1 falls in the last bin.
-    quantile: B bins with (nearly) equal counts, split at sorted positions.
+    quantile: B bins with (nearly) equal counts, split at sorted positions; equal predictions
+    always share a bin, so bins can be uneven when many predictions tie.
     Empty bins are dropped.
     """
     p, y = _check_prob(p, y)
@@ -125,8 +127,9 @@ def reliability(p, y, n_bins: int = 15, strategy: str = "uniform"):
     if strategy == "uniform":
         b = np.minimum((p * n_bins).astype(int), n_bins - 1)
     elif strategy == "quantile":
-        b = np.empty(len(p), dtype=int)
-        b[np.argsort(p, kind="stable")] = np.arange(len(p)) * n_bins // max(len(p), 1)
+        # rank of the first occurrence of each value, so equal predictions share a bin
+        first = np.searchsorted(np.sort(p), p, side="left")
+        b = first * n_bins // max(len(p), 1)
     else:
         raise ValueError("strategy must be 'uniform' or 'quantile'")
     count = np.bincount(b, minlength=n_bins)

@@ -66,6 +66,9 @@ def evaluate_p2(
 
     Coverage is the expected share of `items` that appear in at least one user's top k, with ties
     broken independently and uniformly at random for each user.
+
+    Only users in `users` and items in `items` are evaluated: held-out ratings of other items, and
+    users missing from `users`, are ignored, so pass the full catalogue and user list.
     """
     users, items = np.asarray(users), np.asarray(items)
     S = np.asarray(score_matrix, dtype=float)

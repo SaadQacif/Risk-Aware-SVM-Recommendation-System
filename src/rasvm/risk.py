@@ -21,6 +21,7 @@ import numpy as np
 
 
 def _check(levels, P, atol: float = 1e-9):
+    """Validate shapes and probabilities; entries above -atol are clipped at 0 (rounding)."""
     levels = np.asarray(levels, dtype=float)
     P = np.atleast_2d(np.asarray(P, dtype=float))
     if levels.ndim != 1 or np.any(np.diff(levels) <= 0):

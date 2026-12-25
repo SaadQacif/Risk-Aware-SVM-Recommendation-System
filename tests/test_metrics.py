@@ -143,6 +143,11 @@ def test_ece_edges_and_strategies():
     assert list(count) == [25, 25, 25, 25]
     with pytest.raises(ValueError):
         reliability([0.5], [1], strategy="other")
+    # ties stay together under quantile binning
+    p = np.r_[np.full(60, 0.3), np.linspace(0.5, 0.9, 40)]
+    count, conf, _ = reliability(p, np.zeros(100), n_bins=4, strategy="quantile")
+    assert count[0] == 60 and conf[0] == pytest.approx(0.3)
+    assert count.sum() == 100
 
 
 def test_ece_is_small_for_calibrated_predictions_and_large_otherwise():
