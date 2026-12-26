@@ -104,11 +104,10 @@ def write_md(models: pd.DataFrame, ranks: pd.DataFrame, choices: dict, path: Pat
         if tag == "mean":
             continue
         L.append(f"| {name} | {tag} | {g.d_bad.mean():+.4f} | {g.d_ndcg.mean():+.4f} |")
-    L += ["", "## Choices carried into the preregistered test analysis", ""]
+    L += ["", "## Choices carried into the preregistered test analysis", "",
+          "| fold | H2 model | hyperparameters | CVaR level a* |", "|---|---|---|---|"]  # fmt: skip
     for fold, c in choices.items():
-        L.append(
-            f"- {fold}: H2 model {c['h2_model']} {json.dumps(c['h2_params'])}, a* = {c['alpha']}"
-        )
+        L.append(f"| {fold} | {c['h2_model']} | `{json.dumps(c['h2_params'])}` | {c['alpha']} |")
     L += ["", f"CVaR grid: {list(ALPHAS)}. NDCG margin for choosing a*: {NDCG_MARGIN}."]
     path.write_text("\n".join(L) + "\n")
 

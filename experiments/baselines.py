@@ -170,14 +170,13 @@ def write_markdown(df: pd.DataFrame, path: Path) -> None:
         "",
         "Chosen hyperparameters per fold:",
         "",
+        "| fold | model | hyperparameters | on the grid edge for |",
+        "|---|---|---|---|",
     ]
     for _, r in df.iterrows():
-        edge = (
-            f" (on the grid edge for {r.grid_edge})"
-            if isinstance(r.grid_edge, str) and r.grid_edge
-            else ""
-        )
-        lines.append(f"- {r.fold} {r.model}: {r.params}{edge}")
+        edge = r.grid_edge if isinstance(r.grid_edge, str) and r.grid_edge else ""
+        params = r.params if isinstance(r.params, str) else json.dumps(r.params)
+        lines.append(f"| {r.fold} | {r.model} | `{params}` | {edge} |")
     path.write_text("\n".join(lines) + "\n")
 
 

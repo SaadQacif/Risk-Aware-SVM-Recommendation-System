@@ -56,10 +56,12 @@ Mean over folds of the per-user change against mean ranking with the same model.
 
 ## Choices carried into the preregistered test analysis
 
-- u1: H2 model frank_hall_svm {"C": 0.003}, a* = 0.2
-- u2: H2 model frank_hall_svm {"C": 0.01}, a* = 0.2
-- u3: H2 model frank_hall_svm {"C": 0.003}, a* = 0.5
-- u4: H2 model frank_hall_svm {"C": 0.003}, a* = 0.2
-- u5: H2 model frank_hall_svm {"C": 0.003}, a* = 1.0
+| fold | H2 model | hyperparameters | CVaR level a* |
+|---|---|---|---|
+| u1 | frank_hall_svm | `{"C": 0.003}` | 0.2 |
+| u2 | frank_hall_svm | `{"C": 0.01}` | 0.2 |
+| u3 | frank_hall_svm | `{"C": 0.003}` | 0.5 |
+| u4 | frank_hall_svm | `{"C": 0.003}` | 0.2 |
+| u5 | frank_hall_svm | `{"C": 0.003}` | 1.0 |
 
 CVaR grid: [0.05, 0.1, 0.2, 0.3, 0.5]. NDCG margin for choosing a*: 0.01.

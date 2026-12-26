@@ -24,33 +24,35 @@ once the penalty is tuned.
 
 Chosen hyperparameters per fold:
 
-- u1 popularity: {}
-- u1 item_mean: {"prior": 2}
-- u1 biases: {"lam_u": 10, "lam_i": 2}
-- u1 biased_mf: {"rank": 5, "lam": 10, "n_iter": 15}
-- u1 item_knn: {"k": 1600, "shrink": 1600} (on the grid edge for k,shrink)
-- u1 ordinal_logit: {"l2": 1000.0}
-- u2 popularity: {}
-- u2 item_mean: {"prior": 2}
-- u2 biases: {"lam_u": 2, "lam_i": 2}
-- u2 biased_mf: {"rank": 5, "lam": 10, "n_iter": 15}
-- u2 item_knn: {"k": 1600, "shrink": 1600} (on the grid edge for k,shrink)
-- u2 ordinal_logit: {"l2": 1000.0}
-- u3 popularity: {}
-- u3 item_mean: {"prior": 5}
-- u3 biases: {"lam_u": 2, "lam_i": 2}
-- u3 biased_mf: {"rank": 20, "lam": 15, "n_iter": 15}
-- u3 item_knn: {"k": 1600, "shrink": 1600} (on the grid edge for k,shrink)
-- u3 ordinal_logit: {"l2": 1000.0}
-- u4 popularity: {}
-- u4 item_mean: {"prior": 2}
-- u4 biases: {"lam_u": 2, "lam_i": 2}
-- u4 biased_mf: {"rank": 40, "lam": 15, "n_iter": 15} (on the grid edge for rank)
-- u4 item_knn: {"k": 640, "shrink": 1600} (on the grid edge for shrink)
-- u4 ordinal_logit: {"l2": 100.0}
-- u5 popularity: {}
-- u5 item_mean: {"prior": 2}
-- u5 biases: {"lam_u": 10, "lam_i": 2}
-- u5 biased_mf: {"rank": 10, "lam": 15, "n_iter": 15}
-- u5 item_knn: {"k": 1600, "shrink": 1600} (on the grid edge for k,shrink)
-- u5 ordinal_logit: {"l2": 100.0}
+| fold | model | hyperparameters | on the grid edge for |
+|---|---|---|---|
+| u1 | popularity | `{}` |  |
+| u1 | item_mean | `{"prior": 2}` |  |
+| u1 | biases | `{"lam_u": 10, "lam_i": 2}` |  |
+| u1 | biased_mf | `{"rank": 5, "lam": 10, "n_iter": 15}` |  |
+| u1 | item_knn | `{"k": 1600, "shrink": 1600}` | k,shrink |
+| u1 | ordinal_logit | `{"l2": 1000.0}` |  |
+| u2 | popularity | `{}` |  |
+| u2 | item_mean | `{"prior": 2}` |  |
+| u2 | biases | `{"lam_u": 2, "lam_i": 2}` |  |
+| u2 | biased_mf | `{"rank": 5, "lam": 10, "n_iter": 15}` |  |
+| u2 | item_knn | `{"k": 1600, "shrink": 1600}` | k,shrink |
+| u2 | ordinal_logit | `{"l2": 1000.0}` |  |
+| u3 | popularity | `{}` |  |
+| u3 | item_mean | `{"prior": 5}` |  |
+| u3 | biases | `{"lam_u": 2, "lam_i": 2}` |  |
+| u3 | biased_mf | `{"rank": 20, "lam": 15, "n_iter": 15}` |  |
+| u3 | item_knn | `{"k": 1600, "shrink": 1600}` | k,shrink |
+| u3 | ordinal_logit | `{"l2": 1000.0}` |  |
+| u4 | popularity | `{}` |  |
+| u4 | item_mean | `{"prior": 2}` |  |
+| u4 | biases | `{"lam_u": 2, "lam_i": 2}` |  |
+| u4 | biased_mf | `{"rank": 40, "lam": 15, "n_iter": 15}` | rank |
+| u4 | item_knn | `{"k": 640, "shrink": 1600}` | shrink |
+| u4 | ordinal_logit | `{"l2": 100.0}` |  |
+| u5 | popularity | `{}` |  |
+| u5 | item_mean | `{"prior": 2}` |  |
+| u5 | biases | `{"lam_u": 10, "lam_i": 2}` |  |
+| u5 | biased_mf | `{"rank": 10, "lam": 15, "n_iter": 15}` |  |
+| u5 | item_knn | `{"k": 1600, "shrink": 1600}` | k,shrink |
+| u5 | ordinal_logit | `{"l2": 100.0}` |  |
