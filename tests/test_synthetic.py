@@ -5,8 +5,8 @@ import pytest
 from rasvm.synthetic import LEVELS, fit_world
 
 
-@pytest.fixture(scope="module")
-def world_and_train():
+@pytest.fixture(scope="module", params=[False, True], ids=["one-scale", "item-scale"])
+def world_and_train(request):
     rng = np.random.default_rng(0)
     nu, ni = 80, 60
     P, Q = rng.normal(size=(nu, 3)), rng.normal(size=(ni, 3))
@@ -15,7 +15,7 @@ def world_and_train():
     u, i = np.nonzero(mask)
     r = np.clip(np.round(z[u, i] + rng.normal(0, 0.8, len(u))), 1, 5)
     train = pd.DataFrame({"user": u + 1, "item": i + 1, "rating": r})
-    return fit_world(train, rank=3, lam=5.0), train
+    return fit_world(train, rank=3, lam=5.0, item_scale=request.param), train
 
 
 def test_distributions_are_valid(world_and_train):
@@ -23,7 +23,7 @@ def test_distributions_are_valid(world_and_train):
     a, b = np.meshgrid(np.arange(len(w.users)), np.arange(len(w.items)), indexing="ij")
     D = w.dist(a.ravel(), b.ravel())
     assert np.all(D >= 0) and np.allclose(D.sum(axis=1), 1)
-    assert np.all(np.diff(w.theta) > 0) and w.s > 0
+    assert np.all(np.diff(w.theta) > 0) and np.all(w.s > 0) and w.s.shape == (len(w.items),)
 
 
 def test_thresholds_reproduce_the_training_marginal(world_and_train):
@@ -59,3 +59,19 @@ def test_missingness_modes(world_and_train):
     assert mnar.rating.mean() > mar.rating.mean() + 0.2
     with pytest.raises(ValueError):
         w.observe(R, n, "other", rng)
+
+
+def test_one_scale_world_ranks_identically_under_every_risk_functional():
+    """Proposition 8: in a location family, mean, CVaR and P(r <= 2) give the same order."""
+    from rasvm.risk import lower_cvar, mean, prob_at_most
+
+    rng = np.random.default_rng(3)
+    u, i = rng.integers(1, 41, 600), rng.integers(1, 31, 600)
+    train = pd.DataFrame({"user": u, "item": i, "rating": rng.integers(1, 6, 600).astype(float)})
+    train = train.drop_duplicates(["user", "item"])
+    w = fit_world(train, rank=2, lam=5.0)
+    b = np.arange(len(w.items))
+    D = w.dist(np.zeros(len(b), int), b)
+    order = np.argsort(-mean(LEVELS, D))
+    for s in (lower_cvar(LEVELS, D, 0.1), lower_cvar(LEVELS, D, 0.3), -prob_at_most(LEVELS, D, 2)):
+        assert np.all(np.diff(s[order]) <= 1e-12)

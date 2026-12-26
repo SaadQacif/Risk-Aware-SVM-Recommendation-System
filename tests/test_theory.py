@@ -107,3 +107,46 @@ def test_proposition4_cvar_above_t_bounds_the_dislike_chance(t):
 def test_cvar_one_is_the_mean():
     P = dists(9)
     assert np.allclose(lower_cvar(LEVELS, P, 1.0), mean(LEVELS, P))
+
+
+def test_proposition_8_single_index_families_rank_like_the_mean():
+    from scipy.special import expit
+    from scipy.stats import norm
+
+    from rasvm.rankers import score
+
+    rng = np.random.default_rng(80)
+    theta = np.array([1.8, 2.6, 3.4, 4.4])
+    m = rng.normal(3.5, 0.8, 400)
+    for psi in (expit, norm.cdf):
+        F = psi((theta[None, :] - m[:, None]) / 0.6)
+        P = np.diff(np.c_[np.zeros(len(m)), F, np.ones(len(m))], axis=1)
+        ref = np.argsort(m)
+        for name, param in [("mean", None), ("cvar", 0.05), ("cvar", 0.2), ("penalty", 2.0)]:
+            assert np.array_equal(np.argsort(score(name, LEVELS, P, param)), ref)
+
+
+def test_proposition_8_fails_when_the_shape_varies():
+    from rasvm.rankers import score
+
+    # same mean 3, one item polarising: CVaR ranks the steady item first
+    P = np.array([[0.0, 0.0, 1.0, 0.0, 0.0], [0.5, 0.0, 0.0, 0.0, 0.5]])
+    assert np.allclose(score("mean", LEVELS, P), 3.0)
+    s = score("cvar", LEVELS, P, 0.2)
+    assert s[0] > s[1]
+
+
+def test_proposition_9_observed_loss_is_unbiased_under_uniform_holdout():
+    rng = np.random.default_rng(90)
+    n_c, m = 60, 8
+    p_hat = rng.random(n_c)
+    p_true = rng.beta(2, 5, n_c)
+    rule = p_hat < 0.6
+    target = np.mean(rule * p_true)
+    est = []
+    for _ in range(40_000):
+        h = rng.choice(n_c, m, replace=False)
+        y = rng.random(m) < p_true[h]
+        est.append(np.mean(rule[h] * y))
+    est = np.array(est)
+    assert abs(est.mean() - target) < 4 * est.std() / np.sqrt(len(est))

@@ -119,6 +119,28 @@ all thresholds. Its distribution comes from a cumulative-logit model in s fitted
 which is monotone by construction, so no rearrangement is needed. We use a squared hinge on all
 thresholds (a smooth variant of their implicit-constraint formulation) so that L-BFGS applies.
 
+**Proposition 8 (single-index models cannot rank by risk).** Suppose every item's predictive
+distribution has the form F_i(v_j) = Psi((theta_j - m_i) / s), j = 1..K-1, with one strictly
+increasing Psi, one set of thresholds theta and one scale s > 0 shared by all items. Then the
+mean, CVaR_a for every a, and -P(X <= t) for every t all order items by m_i; with the tie-break
+used in the code (CVaR_a + 10^-6 * mean), CVaR ranking is exactly mean ranking.
+                                                     [rankers.score, synthetic.fit_world]
+
+*Proof.* If m_i > m_k then F_i(v_j) < F_k(v_j) for every j < K, since Psi is strictly increasing:
+X_i strictly dominates X_k in first order. The mean is E X = v_K - sum_{j<K} (v_{j+1} - v_j) F_j,
+strictly decreasing in each F_j, so E X_i > E X_k. By the CDF form of Theorem 1,
+CVaR_a = v_K - (1/a) sum_{j<K} (v_{j+1} - v_j) min(F_j, a), non-increasing in each F_j, so
+CVaR_a(X_i) >= CVaR_a(X_k), and P(X_i <= t) <= P(X_k <= t) directly. The tie-broken CVaR score is
+the sum of a weakly and a strictly larger term, so it is strictly larger for X_i. QED
+
+The ordinal logit (one index x . w), SVOR (one learned score) and the Gaussian MF model (fixed
+sigma, so F_j = Phi((c_j - m) / sigma)) all have this form. For them, risk-aware ranking returns
+the mean ranking, whatever a or lambda is: they cannot test H2 at all. A model can rank by risk
+only if the shape of its distributions changes across items. The Frank-Hall SVM fits a separate
+weight vector per threshold, which is why it is the model of H2. By the same argument, a world
+in which the truth is a single-index family gives risk-aware ranking nothing to find, which is why
+the synthetic study also uses a world with one scale per item.
+
 ## 4. A finite-sample guarantee: conformal risk control
 
 Let users be exchangeable: calibration users 1..n and a new user n+1 are a random sample, in
@@ -143,6 +165,28 @@ Two conditions carry the whole guarantee, and each has a test bed in this projec
   loss, but says nothing about the dislike rate among items the user never rated, which is what
   a recommender is actually exposed to when ratings are missing not at random (Marlin and Zemel
   2009). The synthetic study shows the gap with a known truth.
+
+**Proposition 9 (when the observed loss stands for the catalogue).** Let user i's unobserved
+catalogue be C_i (items absent from their training ratings) and H_i in C_i their held-out rated
+items, m_i = |H_i|. For a rule that recommends {j : p_ij < 1 - l}, write
+L_i(l) = (1/m_i) sum_{j in H_i} 1[p_ij < 1 - l] 1[r_ij <= 2] for the observed loss and
+T_i(l) = (1/|C_i|) sum_{j in C_i} 1[p_ij < 1 - l] P(r_ij <= 2) for the catalogue risk. Suppose,
+given all users' training ratings (so given the fitted model), H_i is a uniformly random m_i-subset
+of C_i, independent of the ratings, and ratings off the training set are independent of it. Then
+E[L_i(l) | training data] = E[T_i(l) | training data] for every fixed l, and the CRC guarantee
+E[L_new(l_hat)] <= eps implies E[T_new(l_hat)] <= eps.          [experiments/crc_synthetic.py]
+
+*Proof.* Each j in C_i lies in H_i with probability m_i / |C_i|, so
+E[(1/m_i) sum_{j in H_i} a_j] = (1/|C_i|) sum_{j in C_i} a_j for any fixed a_j; take
+a_j = 1[p_ij < 1 - l] E[1[r_ij <= 2]]. The rule l_hat is a function of the calibration users'
+held-out data, which given the training data is independent of the new user's held-out draw, so
+the identity holds at l = l_hat as well. QED
+
+Uniform sampling of H_i from C_i holds when ratings are missing at random: the observed set is a
+uniform sample of all items, the held-out part a random subset of it, and by symmetry, given the
+training part, the held-out part is uniform on the rest. Under self-selection (items more likely
+to be rated when liked) it fails, E[L_i] < E[T_i], and the guarantee on the observed loss no
+longer bounds the catalogue risk.
 
 ## References
 
