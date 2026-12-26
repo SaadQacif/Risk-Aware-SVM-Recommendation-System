@@ -80,3 +80,12 @@ def lower_cvar_exact(levels, probs, alpha) -> Fraction:
         if remaining == 0:
             break
     return total / alpha
+
+
+def wasserstein1(levels, P, Q) -> np.ndarray:
+    """W_1 distance between rows of P and Q on the same levels: sum_j |F_P - F_Q| * gap_j."""
+    levels, P = _check(levels, P)
+    _, Q = _check(levels, Q)
+    gaps = np.diff(levels)
+    diff = np.abs(np.cumsum(P, axis=1) - np.cumsum(Q, axis=1))[:, :-1]
+    return diff @ gaps
