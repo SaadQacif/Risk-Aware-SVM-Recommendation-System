@@ -18,7 +18,7 @@ import pandas as pd
 from rasvm.risk import lower_cvar
 
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
-BLUE_LIGHT = "#bcd6f5"
+BLUE_LIGHT, ORANGE_LIGHT = "#bcd6f5", "#fbd0b9"
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 LEVELS = np.arange(1.0, 6.0)
 FMT = "svg"
@@ -40,6 +40,14 @@ def _save(fig, out: Path, name: str) -> None:
 def _grid(ax, axis="y"):
     ax.grid(axis=axis, color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
+
+
+def _note(ax, text, xy, xytext, rad=0.25, ha="left", **kw):
+    """A short label with a curved arrow to the point it describes."""
+    ax.annotate(text, xy, xytext, ha=ha, va="center", fontsize=9, color=INK2, linespacing=1.15,
+                arrowprops={"arrowstyle": "-|>", "color": INK2, "lw": 0.8, "shrinkA": 3,
+                            "shrinkB": 4, "mutation_scale": 9,
+                            "connectionstyle": f"arc3,rad={rad}"}, **kw)  # fmt: skip
 
 
 def fig_cvar(out: Path) -> None:
@@ -64,6 +72,9 @@ def fig_cvar(out: Path) -> None:
         ax.set_xticks(LEVELS)
         ax.set_xlabel("rating")
         _grid(ax)
+    _note(axes[0], "the worst 20% is spread\nover ratings 1 to 3", (3.0, 0.07), (3.7, 0.42),
+          rad=-0.3)  # fmt: skip
+    _note(axes[1], "all of it sits\nat rating 1", (1.0, 0.16), (2.1, 0.52), rad=0.3)
     axes[0].set_ylabel("probability")
     from matplotlib.patches import Patch
 
@@ -74,6 +85,70 @@ def fig_cvar(out: Path) -> None:
     fig.legend(handles=handles, frameon=False, loc="lower center", ncol=2, fontsize=10)
     fig.tight_layout(rect=(0, 0.08, 1, 1))
     _save(fig, out, "cvar")
+    plt.close(fig)
+
+
+def anim_cvar(out: Path) -> None:
+    """GIF: as alpha falls from 1, the two films' CVaRs separate though their means are equal."""
+    from matplotlib.animation import FuncAnimation, PillowWriter
+
+    steady, polar = np.array([0.02, 0.08, 0.80, 0.08, 0.02]), np.array([0.3, 0.1, 0.2, 0.1, 0.3])
+    films = (("steady film", steady, BLUE, BLUE_LIGHT),
+             ("polarising film", polar, ORANGE, ORANGE_LIGHT))  # fmt: skip
+    grid = np.linspace(1.0, 0.02, 200)
+    curves = [np.array([lower_cvar(LEVELS, p[None], a)[0] for a in grid]) for _, p, _, _ in films]
+    sweep = np.r_[np.linspace(1.0, 0.2, 60), np.full(30, 0.2)]  # ends at the level of fig_cvar
+    fig = plt.figure(figsize=(7.6, 2.9))
+    gs = fig.add_gridspec(1, 3, width_ratios=(1, 1, 1.25), wspace=0.35)
+    bars = [fig.add_subplot(gs[0, 0])]
+    bars.append(fig.add_subplot(gs[0, 1], sharey=bars[0]))
+    curve_ax = fig.add_subplot(gs[0, 2])
+
+    def draw(a: float) -> None:
+        for ax, (name, p, dark, light) in zip(bars, films, strict=True):
+            ax.cla()
+            cum = np.r_[0, np.cumsum(p)[:-1]]
+            tail = np.clip(np.minimum(p, a - cum), 0, None)
+            ax.bar(LEVELS, p, width=0.62, color=light, edgecolor="white", linewidth=2)
+            ax.bar(LEVELS, tail, width=0.62, color=dark, edgecolor="white", linewidth=2)
+            ax.set_title(name, loc="left", color=INK, fontsize=10.5)
+            ax.set_xticks(LEVELS)
+            ax.set_ylim(0, 0.85)
+            ax.set_xlabel("rating")
+            _grid(ax)
+        bars[0].set_ylabel("probability")
+        plt.setp(bars[1].get_yticklabels(), visible=False)
+        ax = curve_ax
+        ax.cla()
+        k = grid >= a
+        for (_, _, dark, _), c in zip(films, curves, strict=True):
+            ax.plot(grid, c, color=GRID, lw=1.5)
+            ax.plot(grid[k], c[k], color=dark, lw=2)
+            v = float(np.interp(a, grid[::-1], c[::-1]))
+            ax.plot([a], [v], "o", color=dark, ms=7, mec="white", mew=1.5)
+            if a <= 0.85:
+                ax.annotate(f"{v:.2f}", (a, v), textcoords="offset points", xytext=(8, -3),
+                            fontsize=10, color=INK)  # fmt: skip
+        if a > 0.8:
+            _note(ax, "same mean", (1.0, 3.0), (0.78, 2.35), rad=-0.3)
+        if a < 0.6:
+            lo, hi = (float(np.interp(a, grid[::-1], c[::-1])) for c in curves[::-1])
+            ax.annotate("", (a + 0.04, hi), (a + 0.04, lo),
+                        arrowprops={"arrowstyle": "<|-|>", "color": INK2, "lw": 0.8,
+                                    "mutation_scale": 8})  # fmt: skip
+            ax.text(a + 0.07, (lo + hi) / 2, f"gap {hi - lo:.2f}", ha="right", va="center",
+                    fontsize=9, color=INK2,
+                    bbox={"fc": "white", "ec": "none", "pad": 1})  # fmt: skip
+        ax.set_xlim(1.02, 0.0)
+        ax.set_ylim(0.8, 3.2)
+        ax.set_xlabel(r"level $\alpha$ (worst share of the mass)")
+        ax.set_title(rf"$\mathrm{{CVaR}}_\alpha$, now $\alpha = {a:.2f}$", loc="left",
+                     color=INK, fontsize=10.5)  # fmt: skip
+        _grid(ax, "both")
+        fig.subplots_adjust(left=0.07, right=0.97, bottom=0.18, top=0.88)
+
+    anim = FuncAnimation(fig, lambda i: draw(float(sweep[i])), frames=len(sweep))
+    anim.save(out / "cvar_sweep.gif", writer=PillowWriter(fps=20), dpi=100)
     plt.close(fig)
 
 
@@ -114,10 +189,13 @@ def fig_risk_return(results: Path, out: Path, B: int = 4000) -> None:
             for _, r in g.iterrows():
                 ax.annotate(rf"$\alpha={r.v:g}$", (r.dn, r.db), textcoords="offset points",
                             xytext=(6, 6), fontsize=9.5, color=INK)  # fmt: skip
-        else:
-            ax.text(-0.0001, -0.0014, r"$\lambda \in \{0.5, 1, 2, 4\}$", ha="right",
-                    fontsize=9.5, color=INK)  # fmt: skip
+    _note(ax, "mean ranking", (0, 0), (-0.0012, 0.0024), rad=-0.3, ha="center")
+    _note(ax, "every penalty $\\lambda \\in \\{0.5, 1, 2, 4\\}$\nbarely moves the list",
+          (-0.0006, -0.0002), (-0.0036, -0.0020), rad=0.3, ha="center")  # fmt: skip
+    _note(ax, "past the NDCG margin", (-0.0110, -0.0004), (-0.0090, -0.0022), rad=-0.3,
+          ha="center")  # fmt: skip
     ax.set_xlim(-0.0125, 0.0015)
+    ax.set_ylim(-0.0026, 0.0032)
     ax.set_xlabel("change in NDCG@10 against mean ranking")
     ax.set_ylabel("change in bad-hit rate@10 (lower is better)")
     ax.legend(frameon=False, loc="upper left", fontsize=9)
@@ -152,17 +230,19 @@ def fig_guarantee(results: Path, out: Path) -> None:
                     zorder=z)  # fmt: skip
     ax.set_ylabel("realised dislike rate")
     ax.set_title("Jester test users", loc="left", color=INK, fontsize=10.5)
-    ax.legend(frameon=False, loc="upper left", fontsize=8.5)
+    ax.legend(frameon=False, loc="lower right", fontsize=8.5)
+    _note(ax, "on target", (0.10, 0.10), (0.03, 0.155), rad=0.3)
+    _note(ax, "a fixed rule misses", (0.10, 0.193), (0.02, 0.212), rad=-0.2)
     ax = axes[1]
-    for mode, color, label in (("mar", BLUE, "missing at random"),
-                               ("mnar", ORANGE, "self-selected")):  # fmt: skip
+    for mode, color in (("mar", BLUE), ("mnar", ORANGE)):
         g = s[s["mode"] == mode].groupby("eps")[["observed_risk", "true_risk"]].mean()
-        ax.plot(g.index, g.true_risk, "o-", color=color, lw=2, ms=5, mec="white", mew=1.5,
-                label=f"{label}, true")  # fmt: skip
-        ax.plot(g.index, g.observed_risk, "o", color=color, ms=5, mfc="white", mew=1.5,
-                label=f"{label}, observed")  # fmt: skip
+        ax.plot(g.index, g.true_risk, "o-", color=color, lw=2, ms=5, mec="white", mew=1.5)
+        ax.plot(g.index, g.observed_risk, "o", color=color, ms=5, mfc="white", mew=1.5)
     ax.set_title("synthetic world, unseen catalogue", loc="left", color=INK, fontsize=10.5)
-    ax.legend(frameon=False, loc="upper left", fontsize=8.5)
+    _note(ax, "self-selected:\ntrue risk 2 to 2.5\ntimes the target", (0.072, 0.165),
+          (0.004, 0.195), rad=-0.3)  # fmt: skip
+    _note(ax, "at random: true\nrisk on target", (0.07, 0.064), (0.13, 0.095), rad=0.3)
+    _note(ax, "open circles: risk\non rated items", (0.10, 0.079), (0.13, 0.035), rad=-0.3)
     fig.tight_layout()
     _save(fig, out, "guarantee")
     plt.close(fig)
@@ -179,6 +259,7 @@ def main() -> None:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     fig_cvar(out)
+    anim_cvar(out)
     fig_risk_return(Path(args.results), out)
     fig_guarantee(Path(args.results), out)
 
