@@ -1,0 +1,5 @@
+scope,hypothesis,test,estimate,ci_low,ci_high,p,units,units_changed,p_holm,reject
+pooled,H1,Brier SVM - ordinal_logit < 0.002,-0.004870,-0.005712,-0.004056,0.000100,943,,0.000400,True
+pooled,H1,Brier SVM - gaussian_mf < 0.002,0.001397,0.000377,0.002403,0.121188,943,,0.242376,False
+pooled,H2,bad-hit CVaR - mean < 0,0.000470,-0.001041,0.001989,0.546329,844,169.000000,0.546329,False
+pooled,H2,NDCG CVaR - mean > -0.01,-0.003453,-0.005209,-0.001685,0.000100,844,,0.000400,True
