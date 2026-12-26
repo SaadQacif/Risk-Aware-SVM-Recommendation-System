@@ -4,7 +4,7 @@ Research plan for this repository. Hypotheses here are a draft; they are frozen,
 analysis code hash, in `PREREGISTRATION.md` (step 8) before any test fold is used. Anything that
 changes after that is reported as a deviation.
 
-Status: steps 1-4 done. Baseline results: `results/baselines.md`.
+Status: steps 1-8 done; preregistration in `PREREGISTRATION.md`. Baseline results: `results/baselines.md`.
 
 ## Research question
 
@@ -97,11 +97,14 @@ both rules are frozen in the preregistration.
 3. [done] Metrics: NDCG, recall, bad-hit rate, ECE, Brier, exact discrete CVaR, each tested against
    hand-computed cases and properties.
 4. [done] Baselines with fold-level results and CIs.
-5. Ordinal SVM (threshold decomposition, linear on sparse features, kernel approximation as an
-   option), cross-fitted calibration, monotonicity fix.
-6. Synthetic oracle generator, exact CVaR and regret, tests.
-7. Risk-aware rankers and risk-return curves on validation folds only.
-8. Preregistration frozen (hypotheses, margins, cut-offs, analysis code hash).
+5. [done] Ordinal SVM (threshold decomposition, linear on sparse features), cross-fitted
+   calibration, monotonicity fix. SVOR as the second variant. A kernel approximation was not
+   added: the linear models already fit in seconds, and validation gave no sign it was needed.
+6. [done] Synthetic oracle generator (one noise scale, or one per item), exact distributions,
+   tests. The generator is a cumulative logit, not the probit first planned.
+7. [done] Risk-aware rankers and risk-return curves on validation folds only
+   (`results/development.md`).
+8. [done] Preregistration frozen (`PREREGISTRATION.md`).
 9. Conformal risk control on the Jester dense block; missing-not-at-random analysis on MovieLens.
 10. Main runs on the test folds, statistics, honest write-up including what failed.
 11. Errata: re-run the original notebook's pipeline with bugs A1-A3 fixed, to show what changes.
