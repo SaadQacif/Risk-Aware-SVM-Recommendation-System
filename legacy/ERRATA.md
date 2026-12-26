@@ -40,40 +40,40 @@ not used, and the 20-user comparisons have no confidence intervals or tests.
 
 ## B. Leakage and protocol
 
-- B1. User and item features are computed on the full dataset, including test pairs.
-- B2. The scaler is fit before the train/test split (cell 19).
-- B3. Row-level random splits; on Jester 88.9% of test rows belong to a user also in train
-  *(reproduced)*, with features built from all rows.
-- B4. Negatives are uniform random unseen pairs, so the task mostly detects popularity: item
-  popularity alone gives AUC 0.834 against 0.902 for the SVM *(reproduced)*. Unseen is not
-  disliked.
-- B5. Unseeded sampling (cells 17, 24, 32). The saved outputs come from at least two kernel
-  sessions (execution counts run 4-23 in the MovieLens part, restart at 7 in the Jester part, and
-  cell 42 has none), so the notebook as saved cannot be re-run to the same numbers. The Jester
-  path is hard-coded to a Windows desktop folder.
+**B1.** User and item features are computed on the full dataset, including test pairs.
+
+**B2.** The scaler is fit before the train/test split (cell 19).
+
+**B3.** Row-level random splits; on Jester 88.9% of test rows belong to a user also in train *(reproduced)*, with features built from all rows.
+
+**B4.** Negatives are uniform random unseen pairs, so the task mostly detects popularity: item popularity alone gives AUC 0.834 against 0.902 for the SVM *(reproduced)*. Unseen is not disliked.
+
+**B5.** Unseeded sampling (cells 17, 24, 32). The saved outputs come from at least two kernel sessions (execution counts run 4-23 in the MovieLens part, restart at 7 in the Jester part, and cell 42 has none), so the notebook as saved cannot be re-run to the same numbers. The Jester path is hard-coded to a Windows desktop folder.
 
 ## C. Mathematical and modelling errors
 
-- C1. Cell 1 writes `P(y=1|x) = 1/(1+exp(-f(x)))`. scikit-learn fits Platt's
-  `1/(1+exp(A f(x) + B))` with internal 5-fold cross-validation; cell 44 states it correctly.
-- C2. The "bilevel" upper level optimises nothing: its objective is defined and never called; the
-  platform draws 100 random candidates. Cell 7 then calls the outcome a Nash equilibrium, which is
-  not the Stackelberg concept the section describes.
-- C3. The "fractional" objective `sum(Q)/k` with fixed k is an average, not a fractional
-  programme. Its recency term is `t.max()/t.max() = 1` for every item.
-- C4. The primary genre is the first flag in column order; 849 of 1,682 films have several flags
-  *(reproduced)*, so diversity depends on column order.
-- C5. The robust-SVM constraint in cell 44 has the wrong sign: a chance constraint under Gaussian
-  noise gives `y(w'x+b) - κ·sqrt(w'Σw) >= 1 - ξ`.
-- C6. VaR/CVaR are computed on |p - y| of a classifier, not on the loss of a recommendation. The
-  CVaR code `mean(err[err >= VaR])` is wrong at ties: toy losses with VaR90 = 0 give 0.0147
-  instead of the correct 0.1471 *(reproduced)*.
-- C7. Two different ECE definitions are used (unweighted in cell 51, weighted in cell 59).
-- C8. The "bias" estimate includes label noise; the quoted PAC bound uses VC dimension, which is
-  infinite for an RBF kernel.
-- C9. The fuzzy rules take a "noise" input computed from test-set predictions (cell 53), and the
-  significance tests are per-sample tests on one split, which ignore training variance
-  (Dietterich 1998; Nadeau and Bengio 2003).
+**C1.** Cell 1 writes $\Pr(y = 1 \mid x) = 1/(1 + e^{-f(x)})$. scikit-learn fits Platt's
+$1/(1 + e^{A f(x) + B})$ with internal 5-fold cross-validation; cell 44 states it correctly.
+
+**C2.** The "bilevel" upper level optimises nothing: its objective is defined and never called; the platform draws 100 random candidates. Cell 7 then calls the outcome a Nash equilibrium, which is not the Stackelberg concept the section describes.
+
+**C3.** The "fractional" objective `sum(Q)/k` with fixed k is an average, not a fractional programme. Its recency term is `t.max()/t.max() = 1` for every item.
+
+**C4.** The primary genre is the first flag in column order; 849 of 1,682 films have several flags *(reproduced)*, so diversity depends on column order.
+
+**C5.** The robust-SVM constraint in cell 44 has the wrong sign: a chance constraint under Gaussian noise gives
+
+$$
+y \, (w^{\top} x + b) - \kappa \sqrt{w^{\top} \Sigma w} \ge 1 - \xi .
+$$
+
+**C6.** VaR/CVaR are computed on $\lvert p - y \rvert$ of a classifier, not on the loss of a recommendation. The CVaR code `mean(err[err >= VaR])` is wrong at ties: toy losses with $\mathrm{VaR}_{0.9} = 0$ give 0.0147 instead of the correct 0.1471 *(reproduced)*.
+
+**C7.** Two different ECE definitions are used (unweighted in cell 51, weighted in cell 59).
+
+**C8.** The "bias" estimate includes label noise; the quoted PAC bound uses VC dimension, which is infinite for an RBF kernel.
+
+**C9.** The fuzzy rules take a "noise" input computed from test-set predictions (cell 53), and the significance tests are per-sample tests on one split, which ignore training variance (Dietterich 1998; Nadeau and Bengio 2003).
 
 ## Claims withdrawn
 
