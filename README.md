@@ -15,6 +15,13 @@ recommendation list? This repository answers that question for ordinal SVMs on M
 and Jester, with a preregistered analysis, proofs of the results it relies on, and a synthetic
 world where the true answer is known.
 
+![Two films with the same mean rating: as alpha falls from 1 to 0.2, their lower-tail CVaRs separate](docs/figures/cvar_sweep.gif)
+
+The idea in one picture. The two films have the same mean rating, 3.0. The dark bars are the worst
+$`\alpha`$-fraction of each film's rating distribution, and $`\mathrm{CVaR}_\alpha`$ is their
+average. As $`\alpha`$ falls from 1 to 0.2, the steady film's CVaR falls only to 2.4 while the
+polarising film's drops to 1.0, so a ranking by CVaR tells them apart where the mean cannot.
+
 **Short answer.** A threshold (Frank-Hall) SVM gives the best log loss of the four
 distributional models tested, though not the lowest calibration error for a dislike. Ranking by
 its $`\mathrm{CVaR}_\alpha`$ does not lower the share of disliked items in a top-10 list: the
@@ -46,13 +53,9 @@ flowchart TB
   D --> F["conformal sets with a target dislike rate"]
 ```
 
-The two films below have the same mean rating and very different lower tails. The worst fifth of
-the first film's distribution averages 2.4, the worst fifth of the second averages 1.0, so
-$`\mathrm{CVaR}_{0.2}`$ separates them where the mean cannot. Whether a learned model can find
-such differences in real ratings, and whether ranking on them keeps disliked films out of a
-top-10 list, is the question the study tests.
-
-![Two rating distributions with mean 3.0 and lower-tail CVaR 2.4 and 1.0](docs/figures/cvar.svg)
+Whether a learned model can find differences like the one in the animation in real ratings, and
+whether ranking on them keeps disliked films out of a top-10 list, is the question the study
+tests.
 
 ## Results
 
