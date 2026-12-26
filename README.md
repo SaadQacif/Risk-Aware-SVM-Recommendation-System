@@ -29,6 +29,31 @@ guarantee fails when users choose what to rate.
 The full write-up is in [docs/REPORT.md](docs/REPORT.md), the proofs in
 [docs/theory.md](docs/theory.md) and the preregistration in [PREREGISTRATION.md](PREREGISTRATION.md).
 
+## How it works
+
+A threshold SVM is trained for each event $`r > k`$, its scores are turned into probabilities by
+Platt scaling fitted on held-out folds, and the four probabilities are sorted so that they form a
+valid distribution over the five rating levels. That distribution is used twice: to rank items by
+a risk measure instead of the mean, and to choose recommendation sets whose dislike rate is
+controlled by conformal risk control.
+
+```mermaid
+flowchart LR
+  A["ratings (user, item, 1 to 5)"] --> B["threshold SVMs, one per event r > k"]
+  B --> C["cross-fitted Platt scaling and rearrangement"]
+  C --> D["predicted distribution of the rating"]
+  D --> E["rank by CVaR or by the mean"]
+  D --> F["conformal sets with a target dislike rate"]
+```
+
+The two films below have the same mean rating and very different lower tails. The worst fifth of
+the first film's distribution averages 2.4, the worst fifth of the second averages 1.0, so
+$`\mathrm{CVaR}_{0.2}`$ separates them where the mean cannot. Whether a learned model can find
+such differences in real ratings, and whether ranking on them keeps disliked films out of a
+top-10 list, is the question the study tests.
+
+![Two rating distributions with mean 3.0 and lower-tail CVaR 2.4 and 1.0](docs/figures/cvar.svg)
+
 ## Results
 
 The preregistered tests pool the five official MovieLens test folds with one unit per user and
@@ -41,6 +66,14 @@ are Holm-corrected (`results/main.md`); H3 uses the Jester test users (`results/
 | H2: CVaR ranking lowers bad-hit@10 | no change | +0.0005 [-0.0010, +0.0020] | fails |
 | H2: at an NDCG@10 cost under 0.01 | cost 0.0035 | -0.0035 [-0.0052, -0.0017] | holds |
 | H3: conformal risk control meets targets 0.05, 0.10, 0.15 on Jester | 0.0496, 0.0996, 0.1497 | Monte Carlo SE at most 0.0001 | holds |
+
+Every risk-aware ranking was compared with ranking by the mean on the same users. The figure shows
+the change in NDCG@10 and in the share of disliked films in the top ten, with 95% intervals over
+users, for each CVaR level and each penalty on the dislike probability. No setting lowers the
+dislike share by an amount distinguishable from zero, and the lower CVaR levels cost the most
+NDCG; at $`\alpha = 0.05`$ the cost passes the preregistered margin.
+
+![Change in NDCG@10 and bad-hit rate@10 against mean ranking for every CVaR level and penalty](docs/figures/risk_return.svg)
 
 Rating distributions on the test folds, mean over folds. The last two columns score the
 predicted probability of a dislike, $`\Pr(r \le 2)`$.
@@ -60,6 +93,13 @@ world fitted to MovieLens (`results/crc_synthetic.md`):
 | at random | 0.05 | 0.045 | 0.046 |
 | self-selected | 0.05 | 0.046 | 0.127 |
 
+On Jester the conformal rule lands on the diagonal at every target, and so does the plug-in rule,
+because the SVM is well calibrated there; a fixed threshold misses at every target. In the
+synthetic world, the risk measured on rated items stays at the target in both cases, but the true
+risk on the unseen catalogue follows it only when ratings are missing at random.
+
+![Realised dislike rate against target on Jester, and observed and true risk in the synthetic world](docs/figures/guarantee.svg)
+
 ## What the theory says
 
 [docs/theory.md](docs/theory.md) states and proves what the experiments lean on, and
@@ -70,15 +110,15 @@ $`v_1 \lt \dots \lt v_K`$, the lower-tail risk measure is
 \mathrm{CVaR}_\alpha(X) = \frac{1}{\alpha} \int_0^\alpha F^{-1}(t) \, dt ,
 ```
 
-the mean of the worst $`\alpha`$-fraction of the distribution. Theorem 1 shows that it has four
-equal closed forms on a discrete scale, so it is computed exactly, ties included. Theorem 2 shows
+the mean of the worst $`\alpha`$-fraction of the distribution. Theorem 1 gives three
+closed forms on a discrete scale, so it is computed exactly, ties included. Theorem 2 shows
 that it is $`1/\alpha`$-Lipschitz in the Wasserstein-1 distance, with a tight example,
 
 ```math
 \bigl\lvert \mathrm{CVaR}_\alpha(P) - \mathrm{CVaR}_\alpha(Q) \bigr\rvert \le \frac{W_1(P, Q)}{\alpha},
 ```
 
-so ranking by $`\mathrm{CVaR}_\alpha`$ needs distribution estimates $`\alpha`$ times more accurate
+so ranking by $`\mathrm{CVaR}_\alpha`$ needs distribution estimates $`1/\alpha`$ times more accurate
 than ranking by the mean. Proposition 6 shows that sorting crossing threshold probabilities never
 increases any convex loss, which makes the Frank-Hall SVM's distribution valid at no cost.
 Proposition 8 shows that when every predicted distribution is a shift of one shape,
@@ -102,7 +142,7 @@ src/rasvm/
   conformal.py   conformal risk control for recommendation sets
 experiments/     one script per result file in results/
 results/         every reported number, with the script that made it
-docs/            ROADMAP.md, theory.md, REPORT.md
+docs/            ROADMAP.md, theory.md, REPORT.md, figures/
 legacy/          the first notebook, unchanged, with ERRATA.md and reproduction scripts
 ```
 
@@ -110,7 +150,7 @@ legacy/          the first notebook, unchanged, with ERRATA.md and reproduction 
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]" -c requirements/constraints.txt
+pip install -e ".[dev,figures]" -c requirements/constraints.txt
 pytest                                       # 171 tests; data tests skip without data
 
 python -m rasvm.data fetch --root data       # or: install --from DIR (see Data)
@@ -123,6 +163,7 @@ python jester_crc.py --root ../data --stage dev --out ../results
 python main.py --root ../data --out ../results                 # preregistered, test folds
 python jester_crc.py --root ../data --stage test --out ../results
 python legacy_rerun.py --root ../data --out ../results
+python figures.py --results ../results --out ../docs/figures  # needs main.py's raw tables
 ```
 
 On four CPU cores each script takes between a few minutes and about forty minutes; the fixed

@@ -11,6 +11,12 @@ lower-tail risk measure, $`\mathrm{CVaR}_\alpha`$, so that fewer disliked items 
 in ranking accuracy? And can conformal risk control turn the dislike rate of a recommendation
 set into a finite-sample guarantee?
 
+![Two rating distributions with mean 3.0 and lower-tail CVaR 2.4 and 1.0](figures/cvar.svg)
+
+*Figure 1. Two distributions on a 1 to 5 scale with the same mean. The dark part of each is its
+worst 20% of probability mass; its average is $`\mathrm{CVaR}_{0.2}`$, 2.4 for the first and 1.0
+for the second. A ranking by the mean cannot tell them apart.*
+
 The answer has six parts.
 
 **Distributions (H1).** The Frank-Hall threshold SVM gives the best log loss of the four
@@ -115,6 +121,13 @@ The power statement in the preregistration said a true effect of the size seen o
 +0.0020 and a lower bound of -0.0010, so it rules out a reduction larger than 0.001, about half
 the validation estimate. The validation estimate did not replicate.
 
+![Change in NDCG@10 and bad-hit rate@10 against mean ranking for every CVaR level and penalty](figures/risk_return.svg)
+
+*Figure 2. Every CVaR level and every dislike penalty against mean ranking under P1, pooled over
+the five test folds, with 95% bootstrap intervals over users. These points are descriptive; the
+preregistered test used the level chosen on validation in each fold. All intervals for the bad-hit rate contain zero, and
+the NDCG cost grows as $`\alpha`$ falls. Made by `experiments/figures.py`.*
+
 ### 3.3 Why risk-aware ranking does not help here
 
 **Most models cannot do it.** If every predictive distribution is a shift of one shape,
@@ -188,6 +201,13 @@ At random, the observed loss is an unbiased stand-in for the catalogue risk and 
 carries over (Proposition 9). When users rate what they like, the rule meets its target on what
 it can see and misses it two to two and a half times on what it cannot. MovieLens ratings are of
 this second kind, so a conformal guarantee there certifies only the rated items.
+
+![Realised dislike rate against target on Jester, and observed and true risk in the synthetic world](figures/guarantee.svg)
+
+*Figure 3. Left, mean realised dislike rate over 500 splits against the target on Jester, with
+the 95% range over splits; the conformal and plug-in rules lie on the diagonal. Right, the
+synthetic world: risk measured on held-out rated items (open circles) and true risk on the unseen
+catalogue (lines), when ratings are missing at random and when users choose what to rate.*
 
 ### 3.6 The original notebook, fixed
 
