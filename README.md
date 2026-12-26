@@ -17,13 +17,13 @@ world where the true answer is known.
 
 **Short answer.** A threshold (Frank-Hall) SVM gives the best log loss of the four
 distributional models tested, though not the lowest calibration error for a dislike. Ranking by
-its $\mathrm{CVaR}_\alpha$ does not lower the share of disliked items in a top-10 list: the
-change is $+0.0005$ (95% CI $[-0.0010, +0.0020]$) at a cost of $0.0035$ in NDCG@10. Two facts
+its $`\mathrm{CVaR}_\alpha`$ does not lower the share of disliked items in a top-10 list: the
+change is $`+0.0005`$ (95% CI $`[-0.0010, +0.0020]`$) at a cost of $`0.0035`$ in NDCG@10. Two facts
 explain it. Any model with one score per pair ranks by CVaR exactly as it ranks by the mean, so
 most models cannot test the idea at all; and for the one that can, tail estimation error is
 several times larger than the gain that exists even in a synthetic world built to contain it.
 Conformal risk control, by contrast, keeps the dislike rate of a recommendation set at its target
-on Jester ($0.0496$ for a target of $0.05$), and the synthetic world shows by how much that
+on Jester ($`0.0496`$ for a target of $`0.05`$), and the synthetic world shows by how much that
 guarantee fails when users choose what to rate.
 
 The full write-up is in [docs/REPORT.md](docs/REPORT.md), the proofs in
@@ -43,7 +43,7 @@ are Holm-corrected (`results/main.md`); H3 uses the Jester test users (`results/
 | H3: conformal risk control meets targets 0.05, 0.10, 0.15 on Jester | 0.0496, 0.0996, 0.1497 | Monte Carlo SE at most 0.0001 | holds |
 
 Rating distributions on the test folds, mean over folds. The last two columns score the
-predicted probability of a dislike, $\Pr(r \le 2)$.
+predicted probability of a dislike, $`\Pr(r \le 2)`$.
 
 | model | log loss | RMSE | Brier | ECE |
 |---|---|---|---|---|
@@ -63,27 +63,27 @@ world fitted to MovieLens (`results/crc_synthetic.md`):
 ## What the theory says
 
 [docs/theory.md](docs/theory.md) states and proves what the experiments lean on, and
-`tests/test_theory.py` checks each statement numerically. For a rating $X$ on levels
-$v_1 \lt \dots \lt v_K$, the lower-tail risk measure is
+`tests/test_theory.py` checks each statement numerically. For a rating $`X`$ on levels
+$`v_1 \lt \dots \lt v_K`$, the lower-tail risk measure is
 
 $$
 \mathrm{CVaR}_\alpha(X) = \frac{1}{\alpha} \int_0^\alpha F^{-1}(t) \, dt ,
 $$
 
-the mean of the worst $\alpha$-fraction of the distribution. Theorem 1 shows that it has four
+the mean of the worst $`\alpha`$-fraction of the distribution. Theorem 1 shows that it has four
 equal closed forms on a discrete scale, so it is computed exactly, ties included. Theorem 2 shows
-that it is $1/\alpha$-Lipschitz in the Wasserstein-1 distance, with a tight example,
+that it is $`1/\alpha`$-Lipschitz in the Wasserstein-1 distance, with a tight example,
 
 $$
 \bigl\lvert \mathrm{CVaR}_\alpha(P) - \mathrm{CVaR}_\alpha(Q) \bigr\rvert \le \frac{W_1(P, Q)}{\alpha},
 $$
 
-so ranking by $\mathrm{CVaR}_\alpha$ needs distribution estimates $\alpha$ times more accurate
+so ranking by $`\mathrm{CVaR}_\alpha`$ needs distribution estimates $`\alpha`$ times more accurate
 than ranking by the mean. Proposition 6 shows that sorting crossing threshold probabilities never
 increases any convex loss, which makes the Frank-Hall SVM's distribution valid at no cost.
 Proposition 8 shows that when every predicted distribution is a shift of one shape,
-$F_i(v_j) = \Psi((\theta_j - m_i)/s)$, the mean, every $\mathrm{CVaR}_\alpha$ and every
-$\Pr(X \le t)$ give the same ranking, so single-index models cannot rank by risk. Proposition 9
+$`F_i(v_j) = \Psi((\theta_j - m_i)/s)`$, the mean, every $`\mathrm{CVaR}_\alpha`$ and every
+$`\Pr(X \le t)`$ give the same ranking, so single-index models cannot rank by risk. Proposition 9
 shows that the conformal guarantee on observed ratings transfers to the unseen catalogue when the
 held-out items are a uniform sample of it, and not otherwise.
 

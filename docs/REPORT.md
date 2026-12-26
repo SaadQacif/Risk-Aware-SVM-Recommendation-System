@@ -7,21 +7,21 @@ read from a file in `results/`, made by the script named next to it. Proofs are 
 ## 1. Question and short answer
 
 Can an ordinal SVM, turned into a predictive distribution over a user's rating, rank items by a
-lower-tail risk measure, $\mathrm{CVaR}_\alpha$, so that fewer disliked items reach a top-10 list, at a small cost
+lower-tail risk measure, $`\mathrm{CVaR}_\alpha`$, so that fewer disliked items reach a top-10 list, at a small cost
 in ranking accuracy? And can conformal risk control turn the dislike rate of a recommendation
 set into a finite-sample guarantee?
 
 The answer has six parts.
 
 **Distributions (H1).** The Frank-Hall threshold SVM gives the best log loss of the four
-distributional models on all five MovieLens test folds ($1.250$ against $1.279$ to $1.301$). Its
-Brier score for $\Pr(r \le 2)$ beats the ordinal logit by $0.0049$ (95% CI $[0.0041, 0.0057]$).
+distributional models on all five MovieLens test folds ($`1.250`$ against $`1.279`$ to $`1.301`$). Its
+Brier score for $`\Pr(r \le 2)`$ beats the ordinal logit by $`0.0049`$ (95% CI $`[0.0041, 0.0057]`$).
 It is not non-inferior to matrix factorisation with a Gaussian noise model: it is worse by
-$0.0014$ (CI $[0.0004, 0.0024]$), and the upper bound passes the $0.002$ margin. H1 therefore
+$`0.0014`$ (CI $`[0.0004, 0.0024]`$), and the upper bound passes the $`0.002`$ margin. H1 therefore
 holds for one of its two comparators.
 
-**Risk-aware ranking (H2).** Not supported. CVaR ranking changed the bad-hit rate by $+0.0005$
-(CI $[-0.0010, +0.0020]$) and cost $0.0035$ in NDCG@10. On the four folds where a CVaR level was
+**Risk-aware ranking (H2).** Not supported. CVaR ranking changed the bad-hit rate by $`+0.0005`$
+(CI $`[-0.0010, +0.0020]`$) and cost $`0.0035`$ in NDCG@10. On the four folds where a CVaR level was
 chosen, it reorders 92% of the users' lists but changes the number of disliked items in the top
 10 for only 11.5% of them, about as often for the worse (5.7%) as for the better (5.9%).
 
@@ -29,11 +29,11 @@ chosen, it reorders 92% of the users' lists but changes the number of disliked i
 pair, CVaR ranking is exactly mean ranking (Proposition 8). For the fourth, the synthetic study
 shows that a better tail ranking exists only when items differ in the shape of their rating
 distributions, that it is worth little (the oracle lowers the true dislike share from 1.76% to
-1.60%), and that the SVM's CVaR estimation error, about $0.23$ rating points at $\alpha = 0.1$,
+1.60%), and that the SVM's CVaR estimation error, about $`0.23`$ rating points at $`\alpha = 0.1`$,
 is far larger than the differences it would need to resolve (Corollary 3).
 
 **Guarantee (H3).** Supported on the Jester dense block: conformal risk control kept the realised
-dislike rate at $0.0496$, $0.0996$ and $0.1497$ for targets $0.05$, $0.10$ and $0.15$.
+dislike rate at $`0.0496`$, $`0.0996`$ and $`0.1497`$ for targets $`0.05`$, $`0.10`$ and $`0.15`$.
 
 **When the guarantee breaks.** In a synthetic world where users rate what they like, the same
 rule calibrated on observed ratings keeps the observed rate at target while the true rate on the
@@ -42,24 +42,24 @@ chose to rate (Proposition 9).
 
 **The original notebook.** With its bugs fixed, its recommender returns 447 to 543 distinct
 top-10 lists per fold instead of one, and recalls fewer liked films than popularity on every fold
-($0.080$ against $0.136$).
+($`0.080`$ against $`0.136`$).
 
 ## 2. Data, protocols and models
 
 **MovieLens 100k** is used through its official folds u1 to u5 (80/20, disjoint test sets). A
-dislike is a rating $r \le 2$, 17.5% of all ratings. Protocol P1 ranks each user's rated test
+dislike is a rating $`r \le 2`$, 17.5% of all ratings. Protocol P1 ranks each user's rated test
 items and keeps users with more than 10 of them (2,311 user-fold pairs, 844 users). Protocol P2
 ranks the full catalogue. Ties are scored by their exact expectation over random tie orders.
 
 **Jester dataset 1** is split by user, 80/20 with seed 0. The ten jokes rated by 99.9% of users
-form the dense block, and a dislike is a rating $r \le -5$ (28.5% of test ratings). For a test
+form the dense block, and a dislike is a rating $`r \le -5`$ (28.5% of test ratings). For a test
 user, the other 90 jokes are the input and the ten dense-block ratings are the targets.
 
 **Models.** The Frank-Hall SVM fits one linear SVM per threshold on one-hot user and item
 indicators plus out-of-fold side features, with cross-fitted Platt calibration and rearrangement.
 SVOR learns one shared score with a cumulative-logit calibration. The ordinal logit and matrix
 factorisation with Gaussian noise (noise scale from out-of-fold residuals) complete the four.
-Every configuration and the CVaR level $\alpha^{\star}$ were chosen on a 10% validation split
+Every configuration and the CVaR level $`\alpha^{\star}`$ were chosen on a 10% validation split
 inside uX.base (`results/development.md`).
 
 ## 3. Results
@@ -67,7 +67,7 @@ inside uX.base (`results/development.md`).
 ### 3.1 Rating distributions (H1)
 
 Source `experiments/main.py`, output `results/main.md`. Mean over the five test folds, with
-[min, max] for log loss. The Brier and ECE columns score the dislike probability $\Pr(r \le 2)$.
+[min, max] for log loss. The Brier and ECE columns score the dislike probability $`\Pr(r \le 2)`$.
 
 | model | log loss | RMSE | Brier | ECE |
 |---|---|---|---|---|
@@ -85,16 +85,16 @@ The preregistered tests pool the folds, bootstrap over 943 users and apply Holm'
 | MF + Gaussian noise | +0.0014 | [+0.0004, +0.0024] | 0.24 | no |
 
 The two scores disagree for a reason. Log loss scores the whole five-level distribution, Brier
-only the event $r \le 2$. The threshold SVM fits each threshold separately and so captures the shape
+only the event $`r \le 2`$. The threshold SVM fits each threshold separately and so captures the shape
 of the distribution better; the MF model's mean is more accurate (lower RMSE), and with a fitted
-noise scale that is enough for the single event $\Pr(r \le 2)$. All four models are close to
+noise scale that is enough for the single event $`\Pr(r \le 2)`$. All four models are close to
 calibrated for that event (mean ECE at most 0.016).
 
 ### 3.2 Risk-aware ranking (H2)
 
-The comparison is the Frank-Hall SVM ranked by $\mathrm{CVaR}_{\alpha^{\star}}$ against the same
+The comparison is the Frank-Hall SVM ranked by $`\mathrm{CVaR}_{\alpha^{\star}}`$ against the same
 model ranked by its mean, under protocol P1 with 844 users. The chosen levels were
-$\alpha^{\star} = 0.2, 0.2, 0.5, 0.2$ on u1 to u4; on u5 no level helped on validation, so the
+$`\alpha^{\star} = 0.2, 0.2, 0.5, 0.2`$ on u1 to u4; on u5 no level helped on validation, so the
 mean ranking was kept.
 
 
@@ -104,7 +104,7 @@ mean ranking was kept.
 | change in NDCG@10 | -0.0035 | [-0.0052, -0.0017] | bootstrap, above -0.01 | 0.0004 |
 
 H2 needs both; the first fails. No fold shows a reduction distinguishable from zero (per-fold
-estimates $-0.0006$ to $+0.0007$, unadjusted $p \ge 0.35$, `results/main.md`), and no other ranker
+estimates $`-0.0006`$ to $`+0.0007`$, unadjusted $`p \ge 0.35`$, `results/main.md`), and no other ranker
 does better descriptively: every CVaR level and
 every dislike penalty gives a bad-hit rate between 0.0772 and 0.0779 against 0.0776 for the mean.
 Over the full catalogue (P2) CVaR ranking lowers recall@10 slightly in three of four folds and
@@ -118,8 +118,8 @@ the validation estimate. The validation estimate did not replicate.
 ### 3.3 Why risk-aware ranking does not help here
 
 **Most models cannot do it.** If every predictive distribution is a shift of one shape,
-$F_i(v_j) = \Psi((\theta_j - m_i)/s)$, then the mean, every $\mathrm{CVaR}_\alpha$ and every
-$\Pr(r \le t)$ order items the same way (docs/theory.md, Proposition 8). The ordinal logit, SVOR and the Gaussian MF model
+$`F_i(v_j) = \Psi((\theta_j - m_i)/s)`$, then the mean, every $`\mathrm{CVaR}_\alpha`$ and every
+$`\Pr(r \le t)`$ order items the same way (docs/theory.md, Proposition 8). The ordinal logit, SVOR and the Gaussian MF model
 all have this form. The development run confirms it: for those three models, every CVaR level
 and penalty gave a change of exactly 0 (`results/development.md`). Only a model whose
 distribution shape varies across items, such as the threshold SVM, can test H2.
@@ -128,16 +128,16 @@ distribution shape varies across items, such as the threshold SVM, can test H2.
 `experiments/synthetic_study.py` (output `results/synthetic.md`) fits a cumulative-logit world to u1.base, where
 the true distribution of every pair is known. With one noise scale for all pairs, the oracle
 mean and oracle CVaR lists are identical (Proposition 8 again). With one scale per item (items
-differ in how polarising they are), the oracle $\mathrm{CVaR}_{0.1}$ list lowers the true dislike share of a
+differ in how polarising they are), the oracle $`\mathrm{CVaR}_{0.1}`$ list lowers the true dislike share of a
 top-10 list from 1.76% to 1.60% under random missingness, at 0.018 rating points of mean.
 
 **The learned tail is too noisy to find that gain.** In the same world, the threshold SVM's
-$\mathrm{CVaR}_{0.1}$ is off by $0.23$ rating points on average over the unseen catalogue; its CVaR rankings
-raise the true dislike share (2.88% for the mean, 3.03% at $\alpha = 0.1$, 2.92% at $\alpha = 0.2$). Corollary 3
-guarantees the right CVaR order for items whose CVaR differ by more than $2e/\alpha$, with $e$ a
-bound on every item's $W_1$ error. Here the average $W_1$ error alone is $0.18$, so at
-$\alpha = 0.2$ the guarantee needs CVaR gaps of at least $1.8$ rating points on a 1 to 5 scale.
-Theorem 2's bound $\lvert \mathrm{CVaR}_\alpha(P) - \mathrm{CVaR}_\alpha(Q) \rvert \le W_1(P, Q)/\alpha$
+$`\mathrm{CVaR}_{0.1}`$ is off by $`0.23`$ rating points on average over the unseen catalogue; its CVaR rankings
+raise the true dislike share (2.88% for the mean, 3.03% at $`\alpha = 0.1`$, 2.92% at $`\alpha = 0.2`$). Corollary 3
+guarantees the right CVaR order for items whose CVaR differ by more than $`2e/\alpha`$, with $`e`$ a
+bound on every item's $`W_1`$ error. Here the average $`W_1`$ error alone is $`0.18`$, so at
+$`\alpha = 0.2`$ the guarantee needs CVaR gaps of at least $`1.8`$ rating points on a 1 to 5 scale.
+Theorem 2's bound $`\lvert \mathrm{CVaR}_\alpha(P) - \mathrm{CVaR}_\alpha(Q) \rvert \le W_1(P, Q)/\alpha`$
 held for every pair checked, with no violation over 300 users, all their unseen items that occur
 in training, two levels, four models and eight world draws; the errors used about a quarter of
 the bound on average.
@@ -150,9 +150,9 @@ the bound on average.
 Source `experiments/jester_crc.py --stage test`, output `results/jester_test.md`. There are
 14,672 test users with all ten jokes rated (12 dropped) and 500 random 50/50 calibration and
 evaluation splits. A joke is recommended when its predicted dislike probability is below
-$1 - \lambda$.
+$`1 - \lambda`$.
 
-| target $\varepsilon$ | rule | mean realised risk | 95% range over splits | jokes kept (of 10) |
+| target $`\varepsilon`$ | rule | mean realised risk | 95% range over splits | jokes kept (of 10) |
 |---|---|---|---|---|
 | 0.05 | conformal | 0.0496 | [0.0470, 0.0527] | 4.04 |
 | 0.05 | plug-in | 0.0513 | [0.0496, 0.0532] | 4.13 |
@@ -160,13 +160,13 @@ $1 - \lambda$.
 | 0.10 | plug-in | 0.0995 | [0.0971, 0.1020] | 6.12 |
 | 0.15 | conformal | 0.1497 | [0.1448, 0.1545] | 7.58 |
 | 0.15 | plug-in | 0.1489 | [0.1459, 0.1518] | 7.56 |
-| any | fixed $\lambda = 0.5$ | 0.1937 | [0.1909, 0.1963] | 8.56 |
+| any | fixed $`\lambda = 0.5`$ | 0.1937 | [0.1909, 0.1963] | 8.56 |
 
 The guarantee is on the mean over splits; each mean is below its target (Monte Carlo standard
 error at most 0.0001), so H3 holds. Because the SVM's probabilities are well calibrated on this
 block (ECE 0.008), the plug-in rule, which trusts them, lands almost at the same place; at
-$\varepsilon = 0.05$ it overshoots slightly ($0.0513$). The conformal rule needs no calibration to hold, which
-is the property worth having when the model changes. A fixed rule, which recommends a joke when its dislike probability is below $0.5$,
+$`\varepsilon = 0.05`$ it overshoots slightly ($`0.0513`$). The conformal rule needs no calibration to hold, which
+is the property worth having when the model changes. A fixed rule, which recommends a joke when its dislike probability is below $`0.5`$,
 gives a dislike rate of 19%.
 
 ### 3.5 When the guarantee does not carry over
@@ -175,7 +175,7 @@ Source `experiments/crc_synthetic.py`, output `results/crc_synthetic.md`. In the
 practitioner calibrates on each user's held-out rated items; what matters is the dislike rate on
 the whole unseen catalogue.
 
-| missingness | $\varepsilon$ | observed risk | true catalogue risk |
+| missingness | $`\varepsilon`$ | observed risk | true catalogue risk |
 |---|---|---|---|
 | at random | 0.02 | 0.0152 | 0.0163 |
 | at random | 0.05 | 0.0453 | 0.0458 |
@@ -232,16 +232,16 @@ random exposure (Coat, Yahoo! R3) or known propensities.
 
 H2 rests on one dataset, and a small one with 943 users. A linear SVM on one-hot and side
 features is one point in the space of models, and a model with explicit per-item variance might
-behave differently. The level $\alpha^{\star}$ was chosen on about 260 validation users per fold,
-a noisy choice: the validation estimate was $-0.0019$ and the test estimate $+0.0005$.
+behave differently. The level $`\alpha^{\star}`$ was chosen on about 260 validation users per fold,
+a noisy choice: the validation estimate was $`-0.0019`$ and the test estimate $`+0.0005`$.
 
 The synthetic world is built from a matrix-factorisation mean, which favours MF-like models, and
-its self-selection strength $\rho$ is an assumption, not an estimate. Jester's dislike cut ($-5$)
+its self-selection strength $`\rho`$ is an assumption, not an estimate. Jester's dislike cut ($`-5`$)
 and the grid of targets are our choices, fixed before test data were used. P1 ranks only rated
 items, so its bad-hit rate is not the exposure a deployed recommender has.
 
 The step 4 baseline results on the test folds were known before the preregistration. The
-$\mathbb{E}[X] - \lambda \, \mathrm{sd}(X)$ ranker named in the roadmap was not run; the dislike
+$`\mathbb{E}[X] - \lambda \, \mathrm{sd}(X)`$ ranker named in the roadmap was not run; the dislike
 penalty took its place before the preregistration. Unlike CVaR, the standard deviation is not
 monotone in first-order dominance, so Proposition 8 does not cover it.
 

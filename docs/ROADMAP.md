@@ -12,26 +12,26 @@ lower-tail estimates calibrated well enough that ranking by CVaR, rather than by
 the share of disliked items in a top-10 list at a small, measured cost in ranking accuracy? And
 can conformal risk control turn that share into a finite-sample guarantee where the data allow it?
 
-A dislike is a rating $r \le 2$ on MovieLens (17.5% of all ratings). On Jester it is a low cut on
-the $[-10, 10]$ scale, fixed in the preregistration before any test data were touched.
+A dislike is a rating $`r \le 2`$ on MovieLens (17.5% of all ratings). On Jester it is a low cut on
+the $`[-10, 10]`$ scale, fixed in the preregistration before any test data were touched.
 
 ## Method in one paragraph
 
 Ratings are ordinal, from 1 to 5. Following Frank and Hall (2001), we fit one SVM per threshold
-$t$ for $\Pr(r \gt t \mid u, i)$, on sparse one-hot user and item indicators plus side features
+$`t`$ for $`\Pr(r \gt t \mid u, i)`$, on sparse one-hot user and item indicators plus side features
 computed from training folds only. Each is calibrated by cross-fitting (Platt, or isotonic
 regression following Niculescu-Mizil and Caruana 2005), monotonicity across thresholds is
 enforced, and a probability is read off for each rating level. From that distribution we compute
-the mean, $\Pr(r \le 2)$ and $\mathrm{CVaR}_\alpha$, the mean of the worst $\alpha$-fraction of
+the mean, $`\Pr(r \le 2)`$ and $`\mathrm{CVaR}_\alpha`$, the mean of the worst $`\alpha`$-fraction of
 the rating distribution (Rockafellar and Uryasev 2000), which has an exact closed form for a
-discrete distribution. The rankers are the mean, $\mathbb{E}[r] - \lambda \, \mathrm{sd}(r)$ (the
-portfolio view of ranking, Wang and Zhu 2009), the mean with a $\Pr(r \le 2)$ penalty, and
-$\mathrm{CVaR}_\alpha$. Chu and Keerthi's support vector ordinal regression is the second SVM
+discrete distribution. The rankers are the mean, $`\mathbb{E}[r] - \lambda \, \mathrm{sd}(r)`$ (the
+portfolio view of ranking, Wang and Zhu 2009), the mean with a $`\Pr(r \le 2)`$ penalty, and
+$`\mathrm{CVaR}_\alpha`$. Chu and Keerthi's support vector ordinal regression is the second SVM
 variant.
 
 ## Hypotheses (draft, frozen later in the preregistration)
 
-**H1, calibration.** On held-out ratings, the cross-fitted ordinal SVM's $\Pr(r \le 2)$ has
+**H1, calibration.** On held-out ratings, the cross-fitted ordinal SVM's $`\Pr(r \le 2)`$ has
 weighted ECE and Brier score no worse than ordinal logistic regression and a biased
 matrix-factorisation model with a fitted noise model, with a non-inferiority margin fixed in
 advance.
@@ -43,7 +43,7 @@ ML-100k folds, with Holm's correction.
 
 **H3, guarantee.** On the Jester block of 10 jokes rated by 99.9% of users, which is close to
 missing at random, conformal risk control (Angelopoulos et al. 2024) keeps the realised bad rate
-at or below the target $\varepsilon$. On MovieLens, where ratings are missing not at random, we
+at or below the target $`\varepsilon`$. On MovieLens, where ratings are missing not at random, we
 expect violations and will report them. That is a planned negative result, not a failure to hide.
 
 ## Ground truth we can check exactly
@@ -65,7 +65,7 @@ is biased in a direction these data cannot measure; on the Jester dense block al
 exists, so the bias is negligible there.
 
 **P2, full catalogue.** Rank every item the user has not rated in the training split, and score
-recall@10 and NDCG@10 against held-out ratings $r \ge 4$, with catalogue coverage. Sampled metrics
+recall@10 and NDCG@10 against held-out ratings $`r \ge 4`$, with catalogue coverage. Sampled metrics
 are never used (Krichene and Rendle 2020). P2 cannot measure the bad-hit rate and is reported for
 comparability. Genre entropy was also planned for P2; it was not reported.
 
@@ -79,12 +79,12 @@ targets and never reach any feature.
 
 **Ties.** Every ranking metric is the exact expectation over a uniformly random order of tied items
 (McSherry and Najork 2008), so a model that scores everything the same gets the random-ranking
-value rather than whatever order the data happened to be stored in. For small $\alpha$ many items
-share $\mathrm{CVaR}_\alpha = 1$, so $\alpha$ is chosen from a preset grid on validation data and
+value rather than whatever order the data happened to be stored in. For small $`\alpha`$ many items
+share $`\mathrm{CVaR}_\alpha = 1`$, so $`\alpha`$ is chosen from a preset grid on validation data and
 CVaR ties are broken by the mean.
 
 **Metrics, baselines and statistics.** RMSE and MAE serve as sanity checks next to the P1 and P2
-metrics, weighted ECE and the Brier score of $\Pr(r \le 2)$. The baselines are the strong ones
+metrics, weighted ECE and the Brier score of $`\Pr(r \le 2)`$. The baselines are the strong ones
 that Dacrema et al. (2019) ask for: popularity, item mean, user and item biases, biased MF (Koren
 et al. 2009), item kNN and ordinal logistic regression. Statistics are per-user paired tests with
 fold-level replication and effect sizes with confidence intervals, seeds are fixed, and one

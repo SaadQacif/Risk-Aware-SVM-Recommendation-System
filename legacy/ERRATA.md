@@ -52,8 +52,8 @@ not used, and the 20-user comparisons have no confidence intervals or tests.
 
 ## C. Mathematical and modelling errors
 
-**C1.** Cell 1 writes $\Pr(y = 1 \mid x) = 1/(1 + e^{-f(x)})$. scikit-learn fits Platt's
-$1/(1 + e^{A f(x) + B})$ with internal 5-fold cross-validation; cell 44 states it correctly.
+**C1.** Cell 1 writes $`\Pr(y = 1 \mid x) = 1/(1 + e^{-f(x)})`$. scikit-learn fits Platt's
+$`1/(1 + e^{A f(x) + B})`$ with internal 5-fold cross-validation; cell 44 states it correctly.
 
 **C2.** The "bilevel" upper level optimises nothing: its objective is defined and never called; the platform draws 100 random candidates. Cell 7 then calls the outcome a Nash equilibrium, which is not the Stackelberg concept the section describes.
 
@@ -67,7 +67,7 @@ $$
 y \, (w^{\top} x + b) - \kappa \sqrt{w^{\top} \Sigma w} \ge 1 - \xi .
 $$
 
-**C6.** VaR/CVaR are computed on $\lvert p - y \rvert$ of a classifier, not on the loss of a recommendation. The CVaR code `mean(err[err >= VaR])` is wrong at ties: toy losses with $\mathrm{VaR}_{0.9} = 0$ give 0.0147 instead of the correct 0.1471 *(reproduced)*.
+**C6.** VaR/CVaR are computed on $`\lvert p - y \rvert`$ of a classifier, not on the loss of a recommendation. The CVaR code `mean(err[err >= VaR])` is wrong at ties: toy losses with $`\mathrm{VaR}_{0.9} = 0`$ give 0.0147 instead of the correct 0.1471 *(reproduced)*.
 
 **C7.** Two different ECE definitions are used (unweighted in cell 51, weighted in cell 59).
 
