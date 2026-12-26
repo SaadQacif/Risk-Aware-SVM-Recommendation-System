@@ -1,0 +1,112 @@
+{
+  "u1": {
+    "h2_model": "frank_hall_svm",
+    "h2_params": {
+      "C": 0.003
+    },
+    "alpha": 0.2,
+    "params": {
+      "ordinal_logit": {
+        "l2": 1000.0
+      },
+      "gaussian_mf": {
+        "rank": 5,
+        "lam": 10.0
+      },
+      "frank_hall_svm": {
+        "C": 0.003
+      },
+      "svor": {
+        "C": 0.01
+      }
+    }
+  },
+  "u2": {
+    "h2_model": "frank_hall_svm",
+    "h2_params": {
+      "C": 0.01
+    },
+    "alpha": 0.2,
+    "params": {
+      "ordinal_logit": {
+        "l2": 100.0
+      },
+      "gaussian_mf": {
+        "rank": 5,
+        "lam": 10.0
+      },
+      "frank_hall_svm": {
+        "C": 0.01
+      },
+      "svor": {
+        "C": 0.01
+      }
+    }
+  },
+  "u3": {
+    "h2_model": "frank_hall_svm",
+    "h2_params": {
+      "C": 0.003
+    },
+    "alpha": 0.5,
+    "params": {
+      "ordinal_logit": {
+        "l2": 100.0
+      },
+      "gaussian_mf": {
+        "rank": 5,
+        "lam": 10.0
+      },
+      "frank_hall_svm": {
+        "C": 0.003
+      },
+      "svor": {
+        "C": 0.01
+      }
+    }
+  },
+  "u4": {
+    "h2_model": "frank_hall_svm",
+    "h2_params": {
+      "C": 0.003
+    },
+    "alpha": 0.2,
+    "params": {
+      "ordinal_logit": {
+        "l2": 100.0
+      },
+      "gaussian_mf": {
+        "rank": 5,
+        "lam": 10.0
+      },
+      "frank_hall_svm": {
+        "C": 0.003
+      },
+      "svor": {
+        "C": 0.01
+      }
+    }
+  },
+  "u5": {
+    "h2_model": "frank_hall_svm",
+    "h2_params": {
+      "C": 0.003
+    },
+    "alpha": 1.0,
+    "params": {
+      "ordinal_logit": {
+        "l2": 100.0
+      },
+      "gaussian_mf": {
+        "rank": 10,
+        "lam": 15.0
+      },
+      "frank_hall_svm": {
+        "C": 0.003
+      },
+      "svor": {
+        "C": 0.01
+      }
+    }
+  }
+}
