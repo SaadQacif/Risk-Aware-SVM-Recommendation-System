@@ -38,7 +38,7 @@ a risk measure instead of the mean, and to choose recommendation sets whose disl
 controlled by conformal risk control.
 
 ```mermaid
-flowchart LR
+flowchart TB
   A["ratings (user, item, 1 to 5)"] --> B["threshold SVMs, one per event r > k"]
   B --> C["cross-fitted Platt scaling and rearrangement"]
   C --> D["predicted distribution of the rating"]
