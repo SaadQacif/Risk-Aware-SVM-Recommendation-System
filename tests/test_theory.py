@@ -14,7 +14,7 @@ def dists(seed, n=300, k=5):
     return D / D.sum(axis=1, keepdims=True)
 
 
-def form_b(levels, p, a, grid=200_000):
+def by_definition(levels, p, a, grid=200_000):
     """(1/a) integral_0^a F^{-1}(t) dt by a fine midpoint rule."""
     t = (np.arange(grid) + 0.5) / grid * a
     F = np.cumsum(p)
@@ -30,28 +30,28 @@ def form_c(levels, p, a):
     return max(g(c) for c in levels), g(c_star)
 
 
-def form_d(levels, p, a):
+def form_b(levels, p, a):
     """v_K - (1/a) integral min(F, a) dx; F is constant on each [v_j, v_{j+1})."""
     F = np.cumsum(p)[:-1]
     return levels[-1] - np.sum(np.minimum(F, a) * np.diff(levels)) / a
 
 
 @pytest.mark.parametrize("a", [0.03, 0.1, 0.25, 0.5, 0.9, 1.0])
-def test_theorem1_four_forms_agree(a):
+def test_theorem1_definition_and_three_forms_agree(a):
     for p in dists(0, n=40):
         A = lower_cvar(LEVELS, p, a)[0]
         best, at_quantile = form_c(LEVELS, p, a)
-        assert A == pytest.approx(form_d(LEVELS, p, a), abs=1e-12)
+        assert A == pytest.approx(form_b(LEVELS, p, a), abs=1e-12)
         assert A == pytest.approx(best, abs=1e-12)
         assert A == pytest.approx(at_quantile, abs=1e-12)
-        assert A == pytest.approx(form_b(LEVELS, p, a), abs=2e-4)
+        assert A == pytest.approx(by_definition(LEVELS, p, a), abs=2e-4)
 
 
 def test_theorem1_unequal_level_spacing():
     levels = np.array([-10.0, -2.5, 0.0, 4.0, 10.0])  # Jester-like spacing
     for p in dists(1, n=50):
         for a in (0.1, 0.4):
-            assert lower_cvar(levels, p, a)[0] == pytest.approx(form_d(levels, p, a), abs=1e-12)
+            assert lower_cvar(levels, p, a)[0] == pytest.approx(form_b(levels, p, a), abs=1e-12)
 
 
 @pytest.mark.parametrize("a", [0.05, 0.2, 0.5, 1.0])
