@@ -5,8 +5,8 @@ recommendation list? This repository answers that question for ordinal SVMs on M
 and Jester, with a preregistered analysis, proofs of the results it relies on, and a synthetic
 world where the true answer is known.
 
-**Short answer.** A threshold (Frank-Hall) SVM gives the best-calibrated rating distributions
-of the four models tested, by log loss. Ranking by its CVaR does not lower the share of disliked
+**Short answer.** A threshold (Frank-Hall) SVM gives the best log loss of the four
+distributional models tested, though not the lowest calibration error for a dislike. Ranking by its CVaR does not lower the share of disliked
 items in a top-10 list: the change is +0.0005 (95% CI [-0.0010, +0.0020]) at a cost of 0.0035 in
 NDCG@10. Two facts explain it. Any model with one score per pair ranks by CVaR exactly as it
 ranks by the mean, so most models cannot test the idea at all; and for the one that can, tail

@@ -54,7 +54,7 @@ set into a finite-sample guarantee?
 
 ## 3. Results
 
-### 3.1 Calibrated distributions (H1)
+### 3.1 Rating distributions (H1)
 
 `experiments/main.py` -> `results/main.md`. Mean over the five test folds [min, max].
 
@@ -192,7 +192,8 @@ P2 rewards.
 ## 4. Discussion
 
 The SVM side of the project works as intended: cross-fitted calibration and rearrangement give a
-threshold SVM with the best log loss of the four models, and its probabilities are calibrated.
+threshold SVM with the best log loss of the four models, and its dislike probabilities are close
+to calibrated (ECE 0.013), though the ordinal logit and SVOR have lower ECE (0.009 and 0.010).
 The risk side does not. On MovieLens 100k, ranking by the lower tail is either identical to
 ranking by the mean (single-index models, by a theorem) or a noisy reshuffle of it (the threshold
 SVM). The synthetic study locates the failure: the available gain is small even when the truth
