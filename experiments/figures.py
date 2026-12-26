@@ -187,18 +187,21 @@ def fig_risk_return(results: Path, out: Path, B: int = 4000) -> None:
                     label=label)  # fmt: skip
         if fam == "cvar":
             for _, r in g.iterrows():
+                off = (4, 16) if r.v == 0.5 else (6, 6)  # keep clear of the alpha=0.3 bar
                 ax.annotate(rf"$\alpha={r.v:g}$", (r.dn, r.db), textcoords="offset points",
-                            xytext=(6, 6), fontsize=9.5, color=INK)  # fmt: skip
-    _note(ax, "mean ranking", (0, 0), (-0.0012, 0.0024), rad=-0.3, ha="center")
+                            xytext=off, fontsize=9.5, color=INK,
+                            bbox={"fc": "white", "ec": "none", "pad": 0.5})  # fmt: skip
+    ax.plot([0], [0], "o", ms=11, mfc="none", mec=INK, mew=1.2, zorder=5)
+    _note(ax, "mean ranking\n(the origin)", (0, 0), (0.0006, 0.0021), rad=0.3, ha="center")
     _note(ax, "every penalty $\\lambda \\in \\{0.5, 1, 2, 4\\}$\nbarely moves the list",
           (-0.0006, -0.0002), (-0.0036, -0.0020), rad=0.3, ha="center")  # fmt: skip
-    _note(ax, "past the NDCG margin", (-0.0110, -0.0004), (-0.0090, -0.0022), rad=-0.3,
+    _note(ax, "past the NDCG margin", (-0.0110, -0.0004), (-0.0071, -0.0022), rad=-0.3,
           ha="center")  # fmt: skip
     ax.set_xlim(-0.0125, 0.0015)
     ax.set_ylim(-0.0026, 0.0032)
     ax.set_xlabel("change in NDCG@10 against mean ranking")
     ax.set_ylabel("change in bad-hit rate@10 (lower is better)")
-    ax.legend(frameon=False, loc="upper left", fontsize=9)
+    ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=2, fontsize=9.5)
     _grid(ax, "both")
     fig.tight_layout()
     _save(fig, out, "risk_return")
@@ -210,7 +213,7 @@ def fig_guarantee(results: Path, out: Path) -> None:
     j = pd.read_csv(results / "jester_test.csv")
     s = pd.read_csv(results / "crc_synthetic.csv")
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.3))
-    lim = (0, 0.22)
+    lim = (0, 0.24)
     for ax in axes:
         ax.plot(lim, lim, color=INK2, linewidth=0.8, linestyle=(0, (3, 3)))
         ax.set_xlim(lim)
@@ -232,15 +235,15 @@ def fig_guarantee(results: Path, out: Path) -> None:
     ax.set_title("Jester test users", loc="left", color=INK, fontsize=10.5)
     ax.legend(frameon=False, loc="lower right", fontsize=8.5)
     _note(ax, "on target", (0.10, 0.10), (0.03, 0.155), rad=0.3)
-    _note(ax, "a fixed rule misses", (0.10, 0.193), (0.02, 0.212), rad=-0.2)
+    _note(ax, "a fixed rule misses", (0.10, 0.193), (0.012, 0.226), rad=-0.25)
     ax = axes[1]
     for mode, color in (("mar", BLUE), ("mnar", ORANGE)):
         g = s[s["mode"] == mode].groupby("eps")[["observed_risk", "true_risk"]].mean()
         ax.plot(g.index, g.true_risk, "o-", color=color, lw=2, ms=5, mec="white", mew=1.5)
         ax.plot(g.index, g.observed_risk, "o", color=color, ms=5, mfc="white", mew=1.5)
     ax.set_title("synthetic world, unseen catalogue", loc="left", color=INK, fontsize=10.5)
-    _note(ax, "self-selected:\ntrue risk 2 to 2.5\ntimes the target", (0.072, 0.165),
-          (0.004, 0.195), rad=-0.3)  # fmt: skip
+    _note(ax, "self-selected:\ntrue risk 2 to 2.5\ntimes the target", (0.037, 0.090),
+          (0.004, 0.205), rad=0.25)  # fmt: skip
     _note(ax, "at random: true\nrisk on target", (0.07, 0.064), (0.13, 0.095), rad=0.3)
     _note(ax, "open circles: risk\non rated items", (0.10, 0.079), (0.13, 0.035), rad=-0.3)
     fig.tight_layout()
