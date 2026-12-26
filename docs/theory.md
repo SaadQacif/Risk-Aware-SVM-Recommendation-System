@@ -14,21 +14,21 @@ $`\alpha \in (0, 1]`$ and $`(y)^{+} = \max(y, 0)`$.
 **Definition.** The lower-tail conditional value at risk at level $`\alpha`$ is the mean of the
 worst $`\alpha`$-fraction of probability mass,
 
-$$
+```math
 \mathrm{CVaR}_\alpha(X) = \frac{1}{\alpha} \int_0^\alpha F^{-1}(t) \, dt .
-$$
+```
 
 **Theorem 1 (four equal forms).** For every $`\alpha \in (0, 1]`$ the following four expressions
 are equal.
 
-$$
+```math
 \begin{aligned}
 \text{(A)} \quad & \mathrm{CVaR}_\alpha = \frac{1}{\alpha} \sum_{j=1}^{K} v_j \, \min\bigl(p_j, (\alpha - F_{j-1})^{+}\bigr) \\
 \text{(B)} \quad & \mathrm{CVaR}_\alpha = \frac{1}{\alpha} \int_0^\alpha F^{-1}(t) \, dt \\
 \text{(C)} \quad & \mathrm{CVaR}_\alpha = \max_{c \in \mathbb{R}} \Bigl\lbrace c - \frac{1}{\alpha} \mathbb{E}\bigl[(c - X)^{+}\bigr] \Bigr\rbrace, \quad \text{attained at } c^{\star} = F^{-1}(\alpha) \\
 \text{(D)} \quad & \mathrm{CVaR}_\alpha = v_K - \frac{1}{\alpha} \int_{v_1}^{v_K} \min\bigl(F(x), \alpha\bigr) \, dx
 \end{aligned}
-$$
+```
 
 Form (A) is the one computed in code (`rasvm.risk.lower_cvar`, and `lower_cvar_exact` in
 rational arithmetic).
@@ -40,17 +40,17 @@ which is $`(\min(F_j, \alpha) - F_{j-1})^{+} = \min(p_j, (\alpha - F_{j-1})^{+})
 (B) equals (D). For $`t \in (0, 1]`$ and $`x \in [v_1, v_K]`$ we have $`F(x) \ge t`$ if and only if
 $`x \ge F^{-1}(t)`$, because $`F`$ is a right-continuous step function. Hence
 
-$$
+```math
 F^{-1}(t) = v_1 + \int_{v_1}^{v_K} \mathbf{1}\lbrace F(x) \lt t \rbrace \, dx .
-$$
+```
 
 Integrating over $`t \in (0, \alpha]`$ and exchanging the order of integration (Tonelli),
 
-$$
+```math
 \int_0^\alpha F^{-1}(t) \, dt
 = \alpha v_1 + \int_{v_1}^{v_K} \bigl(\alpha - \min(F(x), \alpha)\bigr) \, dx
 = \alpha v_K - \int_{v_1}^{v_K} \min(F(x), \alpha) \, dx .
-$$
+```
 
 (D) equals (C). For any $`c`$, $`\mathbb{E}[(c - X)^{+}] = \int_{-\infty}^{c} F(x) \, dx`$, so the
 objective in (C) is $`g(c) = c - \frac{1}{\alpha} \int_{v_1}^{c} F(x) \, dx`$ for $`c \ge v_1`$.
@@ -59,9 +59,9 @@ $`\min(F, \alpha) = F`$, and from $`c^{\star}`$ on $`F \ge \alpha`$ and $`\min(F
 So (D) equals $`v_K - \frac{1}{\alpha} \int_{v_1}^{c^{\star}} F \, dx - (v_K - c^{\star}) = g(c^{\star})`$.
 For any $`c \in [v_1, v_K]`$,
 
-$$
+```math
 \text{(D)} - g(c) = \frac{1}{\alpha} \left[ \int_{c}^{v_K} \bigl(\alpha - \min(F, \alpha)\bigr) \, dx + \int_{v_1}^{c} \bigl(F - \min(F, \alpha)\bigr) \, dx \right] \ge 0 .
-$$
+```
 
 For $`c \lt v_1`$, $`g(c) = c \lt v_1 \le \text{(D)}`$. For $`c \gt v_K`$,
 $`g(c) = c (1 - 1/\alpha) + \mathbb{E}[X]/\alpha`$ is non-increasing in $`c`$, so
@@ -77,17 +77,17 @@ of functions affine in the distribution, hence convex under mixtures of distribu
 Let $`P`$ and $`Q`$ be two distributions on $`[v_1, v_K]`$ with distribution functions $`F_P`$ and $`F_Q`$,
 and let
 
-$$
+```math
 W_1(P, Q) = \int \lvert F_P(x) - F_Q(x) \rvert \, dx = \sum_{j=1}^{K-1} \lvert F_P(v_j) - F_Q(v_j) \rvert \, (v_{j+1} - v_j)
-$$
+```
 
 be the Wasserstein-1 distance (code: `rasvm.risk.wasserstein1`).
 
 **Theorem 2 (CVaR is $`1/\alpha`$-Lipschitz in $`W_1`$).** For all such $`P`$ and $`Q`$,
 
-$$
+```math
 \bigl\lvert \mathrm{CVaR}_\alpha(P) - \mathrm{CVaR}_\alpha(Q) \bigr\rvert \le \frac{W_1(P, Q)}{\alpha},
-$$
+```
 
 and the constant $`1/\alpha`$ cannot be improved.
 
@@ -140,9 +140,9 @@ too confident.
 independently fitted estimates $`\hat G_t`$ can cross. Let $`\hat G^{\star}`$ be $`\hat G`$ sorted in
 non-increasing order. For every convex $`\varphi`$,
 
-$$
+```math
 \sum_{t=1}^{K-1} \varphi\bigl(\hat G^{\star}_t - G_t\bigr) \le \sum_{t=1}^{K-1} \varphi\bigl(\hat G_t - G_t\bigr),
-$$
+```
 
 so in particular the squared and absolute errors do not increase (Chernozhukov, Fernandez-Val and
 Galichon 2009 prove the continuous version). Code: `rasvm.models.svm.rearrange`.
@@ -156,9 +156,9 @@ therefore does not increase the sum, and sorting is a finite sequence of such sw
 
 After rearrangement,
 
-$$
+```math
 p_1 = 1 - \hat G^{\star}_1, \qquad p_j = \hat G^{\star}_{j-1} - \hat G^{\star}_j \ (1 \lt j \lt K), \qquad p_K = \hat G^{\star}_{K-1}
-$$
+```
 
 is a valid distribution once $`\hat G^{\star}`$ is clipped to $`[0, 1]`$. Clipping is a projection
 onto a convex set that contains $`G`$, so it does not increase $`\lvert \hat G - G \rvert`$ either.
@@ -182,9 +182,9 @@ $`L_i(1) = 0`$.
 **Theorem 7 (Angelopoulos, Bates, Fisch, Lei and Schuster 2024, Theorem 1).** Let
 $`\hat R_n(\lambda) = \frac{1}{n} \sum_{i=1}^{n} L_i(\lambda)`$ and
 
-$$
+```math
 \hat\lambda = \inf \Bigl\lbrace \lambda : \frac{n}{n+1} \hat R_n(\lambda) + \frac{1}{n+1} \le \varepsilon \Bigr\rbrace .
-$$
+```
 
 Then $`\mathbb{E}\bigl[L_{n+1}(\hat\lambda)\bigr] \le \varepsilon`$, the expectation taken over
 calibration and test users together. Code: `rasvm.conformal.risk_control`, which searches a grid
@@ -206,9 +206,9 @@ Section 6 makes this precise, and the synthetic study measures the gap with a kn
 **Proposition 8 (single-index models cannot rank by risk).** Suppose every item's predictive
 distribution has the form
 
-$$
+```math
 F_i(v_j) = \Psi\left(\frac{\theta_j - m_i}{s}\right), \qquad j = 1, \dots, K-1,
-$$
+```
 
 with one strictly increasing $`\Psi`$, one set of thresholds $`\theta`$ and one scale $`s \gt 0`$
 shared by all items. Then the mean, $`\mathrm{CVaR}_\alpha`$ for every $`\alpha`$, and
@@ -219,16 +219,16 @@ $`\mathrm{CVaR}_\alpha + 10^{-6} \, \mathbb{E}[X]`$, CVaR ranking is exactly mea
 *Proof.* If $`m_i \gt m_k`$ then $`F_i(v_j) \lt F_k(v_j)`$ for every $`j \lt K`$, since $`\Psi`$ is
 strictly increasing, so $`X_i`$ strictly dominates $`X_k`$ in first order. The mean is
 
-$$
+```math
 \mathbb{E}[X] = v_K - \sum_{j=1}^{K-1} (v_{j+1} - v_j) F_j ,
-$$
+```
 
 strictly decreasing in each $`F_j`$, so $`\mathbb{E}[X_i] \gt \mathbb{E}[X_k]`$. By form (D) of
 Theorem 1,
 
-$$
+```math
 \mathrm{CVaR}_\alpha = v_K - \frac{1}{\alpha} \sum_{j=1}^{K-1} (v_{j+1} - v_j) \min(F_j, \alpha),
-$$
+```
 
 non-increasing in each $`F_j`$, so $`\mathrm{CVaR}_\alpha(X_i) \ge \mathrm{CVaR}_\alpha(X_k)`$, and
 $`\Pr(X_i \le t) \le \Pr(X_k \le t)`$ directly. The tie-broken CVaR score is the sum of a weakly
@@ -250,11 +250,11 @@ training ratings, and let $`H_i \subseteq C_i`$ be their held-out rated items, w
 $`m_i = \lvert H_i \rvert`$. For a rule that recommends $`\lbrace j : p_{ij} \lt 1 - \lambda \rbrace`$,
 write the observed loss and the catalogue risk as
 
-$$
+```math
 L_i(\lambda) = \frac{1}{m_i} \sum_{j \in H_i} \mathbf{1}\lbrace p_{ij} \lt 1 - \lambda \rbrace \, \mathbf{1}\lbrace r_{ij} \le 2 \rbrace,
 \qquad
 T_i(\lambda) = \frac{1}{\lvert C_i \rvert} \sum_{j \in C_i} \mathbf{1}\lbrace p_{ij} \lt 1 - \lambda \rbrace \, \Pr(r_{ij} \le 2).
-$$
+```
 
 Suppose that, given all users' training ratings (and so given the fitted model), $`H_i`$ is a
 uniformly random $`m_i`$-subset of $`C_i`$, independent of the ratings, and that ratings off the
@@ -267,9 +267,9 @@ $`\mathbb{E}[T_{n+1}(\hat\lambda)] \le \varepsilon`$. Code: `experiments/crc_syn
 *Proof.* Each $`j \in C_i`$ lies in $`H_i`$ with probability $`m_i / \lvert C_i \rvert`$, so for any
 fixed numbers $`a_j`$,
 
-$$
+```math
 \mathbb{E}\Bigl[\frac{1}{m_i} \sum_{j \in H_i} a_j\Bigr] = \frac{1}{\lvert C_i \rvert} \sum_{j \in C_i} a_j .
-$$
+```
 
 Ratings off the training set are independent of the draw, so taking the expectation over them
 first replaces $`\mathbf{1}\lbrace r_{ij} \le 2 \rbrace`$ by $`\Pr(r_{ij} \le 2)`$; then apply the

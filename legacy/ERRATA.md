@@ -63,9 +63,9 @@ $`1/(1 + e^{A f(x) + B})`$ with internal 5-fold cross-validation; cell 44 states
 
 **C5.** The robust-SVM constraint in cell 44 has the wrong sign: a chance constraint under Gaussian noise gives
 
-$$
+```math
 y \, (w^{\top} x + b) - \kappa \sqrt{w^{\top} \Sigma w} \ge 1 - \xi .
-$$
+```
 
 **C6.** VaR/CVaR are computed on $`\lvert p - y \rvert`$ of a classifier, not on the loss of a recommendation. The CVaR code `mean(err[err >= VaR])` is wrong at ties: toy losses with $`\mathrm{VaR}_{0.9} = 0`$ give 0.0147 instead of the correct 0.1471 *(reproduced)*.
 

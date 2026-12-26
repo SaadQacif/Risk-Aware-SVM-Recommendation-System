@@ -66,17 +66,17 @@ world fitted to MovieLens (`results/crc_synthetic.md`):
 `tests/test_theory.py` checks each statement numerically. For a rating $`X`$ on levels
 $`v_1 \lt \dots \lt v_K`$, the lower-tail risk measure is
 
-$$
+```math
 \mathrm{CVaR}_\alpha(X) = \frac{1}{\alpha} \int_0^\alpha F^{-1}(t) \, dt ,
-$$
+```
 
 the mean of the worst $`\alpha`$-fraction of the distribution. Theorem 1 shows that it has four
 equal closed forms on a discrete scale, so it is computed exactly, ties included. Theorem 2 shows
 that it is $`1/\alpha`$-Lipschitz in the Wasserstein-1 distance, with a tight example,
 
-$$
+```math
 \bigl\lvert \mathrm{CVaR}_\alpha(P) - \mathrm{CVaR}_\alpha(Q) \bigr\rvert \le \frac{W_1(P, Q)}{\alpha},
-$$
+```
 
 so ranking by $`\mathrm{CVaR}_\alpha`$ needs distribution estimates $`\alpha`$ times more accurate
 than ranking by the mean. Proposition 6 shows that sorting crossing threshold probabilities never
