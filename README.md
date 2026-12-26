@@ -1,5 +1,15 @@
 # Risk-Aware SVM Recommendation
 
+[![ci](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/actions/workflows/ci.yml)
+![Python 3.12 | 3.13](https://img.shields.io/badge/Python-3.12%20%7C%203.13-3776AB?logo=python&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-2.x-013243?logo=numpy&logoColor=white)
+![SciPy](https://img.shields.io/badge/SciPy-1.x-8CAAE6?logo=scipy&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-2.2%2B-150458?logo=pandas&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.5%2B-F7931E?logo=scikitlearn&logoColor=white)
+![pytest](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
+![Ruff](https://img.shields.io/badge/lint-Ruff-D7FF64?logo=ruff&logoColor=black)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+
 Does ranking by the lower tail of a predicted rating distribution keep disliked items out of a
 recommendation list? This repository answers that question for ordinal SVMs on MovieLens 100k
 and Jester, with a preregistered analysis, proofs of the results it relies on, and a synthetic
