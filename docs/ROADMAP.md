@@ -4,7 +4,8 @@ Research plan for this repository. Hypotheses here are a draft; they are frozen,
 analysis code hash, in `PREREGISTRATION.md` (step 8) before any test fold is used. Anything that
 changes after that is reported as a deviation.
 
-Status: steps 1-8 done; preregistration in `PREREGISTRATION.md`. Baseline results: `results/baselines.md`.
+Status: all steps done. Results and discussion: `docs/REPORT.md`; preregistration:
+`PREREGISTRATION.md`.
 
 ## Research question
 
@@ -105,9 +106,12 @@ both rules are frozen in the preregistration.
 7. [done] Risk-aware rankers and risk-return curves on validation folds only
    (`results/development.md`).
 8. [done] Preregistration frozen (`PREREGISTRATION.md`).
-9. Conformal risk control on the Jester dense block; missing-not-at-random analysis on MovieLens.
-10. Main runs on the test folds, statistics, honest write-up including what failed.
-11. Errata: re-run the original notebook's pipeline with bugs A1-A3 fixed, to show what changes.
+9. [done] Conformal risk control on the Jester dense block (`results/jester_test.md`);
+   missing-not-at-random analysis in the synthetic world (`results/crc_synthetic.md`).
+10. [done] Main runs on the test folds, statistics, write-up including what failed
+    (`results/main.md`, `docs/REPORT.md`).
+11. [done] Errata: the original notebook's recommender re-run with its bugs fixed
+    (`results/legacy_rerun.md`).
 
 Possible extension: the Coat dataset (Schnabel et al. 2016), which has
 ratings on randomly assigned items and so gives an unbiased check of H2 and H3.

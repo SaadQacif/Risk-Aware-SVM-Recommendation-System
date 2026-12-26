@@ -1,31 +1,110 @@
-# Risk-Aware SVM Recommendation System
+# Risk-Aware SVM Recommendation
 
-Work in progress. The question this project studies:
+Does ranking by the lower tail of a predicted rating distribution keep disliked items out of a
+recommendation list? This repository answers that question for ordinal SVMs on MovieLens 100k
+and Jester, with a preregistered analysis, proofs of the results it relies on, and a synthetic
+world where the true answer is known.
 
-> When an ordinal SVM is turned into a predictive distribution over a user's rating, are its
-> lower-tail estimates calibrated well enough that ranking by CVaR, rather than by the mean,
-> lowers the share of disliked items in a top-10 list at a small, measured cost in ranking
-> accuracy?
+**Short answer.** A threshold (Frank-Hall) SVM gives the best-calibrated rating distributions
+of the four models tested, by log loss. Ranking by its CVaR does not lower the share of disliked
+items in a top-10 list: the change is +0.0005 (95% CI [-0.0010, +0.0020]) at a cost of 0.0035 in
+NDCG@10. Two facts explain it. Any model with one score per pair ranks by CVaR exactly as it
+ranks by the mean, so most models cannot test the idea at all; and for the one that can, tail
+estimation error is several times larger than the gain that exists even in a synthetic world
+built to contain it. Conformal risk control, by contrast, keeps the dislike rate of a
+recommendation set at its target on Jester (0.0496 for a target of 0.05), and the synthetic world
+shows by how much that guarantee fails when users choose what to rate.
 
-Data: MovieLens 100k (official folds u1-u5) and Jester dataset 1. Plan, hypotheses and steps:
-[docs/ROADMAP.md](docs/ROADMAP.md).
-
-The first version of this project was a single notebook. Its results do not hold; it is kept
-unchanged in `legacy/` with an errata and scripts that reproduce each problem.
+Full write-up: [docs/REPORT.md](docs/REPORT.md). Proofs: [docs/theory.md](docs/theory.md).
+Preregistration: [PREREGISTRATION.md](PREREGISTRATION.md).
 
 ## Results
 
-Nothing here should be read as a result until it appears in `results/` with the code that
-produced it. So far that is the baseline table, `results/baselines.md`, made by
-`python experiments/baselines.py --root data`. The hypotheses are not tested yet.
+Preregistered tests, pooled over the five official MovieLens test folds with one unit per user,
+Holm-corrected (`results/main.md`); Jester test users (`results/jester_test.md`).
 
-## Setup
+| hypothesis | result | estimate (95% CI) | verdict |
+|---|---|---|---|
+| H1: SVM's P(r <= 2) is no worse than the ordinal logit (Brier, margin 0.002) | SVM better | -0.0049 [-0.0057, -0.0041] | holds |
+| H1: ... no worse than MF with Gaussian noise | SVM worse | +0.0014 [+0.0004, +0.0024] | fails |
+| H2: CVaR ranking lowers bad-hit@10 | no change | +0.0005 [-0.0010, +0.0020] | fails |
+| H2: ... at an NDCG@10 cost under 0.01 | cost 0.0035 | -0.0035 [-0.0052, -0.0017] | holds |
+| H3: conformal risk control meets eps = 0.05, 0.10, 0.15 on Jester | 0.0496, 0.0996, 0.1497 | Monte Carlo SE <= 0.0001 | holds |
+
+Rating distributions on the test folds (mean over folds):
+
+| model | log loss | RMSE | Brier P(r<=2) | ECE P(r<=2) |
+|---|---|---|---|---|
+| Frank-Hall SVM | **1.250** | 0.933 | 0.1137 | 0.013 |
+| SVOR | 1.278 | 0.932 | 0.1148 | 0.010 |
+| MF + Gaussian noise | 1.279 | **0.917** | **0.1123** | 0.016 |
+| ordinal logit | 1.301 | 0.954 | 0.1186 | 0.009 |
+
+Conformal risk control when ratings are missing at random or self-selected, synthetic world
+fitted to MovieLens (`results/crc_synthetic.md`):
+
+| missingness | target | risk on rated items | true risk on the unseen catalogue |
+|---|---|---|---|
+| at random | 0.05 | 0.045 | 0.046 |
+| self-selected | 0.05 | 0.046 | 0.127 |
+
+## What the theory says
+
+`docs/theory.md` states and proves what the experiments lean on; each statement is also checked
+numerically in `tests/test_theory.py`.
+
+- **CVaR of a discrete rating** has four equal closed forms (greedy mass, quantile integral,
+  Rockafellar-Uryasev, CDF), so it is computed exactly, ties included.
+- **CVaR is (1/a)-Lipschitz in Wasserstein-1**, with a tight example: ranking by CVaR_a needs
+  distribution estimates a times more accurate than ranking by the mean.
+- **Rearranging crossing threshold probabilities never increases any convex loss**, which makes
+  the Frank-Hall SVM's distribution valid at no cost.
+- **Single-index models cannot rank by risk.** If every distribution is a shift of one shape,
+  the mean, every CVaR and every P(r <= t) give the same ranking.
+- **When observed loss stands for exposure.** Conformal risk control's guarantee on observed
+  ratings transfers to the unseen catalogue when held-out items are a uniform sample of it, and
+  not otherwise.
+
+## Repository
+
+```
+src/rasvm/
+  data/          pinned-digest download and loaders for MovieLens 100k and Jester
+  features.py    training-only shrunk statistics
+  models/        baselines, ordinal logit, Gaussian MF, Frank-Hall SVM, SVOR, Jester SVM
+  risk.py        exact mean, P(r <= t), CVaR, Wasserstein-1
+  rankers.py     mean, CVaR and dislike-penalty rankers
+  metrics.py     tie-aware NDCG, recall, bad-hit rate; Brier, ECE
+  evaluate.py    protocols P1 (rated items) and P2 (full catalogue)
+  synthetic.py   rating world with known distributions and chosen missingness
+  conformal.py   conformal risk control for recommendation sets
+experiments/     one script per result file in results/
+results/         every reported number, with the script that made it
+docs/            ROADMAP.md, theory.md, REPORT.md
+legacy/          the first notebook, unchanged, with ERRATA.md and reproduction scripts
+```
+
+## Reproduce
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]" -c requirements/constraints.txt
-pytest
+pytest                                       # 171 tests; data tests skip without data
+
+python -m rasvm.data fetch --root data       # or: install --from DIR (see Data)
+cd experiments
+python baselines.py --root ../data --out ../results            # step 4
+python development.py --root ../data --out ../results          # validation only
+python synthetic_study.py --root ../data --out ../results
+python crc_synthetic.py --root ../data --out ../results
+python jester_crc.py --root ../data --stage dev --out ../results
+python main.py --root ../data --out ../results                 # preregistered, test folds
+python jester_crc.py --root ../data --stage test --out ../results
+python legacy_rerun.py --root ../data --out ../results
 ```
+
+On four CPU cores each script takes between a few minutes and about forty minutes; the fixed
+legacy model is the slowest. Seeds are fixed in every script.
 
 ## Data
 
@@ -42,6 +121,26 @@ If `fetch` fails (on 2026-12-21 the GroupLens server failed certificate verifica
 and the Jester server could not be reached from GitHub), download the archives in a browser and
 run `python -m rasvm.data fetch --archives DIR`, or unzip them and use `install --from DIR`. The
 digests are checked either way.
+
+## History
+
+The first version of this project was a single notebook. Its results do not hold: its scoring
+code returned one constant probability, and its Jester labels could be computed from two of its
+features. It is kept unchanged in `legacy/` with an errata and scripts that reproduce each
+problem. With those bugs fixed (`results/legacy_rerun.md`), its model gives each user their own
+list again, and recalls fewer liked films than ranking by popularity (recall@10 0.080 against
+0.136).
+
+## Citation
+
+```bibtex
+@misc{qacif2026riskaware,
+  author = {Saad Qacif},
+  title  = {Risk-Aware {SVM} Recommendation: a preregistered test of tail-risk ranking},
+  year   = {2026},
+  url    = {https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System}
+}
+```
 
 ## Licence
 
