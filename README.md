@@ -205,7 +205,7 @@ legacy/          the first notebook, unchanged, with ERRATA.md and reproduction 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,figures]" -c requirements/constraints.txt
-pytest                                       # 186 tests; data tests skip without data
+pytest                                       # 187 tests; data tests skip without data
 
 python -m rasvm.data fetch --root data       # or: install --from DIR (see Data)
 cd experiments
