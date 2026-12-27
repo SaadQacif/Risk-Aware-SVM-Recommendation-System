@@ -80,12 +80,14 @@ with $`\hat\lambda_{\mathrm{sel}}`$ recomputed in each resample, and the one-sid
 $`\Delta(\varepsilon) \le 0`$ is the share of resamples with $`\Delta \le 0`$. Conformal risk
 control promises the bound at every level, so the guarantee fails to carry over if it fails at
 one: H4b holds if, for at least one $`\varepsilon`$, the Holm-adjusted p-value over the three
-levels is below 0.05. The interval at every level is the result to read either way. Theory does
-not fix the sign of $`\Delta`$. Chosen coats are disliked less often, which makes the
-calibration losses small and $`\hat\lambda_{\mathrm{sel}}`$ lenient; but with a loss counted
-per candidate, the shift also changes how many candidates fall under a given threshold, and with
-exact probabilities the rule can then be conservative at a small target and exceed a large one
-(`tests/test_coat.py`, `test_analysis_on_known_probabilities`).
+levels is below 0.05. The interval at every level is the result to read either way. The sign of
+$`\Delta`$ is fixed when the chance that a user rates a coat depends on the rating and is no
+higher than average for disliked coats (`docs/theory.md`, Proposition 9 continued): then
+$`\Delta`$ is at least about 0. It is not fixed when the choice depends on the coats'
+covariates: with exact probabilities and choice by a low dislike probability, the rule is
+conservative at a small target and exceeds a large one (`tests/test_coat.py`,
+`test_analysis_on_known_probabilities`). Coat's users chose coats while browsing by facets, so
+both kinds of selection may act.
 
 ## Reported, not tested
 
@@ -110,7 +112,7 @@ written under Deviations before any rating is analysed.
 Dec 27, 2026, before any Coat file was downloaded or read. The first version of this file
 stated that $`\Delta`$ is positive and required the interval to lie above 0 at all three levels.
 Writing the test of the analysis on synthetic users with known dislike probabilities showed that
-the sign is not fixed: there the rule was conservative at $`\varepsilon = 0.05`$ and exceeded
-$`\varepsilon = 0.15`$. The rule for H4b was therefore changed to the one above, which matches
+the sign is not fixed when the choice depends on the coats' covariates: there the rule was
+conservative at $`\varepsilon = 0.05`$ and exceeded $`\varepsilon = 0.15`$. The rule for H4b was therefore changed to the one above, which matches
 what the guarantee promises (control at every level). Nothing else changed. Any later change is
 listed here with its reason and date.
