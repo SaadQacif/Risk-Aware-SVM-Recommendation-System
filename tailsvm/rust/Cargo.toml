@@ -15,6 +15,9 @@ exclude = ["fuzz"]
 parallel = ["dep:rayon"]
 
 [dependencies]
+num-bigint = "0.4"
+num-rational = { version = "0.4", default-features = false, features = ["num-bigint", "std"] }
+num-traits = "0.2"
 rayon = { version = "1.10", optional = true }
 
 [dev-dependencies]

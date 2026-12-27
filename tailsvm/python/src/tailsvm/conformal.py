@@ -13,7 +13,16 @@ lam = 1. Given n exchangeable calibration users,
 
 gives E[L_new(lam_hat)] <= eps. The mean risk is a step function that jumps only at the values
 1 - p_ij of disliked candidates, so the infimum is attained at 0 or at one of those values, and
-`ConformalRiskControl` computes it exactly in O(N log N) for N candidates.
+`ConformalRiskControl` finds it in O(N log N) for N candidates.
+
+Exactness in floating point (docs/theory.md, Proposition 20). Each candidate's score is the
+float s_ij = 1 - p_ij, computed once in IEEE double arithmetic, and `keep` uses the same score,
+so the procedure is conformal risk control for the score function p -> fl(1 - p) and the
+guarantee holds as stated, with no rounding term. The condition n/(n+1) * mean loss + 1/(n+1)
+<= eps is decided in exact rational arithmetic: the mean loss times n is sum_m C_m / m, with C_m
+the number of disliked candidates above the strictness among users with m candidates, and eps
+is the rational value of the float given. A float pass finds the threshold and the exact test
+confirms it, or a binary search with the exact test replaces it.
 
 If the losses are exchangeable and every jump of the mean loss over all n + 1 users is at most
 1/(n+1) (true when the dislike probabilities of disliked candidates are distinct), then
@@ -34,9 +43,11 @@ References:
 from __future__ import annotations
 
 from collections.abc import Sequence
+from fractions import Fraction
 
 import numpy as np
 from numpy.typing import ArrayLike
+from sklearn.exceptions import NotFittedError
 
 
 def _as_users(p_bad, y_bad):
@@ -59,7 +70,9 @@ def _as_users(p_bad, y_bad):
 
 
 def exposure(p_bad: ArrayLike, y_bad: ArrayLike, lam: float) -> np.ndarray:
-    """L_i(lam) for every user."""
+    """L_i(lam) for every user, for a strictness lam in [0, 1]."""
+    if not 0 <= lam <= 1:  # also rejects NaN
+        raise ValueError("lam must be in [0, 1]")
     P, Y = _as_users(p_bad, y_bad)
     return np.array([np.sum((1 - p > lam) * y) / len(p) for p, y in zip(P, Y, strict=True)])
 
@@ -67,6 +80,10 @@ def exposure(p_bad: ArrayLike, y_bad: ArrayLike, lam: float) -> np.ndarray:
 def risk_floor(R0: float, n: int, eps: float) -> float:
     """min(R0, eps - 2/(n+1)): the lower bound of Proposition 9(d) for a given mean loss R0 of
     recommending every candidate, before taking the expectation over users."""
+    if isinstance(n, bool) or int(n) != n or n < 1:
+        raise ValueError("n must be a positive integer")
+    if not 0 < eps < 1 or not 0 <= R0 <= 1:
+        raise ValueError("eps must be in (0, 1) and R0 in [0, 1]")
     return float(min(R0, eps - 2.0 / (n + 1)))
 
 
@@ -84,7 +101,8 @@ def observed_minus_catalogue(pi: ArrayLike, recommended_disliked: ArrayLike, m: 
 
 
 def _breakpoints(p_bad, y_bad):
-    """Values 1 - p_ij of disliked candidates and their weights 1/(n m_i) in the mean risk."""
+    """Scores s = fl(1 - p) of the disliked candidates, the number of candidates of the user each
+    belongs to, and the number of users."""
     if isinstance(p_bad, np.ndarray) and p_bad.ndim == 2 and np.ndim(y_bad) == 2:
         P, Y = np.asarray(p_bad, float), np.asarray(y_bad, float)
         if P.shape != Y.shape or P.shape[0] == 0 or P.shape[1] == 0:
@@ -93,44 +111,87 @@ def _breakpoints(p_bad, y_bad):
             raise ValueError("p_bad must lie in [0, 1] and y_bad in {0, 1}")
         n, m = P.shape
         hit = Y > 0
-        return 1 - P[hit], np.full(int(hit.sum()), 1.0 / (n * m)), n
+        return 1 - P[hit], np.full(int(hit.sum()), m, dtype=np.int64), n
     P_list, Y_list = _as_users(p_bad, y_bad)
     n = len(P_list)
     pairs = list(zip(P_list, Y_list, strict=True))
     b = np.concatenate([1 - p[y > 0] for p, y in pairs])
-    w = np.concatenate([np.full(int(y.sum()), 1.0 / (n * len(p))) for p, y in pairs])
-    return b, w, n
+    sizes = np.concatenate([np.full(int(y.sum()), len(p), dtype=np.int64) for p, y in pairs])
+    return b, sizes, n
+
+
+def _meets_target(b, sizes, n, eps: Fraction, lam: float) -> bool:
+    """Exact test of n/(n+1) * R(lam) + 1/(n+1) <= eps, as n R(lam) + 1 <= eps (n + 1)."""
+    above = b > lam
+    counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)
+    nR = sum((Fraction(int(c), int(m)) for m, c in enumerate(counts) if c), Fraction(0))
+    return nR + 1 <= eps * (n + 1)
 
 
 class ConformalRiskControl:
-    """Exact conformal risk control on the loss above, with bound B = 1."""
+    """Exact conformal risk control on the loss above, with bound B = 1.
+
+    After `fit`: `lambda_` is the strictness, `feasible_` whether some strictness in [0, 1]
+    meets the target (it does exactly when eps >= 1/(n+1)), `n_` the number of calibration
+    users, `risk_at_zero_` the mean loss of recommending every candidate, and `exact_fallback_`
+    whether the float pass missed the exact threshold and the exact search replaced it.
+    """
 
     def __init__(self, epsilon: float):
-        if not 0 < epsilon < 1:
+        if not 0 < epsilon < 1:  # also rejects NaN
             raise ValueError("epsilon must be in (0, 1)")
         self.epsilon = epsilon
 
     def fit(self, p_bad: ArrayLike, y_bad: ArrayLike) -> ConformalRiskControl:
-        b, w, n = _breakpoints(p_bad, y_bad)
-        order = np.argsort(b)
-        b, w = b[order], w[order]
+        b, sizes, n = _breakpoints(p_bad, y_bad)
+        order = np.argsort(b, kind="stable")
+        b, sizes = b[order], sizes[order]
+        w = 1.0 / (n * sizes)
         above = np.r_[np.cumsum(w[::-1])[::-1], 0.0]  # above[k] = sum of w over b[k:]
         candidates = np.unique(np.r_[0.0, b, 1.0])
         # mean risk at lam counts the breakpoints strictly above lam
         risk = above[np.searchsorted(b, candidates, side="right")]
         ok = n / (n + 1) * risk + 1 / (n + 1) <= self.epsilon
+        eps = Fraction(self.epsilon)
+        meets = lambda i: _meets_target(b, sizes, n, eps, float(candidates[i]))  # noqa: E731
+        i = int(np.argmax(ok)) if ok.any() else len(candidates)
+        confirmed = (i == len(candidates) or meets(i)) and (i == 0 or not meets(i - 1))
+        if not confirmed:  # the float pass erred at the boundary; search with the exact test
+            lo, hi = 0, len(candidates)  # meets is monotone in the candidate index
+            while lo < hi:
+                mid = (lo + hi) // 2
+                if meets(mid):
+                    hi = mid
+                else:
+                    lo = mid + 1
+            i = lo
         # feasible iff eps >= 1/(n+1) (Proposition 12(a)); otherwise lam = 1 keeps nothing
-        self.feasible_ = bool(ok.any())
-        self.lambda_ = float(candidates[np.argmax(ok)]) if ok.any() else 1.0
+        self.feasible_ = i < len(candidates)
+        self.lambda_ = float(candidates[i]) if self.feasible_ else 1.0
         self.n_ = n
         self.risk_at_zero_ = float(risk[0])
+        self.exact_fallback_ = not confirmed
         return self
 
     def keep(self, p_bad: np.ndarray | Sequence[ArrayLike]) -> list[np.ndarray] | np.ndarray:
-        """Boolean masks of the candidates kept at the fitted strictness."""
+        """Boolean masks of the candidates kept at the fitted strictness. The probabilities are
+        checked as in `fit`: each must lie in [0, 1]."""
+        if not hasattr(self, "lambda_"):
+            raise NotFittedError("ConformalRiskControl is not fitted; call fit first")
         if isinstance(p_bad, np.ndarray) and p_bad.ndim == 2:
-            return (1 - p_bad) > self.lambda_
-        return [(1 - np.asarray(p, float)) > self.lambda_ for p in p_bad]
+            P = np.asarray(p_bad, float)
+            if not np.all((P >= 0) & (P <= 1)):
+                raise ValueError("p_bad must lie in [0, 1]")
+            return (1 - P) > self.lambda_
+        out = []
+        for p in p_bad:
+            p = np.asarray(p, float)
+            if p.ndim != 1 or not np.all((p >= 0) & (p <= 1)):
+                raise ValueError("every user's p_bad must be a 1-d array in [0, 1]")
+            out.append((1 - p) > self.lambda_)
+        return out
 
     def exposure(self, p_bad: ArrayLike, y_bad: ArrayLike) -> np.ndarray:
+        if not hasattr(self, "lambda_"):
+            raise NotFittedError("ConformalRiskControl is not fitted; call fit first")
         return exposure(p_bad, y_bad, self.lambda_)

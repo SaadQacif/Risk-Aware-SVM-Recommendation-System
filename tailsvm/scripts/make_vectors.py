@@ -1,7 +1,13 @@
 """Write the shared test vectors for the Python, Rust and Julia implementations.
 
-CVaR and Wasserstein-1 cases are computed in exact rational arithmetic; conformal cases use the
-exact infimum of the Python implementation on inputs with few decimals. The same cases are
+Every expected value is computed here in exact rational arithmetic, independently of the
+implementations under test. CVaR cases come in two kinds: rational distributions, whose float
+copies the implementations must match within 1e-9, and float inputs chosen to stress rounding
+(tiny and huge levels, masses and levels), whose exact value is the CVaR of the normalised row p*
+and which every implementation must match within the proven rounding bound (tailsvm/SPEC.md).
+Conformal cases are solved by enumerating every candidate strictness with an exact test, on the
+scores fl(1 - p); they include targets at the float boundary, where a float test of the
+condition decides wrongly. Lexicographic ranks come from sorting the pairs. The same cases are
 written as JSON (testdata/vectors.json) and as source files for the Rust and Julia tests, so
 neither needs a parser. All inputs are synthetic.
 
@@ -16,8 +22,8 @@ from pathlib import Path
 
 import numpy as np
 
-from tailsvm import ConformalRiskControl, lower_cvar_exact
-from tailsvm.rankers import lexicographic
+from tailsvm import lower_cvar, lower_cvar_exact, lower_cvar_variational
+from tailsvm.risk import cvar_rounding_bound
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,11 +38,54 @@ def w1_exact(levels, p, q):
     return total
 
 
-def _cvar_case(levels, p, alpha, value) -> dict:
-    return {"levels": levels, "probs": [float(x) for x in p], "alpha": float(alpha),
-            "value": float(value), "exact": str(value),
+def _cvar_case(levels, p, alpha, value, kind="rational") -> dict:
+    return {"levels": [float(v) for v in levels], "probs": [float(x) for x in p],
+            "alpha": float(alpha), "value": float(value), "exact": str(value),
             "probs_exact": [str(Fraction(x)) for x in p],
-            "alpha_exact": str(Fraction(alpha))}  # fmt: skip
+            "alpha_exact": str(Fraction(alpha)), "kind": kind,
+            "bound": cvar_rounding_bound([float(v) for v in levels], float(alpha))}  # fmt: skip
+
+
+def _float_case(levels, q, alpha) -> dict:
+    """A float case: the exact CVaR of p* = max(q, 0) / sum(max(q, 0)), by form (A)."""
+    qp = [max(Fraction(x), Fraction(0)) for x in q]
+    s = sum(qp)
+    p = [x / s for x in qp]
+    value = lower_cvar_exact([Fraction(v) for v in levels], p, Fraction(alpha))
+    case = _cvar_case(levels, q, alpha, value, kind="float")
+    case["probs_exact"] = [str(x) for x in p]
+    case["levels_exact"] = [str(Fraction(v)) for v in levels]
+    return case
+
+
+def conformal_exact(P, Y, eps):
+    """Smallest candidate strictness whose exact inflated mean loss is at most eps, among 0, 1
+    and the scores fl(1 - p) of disliked candidates, by enumeration."""
+    pairs = zip(P, Y, strict=True)
+    users = [([1.0 - float(q) for q in p], [float(v) for v in y]) for p, y in pairs]
+    n = len(users)
+    cands = sorted({0.0, 1.0, *[s for sc, y in users for s, v in zip(sc, y, strict=True) if v]})
+    for lam in cands:
+        R = sum(Fraction(sum(1 for s, v in zip(sc, y, strict=True) if v and s > lam), len(sc))
+                for sc, y in users) / n  # fmt: skip
+        if Fraction(n, n + 1) * R + Fraction(1, n + 1) <= Fraction(eps):
+            return lam, True
+    return 1.0, False
+
+
+def float_test(P, Y, eps, lam):
+    """The float test of the condition at lam, as a float implementation would write it."""
+    n = len(P)
+    risk = sum(sum(1.0 / (n * len(p)) for q, v in zip(p, y, strict=True) if v and 1.0 - q > lam)
+               for p, y in zip(P, Y, strict=True))  # fmt: skip
+    return n / (n + 1) * risk + 1 / (n + 1) <= eps
+
+
+def lex_exact(primary, secondary):
+    """Dense ranks, from 1, of the pairs in lexicographic order, by sorting them."""
+    keys = sorted(set(zip(primary, secondary, strict=True)))
+    index = {k: i + 1 for i, k in enumerate(keys)}
+    return [index[k] for k in zip(primary, secondary, strict=True)]
 
 
 def _big(x) -> str:
@@ -74,14 +123,15 @@ def main() -> None:
         p = np.round(rng.random((n, m)), 3)
         y = (rng.random((n, m)) < 0.4).astype(float)
         eps = float(np.round(rng.uniform(0.1, 0.6), 2))
-        lam = ConformalRiskControl(eps).fit(p, y).lambda_
-        crc.append({"p_bad": p.tolist(), "y_bad": y.tolist(), "epsilon": eps, "lambda": lam})
+        lam, feasible = conformal_exact(p, y, eps)
+        crc.append({"p_bad": p.tolist(), "y_bad": y.tolist(), "epsilon": eps, "lambda": lam,
+                    "feasible": feasible})  # fmt: skip
     for _ in range(10):
         n = int(rng.integers(2, 9))
         primary = np.round(rng.integers(0, 4, n) / 2.0, 1).tolist()
         secondary = np.round(rng.random(n), 3).tolist()
         lex.append({"primary": primary, "secondary": secondary,
-                    "rank": lexicographic(primary, secondary).tolist()})  # fmt: skip
+                    "rank": lex_exact(primary, secondary)})  # fmt: skip
     # Edge cases, kept after the random draws so that those stay as they were: a tiny first mass
     # next to a mass of almost 1 (lost by cumsum(P) - P), a point mass, alpha = 1 and alpha at a
     # jump of F, equal distributions, and a conformal target below 1/(n+1).
@@ -97,8 +147,60 @@ def main() -> None:
                "value": 0.0, "exact": "0"})  # fmt: skip
     p = np.full((9, 2), 0.5)
     y = np.ones((9, 2))
-    crc.append({"p_bad": p.tolist(), "y_bad": y.tolist(), "epsilon": 0.09,
-                "lambda": ConformalRiskControl(0.09).fit(p, y).lambda_})  # fmt: skip
+    lam, feasible = conformal_exact(p, y, 0.09)
+    crc.append({"p_bad": p.tolist(), "y_bad": y.tolist(), "epsilon": 0.09, "lambda": lam,
+                "feasible": feasible})  # fmt: skip
+    # Rounding stress cases, each with its exact value and the proven bound.
+    stress = [([0.0, 1e-200], [1e-200, 1.0], 1e-200),
+              ([-1.0, 1.0], [1 - 2.0**-60, 2.0**-60], 2.0**-61),
+              ([1e300, 1e300 * (1 + 2.0**-50)], [0.5, 0.5], 0.5),
+              ([-1e100, 0.0, 1e100], [1e-250, 0.5, 0.5 - 1e-250], 1e-200),
+              ([0.0, 1.0], [5e-324, 1.0], 5e-324),
+              ([0.0, 1.0, 2.0], [1 / 3, 1 / 3, 1 / 3], 1 / 3),
+              ([0.0, 1.0, 2.0], [0.5, 0.0, 0.5], 0.5),
+              ([0.0, 1.0, 2.0], [0.5 - 2e-13, 0.5 + 2e-13, 0.0], 0.5),
+              ([-3.0, 2.0, 7.0], [-4e-10, 0.25, 0.75 + 4e-10], 0.3)]  # fmt: skip
+    for _ in range(30):
+        k = int(rng.integers(2, 8))
+        levels = np.unique(np.sort(rng.choice([-1, 1], k) * 10.0 ** rng.uniform(-150, 150, k)))
+        q = rng.random(len(levels)) ** rng.uniform(1, 40)
+        stress.append((levels.tolist(), (q / q.sum()).tolist(), float(10.0 ** -rng.uniform(0, 30))))
+    for levels, q, alpha in stress:
+        cvar.append(_float_case(levels, q, alpha))
+    # Conformal targets at the float boundary: eps is the float nearest to an exact value of the
+    # inflated loss, and the float test of the condition decides wrongly at the true threshold.
+    boundary = 0
+    for n in range(1, 30):
+        for m in range(1, 6):
+            for c in range(n * m + 1):
+                target = Fraction(n, n + 1) * Fraction(c, n * m) + Fraction(1, n + 1)
+                if not target < 1 or boundary >= 12:
+                    continue
+                eps = float(target)
+                P = (rng.permutation(n * m).reshape(n, m) + 0.25) / (n * m)
+                Y = np.ones((n, m))
+                lam, feasible = conformal_exact(P, Y, eps)
+                cands = sorted({0.0, 1.0, *(1.0 - P.ravel()).tolist()})
+                first_float = next((x for x in cands if float_test(P, Y, eps, x)), 1.0)
+                if first_float != lam:
+                    boundary += 1
+                    case = {"p_bad": P.tolist(), "y_bad": Y.tolist(), "epsilon": eps,
+                            "lambda": lam, "feasible": feasible}  # fmt: skip
+                    crc.append({**case, "float_boundary": True})
+    # Lexicographic edge cases: a strict gap of 4e-13 that the mean must not reverse, and signed
+    # zeros, which are equal.
+    for primary, secondary in [([0.0, 4.00013356e-13], [1.0, 0.5]),
+                               ([0.0, -0.0, 1.0], [0.5, 0.5, 0.0])]:  # fmt: skip
+        lex.append({"primary": primary, "secondary": secondary,
+                    "rank": lex_exact([x + 0.0 for x in primary], secondary)})  # fmt: skip
+    assert all(np.isfinite(c["bound"]) for c in cvar), "every case needs a finite bound"
+    # The float results of the Python implementation, which the Rust and Julia implementations
+    # must reproduce bit for bit: all three perform the same IEEE operations (tailsvm/SPEC.md).
+    for c in cvar:
+        c["python"] = float(lower_cvar(c["levels"], c["probs"], c["alpha"])[0])
+        c["python_variational"] = float(
+            lower_cvar_variational(c["levels"], c["probs"], c["alpha"])[0]
+        )
     data = {"cvar": cvar, "wasserstein1": w1, "conformal": crc, "lexicographic": lex}
     text = json.dumps(data, indent=1) + "\n"
     (ROOT / "testdata" / "vectors.json").write_text(text)
@@ -120,26 +222,32 @@ def write_rust(d) -> None:
     L = ["// Generated by tailsvm/scripts/make_vectors.py; do not edit.",
          "#![allow(dead_code, clippy::approx_constant)]",
          "pub struct Cvar { pub levels: &'static [f64], pub probs: &'static [f64], "
-         "pub alpha: f64, pub value: f64 }",
+         "pub alpha: f64, pub value: f64, pub bound: f64, pub float_case: bool, "
+         "pub python: f64, pub python_variational: f64 }",
          "pub struct W1 { pub levels: &'static [f64], pub p: &'static [f64], "
          "pub q: &'static [f64], pub value: f64 }",
          "pub struct Crc { pub p_bad: &'static [&'static [f64]], "
-         "pub y_bad: &'static [&'static [f64]], pub epsilon: f64, pub lambda: f64 }",
+         "pub y_bad: &'static [&'static [f64]], pub epsilon: f64, pub lambda: f64, "
+         "pub feasible: bool, pub float_boundary: bool }",
          "pub struct Lex { pub primary: &'static [f64], pub secondary: &'static [f64], "
-         "pub rank: &'static [f64] }",
+         "pub rank: &'static [usize] }",
          "pub const CVAR: &[Cvar] = &["]  # fmt: skip
     L += [f"    Cvar {{ levels: {_rs(c['levels'])}, probs: {_rs(c['probs'])}, "
-          f"alpha: {c['alpha']!r}, value: {c['value']!r} }}," for c in d["cvar"]]  # fmt: skip
+          f"alpha: {c['alpha']!r}, value: {c['value']!r}, bound: {c['bound']!r}, "
+          f"float_case: {str(c['kind'] == 'float').lower()}, python: {c['python']!r}, "
+          f"python_variational: {c['python_variational']!r} }}," for c in d["cvar"]]  # fmt: skip
     L += ["];", "pub const W1S: &[W1] = &["]
     L += [f"    W1 {{ levels: {_rs(c['levels'])}, p: {_rs(c['p'])}, q: {_rs(c['q'])}, "
           f"value: {c['value']!r} }}," for c in d["wasserstein1"]]  # fmt: skip
     L += ["];", "pub const CRC: &[Crc] = &["]
     L += [f"    Crc {{ p_bad: {_rs2(c['p_bad'])}, y_bad: {_rs2(c['y_bad'])}, "
-          f"epsilon: {c['epsilon']!r}, lambda: {c['lambda']!r} }},"
+          f"epsilon: {c['epsilon']!r}, lambda: {c['lambda']!r}, "
+          f"feasible: {str(c['feasible']).lower()}, "
+          f"float_boundary: {str(c.get('float_boundary', False)).lower()} }},"
           for c in d["conformal"]]  # fmt: skip
     L += ["];", "pub const LEX: &[Lex] = &["]
     L += [f"    Lex {{ primary: {_rs(c['primary'])}, secondary: {_rs(c['secondary'])}, "
-          f"rank: {_rs(c['rank'])} }}," for c in d["lexicographic"]]  # fmt: skip
+          f"rank: &{c['rank']} }}," for c in d["lexicographic"]]  # fmt: skip
     L += ["];"]
     (ROOT / "rust" / "tests" / "vectors" / "mod.rs").write_text("\n".join(L) + "\n")
 
@@ -155,17 +263,21 @@ def _jl2(rows):
 def write_julia(d) -> None:
     L = ["# Generated by tailsvm/scripts/make_vectors.py; do not edit.", "const CVAR = ["]
     L += [f"    (levels = {_jl(c['levels'])}, probs = {_jl(c['probs'])}, alpha = {c['alpha']!r}, "
-          f"value = {c['value']!r}, exact = {_exact(c)})," for c in d["cvar"]]  # fmt: skip
+          f"value = {c['value']!r}, bound = {c['bound']!r}, python = {c['python']!r}, "
+          f"python_variational = {c['python_variational']!r}, "
+          f"float_case = {str(c['kind'] == 'float').lower()}, exact = {_exact(c)}),"
+          for c in d["cvar"]]  # fmt: skip
     L += ["]", "const W1S = ["]
     L += [f"    (levels = {_jl(c['levels'])}, p = {_jl(c['p'])}, q = {_jl(c['q'])}, "
           f"value = {c['value']!r})," for c in d["wasserstein1"]]  # fmt: skip
     L += ["]", "const CRC = ["]
     L += [f"    (p_bad = {_jl2(c['p_bad'])}, y_bad = {_jl2(c['y_bad'])}, "
-          f"epsilon = {c['epsilon']!r}, lambda = {c['lambda']!r}),"
+          f"epsilon = {c['epsilon']!r}, lambda = {c['lambda']!r}, "
+          f"feasible = {str(c['feasible']).lower()}),"
           for c in d["conformal"]]  # fmt: skip
     L += ["]", "const LEX = ["]
     L += [f"    (primary = {_jl(c['primary'])}, secondary = {_jl(c['secondary'])}, "
-          f"rank = {_jl(c['rank'])})," for c in d["lexicographic"]]  # fmt: skip
+          f"rank = {c['rank']})," for c in d["lexicographic"]]  # fmt: skip
     L += ["]"]
     (ROOT / "julia" / "test" / "vectors.jl").write_text("\n".join(L) + "\n")
 

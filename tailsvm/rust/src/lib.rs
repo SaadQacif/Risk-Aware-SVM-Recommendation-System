@@ -14,7 +14,9 @@
 //! of the same name holds the models; this crate holds the numerics, checked against the same
 //! test vectors.
 //!
-//! Every function validates its input and returns [`Error`] instead of panicking. The batch
+//! Every function validates its input and returns [`Error`] instead of panicking; the input
+//! contract and the floating-point guarantees are in `tailsvm/SPEC.md` of the repository and are
+//! the same in the Python and Julia implementations. The batch
 //! functions in [`risk`] take distributions as one contiguous row-major slice and write into a
 //! caller's buffer, so they allocate nothing; with the `parallel` feature, `lower_cvar_batch_par`
 //! splits large batches across threads with rayon.
@@ -26,7 +28,7 @@ pub mod risk;
 /// Errors returned for invalid input.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Error {
-    /// Levels are empty or not strictly increasing.
+    /// Levels are empty, not finite, not strictly increasing, or their spread overflows.
     Levels,
     /// A row is not a probability vector of the right length.
     Probabilities,
@@ -38,17 +40,22 @@ pub enum Error {
     Epsilon,
     /// Two inputs that must have the same length do not, or a batch is not whole rows.
     Length,
+    /// A scalar argument is NaN or outside its range.
+    Argument,
 }
 
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let msg = match self {
-            Error::Levels => "levels must be strictly increasing and non-empty",
+            Error::Levels => {
+                "levels must be finite, strictly increasing and non-empty, with a finite spread"
+            }
             Error::Probabilities => "each row must be a probability vector over the levels",
             Error::Alpha => "alpha must lie in (0, 1]",
             Error::Candidates => "candidate sets must match and lie in range",
             Error::Epsilon => "epsilon must lie in (0, 1)",
             Error::Length => "inputs must have matching lengths",
+            Error::Argument => "a scalar argument is NaN or out of range",
         };
         f.write_str(msg)
     }
