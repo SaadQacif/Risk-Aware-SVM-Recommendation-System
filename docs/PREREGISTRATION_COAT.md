@@ -123,4 +123,10 @@ random coats are also among a user's self-selected coats, so the random coats we
 the whole catalogue and $`C_i`$ is all 300 coats. Some random coats are therefore among the coats
 the model was fitted on; the H4b statistic computed without them is added as a descriptive
 check, together with the number of such pairs and whether a coat rated in both files has the
-same rating in both. Any later change is listed here with its reason and date.
+same rating in both.
+
+Dec 27, 2026, after the analysis. The sentence above that "$`\Delta`$ is at least about 0" when
+disliked coats are no more likely than average to be chosen rested on a lower bound in
+`docs/theory.md` that needs a boundary term (now Proposition 9(d), with the condition above now Proposition 9(b)): it holds only when
+recommending every coat has an observed loss above the target. H4a and H4b and their rules are
+unchanged. Any later change is listed here with its reason and date.

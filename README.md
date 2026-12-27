@@ -35,7 +35,7 @@ recommended jokes per candidate joke at its target on Jester ($`0.0496`$ for a t
 among the jokes it keeps, 12% are disliked, against a base rate of 28.5%. The synthetic world shows
 by how much that guarantee fails when users choose what to rate, and on Coat, where users also
 rated coats picked at random, the same rule calibrated on the coats users chose exceeds a 0.15
-target on random coats by 15% while staying under a 0.05 target.
+target on random coats by 15%.
 
 The full write-up is in [docs/REPORT.md](docs/REPORT.md), the proofs in
 [docs/theory.md](docs/theory.md), the preregistrations in [PREREGISTRATION.md](PREREGISTRATION.md)
@@ -134,14 +134,18 @@ that it is $`1/\alpha`$-Lipschitz in the Wasserstein-1 distance, with a tight ex
 \bigl\lvert \mathrm{CVaR}_\alpha(P) - \mathrm{CVaR}_\alpha(Q) \bigr\rvert \le \frac{W_1(P, Q)}{\alpha},
 ```
 
-so ranking by $`\mathrm{CVaR}_\alpha`$ needs distribution estimates $`1/\alpha`$ times more accurate
-than ranking by the mean. Proposition 6 shows that sorting crossing threshold probabilities never
+so the gap between two items that guarantees their $`\mathrm{CVaR}_\alpha`$ order is $`1/\alpha`$
+times the gap that guarantees their mean order, for the same distribution error (a sufficient
+condition). Proposition 6 shows that sorting crossing threshold probabilities never
 increases any convex loss, which makes the Frank-Hall SVM's distribution valid at no cost.
 Proposition 8 shows that when every predicted distribution is a shift of one shape,
 $`F_i(v_j) = \Psi((\theta_j - m_i)/s)`$, the mean, every $`\mathrm{CVaR}_\alpha`$ and every
 $`\Pr(X \le t)`$ give the same ranking, so such models cannot rank by risk. Proposition 9 shows
 that the conformal guarantee on observed ratings transfers to the catalogue when the held-out
-items are a uniform sample of it, and not otherwise. Proposition 10 shows that ranking by the
+items are a uniform sample of it; that when disliked items are held out less often than the
+average item, the guarantee gives no upper bound on the catalogue risk, which is then at least
+about the target unless recommending everything already meets it; and that when users choose by
+covariates, the miss can go either way. Proposition 10 shows that ranking by the
 dislike probability gives the fewest expected dislikes in a top-$`k`$ list, which makes it the
 benchmark for any risk-aware ranking.
 
@@ -171,7 +175,7 @@ legacy/          the first notebook, unchanged, with ERRATA.md and reproduction 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,figures]" -c requirements/constraints.txt
-pytest                                       # 181 tests; data tests skip without data
+pytest                                       # 186 tests; data tests skip without data
 
 python -m rasvm.data fetch --root data       # or: install --from DIR (see Data)
 cd experiments
@@ -179,6 +183,7 @@ python baselines.py --root ../data --out ../results            # step 4
 python development.py --root ../data --out ../results          # validation only
 python synthetic_study.py --root ../data --out ../results
 python crc_synthetic.py --root ../data --out ../results
+python selection_condition.py --root ../data --out ../results
 python jester_crc.py --root ../data --stage dev --out ../results
 python main.py --root ../data --out ../results                 # preregistered, test folds
 python jester_crc.py --root ../data --stage test --out ../results
