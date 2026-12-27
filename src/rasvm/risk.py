@@ -28,7 +28,9 @@ def _check(levels, P, atol: float = 1e-9):
         raise ValueError("levels must be strictly increasing")
     if P.shape[1] != len(levels):
         raise ValueError(f"distributions have {P.shape[1]} columns, expected {len(levels)}")
-    if np.any(P < -atol) or not np.allclose(P.sum(axis=1), 1.0, atol=atol):
+    if not np.all(np.isfinite(P)):
+        raise ValueError("probabilities must be finite")
+    if np.any(P < -atol) or np.any(np.abs(P.sum(axis=1) - 1.0) > atol):
         raise ValueError("each row must be a probability vector")
     return levels, np.clip(P, 0.0, None)
 
@@ -64,6 +66,8 @@ def lower_cvar_exact(levels, probs, alpha) -> Fraction:
     """Reference implementation in exact rational arithmetic, for one distribution."""
     if not all(isinstance(x, Rational) for x in (*levels, *probs, alpha)):
         raise TypeError("exact CVaR needs int or Fraction inputs, not floats")
+    if len(levels) != len(probs):
+        raise ValueError(f"{len(levels)} levels but {len(probs)} probabilities")
     levels = [Fraction(v) for v in levels]
     probs = [Fraction(p) for p in probs]
     alpha = Fraction(alpha)

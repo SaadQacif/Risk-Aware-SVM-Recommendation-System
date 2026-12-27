@@ -129,3 +129,13 @@ def test_bad_inputs():
         lower_cvar(LEVELS, [0.5, 0.5], 0.5)
     with pytest.raises(TypeError):
         lower_cvar_exact([1, 2], [0.5, 0.5], F(1, 2))
+
+
+def test_audit_checks_on_inputs():
+    levels = np.arange(1.0, 6.0)
+    with pytest.raises(ValueError):  # sums to 0.999995, outside the 1e-9 tolerance
+        lower_cvar(levels, [[0.2, 0.2, 0.2, 0.2, 0.199995]], 0.1)
+    with pytest.raises(ValueError):
+        lower_cvar(levels, [[0.2, 0.2, np.nan, 0.2, 0.4]], 0.1)
+    with pytest.raises(ValueError):  # five probabilities, four levels
+        lower_cvar_exact([1, 2, 3, 4], [F(1, 5)] * 5, F(1, 2))

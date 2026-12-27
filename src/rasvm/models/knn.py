@@ -56,6 +56,7 @@ class ItemKNN:
         S = np.where(keep & (S > 0), S, 0.0)
         self.S_ = sp.csr_matrix(S)  # row i: weights of i's neighbours
         self.Z_, self.B_ = Z, B
+        self.__dict__.pop("_scores", None)  # a refit must not reuse the old cached scores
         return self
 
     def score_matrix(self) -> np.ndarray:

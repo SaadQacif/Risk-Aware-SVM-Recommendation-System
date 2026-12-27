@@ -212,3 +212,12 @@ def test_ordinal_distributions_are_valid_and_ordered():
     _, Pall = m.predict_dist(df.user, df.item)
     y = np.searchsorted(levels, df.rating)
     assert -np.log(Pall[np.arange(len(y)), y]).mean() < -np.log(marg[y]).mean()
+
+
+def test_knn_refit_drops_the_cached_scores():
+    a, b = low_rank_ratings(seed=1)[0], low_rank_ratings(seed=2)[0]
+    m = ItemKNN(k=10, shrink=5).fit(a)
+    m.predict(a.user, a.item)
+    m.fit(b)
+    fresh = ItemKNN(k=10, shrink=5).fit(b)
+    assert np.allclose(m.predict(b.user, b.item), fresh.predict(b.user, b.item))

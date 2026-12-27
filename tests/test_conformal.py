@@ -44,3 +44,17 @@ def test_guarantee_holds_in_simulation():
         risks.append(L[n, np.searchsorted(GRID, lam)])
     risks = np.array(risks)
     assert risks.mean() <= eps + 3 * risks.std() / np.sqrt(reps)
+
+
+def test_losses_and_set_sizes_agree_and_bounds_are_checked():
+    from rasvm.conformal import recommended_dislike_share, set_losses, set_sizes
+
+    p = np.array([[0.3, 0.7, 1.0 - 0.7]])  # 1 - 0.3 and 0.7 meet at a floating-point boundary
+    y = np.ones_like(p)
+    for lam in (0.3, 0.7, 0.69999999999999996):
+        L = set_losses(p, y, np.array([lam]))[0, 0]
+        assert L * p.shape[1] == set_sizes(p, lam)[0]
+    assert recommended_dislike_share(p, np.array([[1.0, 0.0, 0.0]]), 0.0) == pytest.approx(1 / 3)
+    bad = np.c_[np.full((3, 1), 1.5), np.zeros((3, 1))]
+    with pytest.raises(ValueError):
+        risk_control(bad, 0.1, grid=np.array([0.0, 1.0]))
