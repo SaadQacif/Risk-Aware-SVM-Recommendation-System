@@ -61,7 +61,12 @@ include("vectors.jl")
             @test (@inferred wasserstein1(l, p, p)) isa T
             @test (@inferred mean_level(l, p)) isa T
         end
-        allocs(f, args...) = (f(args...); @allocated f(args...))
+        # force specialisation on the function and its arguments, so the measurement does not
+        # count the boxing of an unspecialised call
+        function allocs(f::F, args::Vararg{Any,N}) where {F,N}
+            f(args...)
+            return @allocated f(args...)
+        end
         l, p, a = c.levels, c.probs, c.alpha
         @test allocs(lower_cvar, l, p, a) == 0
         @test allocs(lower_cvar_variational, l, p, a) == 0
