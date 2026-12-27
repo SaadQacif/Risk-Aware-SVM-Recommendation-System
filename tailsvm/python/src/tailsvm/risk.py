@@ -60,9 +60,13 @@ def lower_cvar(levels, P, alpha: float) -> np.ndarray:
     """Lower-tail CVaR_alpha of each row, by form (A)."""
     _check_alpha(alpha)
     levels, P = _check(levels, P)
-    before = np.cumsum(P, axis=1) - P
-    taken = np.minimum(P, np.clip(alpha - before, 0.0, None))
-    return (taken @ levels) / alpha
+    # F_{j-1} as an exclusive prefix sum; cumsum(P) - P would lose a tiny p_1 next to p_2 = 1.
+    # The weights min(p_j, (alpha - F_{j-1})^+) / alpha are formed after dividing by alpha, so a
+    # level alpha far below the probabilities neither underflows nor cancels.
+    before = np.concatenate([np.zeros((P.shape[0], 1)), np.cumsum(P, axis=1)[:, :-1]], axis=1)
+    with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
+        weights = np.minimum(P / alpha, np.clip(1.0 - before / alpha, 0.0, None))
+    return weights @ levels
 
 
 def lower_cvar_variational(levels, P, alpha: float) -> np.ndarray:
@@ -74,7 +78,8 @@ def lower_cvar_variational(levels, P, alpha: float) -> np.ndarray:
     _check_alpha(alpha)
     levels, P = _check(levels, P)
     shortfall = np.maximum(levels[:, None] - levels[None, :], 0.0)  # [c, j] = (c_c - v_j)^+
-    values = levels[None, :] - (P @ shortfall.T) / alpha  # [i, c]
+    with np.errstate(over="ignore"):  # a tiny alpha sends far levels to -inf, never the maximum
+        values = levels[None, :] - (P @ shortfall.T) / alpha  # [i, c]
     return values.max(axis=1)
 
 

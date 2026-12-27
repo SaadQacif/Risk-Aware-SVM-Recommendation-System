@@ -52,10 +52,11 @@ pub fn lower_cvar(levels: &[f64], p: &[f64], alpha: f64) -> Result<f64, Error> {
     let mut total = 0.0;
     for (v, &q) in levels.iter().zip(p) {
         let q = q.max(0.0);
-        total += v * q.min((alpha - before).max(0.0));
+        // weights formed after dividing by alpha, so a tiny alpha neither underflows nor cancels
+        total += v * (q / alpha).min((1.0 - before / alpha).max(0.0));
         before += q;
     }
-    Ok(total / alpha)
+    Ok(total)
 }
 
 /// Lower-tail `CVaR_alpha` by the variational form (C): the concave, piecewise linear objective

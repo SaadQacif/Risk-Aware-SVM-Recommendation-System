@@ -139,3 +139,8 @@ def test_audit_checks_on_inputs():
         lower_cvar(levels, [[0.2, 0.2, np.nan, 0.2, 0.4]], 0.1)
     with pytest.raises(ValueError):  # five probabilities, four levels
         lower_cvar_exact([1, 2, 3, 4], [F(1, 5)] * 5, F(1, 2))
+
+
+def test_regression_a_tiny_first_mass_is_kept():
+    """cumsum(P) - P used to drop p_1 = 1e-200 next to p_2 = 1 and return 1 instead of 0."""
+    assert lower_cvar(np.array([0.0, 1.0]), np.array([[1e-200, 1.0]]), 5e-201)[0] == 0.0

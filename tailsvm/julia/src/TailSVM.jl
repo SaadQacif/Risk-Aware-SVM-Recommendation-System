@@ -49,10 +49,11 @@ function lower_cvar(levels, p, α)
     before, total = 0.0, 0.0
     for (v, q) in zip(levels, p)
         q = max(q, 0.0)
-        total += v * min(q, max(α - before, 0.0))
+        # weights formed after dividing by α, so a tiny α neither underflows nor cancels
+        total += v * min(q / α, max(1 - before / α, 0.0))
         before += q
     end
-    return total / α
+    return total
 end
 
 """Lower-tail `CVaR_α` by the variational form (C), maximised over the levels."""

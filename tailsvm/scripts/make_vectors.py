@@ -65,6 +65,25 @@ def main() -> None:
         secondary = np.round(rng.random(n), 3).tolist()
         lex.append({"primary": primary, "secondary": secondary,
                     "rank": lexicographic(primary, secondary).tolist()})  # fmt: skip
+    # Edge cases, kept after the random draws so that those stay as they were: a tiny first mass
+    # next to a mass of almost 1 (lost by cumsum(P) - P), a point mass, alpha = 1 and alpha at a
+    # jump of F, equal distributions, and a conformal target below 1/(n+1).
+    tiny, subnormal = Fraction(1, 10**200), Fraction(1, 10**320)
+    edges = [([0, 1], [tiny, 1 - tiny], tiny / 2), ([-3, 2, 7], [0, 1, 0], Fraction(1, 20)),
+             ([1, 2, 3, 4, 5], [Fraction(k, 10) for k in (1, 2, 3, 2, 2)], Fraction(1)),
+             ([1, 2, 3], [Fraction(1, 4), Fraction(1, 4), Fraction(1, 2)], Fraction(1, 2)),
+             ([-1, 1], [1 - subnormal, subnormal], subnormal / 2)]  # fmt: skip
+    for levels, p, alpha in edges:
+        value = lower_cvar_exact(levels, p, alpha)
+        cvar.append({"levels": levels, "probs": [float(x) for x in p], "alpha": float(alpha),
+                     "value": float(value), "exact": str(value)})  # fmt: skip
+    same = [Fraction(1, 3)] * 3
+    w1.append({"levels": [0, 1, 2], "p": [float(x) for x in same], "q": [float(x) for x in same],
+               "value": 0.0, "exact": "0"})  # fmt: skip
+    p = np.full((9, 2), 0.5)
+    y = np.ones((9, 2))
+    crc.append({"p_bad": p.tolist(), "y_bad": y.tolist(), "epsilon": 0.09,
+                "lambda": ConformalRiskControl(0.09).fit(p, y).lambda_})  # fmt: skip
     data = {"cvar": cvar, "wasserstein1": w1, "conformal": crc, "lexicographic": lex}
     text = json.dumps(data, indent=1) + "\n"
     (ROOT / "testdata" / "vectors.json").write_text(text)
