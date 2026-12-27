@@ -2901,8 +2901,8 @@ z
      <use xlink:href="#STIXGeneral-Regular-47" transform="translate(449.828125 0)"/>
      <use xlink:href="#STIXGeneral-Regular-1d" transform="translate(499.828125 0)"/>
     </g>
-    <!-- realised risk 2 to -->
-    <g style="fill: #666666" transform="translate(556.350762 54.868423) scale(0.09 -0.09)">
+    <!-- realised risk 2.1 to -->
+    <g style="fill: #666666" transform="translate(556.350762 54.864204) scale(0.09 -0.09)">
      <use xlink:href="#STIXGeneral-Regular-55"/>
      <use xlink:href="#STIXGeneral-Regular-48" transform="translate(33.09375 0)"/>
      <use xlink:href="#STIXGeneral-Regular-44" transform="translate(77.5 0)"/>
@@ -2918,9 +2918,11 @@ z
      <use xlink:href="#STIXGeneral-Regular-4e" transform="translate(437.71875 0)"/>
      <use xlink:href="#STIXGeneral-Regular-3" transform="translate(487.71875 0)"/>
      <use xlink:href="#STIXGeneral-Regular-15" transform="translate(512.71875 0)"/>
-     <use xlink:href="#STIXGeneral-Regular-3" transform="translate(562.71875 0)"/>
-     <use xlink:href="#STIXGeneral-Regular-57" transform="translate(587.71875 0)"/>
-     <use xlink:href="#STIXGeneral-Regular-52" transform="translate(615.3125 0)"/>
+     <use xlink:href="#STIXGeneral-Regular-11" transform="translate(562.71875 0)"/>
+     <use xlink:href="#STIXGeneral-Regular-14" transform="translate(587.71875 0)"/>
+     <use xlink:href="#STIXGeneral-Regular-3" transform="translate(637.71875 0)"/>
+     <use xlink:href="#STIXGeneral-Regular-57" transform="translate(662.71875 0)"/>
+     <use xlink:href="#STIXGeneral-Regular-52" transform="translate(690.3125 0)"/>
     </g>
     <!-- 2.6 times the target -->
     <g style="fill: #666666" transform="translate(556.350762 64.287485) scale(0.09 -0.09)">

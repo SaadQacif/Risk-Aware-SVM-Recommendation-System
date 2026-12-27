@@ -41,21 +41,22 @@ harmful exposure. We test both uses in a preregistered study. A threshold (Frank
 vector machine, calibrated by cross-fitted Platt scaling and made monotone by rearrangement, gives
 the best log loss of four distributional models on the five MovieLens 100K test folds (1.250
 against 1.279 to 1.301). Ranking by its lower-tail $\CVaR$ does not lower the share of disliked
-items in a top-10 list: the change is $+0.0002$ (95\% CI $[-0.0012, 0.0017]$). We prove why this
-was likely. Any model whose predictive distributions are shifts of one shape ranks by every
-$\CVaR_\alpha$ exactly as by the mean, $\CVaR_\alpha$ is $1/\alpha$-Lipschitz in Wasserstein-1
-distance with a tight constant, and the expected number of dislikes in a list is minimised by
-ranking on the dislike probability, which bounds what any tail ranking can gain; in a synthetic
-world fitted to MovieLens the whole attainable gain is 0.17 points of dislike share, well inside
-the model's estimation error. Conformal risk control holds on the Jester dense block, where every
+items in a top-10 list: the change is $+0.0002$ (95\% CI $[-0.0012, 0.0017]$). Three results help
+explain this. Any model whose predictive distributions are shifts of one shape ranks by every
+$\CVaR_\alpha$ exactly as by the mean, which rules out three of the four models; $\CVaR_\alpha$
+is $1/\alpha$-Lipschitz in Wasserstein-1 distance with a tight constant; and ranking on the
+dislike probability minimises the expected number of dislikes in a list, which bounds what any
+tail ranking can gain. In a synthetic world fitted to MovieLens, the oracle $\CVaR$ list lowers
+the true dislike share of a top-10 list from 1.76\% to 1.60\%, while the threshold SVM's own mean
+list is at 2.89\%. Conformal risk control holds on the Jester dense block, where every
 candidate is rated (0.0496, 0.0996 and 0.1497 against targets 0.05, 0.10 and 0.15). We show that
-when users choose what to rate in a way that makes disliked items no more likely than average to
-be observed, the conformal loss is bounded above by the catalogue risk at every threshold, so the
-guarantee gives no upper bound on the catalogue; in simulation the realised catalogue risk is 2.1
-to 2.6 times the target. On Coat, where users also rated items picked at random, a second
-preregistered test finds the rule calibrated on chosen items 15\% above a 0.15 target on random
-items (95\% CI of the excess $[0.0045, 0.0429]$) and below a 0.05 target, while calibration on
-random items meets every target. Code, both preregistrations and every number are in the
+when disliked items are held out less often than the average item, the expected conformal loss
+lies below the catalogue risk at every threshold, so the guarantee gives no upper bound on the
+catalogue, and we give a lower bound with a boundary term; in simulation the realised catalogue
+risk is 2.1 and 2.6 times the target where the rule binds. On Coat, where users also rated items
+picked at random, a second preregistered test finds the rule calibrated on chosen items 15\%
+above a 0.15 target on random items (95\% CI of the excess $[0.0045, 0.0429]$), while calibration
+on random items meets every target. Code, both preregistrations and every number are in the
 accompanying repository.
 \end{abstract}
 
@@ -73,19 +74,22 @@ Both ideas are easy to state and hard to test well. Risk-aware rankers have many
 (the risk level, the penalty, the model), offline evaluation of recommenders is fragile
 \citep{dacrema2019progress,krichene2020sampled}, and the data used for evaluation are rarely
 missing at random \citep{marlin2009mnar,schnabel2016treatments}. We therefore fixed every model,
-level and test before reading any test rating, and we state in advance what result would count
-against each hypothesis.
+level and test before reading any test rating, apart from one later change to the calibration
+step that Section~\ref{sec:deviations} describes, and we stated in advance what result would
+count against each hypothesis.
 
 The paper makes four contributions. First, a set of short results on the lower-tail conditional
 value at risk of a discrete rating distribution that decide when risk-aware ranking can differ
-from mean ranking at all and how accurate a distribution estimate must be for it to be reliable
+from mean ranking at all and give a sufficient accuracy for a risk ranking to be reliable
 (Section~\ref{sec:theory}). Second, a threshold support vector machine that produces calibrated,
 monotone predictive distributions, with calibration labels kept out of the features they
 calibrate (Section~\ref{sec:models}). Third, a preregistered test on MovieLens 100K and Jester of
-calibration, risk-aware ranking and conformal risk control (Sections~\ref{sec:design}
+calibration, risk-aware ranking and conformal risk control, and a second preregistered test on
+Coat, where users also rated items picked at random (Sections~\ref{sec:design}
 and~\ref{sec:results}). Fourth, an analysis of what conformal risk control certifies when the
-calibration losses are observed only on items users chose to rate, with a bound that holds
-under a simple condition on the selection, and a synthetic study of its size.
+calibration losses are observed only on items users chose to rate: an exact expression for the
+gap, an upper and a lower bound under a simple condition on the selection, a synthetic study of
+its size and the test on Coat.
 
 \section{Lower-tail risk of a rating distribution}\label{sec:theory}
 
@@ -140,8 +144,8 @@ $x + d < v_K$ under $Q$, the rest at $v_K$: the $\CVaR$s differ by $d$ and $W_1 
 \begin{corollary}\label{cor:order}
 If every predicted distribution is within $W_1$ distance $e$ of the truth and two items' true
 $\CVaR_\alpha$ differ by more than $2e/\alpha$, the predicted $\CVaR_\alpha$ order them correctly.
-Ranking by $\CVaR_\alpha$ therefore needs distribution estimates $1/\alpha$ times more accurate
-than ranking by the mean.
+For the same distribution error, the gap that guarantees the $\CVaR_\alpha$ order is $1/\alpha$
+times the gap that guarantees the mean order; the condition is sufficient, not necessary.
 \end{corollary}
 
 \begin{proposition}\label{prop:dislike}
@@ -199,43 +203,65 @@ The loss is a harmful exposure per candidate, not the share of disliked items am
 recommended; bounding that share needs a procedure for non-monotone risks such as Learn then
 Test~\citep{angelopoulos2025ltt}.
 
-The guarantee is about the loss that is observed. Let $C_i$ be the items absent from user $i$'s
-training ratings, $H_i \subseteq C_i$ the $m_i$ held-out rated items used as candidates, $r_{ij}$
-the rating of every $j \in C_i$, observed or not, and $a_j = \1\{p_{ij} < 1 - \lambda\}\1\{r_{ij}
-\le 2\}$. The realised catalogue risk is $T_i(\lambda) = \frac{1}{\lvert C_i\rvert}\sum_{j \in
-C_i} a_j$.
+The guarantee is about the loss that is observed. Fix the training data $D$, and so every
+$p_{ij}$. Let $C_i$ be the items absent from user $i$'s training ratings, $H_i \subseteq C_i$ the
+$m_i$ held-out rated items used as candidates, $r_{ij}$ the rating of every $j \in C_i$, observed or
+not, $a_{ij}(\lambda) = \1\{p_{ij} < 1 - \lambda\}\1\{r_{ij} \le 2\}$, and $A_i(\lambda) = \{j :
+a_{ij}(\lambda) = 1\}$ the disliked items the rule recommends. The realised catalogue risk is
+$T_i(\lambda) = \frac{1}{\lvert C_i\rvert}\sum_{j \in C_i} a_{ij}(\lambda)$, and
+$\pi_{ij} = \Pr(j \in H_i \mid D, r_{i\cdot})$, so that $\sum_{j \in C_i}\pi_{ij} = m_i$.
 
 \begin{proposition}[observed loss and catalogue risk]\label{prop:mnar}
-Condition on the training data and on all ratings $r$, and let $\pi_{ij} = \Pr(j \in H_i)$, so that
-$\sum_{j \in C_i}\pi_{ij} = m_i$.
+Parts (a) and (b) hold for one user, conditionally on $D$ and $r_{i\cdot}$; parts (c) and (d)
+concern the draw of users.
 \begin{enumerate}
-\item If $H_i$ is a uniform random $m_i$-subset of $C_i$, then $\E[L_i(\lambda)] = T_i(\lambda)$
-for every $\lambda$, and $\E[L_{n+1}(\hat\lambda)] \le \varepsilon$ implies
-$\E[T_{n+1}(\hat\lambda)] \le \varepsilon$.
-\item If $\pi_{ij} \le m_i / \lvert C_i\rvert$ for every $j$ with $r_{ij} \le 2$, then
-$\E[L_i(\lambda)] \le T_i(\lambda)$ for every $\lambda$. If in addition the users' losses are
-i.i.d.\ with no jump at any fixed $\lambda$ with positive probability, then
-$\E[T_{n+1}(\hat\lambda)] \ge \varepsilon - 2/(n+1)$.
+\item[(a)] If $H_i$ is a uniform random $m_i$-subset of $C_i$, then
+$\E[L_i(\lambda) \mid D, r_{i\cdot}] = T_i(\lambda)$ for every $\lambda$.
+\item[(b)] For every $\lambda$,
+$\E[L_i(\lambda) \mid D, r_{i\cdot}] - T_i(\lambda) = \frac{\lvert A_i(\lambda)\rvert}{m_i}
+\bigl(\bar\pi_{A_i(\lambda)} - \frac{m_i}{\lvert C_i\rvert}\bigr)$, where $\bar\pi_A$ is the mean
+of $\pi_{ij}$ over $A$. In particular, if $\pi_{ij} \le m_i/\lvert C_i\rvert$ for every $j$ with
+$r_{ij} \le 2$, the left side is non-positive for every $\lambda$.
+\item[(c)] Suppose that, given $D$, the pairs $(r_{i\cdot}, H_i)$, $i \le n+1$, are exchangeable,
+and $H_{n+1}$ is independent of $(r_{i\cdot}, H_i)_{i \le n}$ given $D$ and $r_{n+1,\cdot}$. Under
+(a) for user $n+1$, $\E[T_{n+1}(\hat\lambda)] = \E[L_{n+1}(\hat\lambda)] \le \varepsilon$; under
+the condition at the end of (b), $\E[T_{n+1}(\hat\lambda)] \ge \E[L_{n+1}(\hat\lambda)]$.
+\item[(d)] Let $\hat\lambda$ be the infimum over $[0,1]$ and $\bar R(\lambda) = \frac{1}{n+1}
+\sum_{i \le n+1} L_i(\lambda)$. If $L_1, \dots, L_{n+1}$ are exchangeable and, almost surely,
+every jump of $\bar R$ is at most $1/(n+1)$, then
+\[
+\E\bigl[L_{n+1}(\hat\lambda)\bigr] \ge \E\Bigl[\min\Bigl\{\bar R(0),\ \varepsilon -
+\frac{2}{n+1}\Bigr\}\Bigr].
+\]
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-In both parts $\E[L_i(\lambda)] = \frac{1}{m_i}\sum_{j}\pi_{ij} a_j$. Under (1),
-$\pi_{ij} = m_i/\lvert C_i\rvert$, which gives the identity; $\hat\lambda$ depends only on the
-calibration users, whose held-out sets are independent of the new user's, so the identity holds at
-$\hat\lambda$. Under (2), $a_j = 0$ unless $r_{ij} \le 2$, so
-$\frac{1}{m_i}\sum_j \pi_{ij} a_j \le \frac{1}{\lvert C_i\rvert}\sum_j a_j$. The same
-independence lets the inequality hold at $\hat\lambda$, and Theorem 2 of
-\citet{angelopoulos2024crc} gives $\E[L_{n+1}(\hat\lambda)] \ge \varepsilon - 2/(n+1)$ under the
-stated conditions.
+(b) Given $D$ and $r_{i\cdot}$, $\E[L_i(\lambda)] = \frac{1}{m_i}\sum_{j \in A_i(\lambda)}\pi_{ij}$
+and $T_i(\lambda) = \lvert A_i(\lambda)\rvert/\lvert C_i\rvert$; subtract. (a) is (b) with
+$\pi_{ij} = m_i/\lvert C_i\rvert$. (c) $\hat\lambda$ is a function of $D$ and
+$(r_{i\cdot}, H_i)_{i \le n}$; by the independence assumption, conditioning on these and on
+$r_{n+1,\cdot}$ leaves the law of $H_{n+1}$ unchanged, so (a) or (b) applies at the fixed value
+$\hat\lambda$, and the upper bound is Theorem~1 of \citet{angelopoulos2024crc}. (d) If
+$\varepsilon < 1/(n+1)$ there is nothing to prove. Otherwise let $\lambda'' = \inf\{\lambda :
+\bar R(\lambda) \le \varepsilon - 1/(n+1)\}$, which exists since $\bar R(1) = 0$. By
+right-continuity and $\frac{n}{n+1}\hat R_n \le \bar R$, the calibration bound holds at $\lambda''$,
+so $\hat\lambda \le \lambda''$ and $L_{n+1}(\hat\lambda) \ge L_{n+1}(\lambda'')$. If $\lambda'' > 0$,
+$\bar R$ exceeds $\varepsilon - 1/(n+1)$ to its left and jumps by at most $1/(n+1)$, so
+$\bar R(\lambda'') \ge \varepsilon - 2/(n+1)$; if $\lambda'' = 0$, $\bar R(\lambda'') = \bar R(0)$.
+Since $\lambda''$ is symmetric in the $n+1$ users, exchangeability gives
+$\E[L_{n+1}(\lambda'')] = \E[\bar R(\lambda'')]$.
 \end{proof}
 
-The condition in part (2) holds, for example, when the chance of rating an item is a
-non-decreasing function of its rating that does not separate the two disliked levels. Then the
-guarantee bounds a quantity that lies below the catalogue risk at every threshold and gives no
-upper bound on the catalogue. When the choice of items depends on their covariates rather than on
-their ratings, no sign follows: the observed loss can lie above or below $T_i$, depending on
-$\lambda$.
+The jump condition holds when the predicted dislike probabilities of disliked candidates are
+almost surely distinct. When the chance of rating an item grows with its rating and does not
+separate the two disliked levels, the condition at the end of (b) holds, and (c) and (d) together
+say that the guarantee gives no upper bound on the catalogue risk, which is at least about
+$\varepsilon$ unless recommending everything already has an observed loss below the target. The
+boundary term is needed: if no candidate is ever disliked, every loss is $0$, $\hat\lambda = 0$,
+and $\E[L_{n+1}(\hat\lambda)] = 0 < \varepsilon - 2/(n+1)$ once $n+1 > 2/\varepsilon$. When the
+choice of items depends on their covariates rather than their ratings, (b) can take either sign
+depending on $\lambda$.
 
 \section{Models}\label{sec:models}
 
@@ -326,8 +352,10 @@ Wilcoxon Holm $p = 0.46$) and NDCG@10 by $-0.0038$ (CI $[-0.0058, -0.0019]$), so
 supported. A paired $t$-test and a bootstrap test of the mean change give $p = 0.62$. Every $\CVaR$
 level and every dislike penalty gives a bad-hit rate between 0.0770 and 0.0781, against 0.0776 for
 the mean, and ranking by the dislike probability gives 0.0766 at a cost of 0.008 in NDCG@10
-(Figure~\ref{fig:rr}). On validation the effect at the chosen levels was $-0.0020$; the test
-interval rules out a reduction larger than 0.0012.
+(means over folds). Figure~\ref{fig:rr} counts each user once, averaging over the folds where
+they qualify, as the preregistered tests do, so its points differ slightly from the fold means
+(for $\CVaR_{0.2}$, $+0.0013$ per user against $+0.0006$ per fold). On validation the effect at
+the chosen levels was $-0.0020$; the test interval rules out a reduction larger than 0.0012.
 
 \begin{figure}[t]
 \centering
@@ -379,13 +407,19 @@ than half the base rate, at the cost of an empty list for 18\% of users.
 
 In the synthetic world, a practitioner calibrates on each user's held-out rated items and the
 quantity of interest is the exposure on the whole catalogue. Self-selection multiplies the chance
-of rating an item with rating $r$ by $\rho_r^\gamma$, $\rho = (1, 1.5, 2.5, 4, 6)$, which satisfies
-the condition of Proposition~\ref{prop:mnar}(2) for every user whose average weight over the
-catalogue is at least $\rho_2^\gamma$, as it is when most of the catalogue would be rated above 2. With ratings missing at random the realised catalogue risk matches the target (0.0461 at
-$\varepsilon = 0.05$). With self-selection at $\gamma = 1$, the observed loss meets its target
-while the realised catalogue risk is 0.0415, 0.1313 and 0.2143 at $\varepsilon = 0.02$, 0.05 and
-0.10, between 2.1 and 2.6 times the target; it is up to 1.7 times the target at $\gamma = 0.5$ and
-4.4 to 6.3 times at $\gamma = 2$ for the two smaller targets (Figure~\ref{fig:guar}).
+of rating an item with rating $r$ by $\rho_r^\gamma \cdot \mathrm{pop}_j$, with
+$\rho = (1, 1.5, 2.5, 4, 6)$ and $\mathrm{pop}_j$ one plus the item's training count. Because of the
+popularity factor, the uniform condition of Proposition~\ref{prop:mnar}(b) holds for almost no
+user at $\gamma \le 1$ (43 to 46\% at $\gamma = 2$), but every user's disliked items carry a smaller
+mean weight than the catalogue, the exact condition at $\lambda = 0$ (inclusion taken
+proportional to weight). With ratings missing at random the realised catalogue risk matches the
+target (0.0461 at $\varepsilon = 0.05$). With self-selection, where the constraint binds, the
+realised catalogue risk is up to 1.7 times the target at $\gamma = 0.5$, 2.1 and 2.6 times at
+$\gamma = 1$ ($\varepsilon = 0.02$ and $0.05$) and 6.3 times at $\gamma = 2$ ($\varepsilon = 0.02$).
+In the other three settings ($\gamma = 1$ at $0.10$; $\gamma = 2$ at $0.05$ and $0.10$) the
+observed loss of recommending everything is already below the target, the rule recommends
+essentially every item ($\hat\lambda \le 0.001$), and the realised risks (0.2143, 0.2182 and
+0.2182) reflect a constraint that does not bind (Figure~\ref{fig:guar}).
 
 \begin{figure}[t]
 \centering
@@ -400,27 +434,31 @@ catalogue risk (solid), fresh risk (dashed) and risk on held-out rated items (op
 
 \begin{table}[h]
 \centering
-\begin{tabular}{cccccc}
+\begin{tabular}{ccccccc}
 \toprule
-target $\varepsilon$ & H4a & H4b & H4b / $\varepsilon$ & 95\% CI of the excess & Holm $p$ \\
+target $\varepsilon$ & H4a & H4b & H4b / $\varepsilon$ & 95\% CI of the excess & Holm $p$ &
+split \\
 \midrule
-0.05 & 0.0436 & 0.0431 & 0.86 & $[-0.0168, 0.0034]$ & 0.92 \\
-0.10 & 0.0939 & 0.1058 & 1.06 & $[-0.0084, 0.0272]$ & 0.36 \\
-0.15 & 0.1439 & 0.1728 & 1.15 & $[0.0045, 0.0429]$ & 0.023 \\
+0.05 & 0.0436 & 0.0431 & 0.86 & $[-0.0168, 0.0034]$ & 0.92 & 0.0394 \\
+0.10 & 0.0939 & 0.1058 & 1.06 & $[-0.0084, 0.0272]$ & 0.36 & 0.1039 \\
+0.15 & 0.1439 & 0.1728 & 1.15 & $[0.0045, 0.0429]$ & 0.023 & 0.1691 \\
 \bottomrule
 \end{tabular}
 \caption{Coat. Exposure per candidate on the random coats, calibrated on random coats over 500
-user splits (H4a) or on the held-out chosen coats of all users (H4b).}
+user splits (H4a), or on the held-out chosen coats of all 290 users (H4b, calibrated and
+evaluated on the same users, on different coats), or on the chosen coats of half the users and
+evaluated on the other half, over the same 500 splits (split).}
 \label{tab:h4}
 \end{table}
 
 Users dislike 47.5\% of the held-out chosen coats and 59.9\% of the random ones; the model predicts
 49.4\% and 53.2\%. Calibrated on random coats, the rule meets every target (Monte Carlo standard
-error at most 0.0007), so H4a holds (Table~\ref{tab:h4}). Calibrated on chosen coats, it is below
-the target at 0.05 and above it at 0.15, so it does not control the random-exposure risk at every
-level and H4b holds. A sign that changes with the level is what Proposition~\ref{prop:mnar} allows
-when the choice depends on covariates, and Coat's users chose while browsing by facets. Leaving out
-the random coats the model was fitted on gives 0.0444, 0.1095 and 0.1774. On the random coats,
+error at most 0.0007), so H4a holds (Table~\ref{tab:h4}). Calibrated on chosen coats, it exceeds
+the target at 0.15, so it does not control the random-exposure risk at every level and H4b holds.
+At 0.05 and 0.10 both intervals contain zero, so the data do not settle the sign of the excess
+there; Proposition~\ref{prop:mnar}(b) allows either sign when the choice depends on covariates,
+and Coat's users chose while browsing by facets. Leaving out the random coats the model was fitted
+on gives 0.0444, 0.1095 and 0.1774. On the random coats,
 ranking by $\CVaR_{0.2}$ raises the share of dislikes in the top five from 0.448 to 0.463 (CI of
 the change $[0.006, 0.025]$), and ranking by the dislike probability does not beat the mean.
 
@@ -428,12 +466,12 @@ the change $[0.006, 0.025]$), and ranking by the dislike probability does not be
 
 The threshold SVM does what it was built for: calibrated, monotone distributions with the best
 log loss of the four models. Ranking by its lower tail does not help on MovieLens 100K, and the
-theory says what would be needed for it to help: a model whose distributions change shape across
-items, a truth in which items differ in shape, and distribution estimates accurate to a fraction
-$\alpha$ of the gaps between items. Conformal risk control delivers its bound when every candidate
+theory points to three conditions under which it could: a model whose distributions change shape
+across items, a truth in which items differ in shape, and distribution errors small against
+$\alpha$ times the gaps between items, which Corollary~\ref{cor:order} shows is enough. Conformal risk control delivers its bound when every candidate
 is rated, and certifies only the observed items when users choose what to rate: on Coat the miss
-is 15\% at the largest target, in simulation it is several-fold, and its sign depends on how users
-choose.
+is 15\% at the largest target, in simulation it is several-fold where the rule binds, and
+Proposition~\ref{prop:mnar}(b) says that its size and sign depend on how users choose.
 
 The ranking result rests on one small dataset with 943 users, and a linear SVM is one point in the
 space of models. The five official MovieLens training sets overlap, so the intervals may be

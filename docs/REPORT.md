@@ -47,15 +47,16 @@ targets $`0.05`$, $`0.10`$ and $`0.15`$. Among the jokes kept, the dislike share
 
 **When the guarantee breaks.** In a synthetic world where users rate what they like, the same
 rule calibrated on observed ratings keeps the observed rate at target while the realised rate on
-the catalogue is 2.1 to 2.6 times the target, and more when self-selection is stronger. On MovieLens the guarantee covers only items users
-chose to rate (Proposition 9).
+the catalogue is 2.1 and 2.6 times the target at the two targets where the rule binds, and more
+when self-selection is stronger. On MovieLens the guarantee covers only items users chose to rate
+(Proposition 9).
 
 **Random exposure (H4).** On Coat, where every user also rated 16 coats picked at random,
 conformal risk control calibrated and evaluated on the random coats meets every target. Calibrated
-on coats the users chose to rate and applied to random coats, it is below the target at 0.05
-($`0.0431`$) and above it at 0.15 ($`0.1728`$, 95% CI of the excess $`[+0.0045, +0.0429]`$,
-Holm $`p = 0.023`$), so the guarantee does not carry over at every level, as preregistered in
-`docs/PREREGISTRATION_COAT.md`.
+on coats the users chose to rate and applied to random coats, it exceeds the 0.15 target
+($`0.1728`$, 95% CI of the excess $`[+0.0045, +0.0429]`$, Holm $`p = 0.023`$), so the guarantee
+does not carry over at every level, as preregistered in `docs/PREREGISTRATION_COAT.md`. At the
+two smaller targets the excess is not distinguishable from zero.
 
 **The first model.** The project's first model, an RBF SVM that tells rated from unrated pairs,
 evaluated under protocol P2, recalls fewer liked films than ranking by popularity on every fold
@@ -138,7 +139,10 @@ validation estimate. The validation estimate did not replicate.
 ![Change in NDCG@10 and bad-hit rate@10 against mean ranking for every CVaR level and penalty](figures/risk_return.svg)
 
 *Figure 2. Every CVaR level, every dislike penalty and the dislike-probability ranker against mean ranking under P1, pooled over
-the five test folds, with 95% bootstrap intervals over users. These points are descriptive; the
+the five test folds, with 95% bootstrap intervals over users. Each user counts once, with their
+change averaged over the folds where they qualify, as in the preregistered tests; the table in
+`results/main.md` averages over folds instead, so the two differ slightly (for
+$`\mathrm{CVaR}_{0.2}`$, $`+0.0013`$ per user against $`+0.0006`$ per fold). These points are descriptive; the
 preregistered test used the level chosen on validation in each fold. All intervals for the bad-hit rate contain zero, and
 the NDCG cost grows as $`\alpha`$ falls. Made by `experiments/figures.py`.*
 
@@ -228,14 +232,22 @@ test analyses, and $`\gamma = 0.5`$ and $`2`$ bracket it.
 | self-selected, $`\gamma = 1`$ | 0.02 | 0.0151 | 0.0415 | 0.0399 |
 | self-selected, $`\gamma = 1`$ | 0.05 | 0.0455 | 0.1313 | 0.1271 |
 | self-selected, $`\gamma = 1`$ | 0.10 | 0.0791 | 0.2143 | 0.2082 |
+| self-selected, $`\gamma = 2`$ | 0.02 | 0.0149 | 0.1263 | 0.1209 |
 | self-selected, $`\gamma = 2`$ | 0.05 | 0.0327 | 0.2182 | 0.2088 |
+| self-selected, $`\gamma = 2`$ | 0.10 | 0.0327 | 0.2182 | 0.2088 |
 
 At random, the observed loss is an unbiased stand-in for the realised catalogue risk and the
 guarantee carries over (Proposition 9). When users rate what they like, the rule meets its target
-on what it can see and misses it on what it cannot, by a factor of up to 1.7 at $`\gamma = 0.5`$,
-2.1 to 2.6 at $`\gamma = 1`$ and 4.4 to 6.3 at $`\gamma = 2`$ for the two smaller targets. At
-$`\gamma = 2`$ the observed risk of recommending everything is $`0.033`$, below the larger targets,
-so the rule recommends every item. The realised risk sits slightly above the fresh one,
+on what it can see and misses it on what it cannot. Where the constraint binds, the realised risk
+is up to 1.7 times the target at $`\gamma = 0.5`$, 2.1 and 2.6 times at $`\gamma = 1`$ (targets 0.02
+and 0.05) and 6.3 times at $`\gamma = 2`$ (target 0.02). In the other three settings the observed
+risk of recommending everything is already below the target ($`0.079`$ at $`\gamma = 1`$, $`0.033`$ at
+$`\gamma = 2`$), so the rule recommends essentially every item ($`\hat\lambda \le 0.001`$) and the
+ratios (2.1 at $`\gamma = 1`$ and target 0.10; 4.4 and 2.2 at $`\gamma = 2`$ and targets 0.05 and
+0.10) measure a constraint that does not bind. Proposition 9(b) explains the direction: in this
+world the selection weight includes item popularity, so the uniform condition fails for almost
+every user, but the disliked items are held out less often than the average item for every user
+(`results/selection_condition.md`). The realised risk sits slightly above the fresh one,
 because the ratings that were never observed lean low. MovieLens ratings are of this second kind,
 so a conformal guarantee there certifies only the rated items.
 
@@ -267,12 +279,15 @@ on and too optimistic on random ones (ECE 0.041 and 0.068).
 | 0.15 | 0.1439 | 0.1728 | 1.15 | [+0.0045, +0.0429] | 0.023 |
 
 Where the calibration users face the same exposure as the new user, the rule meets each target
-(Monte Carlo standard error at most 0.0007), so H4a holds. Calibrated on chosen coats, the rule is
-below the target at 0.05 and above it at 0.15, so it does not control the random-exposure risk at
-every level and H4b holds. A sign that changes with the level is what Proposition 9 (continued)
-allows when the choice of items depends on their covariates and not only on their ratings, and
-Coat's users chose coats while browsing by facets. Leaving out the 243 random pairs that the model
-was fitted on changes the three risks to 0.0444, 0.1095 and 0.1774. At the 0.15 target the rule
+(Monte Carlo standard error at most 0.0007), so H4a holds. Calibrated on chosen coats, the rule
+exceeds the target at 0.15, so it does not control the random-exposure risk at every level and
+H4b holds. At 0.05 and 0.10 the excess is $`-0.0069`$ and $`+0.0058`$ and both intervals contain
+zero, so the data do not settle its sign there; Proposition 9(b) allows either sign when the
+choice of items depends on their covariates, and Coat's users chose coats while browsing by
+facets. The H4b column calibrates and evaluates on the same 290 users, on different coats. With
+calibration and evaluation users split 50/50 over the same 500 splits, the random-exposure risk
+is 0.0394, 0.1039 and 0.1691, and leaving out the 243 random pairs that the model was fitted on
+gives 0.0444, 0.1095 and 0.1774. At the 0.15 target the rule
 keeps 7.3 of the 16 random coats, 38% of which the user dislikes.
 
 Ranking the 16 random coats is descriptive. $`\mathrm{CVaR}_{0.2}`$ raises the share of disliked
@@ -320,8 +335,9 @@ that share needs another procedure. Its main practical risk is the loss
 observability condition: on data where users choose what to rate, an empirical check of the
 guarantee looks fine and the real exposure can be several times worse. On Coat, the one dataset
 here with random exposure, the rule calibrated on chosen items exceeds the largest target on
-random items by 15%, a smaller miss than in the synthetic world, and stays under the smallest;
-the size and even the sign of the miss depend on how users choose.
+random items by 15%, a smaller miss than in the synthetic world, and at the smaller targets the
+data cannot tell the sign of the miss; Proposition 9(b) says that size and sign depend on how
+users choose.
 
 ## 5. Limitations
 

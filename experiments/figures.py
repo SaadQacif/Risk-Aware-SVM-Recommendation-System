@@ -260,7 +260,7 @@ def fig_guarantee(results: Path, out: Path) -> None:
         ax.plot(g.index, g.fresh_risk, ls=(0, (2, 2)), color=color, lw=1.2)
         ax.plot(g.index, g.observed_risk, "o", color=color, ms=5, mfc="white", mew=1.5)
     ax.set_title("synthetic world: catalogue risk", loc="left", color=INK, fontsize=10)
-    _note(ax, "self-selected:\nrealised risk 2 to\n2.6 times the target", (0.037, 0.095),
+    _note(ax, "self-selected:\nrealised risk 2.1 to\n2.6 times the target", (0.037, 0.095),
           (0.004, 0.255), rad=0.25)  # fmt: skip
     _note(ax, "at random:\non target", (0.07, 0.066), (0.135, 0.105), rad=0.3)
     _note(ax, "open circles: risk on\nheld-out rated items;\ndashed: a fresh rating",
