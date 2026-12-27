@@ -1,0 +1,29 @@
+[package]
+name = "tailsvm-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+tailsvm = { path = ".." }
+
+[[bin]]
+name = "risk"
+path = "fuzz_targets/risk.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "conformal"
+path = "fuzz_targets/conformal.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
+members = ["."]

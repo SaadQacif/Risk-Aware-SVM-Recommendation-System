@@ -7,12 +7,10 @@ const DECIMALS: f64 = 1e12;
 /// Dense rank (higher is better) of the pairs `(primary, secondary)` in lexicographic order.
 /// Primary values equal to 12 decimals count as tied, so a strict primary order is never
 /// reversed by the secondary key.
-pub fn lexicographic(primary: &[f64], secondary: &[f64]) -> Vec<f64> {
-    assert_eq!(
-        primary.len(),
-        secondary.len(),
-        "primary and secondary must have equal length"
-    );
+pub fn lexicographic(primary: &[f64], secondary: &[f64]) -> Result<Vec<f64>, Error> {
+    if primary.len() != secondary.len() {
+        return Err(Error::Length);
+    }
     let p: Vec<f64> = primary
         .iter()
         .map(|x| (x * DECIMALS).round() / DECIMALS)
@@ -30,7 +28,7 @@ pub fn lexicographic(primary: &[f64], secondary: &[f64]) -> Vec<f64> {
         }
         rank[i] = current;
     }
-    rank
+    Ok(rank)
 }
 
 /// Scores of a set of distributions by CVaR, ranked lexicographically with the mean.
@@ -43,7 +41,7 @@ pub fn cvar_scores(levels: &[f64], rows: &[Vec<f64>], alpha: f64) -> Result<Vec<
         .iter()
         .map(|p| risk::mean(levels, p))
         .collect::<Result<Vec<_>, _>>()?;
-    Ok(lexicographic(&c, &m))
+    lexicographic(&c, &m)
 }
 
 /// `-P(X <= cut)` for each distribution; ranking by it minimises expected dislikes in a top-k list.

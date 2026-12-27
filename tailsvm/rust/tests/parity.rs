@@ -44,7 +44,7 @@ fn conformal_threshold_matches_python() {
 fn lexicographic_ranks_match_python() {
     for c in LEX {
         assert_eq!(
-            rankers::lexicographic(c.primary, c.secondary),
+            rankers::lexicographic(c.primary, c.secondary).unwrap(),
             c.rank.to_vec()
         );
     }

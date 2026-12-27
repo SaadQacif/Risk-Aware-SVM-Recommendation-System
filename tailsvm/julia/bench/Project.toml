@@ -1,0 +1,6 @@
+[deps]
+BenchmarkTools = "6e4b80f9-dd63-53aa-95a3-0cdb28fa8baf"
+TailSVM = "5f3b6a2e-9c41-4d8e-b7a0-2c6e8d1f4a97"
+
+[sources]
+TailSVM = {path = ".."}

@@ -2,11 +2,25 @@
 name = "tailsvm"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.87"
 license = "MIT"
 authors = ["Saad Qacif"]
 description = "Numerical core of tailsvm: lower-tail CVaR, Wasserstein-1, tail-risk ranking and exact conformal risk control"
 repository = "https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System"
 readme = "README.md"
 publish = false
+exclude = ["fuzz"]
+
+[features]
+parallel = ["dep:rayon"]
 
 [dependencies]
+rayon = { version = "1.10", optional = true }
+
+[dev-dependencies]
+criterion = { version = "0.5", default-features = false }
+proptest = "1.5"
+
+[[bench]]
+name = "risk"
+harness = false
