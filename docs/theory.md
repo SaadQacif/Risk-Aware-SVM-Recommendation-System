@@ -98,8 +98,9 @@ suffices.
 
 *Proof.* By Theorem 2 each predicted CVaR is within $`e/\alpha`$ of the true one. $`\blacksquare`$
 
-Ranking by CVaR therefore asks for distribution estimates $`1/\alpha`$ times more accurate than
-ranking by the mean. A small $`\alpha`$ targets the bad tail more sharply but amplifies estimation
+For a given distribution error, the gap that guarantees the CVaR order is therefore $`1/\alpha`$
+times the gap that guarantees the mean order. This is a sufficient condition: two items can be
+ordered correctly with a smaller gap. A small $`\alpha`$ targets the bad tail more sharply but amplifies estimation
 error, which is why $`\alpha`$ is chosen on validation data from a fixed grid.
 
 **Proposition 4 (CVaR controls the chance of a dislike).** For any threshold $`t`$, if
@@ -235,71 +236,106 @@ scale per item.
 
 ## 6. When the observed loss stands for the catalogue
 
-**Proposition 9.** Let user $`i`$'s catalogue be $`C_i`$, the items absent from their training
-ratings, and let $`H_i \subseteq C_i`$ be their held-out rated items, with $`m_i = \lvert H_i \rvert`$.
-Every item of $`C_i`$ has a rating $`r_{ij}`$, observed or not. For a rule that recommends
-$`\lbrace j : p_{ij} \lt 1 - \lambda \rbrace`$, write the observed loss and the realised catalogue
-risk as
+**Setting.** Fix the training data $`D`$, and so the fitted model and every $`p_{ij}`$. Let user
+$`i`$'s catalogue be $`C_i`$, the items absent from their training ratings, and let
+$`H_i \subseteq C_i`$ be their held-out rated items, with $`m_i = \lvert H_i \rvert`$. Every item of
+$`C_i`$ has a rating $`r_{ij}`$, observed or not. For a rule that recommends
+$`\lbrace j : p_{ij} \lt 1 - \lambda \rbrace`$, put
+$`a_{ij}(\lambda) = \mathbf{1}\lbrace p_{ij} \lt 1 - \lambda \rbrace \, \mathbf{1}\lbrace r_{ij} \le 2 \rbrace`$
+and write the observed loss and the realised catalogue risk as
 
 ```math
-L_i(\lambda) = \frac{1}{m_i} \sum_{j \in H_i} \mathbf{1}\lbrace p_{ij} \lt 1 - \lambda \rbrace \, \mathbf{1}\lbrace r_{ij} \le 2 \rbrace,
+L_i(\lambda) = \frac{1}{m_i} \sum_{j \in H_i} a_{ij}(\lambda),
 \qquad
-T_i(\lambda) = \frac{1}{\lvert C_i \rvert} \sum_{j \in C_i} \mathbf{1}\lbrace p_{ij} \lt 1 - \lambda \rbrace \, \mathbf{1}\lbrace r_{ij} \le 2 \rbrace .
+T_i(\lambda) = \frac{1}{\lvert C_i \rvert} \sum_{j \in C_i} a_{ij}(\lambda) .
 ```
 
-Suppose that, given all training ratings (and so the fitted model) and all ratings $`r`$, each
-$`H_i`$ is a uniformly random $`m_i`$-subset of $`C_i`$, drawn independently across users. Then
-$`\mathbb{E}[L_i(\lambda) \mid \text{training data}, r] = T_i(\lambda)`$ for every fixed $`\lambda`$,
-and the guarantee $`\mathbb{E}[L_{n+1}(\hat\lambda)] \le \varepsilon`$ implies
-$`\mathbb{E}[T_{n+1}(\hat\lambda)] \le \varepsilon`$. Code: `experiments/crc_synthetic.py`.
+Let $`\pi_{ij} = \Pr(j \in H_i \mid D, r_{i\cdot})`$, so that $`\sum_{j \in C_i} \pi_{ij} = m_i`$, and
+let $`A_i(\lambda) = \lbrace j \in C_i : a_{ij}(\lambda) = 1 \rbrace`$ be the disliked items the rule
+recommends.
 
-*Proof.* Each $`j \in C_i`$ lies in $`H_i`$ with probability $`m_i / \lvert C_i \rvert`$, so for any
-numbers $`a_j`$ fixed given the training data and $`r`$,
-$`\mathbb{E}\bigl[\frac{1}{m_i} \sum_{j \in H_i} a_j\bigr] = \frac{1}{\lvert C_i \rvert} \sum_{j \in C_i} a_j`$;
-take $`a_j = \mathbf{1}\lbrace p_{ij} \lt 1 - \lambda \rbrace \mathbf{1}\lbrace r_{ij} \le 2 \rbrace`$. The
-rule $`\hat\lambda`$ depends on the calibration users' held-out sets, which are independent of the
-new user's, so the identity also holds at $`\lambda = \hat\lambda`$. $`\blacksquare`$
+**Proposition 9.** Parts (a) and (b) are statements about one user, conditional on $`D`$ and on
+that user's ratings $`r_{i\cdot}`$; parts (c) and (d) are about the draw of users.
 
-The hypothesis holds when ratings are missing at random: the observed set is then a uniform sample
-of all items whatever the ratings, and by symmetry the held-out part is uniform on the rest.
-Under self-selection it fails, and which way the observed loss errs depends on what the selection
-depends on.
+(a) If $`H_i`$ is a uniformly random $`m_i`$-subset of $`C_i`$, then
+$`\mathbb{E}[L_i(\lambda) \mid D, r_{i\cdot}] = T_i(\lambda)`$ for every $`\lambda`$.
 
-**Proposition 9 (continued).** Keep everything fixed given the training data and $`r`$, and let
-$`\pi_{ij} = \Pr(j \in H_i \mid \text{training data}, r)`$, so that
-$`\sum_{j \in C_i} \pi_{ij} = m_i`$. If no disliked item is more likely to be held out than the
-user's average item,
+(b) In general, for every $`\lambda`$,
 
 ```math
-\max_{j \in C_i : \, r_{ij} \le 2} \pi_{ij} \le \frac{m_i}{\lvert C_i \rvert},
+\mathbb{E}[L_i(\lambda) \mid D, r_{i\cdot}] - T_i(\lambda) = \frac{\lvert A_i(\lambda) \rvert}{m_i} \Bigl( \frac{1}{\lvert A_i(\lambda) \rvert} \sum_{j \in A_i(\lambda)} \pi_{ij} - \frac{m_i}{\lvert C_i \rvert} \Bigr),
 ```
 
-then $`\mathbb{E}[L_i(\lambda) \mid \text{training data}, r] \le T_i(\lambda)`$ for every $`\lambda`$.
-The condition holds, for instance, when $`\pi_{ij} = g_i(r_{ij})`$ with $`g_i`$ non-decreasing
-and $`g_i(1) = g_i(2)`$: the chance of being rated grows with the rating, the average of
-$`g_i(r_{ij})`$ over $`C_i`$ is then at least $`g_i(2)`$, and that average is
-$`m_i / \lvert C_i \rvert`$.
+so the observed loss understates the catalogue risk exactly when the recommended disliked items
+are held out less often, on average, than the user's average item. In particular, if
+$`\pi_{ij} \le m_i / \lvert C_i \rvert`$ for every $`j`$ with $`r_{ij} \le 2`$, then
+$`\mathbb{E}[L_i(\lambda) \mid D, r_{i\cdot}] \le T_i(\lambda)`$ for every $`\lambda`$.
 
-*Proof.* With $`a_j`$ as above, $`a_j = 0`$ unless $`r_{ij} \le 2`$, so
-$`\mathbb{E}[L_i(\lambda)] = \frac{1}{m_i} \sum_{j : r_{ij} \le 2} \pi_{ij} a_j \le \frac{1}{\lvert C_i \rvert} \sum_{j} a_j = T_i(\lambda)`$.
-$`\blacksquare`$
+(c) Suppose that, given $`D`$, the users' pairs $`(r_{i\cdot}, H_i)`$, $`i = 1, \dots, n+1`$, are
+exchangeable, and that $`H_{n+1}`$ is independent of $`(r_{i\cdot}, H_i)_{i \le n}`$ given $`D`$ and
+$`r_{n+1,\cdot}`$. Under (a) for user $`n+1`$, $`\mathbb{E}[T_{n+1}(\hat\lambda)] = \mathbb{E}[L_{n+1}(\hat\lambda)] \le \varepsilon`$.
+Under the condition at the end of (b) for user $`n+1`$, $`\mathbb{E}[T_{n+1}(\hat\lambda)] \ge \mathbb{E}[L_{n+1}(\hat\lambda)]`$.
 
-The guarantee then bounds a quantity that lies below the catalogue risk at every $`\lambda`$, so
-it gives no upper bound on $`T_{n+1}(\hat\lambda)`$. It gives a lower one: since $`\hat\lambda`$
-depends only on the calibration users, the inequality holds at $`\lambda = \hat\lambda`$, and when
-the users' losses are i.i.d. with no jump at any fixed $`\lambda`$ with positive probability,
-Theorem 2 of [Angelopoulos et al. (2024)](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html) gives
-$`\mathbb{E}[T_{n+1}(\hat\lambda)] \ge \mathbb{E}[L_{n+1}(\hat\lambda)] \ge \varepsilon - 2/(n+1)`$.
-The catalogue risk is at least about the target and can be much larger. When
-the selection depends on the items' covariates rather than on the ratings, no sign follows: if
-users pick items with a low dislike probability and the ratings are then drawn from those
-probabilities, the product $`\mathbf{1}\lbrace q_j \lt 1 - \lambda \rbrace q_j`$ is not monotone
-in $`q_j`$, and the observed loss can lie above or below $`T_i`$ depending on $`\lambda`$
+(d) Let $`\hat\lambda`$ be the infimum over $`[0, 1]`$ in Theorem 7, let
+$`\bar R(\lambda) = \frac{1}{n+1} \sum_{i=1}^{n+1} L_i(\lambda)`$, and suppose the loss functions
+$`L_1, \dots, L_{n+1}`$ are exchangeable and, almost surely, every jump of $`\bar R`$ is at most
+$`1/(n+1)`$. Then
+
+```math
+\mathbb{E}\bigl[L_{n+1}(\hat\lambda)\bigr] \ge \mathbb{E}\Bigl[\min\Bigl\lbrace \bar R(0), \; \varepsilon - \frac{2}{n+1} \Bigr\rbrace\Bigr] .
+```
+
+The jump condition holds when the predicted dislike probabilities of the disliked candidates are
+almost surely distinct across all users and items, since $`L_i`$ then jumps by $`1/m_i \le 1`$ at
+a time. Code: `experiments/crc_synthetic.py`, `experiments/selection_condition.py`; checked in
+`tests/test_theory.py`.
+
+*Proof.* (b) Given $`D`$ and $`r_{i\cdot}`$ the $`a_{ij}`$ are fixed, so
+$`\mathbb{E}[L_i(\lambda)] = \frac{1}{m_i} \sum_{j \in C_i} \pi_{ij} a_{ij}(\lambda) = \frac{1}{m_i} \sum_{j \in A_i(\lambda)} \pi_{ij}`$,
+and $`T_i(\lambda) = \lvert A_i(\lambda) \rvert / \lvert C_i \rvert`$; subtract. Under the stated
+condition every term of the mean over $`A_i(\lambda)`$ is at most $`m_i / \lvert C_i \rvert`$.
+(a) is (b) with $`\pi_{ij} = m_i / \lvert C_i \rvert`$.
+
+(c) $`\hat\lambda`$ is a function of $`D`$ and $`(r_{i\cdot}, H_i)_{i \le n}`$. By the independence
+assumption, conditioning on these and on $`r_{n+1,\cdot}`$ leaves the law of $`H_{n+1}`$ as it is
+given $`D`$ and $`r_{n+1,\cdot}`$, so (a) or (b) applies at the fixed value $`\hat\lambda`$; take
+expectations. The upper bound is Theorem 7, whose exchangeability follows from that of the pairs.
+
+(d) If $`\varepsilon \lt 1/(n+1)`$ the right side is negative and there is nothing to prove. Otherwise
+let $`\lambda'' = \inf\lbrace \lambda \in [0, 1] : \bar R(\lambda) \le \varepsilon - 1/(n+1) \rbrace`$,
+which exists because $`\bar R(1) = 0`$. By right-continuity $`\bar R(\lambda'') \le \varepsilon - 1/(n+1)`$,
+and since $`\frac{n}{n+1} \hat R_n \le \bar R`$, the calibration bound at $`\lambda''`$ is at most
+$`\varepsilon`$; hence $`\hat\lambda \le \lambda''`$ and, the loss being non-increasing,
+$`L_{n+1}(\hat\lambda) \ge L_{n+1}(\lambda'')`$. If $`\lambda'' \gt 0`$, then
+$`\bar R \gt \varepsilon - 1/(n+1)`$ to its left and the jump at $`\lambda''`$ is at most
+$`1/(n+1)`$, so $`\bar R(\lambda'') \ge \varepsilon - 2/(n+1)`$; if $`\lambda'' = 0`$,
+$`\bar R(\lambda'') = \bar R(0)`$. Either way $`\bar R(\lambda'') \ge \min\lbrace \bar R(0), \varepsilon - 2/(n+1) \rbrace`$.
+Finally $`\lambda''`$ is a symmetric function of the $`n+1`$ loss functions, so by exchangeability
+$`\mathbb{E}[L_{n+1}(\lambda'')] = \mathbb{E}[\bar R(\lambda'')]`$. $`\blacksquare`$
+
+Part (a) holds when ratings are missing at random: the observed set is then a uniform sample of
+all items whatever the ratings, and by symmetry the held-out part is uniform on the rest. Under
+self-selection it fails, and (b) says which way the observed loss errs. When the chance of
+rating an item grows with its rating and does not separate the two disliked levels, every
+disliked item is under-sampled, (c) gives $`\mathbb{E}[T_{n+1}(\hat\lambda)] \ge \mathbb{E}[L_{n+1}(\hat\lambda)]`$,
+and (d) bounds the latter from below: the guarantee then gives no upper bound on the catalogue
+risk, and the catalogue risk is at least about $`\varepsilon`$ unless recommending everything
+already has an observed loss below the target. The boundary term cannot be dropped. If no
+candidate is ever disliked, every loss is 0, $`\hat\lambda = 0`$ and
+$`\mathbb{E}[L_{n+1}(\hat\lambda)] = 0`$, which is below $`\varepsilon - 2/(n+1)`$ once
+$`n + 1 \gt 2/\varepsilon`$.
+
+When the choice of items depends on their covariates rather than on their ratings, no sign
+follows: if users pick items with a low dislike probability and the ratings are then drawn from
+those probabilities, (b) can be positive or negative depending on $`\lambda`$
 (`tests/test_coat.py`, `test_analysis_on_known_probabilities`, where the rule is conservative at
-$`\varepsilon = 0.05`$ and exceeds $`\varepsilon = 0.15`$). Self-selection also makes the ratings
-that were never observed lean low, so the realised risk $`T_i`$ exceeds the fresh risk, the same
-sum with $`\Pr(r_{ij} \le 2)`$ in place of the indicator, which is what a newly drawn rating would
-give. The synthetic study reports all three quantities.
+$`\varepsilon = 0.05`$ and exceeds $`\varepsilon = 0.15`$). In the synthetic world, selection
+weights include item popularity, so the uniform condition at the end of (b) holds for almost no
+user at $`\gamma \le 1`$, while the condition at $`\lambda = 0`$ holds for every user
+(`results/selection_condition.md`). Self-selection also makes the ratings that were never
+observed lean low, so the realised risk $`T_i`$ exceeds the fresh risk, the same sum with
+$`\Pr(r_{ij} \le 2)`$ in place of the indicator, which is what a newly drawn rating would give.
+The synthetic study reports all three quantities.
 
 ## 7. The best list for the expected number of dislikes
 

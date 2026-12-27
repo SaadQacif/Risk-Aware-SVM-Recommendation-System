@@ -150,3 +150,70 @@ def test_proposition_9_observed_loss_is_unbiased_under_uniform_holdout():
         est.append(np.mean(rule[h] * y))
     est = np.array(est)
     assert abs(est.mean() - target) < 4 * est.std() / np.sqrt(len(est))
+
+
+def test_proposition_9_decomposition_of_the_observed_loss():
+    """E[L(l)] - T(l) = (|A|/m) (mean of pi over A - m/|C|), with A the recommended dislikes."""
+    rng = np.random.default_rng(91)
+    n_c, m = 40, 6
+    r = rng.integers(1, 6, n_c)
+    p_hat = rng.random(n_c)
+    pi = np.where(r <= 2, 0.5, 2.0) * rng.uniform(0.5, 1.5, n_c)
+    pi = m * pi / pi.sum()  # inclusion probabilities summing to m (Poisson sampling)
+    assert pi.max() < 1
+    for lam in (0.0, 0.3, 0.7):
+        a = (p_hat < 1 - lam) & (r <= 2)
+        exact = (pi * a).sum() / m
+        T = a.mean()
+        rhs = a.sum() / m * ((pi[a].mean() if a.any() else 0) - m / n_c)
+        assert np.isclose(exact - T, rhs)
+        assert exact <= T  # every disliked item is under-sampled here
+
+
+def _losses_on(p, y, lam):
+    """Per-user loss at strictness lam: disliked recommended candidates over candidates."""
+    return ((1 - p > lam) * y).sum(axis=1) / p.shape[1]
+
+
+def _lambda_hat(p, y, eps):
+    """Conformal risk control over [0, 1], exactly: the risk is a step function whose
+    breakpoints are the values 1 - p of the disliked candidates, and it is right-continuous."""
+    n = len(p)
+    cand = np.unique(np.r_[0.0, (1 - p)[y > 0], 1.0])
+    for lam in cand:
+        if n / (n + 1) * _losses_on(p, y, lam).mean() + 1 / (n + 1) <= eps:
+            return lam
+    return 1.0
+
+
+def test_old_lower_bound_fails_at_the_boundary():
+    """If no candidate is ever disliked, every loss is 0 and the rule recommends everything,
+    so E[L(lam_hat)] = 0 < eps - 2/(n+1) once n + 1 > 2/eps."""
+    from rasvm.conformal import risk_control, set_losses
+
+    rng = np.random.default_rng(92)
+    n, m, eps = 100, 10, 0.1
+    p, y = rng.random((n + 1, m)), np.zeros((n + 1, m))
+    lam = risk_control(set_losses(p[:n], y[:n]), eps)
+    assert lam == 0.0 and _losses_on(p[n:], y[n:], lam)[0] == 0.0
+    assert 0.0 < eps - 2 / (n + 1)
+
+
+@pytest.mark.parametrize("scale", [1.0, 0.25, 0.06])
+def test_lower_bound_with_the_boundary_term(scale):
+    """E[L_{n+1}(lam_hat)] >= E[min(R_{n+1}(0), eps - 2/(n+1))], with R_{n+1}(0) the mean loss of
+    recommending everything over all n + 1 users. The scale moves the dislike rate from far
+    above the target to below it, where the boundary term takes over."""
+    rng = np.random.default_rng(93)
+    n, m, eps, reps = 30, 6, 0.1, 6000
+    got, bound = np.empty(reps), np.empty(reps)
+    for t in range(reps):
+        q = scale * rng.beta(1.2, 3, (n + 1, m))
+        p = np.clip(q + rng.normal(0, 0.1, q.shape), 1e-6, 1 - 1e-6)  # continuous, distinct
+        y = (rng.random(q.shape) < q).astype(float)
+        lam = _lambda_hat(p[:n], y[:n], eps)
+        got[t] = _losses_on(p[n:], y[n:], lam)[0]
+        bound[t] = min(_losses_on(p, y, 0.0).mean(), eps - 2 / (n + 1))
+    se = got.std() / np.sqrt(reps)
+    assert got.mean() >= bound.mean() - 3 * se
+    assert got.mean() <= eps + 3 * se  # the upper guarantee, for reference
