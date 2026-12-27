@@ -106,6 +106,7 @@ command reproduces each table.
 | 10 | Main runs on the test folds, statistics and the write-up, including what failed (`results/main.md`, `docs/REPORT.md`) | done |
 | 11 | The original notebook's recommender re-run with its bugs fixed (`results/legacy_rerun.md`) | done |
 | 12 | Conformal risk control from chosen to random exposure on Coat, preregistered separately (`docs/PREREGISTRATION_COAT.md`, `results/coat.md`) | done |
+| 13 | The tailsvm library in Python, Rust and Julia (`tailsvm/`) | done |
 
 ## References
 
