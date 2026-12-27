@@ -7,16 +7,19 @@ rate in proportion to exp(gamma * rating), and are shown 16 random coats among t
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 
 import numpy as np
 import pytest
 
+from rasvm.data import verify
 from rasvm.data.coat import (
     N_ITEMS,
     N_RANDOM,
     N_SELECTED,
     N_USERS,
+    Coat,
     holdout_mask,
     item_frame,
     parse_features,
@@ -25,6 +28,10 @@ from rasvm.data.coat import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def verify_ok(root) -> bool:
+    return not verify(root, "coat")
 
 
 def _experiment():
@@ -119,5 +126,26 @@ def test_pipeline_runs_end_to_end_on_synthetic_coat():
     levels, P = model.predict_dist(u, i)
     rank = ex.ranking(levels, P.reshape(N_USERS, 16, len(levels)), ex.rows(rnd.astype(float), R))
     lines = ex.report(res, C, table, ex.ranking_table(rank))
+    unseen = ex.rows(~(fit > 0) & R, R)
+    sens = ex.sensitivity_unseen(p_sel, y_sel, p_rand, y_rand, unseen)
+    assert len(sens) == 3 and all(0 <= d["risk"] <= 1 for d in sens)
+    full = ex.masked_losses(p_rand, y_rand, np.ones_like(unseen))
+    assert np.allclose(full, ex.set_losses(p_rand, y_rand))
     assert any(line.startswith("## H4b") for line in lines)
     assert "h4b_holds" in res and len(res["h4b"]) == 3
+
+
+DATA = os.environ.get("RASVM_DATA", "data")
+needs_coat = pytest.mark.skipif(not verify_ok(DATA), reason="coat not installed")
+
+
+@needs_coat
+def test_release_matches_the_documented_design():
+    """290 users, 300 coats, 24 self-selected and 16 random ratings each, 1 to 5, four item
+    covariates one-hot over 33 columns. The random coats can coincide with self-selected ones,
+    so they were drawn from the whole catalogue."""
+    coat = Coat(DATA)
+    sel, rnd, items = coat.self_selected(), coat.random(), coat.item_features()
+    assert set(np.unique(sel)) == set(np.unique(rnd)) == {0, 1, 2, 3, 4, 5}
+    assert items.shape == (N_ITEMS, 33) and (items.sum(axis=1) == 4).all()
+    assert ((sel > 0) & (rnd > 0)).any()

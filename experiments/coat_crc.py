@@ -106,6 +106,23 @@ def holm(p: list[float]) -> list[float]:
     return adj
 
 
+def masked_losses(p, y, keep, grid=GRID) -> np.ndarray:
+    """Like set_losses, over the candidates where `keep` is True, divided by their number."""
+    inside = in_set(p[:, :, None], np.asarray(grid)[None, None, :])
+    m = np.maximum(keep.sum(axis=1), 1)[:, None]
+    return (inside * (y * keep)[:, :, None]).sum(axis=1) / m
+
+
+def sensitivity_unseen(p_sel, y_sel, p_rand, y_rand, unseen) -> list[dict]:
+    """H4b's statistic with the random coats the model was fitted on left out."""
+    L_sel, L_unseen = set_losses(p_sel, y_sel), masked_losses(p_rand, y_rand, unseen)
+    out = []
+    for eps in EPS:
+        g = np.searchsorted(GRID, risk_control(L_sel, eps))
+        out.append({"eps": eps, "risk": L_unseen[:, g].mean()})
+    return out
+
+
 def analyse(p_sel, y_sel, p_rand, y_rand) -> dict:
     L_sel, L_rand = set_losses(p_sel, y_sel), set_losses(p_rand, y_rand)
     pred_sel = set_losses(p_sel, p_sel)
@@ -230,10 +247,24 @@ def main() -> None:
     p_sel, y_sel = p_bad(model, H), rows((sel <= CUT) & H, H).astype(float)
     p_rand, y_rand = p_bad(model, R), rows((rnd <= CUT) & R, R).astype(float)
     res = analyse(p_sel, y_sel, p_rand, y_rand)
+    unseen = rows(~(fit > 0) & R, R)  # random coats the model was not fitted on
+    sens = sensitivity_unseen(p_sel, y_sel, p_rand, y_rand, unseen)
     u, i = pairs(R)
     levels, P = model.predict_dist(u, i)
     rank = ranking(levels, P.reshape(len(rnd), -1, len(levels)), rows(rnd.astype(float), R))
+    overlap = ((sel > 0) & R).sum(axis=1)
     md = report(res, C, val_table, ranking_table(rank))
+    md += ["", "## Structure and a sensitivity check", "",
+           f"Random coats that are also self-selected: {int(overlap.sum())} pairs, for "
+           f"{int((overlap > 0).sum())} of {len(sel)} users, so the random coats were drawn from "
+           "the whole catalogue. Of these, "
+           f"{int((~unseen).sum())} pairs are among the coats the model was fitted on. "
+           "Their ratings in the two files agree for "
+           f"{int((sel[(sel > 0) & R] == rnd[(sel > 0) & R]).sum())} of {int(overlap.sum())}.", "",
+           "Risk on the random coats the model was not fitted on, at the l calibrated on the "
+           "held-out self-selected coats (descriptive):", "",
+           "| eps | realised risk |", "|---|---|",
+           *[f"| {d['eps']} | {d['risk']:.4f} |" for d in sens]]  # fmt: skip
     (out / "coat.md").write_text("\n".join(md) + "\n")
     (out / "coat.json").write_text(
         json.dumps({k: res[k] for k in ("h4a", "h4b", "h4b_holds")}, indent=1, default=float) + "\n"

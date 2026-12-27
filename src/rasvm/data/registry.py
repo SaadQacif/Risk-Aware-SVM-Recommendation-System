@@ -104,4 +104,22 @@ JESTER_1 = Dataset(
     terms="Jester dataset 1 (Goldberg et al. 2001), free for research use; cite Eigentaste.",
 )
 
-DATASETS: dict[str, Dataset] = {d.name: d for d in (ML_100K, JESTER_1)}
+COAT = Dataset(
+    name="coat",
+    subdir="coat",
+    archives=(
+        Archive(
+            url="https://www.cs.cornell.edu/~schnabts/mnar/coat.zip",
+            files={
+                "train.ascii": "a87bd9e7eaf3b89f976df3f25d4aa5d5d871be8a00b58947df9e6e015559bd37",
+                "test.ascii": "de6714ab105a5e0be8166be7fd313901b29f9a09c3bea307901457d1d71847e6",
+                "item_features.ascii": (
+                    "edea8217ec5606779b4d3bf819f7591dc63bcd5194d619e8048c2322d07630b1"
+                ),
+            },
+        ),
+    ),
+    terms="Coat (Schnabel et al. 2016), CC BY-NC 4.0; not redistributed; cite the ICML 2016 paper.",
+)
+
+DATASETS: dict[str, Dataset] = {d.name: d for d in (ML_100K, JESTER_1, COAT)}

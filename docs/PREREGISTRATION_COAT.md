@@ -114,5 +114,13 @@ stated that $`\Delta`$ is positive and required the interval to lie above 0 at a
 Writing the test of the analysis on synthetic users with known dislike probabilities showed that
 the sign is not fixed when the choice depends on the coats' covariates: there the rule was
 conservative at $`\varepsilon = 0.05`$ and exceeded $`\varepsilon = 0.15`$. The rule for H4b was therefore changed to the one above, which matches
-what the guarantee promises (control at every level). Nothing else changed. Any later change is
-listed here with its reason and date.
+what the guarantee promises (control at every level). Nothing else changed.
+
+Dec 27, 2026, after the release was installed and its structure checked, before any rating was
+analysed. The release matches the paper: 290 users, 300 coats, 24 self-selected and 16 random
+ratings per user, ratings 1 to 5, and 33 one-hot item columns for the four covariates. Some
+random coats are also among a user's self-selected coats, so the random coats were drawn from
+the whole catalogue and $`C_i`$ is all 300 coats. Some random coats are therefore among the coats
+the model was fitted on; the H4b statistic computed without them is added as a descriptive
+check, together with the number of such pairs and whether a coat rated in both files has the
+same rating in both. Any later change is listed here with its reason and date.
