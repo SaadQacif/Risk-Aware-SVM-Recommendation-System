@@ -28,7 +28,7 @@ from common import BAD, K, genres_frame, make, ranker_tables
 
 from rasvm.data.movielens import MovieLens100K
 from rasvm.metrics import topk_inclusion
-from rasvm.rankers import all_rankers, score
+from rasvm.rankers import all_rankers, lexicographic, score
 from rasvm.risk import lower_cvar, mean, prob_at_most, wasserstein1
 from rasvm.synthetic import LEVELS, fit_world
 
@@ -86,7 +86,7 @@ def run(ml, genres, choices, mode, seed, world, pop, n_per_user, wname) -> list[
                 rank_scores[tag].append(score(name_r, LEVELS, P, param, cut=BAD))
             true_bad.append(prob_at_most(LEVELS, T, BAD))
             true_mean.append(mean(LEVELS, T))
-            ora_bad.append(lower_cvar(LEVELS, T, 0.1) + 1e-6 * mean(LEVELS, T))
+            ora_bad.append(lexicographic(lower_cvar(LEVELS, T, 0.1), mean(LEVELS, T)))
         base = {"world": wname, "mode": mode, "seed": seed, "model": name,
                 "w1": np.mean(stats["w1"]),
                 **{f"cvar_err_{al}": np.mean(cerr[al]) for al in A_CHECK},
@@ -99,7 +99,9 @@ def run(ml, genres, choices, mode, seed, world, pop, n_per_user, wname) -> list[
                 "p1_bad": p1[tag].bad_hit.mean(), "p1_ndcg": p1[tag].ndcg.mean(),
             })  # fmt: skip
         if name == next(iter(choices["params"])):
-            for tag, sc in (("oracle_mean", true_mean), ("oracle_cvar_0.1", ora_bad)):
+            oracles = (("oracle_mean", true_mean), ("oracle_cvar_0.1", ora_bad),
+                       ("oracle_dislike", [-b for b in true_bad]))  # fmt: skip
+            for tag, sc in oracles:
                 rows.append({**base, "model": "oracle", "ranker": tag,
                              "true_bad": topk_value(sc, true_bad),
                              "true_mean": topk_value(sc, true_mean)})  # fmt: skip
