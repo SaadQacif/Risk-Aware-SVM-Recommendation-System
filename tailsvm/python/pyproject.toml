@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tailsvm"
+version = "0.1.0"
+description = "Risk-aware support vector machines: ordinal SVMs with calibrated predictive distributions, CVaR-SVM, tail-risk ranking and conformal risk control"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Saad Qacif" }]
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "scipy>=1.11", "scikit-learn>=1.4"]
+
+[project.optional-dependencies]
+cvar = ["cvxpy>=1.5"]
+jester = ["pandas>=2.1", "xlrd>=2.0.1"]
+dev = ["pytest>=8", "ruff>=0.6", "cvxpy>=1.5"]
+
+[project.urls]
+Source = "https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/tree/main/tailsvm"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["tailsvm"]
