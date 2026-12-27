@@ -17,7 +17,7 @@ of disliked recommended items per candidate item?
 worst 20% of probability mass; its average is $`\mathrm{CVaR}_{0.2}`$, 2.4 for the first and 1.0
 for the second. A ranking by the mean cannot tell them apart.*
 
-The answer has six parts.
+The answer has seven parts.
 
 **Distributions (H1).** The Frank-Hall threshold SVM gives the best log loss of the four
 distributional models on all five MovieLens test folds ($`1.250`$ against $`1.279`$ to $`1.301`$). Its
@@ -49,6 +49,13 @@ targets $`0.05`$, $`0.10`$ and $`0.15`$. Among the jokes kept, the dislike share
 rule calibrated on observed ratings keeps the observed rate at target while the realised rate on
 the catalogue is 2.1 to 2.6 times the target, and more when self-selection is stronger. On MovieLens the guarantee covers only items users
 chose to rate (Proposition 9).
+
+**Random exposure (H4).** On Coat, where every user also rated 16 coats picked at random,
+conformal risk control calibrated and evaluated on the random coats meets every target. Calibrated
+on coats the users chose to rate and applied to random coats, it is below the target at 0.05
+($`0.0431`$) and above it at 0.15 ($`0.1728`$, 95% CI of the excess $`[+0.0045, +0.0429]`$,
+Holm $`p = 0.023`$), so the guarantee does not carry over at every level, as preregistered in
+`docs/PREREGISTRATION_COAT.md`.
 
 **The first model.** The project's first model, an RBF SVM that tells rated from unrated pairs,
 evaluated under protocol P2, recalls fewer liked films than ranking by popularity on every fold
@@ -87,7 +94,6 @@ Source `experiments/main.py`, output `results/main.md`. Mean over the five test 
 | ordinal logit | 1.3007 [1.2980, 1.3038] | 0.9536 | 0.1186 | 0.0092 |
 
 The preregistered tests pool the folds, bootstrap over 943 users and apply Holm's correction ([Holm 1979](https://www.jstor.org/stable/4615733)).
-
 
 | comparison | Brier difference (SVM - other) | 95% CI | Holm p | non-inferior at 0.002 |
 |---|---|---|---|---|
@@ -241,7 +247,40 @@ kept, which the guarantee does not control. Right, the synthetic world at $`\gam
 catalogue risk (solid), fresh risk (dashed) and risk on held-out rated items (open circles), when
 ratings are missing at random and when users choose what to rate.*
 
-### 3.6 The first model under protocol P2
+### 3.6 Random exposure on Coat (H4)
+
+Source `experiments/coat_crc.py`, output `results/coat.md`, preregistered in
+`docs/PREREGISTRATION_COAT.md` before the data were downloaded. Coat ([Schnabel et al.
+2016](https://proceedings.mlr.press/v48/schnabel16.html)) has 290 users and 300 coats; each user rated 24 coats they chose while shopping and
+16 coats picked at random from the whole catalogue. For each user 8 of the 24 chosen coats are
+held out, and the threshold SVM ($`C = 0.01`$ by validation on the chosen coats) is fitted on the
+other 16. The random coats are read only after the model is fixed.
+
+Users dislike 47.5% of the held-out chosen coats and 59.9% of the random ones. The model,
+trained on chosen coats, predicts 49.4% and 53.2%: it is close on the kind of coat it was trained
+on and too optimistic on random ones (ECE 0.041 and 0.068).
+
+| target $`\varepsilon`$ | calibrated and evaluated on random coats (H4a) | calibrated on chosen, evaluated on random (H4b) | risk / target | 95% CI of the excess | Holm p |
+|---|---|---|---|---|---|
+| 0.05 | 0.0436 | 0.0431 | 0.86 | [-0.0168, +0.0034] | 0.92 |
+| 0.10 | 0.0939 | 0.1058 | 1.06 | [-0.0084, +0.0272] | 0.36 |
+| 0.15 | 0.1439 | 0.1728 | 1.15 | [+0.0045, +0.0429] | 0.023 |
+
+Where the calibration users face the same exposure as the new user, the rule meets each target
+(Monte Carlo standard error at most 0.0007), so H4a holds. Calibrated on chosen coats, the rule is
+below the target at 0.05 and above it at 0.15, so it does not control the random-exposure risk at
+every level and H4b holds. A sign that changes with the level is what Proposition 9 (continued)
+allows when the choice of items depends on their covariates and not only on their ratings, and
+Coat's users chose coats while browsing by facets. Leaving out the 243 random pairs that the model
+was fitted on changes the three risks to 0.0444, 0.1095 and 0.1774. At the 0.15 target the rule
+keeps 7.3 of the 16 random coats, 38% of which the user dislikes.
+
+Ranking the 16 random coats is descriptive. $`\mathrm{CVaR}_{0.2}`$ raises the share of disliked
+coats in the top five from 0.448 to 0.463 (change $`+0.015`$, CI $`[+0.006, +0.025]`$), and ranking
+by the dislike probability does not beat the mean ($`+0.007`$, CI $`[-0.001, +0.015]`$). On random
+exposure the model's tail is less reliable than its mean, as on MovieLens.
+
+### 3.7 The first model under protocol P2
 
 Source `experiments/legacy_rerun.py`, output `results/legacy_rerun.md`. The original model, an
 RBF SVM that tells rated from unrated pairs, is run with errata A1, A3, B1, B2, B3 and B5 fixed
@@ -279,8 +318,10 @@ block is one of the rare public datasets where they do. What it promises is a bo
 expected exposure per candidate item, not on the dislike share of the list a user sees; bounding
 that share needs another procedure. Its main practical risk is the loss
 observability condition: on data where users choose what to rate, an empirical check of the
-guarantee looks fine and the real exposure is several times worse. A check would need data with
-random exposure (Coat, Yahoo! R3) or known propensities.
+guarantee looks fine and the real exposure can be several times worse. On Coat, the one dataset
+here with random exposure, the rule calibrated on chosen items exceeds the largest target on
+random items by 15%, a smaller miss than in the synthetic world, and stays under the smallest;
+the size and even the sign of the miss depend on how users choose.
 
 ## 5. Limitations
 
@@ -315,6 +356,13 @@ choices and the test analysis were then rerun with the same code otherwise; no v
 and every number in this report comes from the rerun. In the same revision CVaR ties became
 lexicographic (CVaR first, then the mean) instead of being broken by adding $`10^{-6}`$ times the
 mean, which could reverse two CVaRs closer than that.
+
+The Coat analysis has its own preregistration, `docs/PREREGISTRATION_COAT.md`, which lists its
+changes: before any Coat file was downloaded, the rule for H4b was changed from "above the target
+at every level" to "above the target at some level, after Holm's correction", once a test on
+synthetic users showed that the sign of the gap is not fixed by theory; after the release was
+installed and its structure checked, and before any rating was analysed, the check without the
+random coats seen in fitting was added.
 
 Four additions are reported as descriptive or sensitivity results and are not tests of the
 preregistered hypotheses: the ranker by dislike probability, tests of the mean change in bad-hit
@@ -355,8 +403,12 @@ Angelopoulos, A. N., Bates, S., Fisch, A., Lei, L. and Schuster, T. (2024). [Con
 
 Angelopoulos, A. N., Bates, S., Candès, E. J., Jordan, M. I. and Lei, L. (2025). [Learn then test: calibrating predictive algorithms to achieve risk control](https://doi.org/10.1214/24-AOAS1998). *Annals of Applied Statistics* 19(2), 1641-1662. Preprint [arXiv:2110.01052](https://arxiv.org/abs/2110.01052).
 
+### Data with random exposure
+
+Schnabel, T., Swaminathan, A., Singh, A., Chandak, N. and Joachims, T. (2016). [Recommendations as treatments: debiasing learning and evaluation](https://proceedings.mlr.press/v48/schnabel16.html). *ICML 2016*, PMLR 48. Preprint [arXiv:1602.05352](https://arxiv.org/abs/1602.05352). The Coat data are on the [authors' page](https://www.cs.cornell.edu/~schnabts/mnar/) under CC BY-NC 4.0.
+
 ### Statistical tests
 
-Wilcoxon, F. (1945). [Individual comparisons by ranking methods](https://doi.org/10.2307/3001968). *Biometrics Bulletin* 1(6), 80.
+Wilcoxon, F. (1945). [Individual comparisons by ranking methods](https://doi.org/10.2307/3001968). *Biometrics Bulletin* 1(6), 80-83.
 
 Holm, S. (1979). [A simple sequentially rejective multiple test procedure](https://www.jstor.org/stable/4615733). *Scandinavian Journal of Statistics* 6(2), 65-70.

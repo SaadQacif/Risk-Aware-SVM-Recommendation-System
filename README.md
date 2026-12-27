@@ -33,10 +33,14 @@ synthetic world built to contain it, a gain that ranking by the true dislike pro
 be the most any list can reach. Conformal risk control, by contrast, keeps the number of disliked
 recommended jokes per candidate joke at its target on Jester ($`0.0496`$ for a target of $`0.05`$);
 among the jokes it keeps, 12% are disliked, against a base rate of 28.5%. The synthetic world shows
-by how much that guarantee fails when users choose what to rate.
+by how much that guarantee fails when users choose what to rate, and on Coat, where users also
+rated coats picked at random, the same rule calibrated on the coats users chose exceeds a 0.15
+target on random coats by 15% while staying under a 0.05 target.
 
 The full write-up is in [docs/REPORT.md](docs/REPORT.md), the proofs in
-[docs/theory.md](docs/theory.md) and the preregistration in [PREREGISTRATION.md](PREREGISTRATION.md).
+[docs/theory.md](docs/theory.md), the preregistrations in [PREREGISTRATION.md](PREREGISTRATION.md)
+and [docs/PREREGISTRATION_COAT.md](docs/PREREGISTRATION_COAT.md), and the manuscript in
+[paper/main.pdf](paper/main.pdf).
 
 ## How it works
 
@@ -62,7 +66,8 @@ tests.
 ## Results
 
 The preregistered tests pool the five official MovieLens test folds with one unit per user and
-are Holm-corrected (`results/main.md`); H3 uses the Jester test users (`results/jester_test.md`).
+are Holm-corrected (`results/main.md`); H3 uses the Jester test users (`results/jester_test.md`)
+and H4 the Coat users (`results/coat.md`, preregistered in `docs/PREREGISTRATION_COAT.md`).
 
 | hypothesis | result | estimate (95% CI) | verdict |
 |---|---|---|---|
@@ -71,6 +76,8 @@ are Holm-corrected (`results/main.md`); H3 uses the Jester test users (`results/
 | H2: CVaR ranking lowers bad-hit@10 | no change | +0.0002 [-0.0012, +0.0017] | fails |
 | H2: at an NDCG@10 cost under 0.01 | cost 0.0038 | -0.0038 [-0.0058, -0.0019] | holds |
 | H3: conformal risk control meets targets 0.05, 0.10, 0.15 on Jester | 0.0496, 0.0996, 0.1497 | Monte Carlo SE at most 0.0001 | holds |
+| H4a: the same on Coat, calibrated and evaluated on random coats | 0.0436, 0.0939, 0.1439 | Monte Carlo SE at most 0.0007 | holds |
+| H4b: calibrated on chosen coats, it misses a target on random coats | 0.1728 at target 0.15 | excess [+0.0045, +0.0429], Holm p 0.023 | holds |
 
 Every risk-aware ranking was compared with ranking by the mean on the same users. The figure shows
 the change in NDCG@10 and in the share of disliked films in the top ten, with 95% intervals over
@@ -142,7 +149,7 @@ benchmark for any risk-aware ranking.
 
 ```
 src/rasvm/
-  data/          pinned-digest download and loaders for MovieLens 100k and Jester
+  data/          pinned-digest download and loaders for MovieLens 100k, Jester and Coat
   features.py    training-only shrunk statistics
   models/        baselines, ordinal logit, Gaussian MF, Frank-Hall SVM, SVOR, Jester SVM
   risk.py        exact mean, P(r <= t), CVaR, Wasserstein-1
@@ -154,7 +161,8 @@ src/rasvm/
 experiments/     one script per result file in results/
 results/         every reported number, with the script that made it; per_user/ holds
                  per-user metrics with users replaced by row numbers
-docs/            ROADMAP.md, theory.md, REPORT.md, figures/
+docs/            ROADMAP.md, theory.md, REPORT.md, PREREGISTRATION_COAT.md, figures/
+paper/           the manuscript (main.tex, main.pdf) and its bibliography
 legacy/          the first notebook, unchanged, with ERRATA.md and reproduction scripts
 ```
 
@@ -163,7 +171,7 @@ legacy/          the first notebook, unchanged, with ERRATA.md and reproduction 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,figures]" -c requirements/constraints.txt
-pytest                                       # 176 tests; data tests skip without data
+pytest                                       # 181 tests; data tests skip without data
 
 python -m rasvm.data fetch --root data       # or: install --from DIR (see Data)
 cd experiments
@@ -174,8 +182,11 @@ python crc_synthetic.py --root ../data --out ../results
 python jester_crc.py --root ../data --stage dev --out ../results
 python main.py --root ../data --out ../results                 # preregistered, test folds
 python jester_crc.py --root ../data --stage test --out ../results
+python coat_crc.py --root ../data --out ../results               # preregistered separately
 python legacy_rerun.py --root ../data --out ../results
 python figures.py --results ../results --out ../docs/figures  # reads committed files only
+python figures.py --format pdf --out ../paper/figures
+cd ../paper && latexmk -pdf main.tex
 ```
 
 On four CPU cores each script takes between a few minutes and about forty minutes; the fixed
@@ -188,13 +199,15 @@ The datasets are not in this repository and are never redistributed. The study u
 [terms](https://files.grouplens.org/datasets/movielens/ml-100k-README.txt) allow research use with a
 citation of [Harper and Konstan (2015)](https://doi.org/10.1145/2827872) and forbid redistribution and commercial use
 without permission, and [Jester dataset 1](https://eigentaste.berkeley.edu/dataset) from UC Berkeley,
-free for research use with a citation of [Goldberg et al. (2001)](https://doi.org/10.1023/A:1011419012209). Every file the
+free for research use with a citation of [Goldberg et al. (2001)](https://doi.org/10.1023/A:1011419012209), and
+[Coat](https://www.cs.cornell.edu/~schnabts/mnar/) from Cornell, under CC BY-NC 4.0 with a citation
+of [Schnabel et al. (2016)](https://proceedings.mlr.press/v48/schnabel16.html). Every file the
 code reads is pinned by SHA-256 in `src/rasvm/data/registry.py`, and loading refuses a file that
 differs. The full reference lists, with links, are in [docs/theory.md](docs/theory.md#references)
 and [docs/REPORT.md](docs/REPORT.md#references).
 
 ```bash
-python -m rasvm.data fetch --root data     # download from GroupLens and UC Berkeley
+python -m rasvm.data fetch --root data     # download from GroupLens, UC Berkeley and Cornell
 python -m rasvm.data install --from DIR    # or install from a local copy
 python -m rasvm.data verify --root data
 ```
