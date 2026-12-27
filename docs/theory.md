@@ -58,6 +58,11 @@ tends to the smallest level with positive probability as $`\alpha \to 0`$. It is
 translation-equivariant and positively homogeneous, and by (C) it is a maximum of functions
 affine in the distribution, hence convex under mixtures.
 
+Ratings are ordinal, and CVaR averages the levels $`v_j`$ as numbers, which treats the step from 1
+to 2 as worth the step from 4 to 5. Every result here holds for any strictly increasing utility
+$`u`$ in place of the levels, since the formulas take the levels as given: replace $`v_j`$ by
+$`u(v_j)`$ and the statements are about the utility of the rating. The study uses $`u(v) = v`$.
+
 ## 2. How estimation error moves CVaR
 
 Let $`P`$ and $`Q`$ be distributions on $`[v_1, v_K]`$ with distribution functions $`F_P`$ and
@@ -128,8 +133,11 @@ non-increasing order. For every convex $`\varphi`$,
 \sum_{t=1}^{K-1} \varphi\bigl(\hat G^{\star}_t - G_t\bigr) \le \sum_{t=1}^{K-1} \varphi\bigl(\hat G_t - G_t\bigr),
 ```
 
-so in particular the squared and absolute errors do not increase (Chernozhukov, Fernandez-Val and
-Galichon 2009 prove the continuous version). Code: `rasvm.models.svm.rearrange`.
+so in particular the squared and absolute errors summed over thresholds do not increase
+(Chernozhukov, Fernandez-Val and Galichon 2009 prove the continuous version). The statement is
+about such sums only: it says nothing about each threshold separately, or about the log loss of
+the distribution built from $`\hat G^{\star}`$, which are measured, not guaranteed. Code:
+`rasvm.models.svm.rearrange`.
 
 *Proof.* Suppose $`s \lt t`$ with $`\hat G_s \lt \hat G_t`$ (an inversion), while $`G_s \ge G_t`$. Put
 $`A = \hat G_s - G_s`$, $`B = \hat G_t - G_t`$, $`A' = \hat G_t - G_s`$ and $`B' = \hat G_s - G_t`$. Then
@@ -194,8 +202,8 @@ F_i(v_j) = \Psi\left(\frac{\theta_j - m_i}{s}\right), \qquad j = 1, \dots, K-1,
 with one strictly increasing $`\Psi`$, one set of thresholds $`\theta`$ and one scale $`s \gt 0`$
 shared by all items. If $`m_i \gt m_k`$, then $`\mathbb{E}[X_i] \gt \mathbb{E}[X_k]`$, and
 $`\mathrm{CVaR}_\alpha(X_i) \ge \mathrm{CVaR}_\alpha(X_k)`$ and $`\Pr(X_i \le t) \le \Pr(X_k \le t)`$
-for every $`\alpha`$ and $`t`$. With the tie-break used in the code,
-$`\mathrm{CVaR}_\alpha + 10^{-6} \, \mathbb{E}[X]`$, CVaR ranking is exactly mean ranking. Code:
+for every $`\alpha`$ and $`t`$. The code ranks by CVaR and breaks exact ties by the mean
+(lexicographic order), so in such a family CVaR ranking is exactly mean ranking. Code:
 `rasvm.rankers.score`, `rasvm.synthetic.fit_world`.
 
 *Proof.* If $`m_i \gt m_k`$ then $`F_i(v_j) \lt F_k(v_j)`$ for every $`j \lt K`$, since $`\Psi`$ is
@@ -208,60 +216,80 @@ Theorem 1,
 
 which is non-increasing in each $`F_j`$, and strictly decreasing at $`\alpha = 1`$, where it is the
 mean. Hence $`\mathbb{E}[X_i] \gt \mathbb{E}[X_k]`$, $`\mathrm{CVaR}_\alpha(X_i) \ge \mathrm{CVaR}_\alpha(X_k)`$, and
-$`\Pr(X_i \le t) \le \Pr(X_k \le t)`$ is the dominance itself. The tie-broken CVaR score is the
-sum of a weakly and a strictly larger term, so it is strictly larger for $`X_i`$. $`\blacksquare`$
+$`\Pr(X_i \le t) \le \Pr(X_k \le t)`$ is the dominance itself. In the lexicographic order, $`X_i`$
+comes first when its CVaR is larger and, when the CVaRs are equal, because its mean is.
+$`\blacksquare`$
+
+The condition is on the family of distributions, not on the number of scores: a model with one
+score per pair can still produce distributions whose shape changes with the score, and then
+CVaR ranking can differ from mean ranking.
 
 The ordinal logit (one index $`w^{\top} x`$), SVOR (one learned score) and the Gaussian MF model
 (fixed $`\sigma`$, so $`F_j = \Phi((c_j - m)/\sigma)`$) all have this form. For them, risk-aware
 ranking returns the mean ranking whatever $`\alpha`$ or the penalty weight is, so they cannot test
 hypothesis H2 at all. A model can rank by risk only if the shape of its distributions changes
-across items. The Frank-Hall SVM fits a separate weight vector per threshold, which is why it is
+across items in a way that a shift cannot express. The Frank-Hall SVM fits a separate weight vector per threshold, which is why it is
 the model of H2. By the same argument, a world in which the truth is a single-index family gives
 risk-aware ranking nothing to find, which is why the synthetic study also uses a world with one
 scale per item.
 
 ## 6. When the observed loss stands for the catalogue
 
-**Proposition 9.** Let user $`i`$'s unobserved catalogue be $`C_i`$, the items absent from their
-training ratings, and let $`H_i \subseteq C_i`$ be their held-out rated items, with
-$`m_i = \lvert H_i \rvert`$. For a rule that recommends $`\lbrace j : p_{ij} \lt 1 - \lambda \rbrace`$,
-write the observed loss and the catalogue risk as
+**Proposition 9.** Let user $`i`$'s catalogue be $`C_i`$, the items absent from their training
+ratings, and let $`H_i \subseteq C_i`$ be their held-out rated items, with $`m_i = \lvert H_i \rvert`$.
+Every item of $`C_i`$ has a rating $`r_{ij}`$, observed or not. For a rule that recommends
+$`\lbrace j : p_{ij} \lt 1 - \lambda \rbrace`$, write the observed loss and the realised catalogue
+risk as
 
 ```math
 L_i(\lambda) = \frac{1}{m_i} \sum_{j \in H_i} \mathbf{1}\lbrace p_{ij} \lt 1 - \lambda \rbrace \, \mathbf{1}\lbrace r_{ij} \le 2 \rbrace,
 \qquad
-T_i(\lambda) = \frac{1}{\lvert C_i \rvert} \sum_{j \in C_i} \mathbf{1}\lbrace p_{ij} \lt 1 - \lambda \rbrace \, \Pr(r_{ij} \le 2).
+T_i(\lambda) = \frac{1}{\lvert C_i \rvert} \sum_{j \in C_i} \mathbf{1}\lbrace p_{ij} \lt 1 - \lambda \rbrace \, \mathbf{1}\lbrace r_{ij} \le 2 \rbrace .
 ```
 
-Suppose that, given all users' training ratings (and so given the fitted model), $`H_i`$ is a
-uniformly random $`m_i`$-subset of $`C_i`$, independent of the ratings, and that ratings off the
-training set are independent of it. Then
-$`\mathbb{E}[L_i(\lambda) \mid \text{training data}] = \mathbb{E}[T_i(\lambda) \mid \text{training data}]`$
-for every fixed $`\lambda`$, and the guarantee
-$`\mathbb{E}[L_{n+1}(\hat\lambda)] \le \varepsilon`$ implies
+Suppose that, given all training ratings (and so the fitted model) and all ratings $`r`$, each
+$`H_i`$ is a uniformly random $`m_i`$-subset of $`C_i`$, drawn independently across users. Then
+$`\mathbb{E}[L_i(\lambda) \mid \text{training data}, r] = T_i(\lambda)`$ for every fixed $`\lambda`$,
+and the guarantee $`\mathbb{E}[L_{n+1}(\hat\lambda)] \le \varepsilon`$ implies
 $`\mathbb{E}[T_{n+1}(\hat\lambda)] \le \varepsilon`$. Code: `experiments/crc_synthetic.py`.
 
 *Proof.* Each $`j \in C_i`$ lies in $`H_i`$ with probability $`m_i / \lvert C_i \rvert`$, so for any
-fixed numbers $`a_j`$,
+numbers $`a_j`$ fixed given the training data and $`r`$,
+$`\mathbb{E}\bigl[\frac{1}{m_i} \sum_{j \in H_i} a_j\bigr] = \frac{1}{\lvert C_i \rvert} \sum_{j \in C_i} a_j`$;
+take $`a_j = \mathbf{1}\lbrace p_{ij} \lt 1 - \lambda \rbrace \mathbf{1}\lbrace r_{ij} \le 2 \rbrace`$. The
+rule $`\hat\lambda`$ depends on the calibration users' held-out sets, which are independent of the
+new user's, so the identity also holds at $`\lambda = \hat\lambda`$. $`\blacksquare`$
 
-```math
-\mathbb{E}\Bigl[\frac{1}{m_i} \sum_{j \in H_i} a_j\Bigr] = \frac{1}{\lvert C_i \rvert} \sum_{j \in C_i} a_j .
-```
+The hypothesis holds when ratings are missing at random: the observed set is then a uniform sample
+of all items whatever the ratings, and by symmetry the held-out part is uniform on the rest. Under
+self-selection, where an item is more likely to be rated when it is liked, it fails twice over.
+The held-out items lean towards liked ones, so $`\mathbb{E}[L_i] \lt \mathbb{E}[T_i]`$; and the
+ratings that were never observed lean low, so the realised risk $`T_i`$ also exceeds the fresh
+risk, the same sum with $`\Pr(r_{ij} \le 2)`$ in place of the indicator, which is what a newly
+drawn rating would give. The synthetic study reports all three quantities.
 
-Ratings off the training set are independent of the draw, so taking the expectation over them
-first replaces $`\mathbf{1}\lbrace r_{ij} \le 2 \rbrace`$ by $`\Pr(r_{ij} \le 2)`$; then apply the
-identity with $`a_j = \mathbf{1}\lbrace p_{ij} \lt 1 - \lambda \rbrace \Pr(r_{ij} \le 2)`$. The rule
-$`\hat\lambda`$ is a function of the calibration users' held-out data, which given the training
-data is independent of the new user's held-out draw, so the identity also holds at
-$`\lambda = \hat\lambda`$. $`\blacksquare`$
+## 7. The best list for the expected number of dislikes
 
-Uniform sampling of $`H_i`$ from $`C_i`$ holds when ratings are missing at random. The observed set is
-then a uniform sample of all items and the held-out part a random subset of it, so by symmetry,
-given the training part, the held-out part is uniform on the rest. Under self-selection, where
-items are more likely to be rated when liked, it fails, $`\mathbb{E}[L_i] \lt \mathbb{E}[T_i]`$,
-and the guarantee on the observed loss no longer bounds the catalogue risk.
+**Proposition 10.** Let $`q_j = \Pr(r_{ij} \le 2)`$ for the candidate items of user $`i`$. Among
+all lists $`S`$ of $`k`$ items, the expected share of disliked items,
+$`\mathbb{E}\bigl[\frac{1}{k} \sum_{j \in S} \mathbf{1}\lbrace r_{ij} \le 2 \rbrace\bigr] = \frac{1}{k} \sum_{j \in S} q_j`$,
+is smallest for the $`k`$ items with the smallest $`q_j`$. No independence between items is
+needed. Code: the ranker `dislike` in `rasvm.rankers`.
+
+*Proof.* The equality is linearity of expectation. If $`S`$ contains $`j`$ and omits $`l`$ with
+$`q_l \lt q_j`$, swapping them lowers the sum by $`q_j - q_l`$; a list with no such pair consists of
+$`k`$ smallest values. $`\blacksquare`$
+
+So for the bad-hit rate, ranking by the dislike probability is the benchmark that any risk-aware
+ranking has to be compared with, and $`\mathrm{CVaR}_\alpha`$ can only match it where the two orders
+agree. Trading the mean rating against dislikes is the constrained problem of maximising
+$`\sum_{j \in S} \mathbb{E}[r_{ij}]`$ subject to $`\frac{1}{k} \sum_{j \in S} q_j \le \varepsilon`$; the
+penalty rankers $`\mathbb{E}[r] - \lambda q`$ are its Lagrangian relaxations.
 
 ## References
+
+Angelopoulos, Bates, Candès, Jordan and Lei. Learn then Test: Calibrating Predictive Algorithms to
+Achieve Risk Control. arXiv:2110.01052, 2021.
 
 Angelopoulos, Bates, Fisch, Lei and Schuster. Conformal Risk Control. ICLR 2024.
 
