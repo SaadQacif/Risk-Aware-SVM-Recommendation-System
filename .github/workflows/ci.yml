@@ -63,6 +63,19 @@ jobs:
       - name: Test
         working-directory: tailsvm/python
         run: pytest
+      - name: Test the built archives outside the repository
+        run: |
+          pip install build
+          python -m build --outdir "$RUNNER_TEMP/dist" tailsvm/python
+          unzip -l "$RUNNER_TEMP"/dist/*.whl > "$RUNNER_TEMP/wheel.txt"
+          grep -q "dist-info/licenses/LICENSE" "$RUNNER_TEMP/wheel.txt"
+          mkdir "$RUNNER_TEMP/sdist"
+          tar xzf "$RUNNER_TEMP"/dist/*.tar.gz -C "$RUNNER_TEMP/sdist"
+          cd "$RUNNER_TEMP"/sdist/tailsvm-*
+          test -f LICENSE
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install ".[dev]"
+          "$RUNNER_TEMP/venv/bin/python" -m pytest
 
   tailsvm-rust:
     runs-on: ubuntu-latest
@@ -77,6 +90,8 @@ jobs:
           cargo fmt --check
           cargo clippy --all-targets -- -D warnings
           cargo test
+          cargo package --allow-dirty --list > "$RUNNER_TEMP/crate.txt"
+          grep -qx LICENSE "$RUNNER_TEMP/crate.txt"
 
   tailsvm-julia:
     runs-on: ubuntu-latest

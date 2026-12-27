@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Risk-aware support vector machines: ordinal SVMs with calibrated predictive distributions, CVaR-SVM, tail-risk ranking and conformal risk control"
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Saad Qacif" }]
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "scipy>=1.11", "scikit-learn>=1.4"]
