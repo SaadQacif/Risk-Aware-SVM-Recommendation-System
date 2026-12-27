@@ -105,9 +105,7 @@ command reproduces each table.
 | 9 | Conformal risk control on the Jester dense block (`results/jester_test.md`) and the missing-not-at-random analysis in the synthetic world (`results/crc_synthetic.md`) | done |
 | 10 | Main runs on the test folds, statistics and the write-up, including what failed (`results/main.md`, `docs/REPORT.md`) | done |
 | 11 | The original notebook's recommender re-run with its bugs fixed (`results/legacy_rerun.md`) | done |
-
-A possible extension is the Coat dataset (Schnabel et al. 2016), which has ratings on randomly
-assigned items and so gives an unbiased check of H2 and H3.
+| 12 | Conformal risk control from chosen to random exposure on Coat, preregistered separately (`docs/PREREGISTRATION_COAT.md`, `results/coat.md`) | done |
 
 ## References
 

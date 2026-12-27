@@ -1,0 +1,460 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\CVaR}{CVaR}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{Tail-risk ranking and conformal risk control for recommendation:\\
+a preregistered test with ordinal support vector machines}
+\author{Saad Qacif}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A predictive distribution over a user's rating lets a recommender rank items by a lower-tail
+risk measure instead of the mean, and choose recommendation sets with a finite-sample bound on
+harmful exposure. We test both uses in a preregistered study. A threshold (Frank--Hall) support
+vector machine, calibrated by cross-fitted Platt scaling and made monotone by rearrangement, gives
+the best log loss of four distributional models on the five MovieLens 100K test folds (1.250
+against 1.279 to 1.301). Ranking by its lower-tail $\CVaR$ does not lower the share of disliked
+items in a top-10 list: the change is $+0.0002$ (95\% CI $[-0.0012, 0.0017]$). We prove why this
+was likely. Any model whose predictive distributions are shifts of one shape ranks by every
+$\CVaR_\alpha$ exactly as by the mean, $\CVaR_\alpha$ is $1/\alpha$-Lipschitz in Wasserstein-1
+distance with a tight constant, and the expected number of dislikes in a list is minimised by
+ranking on the dislike probability, which bounds what any tail ranking can gain; in a synthetic
+world fitted to MovieLens the whole attainable gain is 0.17 points of dislike share, well inside
+the model's estimation error. Conformal risk control holds on the Jester dense block, where every
+candidate is rated (0.0496, 0.0996 and 0.1497 against targets 0.05, 0.10 and 0.15). We show that
+when users choose what to rate in a way that makes disliked items no more likely than average to
+be observed, the conformal loss is bounded above by the catalogue risk at every threshold, so the
+guarantee gives no upper bound on the catalogue; in simulation the realised catalogue risk is 2.1
+to 2.6 times the target. On Coat, where users also rated items picked at random, a second
+preregistered test finds the rule calibrated on chosen items 15\% above a 0.15 target on random
+items (95\% CI of the excess $[0.0045, 0.0429]$) and below a 0.05 target, while calibration on
+random items meets every target. Code, both preregistrations and every number are in the
+accompanying repository.
+\end{abstract}
+
+\section{Introduction}
+
+Recommenders are usually trained and evaluated on point predictions of a rating. Two users with
+the same predicted mean rating for an item can face very different chances of disliking it, and
+a list that avoids likely dislikes may serve users better than one that maximises the mean. This
+suggests two uses of a full predictive distribution over the rating: ranking by a risk measure
+of the lower tail, in the spirit of mean-variance views of ranking~\citep{wang2009portfolio}, and
+choosing recommendation sets whose harmful exposure is controlled with a finite-sample guarantee
+by conformal risk control~\citep{angelopoulos2024crc}.
+
+Both ideas are easy to state and hard to test well. Risk-aware rankers have many free choices
+(the risk level, the penalty, the model), offline evaluation of recommenders is fragile
+\citep{dacrema2019progress,krichene2020sampled}, and the data used for evaluation are rarely
+missing at random \citep{marlin2009mnar,schnabel2016treatments}. We therefore fixed every model,
+level and test before reading any test rating, and we state in advance what result would count
+against each hypothesis.
+
+The paper makes four contributions. First, a set of short results on the lower-tail conditional
+value at risk of a discrete rating distribution that decide when risk-aware ranking can differ
+from mean ranking at all and how accurate a distribution estimate must be for it to be reliable
+(Section~\ref{sec:theory}). Second, a threshold support vector machine that produces calibrated,
+monotone predictive distributions, with calibration labels kept out of the features they
+calibrate (Section~\ref{sec:models}). Third, a preregistered test on MovieLens 100K and Jester of
+calibration, risk-aware ranking and conformal risk control (Sections~\ref{sec:design}
+and~\ref{sec:results}). Fourth, an analysis of what conformal risk control certifies when the
+calibration losses are observed only on items users chose to rate, with a bound that holds
+under a simple condition on the selection, and a synthetic study of its size.
+
+\section{Lower-tail risk of a rating distribution}\label{sec:theory}
+
+A rating $X$ takes values in levels $v_1 < \dots < v_K$ with probabilities $p_1, \dots, p_K$ and
+distribution function $F$. Write $F_j = F(v_j)$, $F_0 = 0$, and $F^{-1}(t) = \min\{v_j : F_j \ge
+t\}$ for $t \in (0,1]$. Higher ratings are better, so risk sits in the lower tail, and
+$(y)^+ = \max(y, 0)$.
+
+\begin{definition}
+For $\alpha \in (0,1]$, the lower-tail conditional value at risk is
+$\CVaR_\alpha(X) = \frac{1}{\alpha}\int_0^\alpha F^{-1}(t)\,dt$, the mean of the worst
+$\alpha$-fraction of probability mass.
+\end{definition}
+
+\begin{theorem}[three closed forms]\label{thm:forms}
+For every $\alpha \in (0,1]$,
+\begin{align}
+\CVaR_\alpha(X)
+&= \frac{1}{\alpha}\sum_{j=1}^K v_j \min\bigl(p_j, (\alpha - F_{j-1})^+\bigr) \tag{A}\\
+&= v_K - \frac{1}{\alpha}\int_{v_1}^{v_K} \min\bigl(F(x), \alpha\bigr)\,dx \tag{B}\\
+&= \max_{c \in \R}\Bigl\{c - \frac{1}{\alpha}\E\bigl[(c - X)^+\bigr]\Bigr\},
+\text{ attained at } c^\star = F^{-1}(\alpha). \tag{C}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+(A) The quantile function equals $v_j$ on $(F_{j-1}, F_j]$, which meets $(0, \alpha]$ in a set
+of length $\min(p_j, (\alpha - F_{j-1})^+)$. (B) Since $F$ is a right-continuous step function,
+$F^{-1}(t) = v_1 + \int_{v_1}^{v_K} \1\{F(x) < t\}\,dx$; integrating over $t \in (0, \alpha]$
+and exchanging the integrals gives $\int_0^\alpha F^{-1} = \alpha v_K - \int_{v_1}^{v_K}
+\min(F, \alpha)$. (C) The objective is $g(c) = c - \frac{1}{\alpha}\int_{-\infty}^c F$, piecewise
+linear with slope $1 - F(c)/\alpha$, positive for $c < c^\star$ and non-positive from $c^\star$ on.
+Splitting the integral in (B) at $c^\star$ gives $g(c^\star)$.
+\end{proof}
+
+Form (C) is the variational form of \citet{rockafellar2000cvar}. Ratings are ordinal, and the
+formulas treat the levels as numbers; every result below holds with any strictly increasing
+utility $u(v_j)$ in place of $v_j$.
+
+\begin{theorem}[Lipschitz in $W_1$]\label{thm:lip}
+For distributions $P, Q$ on $[v_1, v_K]$,
+$\lvert\CVaR_\alpha(P) - \CVaR_\alpha(Q)\rvert \le W_1(P, Q)/\alpha$, and the constant $1/\alpha$
+cannot be improved.
+\end{theorem}
+
+\begin{proof}
+Subtract the two copies of (B) and use that $y \mapsto \min(y, \alpha)$ is 1-Lipschitz, with
+$W_1(P,Q) = \int \lvert F_P - F_Q\rvert$. For tightness, put mass $\alpha$ at $x$ under $P$ and at
+$x + d < v_K$ under $Q$, the rest at $v_K$: the $\CVaR$s differ by $d$ and $W_1 = \alpha d$.
+\end{proof}
+
+\begin{corollary}\label{cor:order}
+If every predicted distribution is within $W_1$ distance $e$ of the truth and two items' true
+$\CVaR_\alpha$ differ by more than $2e/\alpha$, the predicted $\CVaR_\alpha$ order them correctly.
+Ranking by $\CVaR_\alpha$ therefore needs distribution estimates $1/\alpha$ times more accurate
+than ranking by the mean.
+\end{corollary}
+
+\begin{proposition}\label{prop:dislike}
+For any threshold $t$, if $\CVaR_\alpha(X) > t$ then $\Pr(X \le t) < \alpha$.
+\end{proposition}
+
+\begin{proof}
+If $\Pr(X \le t) \ge \alpha$ then $F^{-1}(s) \le t$ for all $s \le \alpha$, so $\CVaR_\alpha(X) \le
+t$.
+\end{proof}
+
+\begin{proposition}[shift families cannot rank by risk]\label{prop:shift}
+Suppose $F_i(v_j) = \Psi((\theta_j - m_i)/s)$ for $j < K$, with $\Psi$ strictly increasing and
+$\theta$, $s > 0$ shared by all items. If $m_i > m_k$ then $\E X_i > \E X_k$,
+$\CVaR_\alpha(X_i) \ge \CVaR_\alpha(X_k)$ and $\Pr(X_i \le t) \le \Pr(X_k \le t)$ for all
+$\alpha$ and $t$. With exact $\CVaR$ ties broken by the mean, $\CVaR$ ranking is mean ranking.
+\end{proposition}
+
+\begin{proof}
+$m_i > m_k$ gives $F_i(v_j) < F_k(v_j)$ for every $j < K$. By (B),
+$\CVaR_\alpha = v_K - \frac{1}{\alpha}\sum_{j<K}(v_{j+1} - v_j)\min(F_j, \alpha)$ is
+non-increasing in each $F_j$ and strictly decreasing at $\alpha = 1$, where it is the mean.
+\end{proof}
+
+The ordinal logit~\citep{mccullagh1980ordinal}, an ordinal SVM with one shared score, and matrix
+factorisation with a fixed Gaussian noise scale all have this form, so none of them can test
+whether risk-aware ranking helps. The condition is on the family of distributions, not on the
+number of scores a model computes.
+
+\begin{proposition}[the best list for dislikes]\label{prop:best}
+Let $q_j = \Pr(r_{ij} \le 2)$ for user $i$'s candidates. Among lists $S$ of $k$ items, the expected
+share of dislikes $\frac{1}{k}\sum_{j \in S} q_j$ is smallest for the $k$ smallest $q_j$, with no
+assumption on dependence between items.
+\end{proposition}
+
+\begin{proof}
+Linearity of expectation, then an exchange argument: swapping $j \in S$ for $l \notin S$ with
+$q_l < q_j$ lowers the sum.
+\end{proof}
+
+Proposition~\ref{prop:best} is the benchmark for the bad-hit rate: a $\CVaR$ ranking can at best
+match ranking by $q_j$, and the penalty rankers $\E[r] - \lambda q$ are Lagrangian relaxations of
+maximising the mean subject to a bound on $\frac{1}{k}\sum_{j \in S} q_j$.
+
+\subsection{Conformal risk control and what it certifies}
+
+For user $i$, a strictness $\lambda \in [0,1]$ and a fixed set of $m$ candidates, recommend the
+candidates with predicted dislike probability $p_{ij} < 1 - \lambda$, and let $L_i(\lambda)$ be
+the number of recommended candidates the user dislikes divided by $m$. Then $L_i$ is
+non-increasing and right-continuous, $L_i \in [0,1]$ and $L_i(1) = 0$. With $n$ exchangeable
+calibration users and $\hat\lambda = \inf\{\lambda : \frac{n}{n+1}\hat R_n(\lambda) +
+\frac{1}{n+1} \le \varepsilon\}$, where $\hat R_n$ is the mean calibration loss, conformal risk
+control gives $\E[L_{n+1}(\hat\lambda)] \le \varepsilon$ \citep[Theorem 1]{angelopoulos2024crc}.
+The loss is a harmful exposure per candidate, not the share of disliked items among those
+recommended; bounding that share needs a procedure for non-monotone risks such as Learn then
+Test~\citep{angelopoulos2025ltt}.
+
+The guarantee is about the loss that is observed. Let $C_i$ be the items absent from user $i$'s
+training ratings, $H_i \subseteq C_i$ the $m_i$ held-out rated items used as candidates, $r_{ij}$
+the rating of every $j \in C_i$, observed or not, and $a_j = \1\{p_{ij} < 1 - \lambda\}\1\{r_{ij}
+\le 2\}$. The realised catalogue risk is $T_i(\lambda) = \frac{1}{\lvert C_i\rvert}\sum_{j \in
+C_i} a_j$.
+
+\begin{proposition}[observed loss and catalogue risk]\label{prop:mnar}
+Condition on the training data and on all ratings $r$, and let $\pi_{ij} = \Pr(j \in H_i)$, so that
+$\sum_{j \in C_i}\pi_{ij} = m_i$.
+\begin{enumerate}
+\item If $H_i$ is a uniform random $m_i$-subset of $C_i$, then $\E[L_i(\lambda)] = T_i(\lambda)$
+for every $\lambda$, and $\E[L_{n+1}(\hat\lambda)] \le \varepsilon$ implies
+$\E[T_{n+1}(\hat\lambda)] \le \varepsilon$.
+\item If $\pi_{ij} \le m_i / \lvert C_i\rvert$ for every $j$ with $r_{ij} \le 2$, then
+$\E[L_i(\lambda)] \le T_i(\lambda)$ for every $\lambda$. If in addition the users' losses are
+i.i.d.\ with no jump at any fixed $\lambda$ with positive probability, then
+$\E[T_{n+1}(\hat\lambda)] \ge \varepsilon - 2/(n+1)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In both parts $\E[L_i(\lambda)] = \frac{1}{m_i}\sum_{j}\pi_{ij} a_j$. Under (1),
+$\pi_{ij} = m_i/\lvert C_i\rvert$, which gives the identity; $\hat\lambda$ depends only on the
+calibration users, whose held-out sets are independent of the new user's, so the identity holds at
+$\hat\lambda$. Under (2), $a_j = 0$ unless $r_{ij} \le 2$, so
+$\frac{1}{m_i}\sum_j \pi_{ij} a_j \le \frac{1}{\lvert C_i\rvert}\sum_j a_j$. The same
+independence lets the inequality hold at $\hat\lambda$, and Theorem 2 of
+\citet{angelopoulos2024crc} gives $\E[L_{n+1}(\hat\lambda)] \ge \varepsilon - 2/(n+1)$ under the
+stated conditions.
+\end{proof}
+
+The condition in part (2) holds, for example, when the chance of rating an item is a
+non-decreasing function of its rating that does not separate the two disliked levels. Then the
+guarantee bounds a quantity that lies below the catalogue risk at every threshold and gives no
+upper bound on the catalogue. When the choice of items depends on their covariates rather than on
+their ratings, no sign follows: the observed loss can lie above or below $T_i$, depending on
+$\lambda$.
+
+\section{Models}\label{sec:models}
+
+\paragraph{Threshold SVM.} Following \citet{frank2001ordinal}, one linear SVM is fitted for each
+event $r > v_t$, $t = 1, \dots, K-1$, on one-hot user and item indicators and dense side features
+(shrunk user and item means, variances and counts, item genres and user-genre affinities). The
+hinge loss is classification-calibrated~\citep{bartlett2006convexity}, so its scores carry the sign
+of $2\Pr(r > v_t) - 1$ and not a probability; each score is mapped to a probability by Platt's
+sigmoid~\citep{platt2000probabilistic} fitted on decision values of data the classifier did not
+see. The cross-fitting refits the whole design, side features included, on the fitting part of
+each calibration fold, so no calibration label reaches the features of the model it calibrates.
+The $K-1$ estimates are sorted into non-increasing order. For every convex $\varphi$,
+$\sum_t \varphi(\hat G^\star_t - G_t) \le \sum_t \varphi(\hat G_t - G_t)$ for the sorted
+$\hat G^\star$ (an exchange argument; \citet{chernozhukov2009rearrangement} prove the continuous
+version), so sorting does not increase the squared or absolute error summed over thresholds. The
+sorted values define a distribution over the five levels.
+
+\paragraph{Comparators.} SVOR learns one score shared by all thresholds, after
+\citet{chu2007svor}, with a cumulative-logit calibration. The ordinal
+logit~\citep{mccullagh1980ordinal} and matrix factorisation~\citep{koren2009mf} with a Gaussian
+noise scale fitted on out-of-fold residuals complete the four distributional models. By
+Proposition~\ref{prop:shift}, only the threshold SVM can rank by risk differently from the mean.
+
+\section{Study design}\label{sec:design}
+
+The analysis plan, models, levels and tests were frozen in a preregistration before any test
+rating was read; one later change to the calibration step and the rerun it required are described
+in Section~\ref{sec:deviations}.
+
+\paragraph{Data.} MovieLens 100K~\citep{harper2015movielens} is used through its official folds
+u1 to u5. A dislike is a rating $r \le 2$, 17.5\% of all ratings. Protocol P1 ranks each user's
+rated test items and keeps users with more than 10 of them (2{,}311 user-fold pairs, 844 users).
+Ties are scored by their exact expectation over random tie orders~\citep{mcsherry2008ties}.
+Jester dataset~1~\citep{goldberg2001eigentaste} is split by user, 80/20; the ten jokes rated by
+99.9\% of users form a dense block whose ratings are the targets, a dislike is a rating
+$r \le -5$, and the other 90 jokes are the input.
+
+\paragraph{Hypotheses.} H1: the threshold SVM's $\Pr(r \le 2)$ has a Brier score no worse than the
+ordinal logit's and, separately, the Gaussian MF model's, by more than 0.002 (bootstrap over users,
+Holm correction~\citep{holm1979}). H2: ranking each user's rated test items by
+$\CVaR_{\alpha^\star}$, with $\alpha^\star$ chosen on validation in each fold, lowers bad-hit@10
+against mean ranking (one-sided Wilcoxon signed-rank test~\citep{wilcoxon1945}) and costs at most
+0.01 in NDCG@10. H3: on Jester test users, conformal risk control at
+$\varepsilon \in \{0.05, 0.10, 0.15\}$ over 500 random 50/50 calibration and evaluation splits
+gives a mean realised loss at most $\varepsilon$ plus two Monte Carlo standard errors.
+
+A second preregistration, written before the Coat data~\citep{schnabel2016treatments} were
+downloaded, adds H4. Coat has 290 users and 300 coats; each user rated 24 coats they chose while
+shopping and 16 coats drawn at random from the catalogue. For each user, 8 chosen coats are held
+out and the threshold SVM is fitted on the other 16. H4a: calibrated and evaluated on the random
+coats, conformal risk control meets each target, by the rule of H3. H4b: calibrated on the
+held-out chosen coats of all users and applied to the random coats, the mean risk exceeds the
+target at some level; the one-sided bootstrap $p$-values over users (10{,}000 resamples) are
+Holm-corrected across the three levels. A first version of H4b required the excess at every level;
+it was changed before any Coat file was downloaded, when a test on synthetic users showed that the
+sign of the gap is not fixed when the choice of items depends on their covariates.
+
+\section{Results}\label{sec:results}
+
+\subsection{Predictive distributions (H1)}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+model & log loss & RMSE & Brier & ECE \\
+\midrule
+threshold SVM & \textbf{1.2496} & 0.9330 & 0.1137 & 0.0115 \\
+SVOR & 1.2776 & 0.9311 & 0.1147 & \textbf{0.0081} \\
+MF with Gaussian noise & 1.2786 & \textbf{0.9173} & \textbf{0.1123} & 0.0156 \\
+ordinal logit & 1.3007 & 0.9536 & 0.1186 & 0.0092 \\
+\bottomrule
+\end{tabular}
+\caption{Mean over the five MovieLens test folds. Brier and ECE score $\Pr(r \le 2)$.}
+\label{tab:h1}
+\end{table}
+
+The threshold SVM has the best log loss on every fold (Table~\ref{tab:h1}). Its Brier score beats
+the ordinal logit by 0.0049 (95\% CI $[0.0041, 0.0058]$, Holm $p = 0.0004$) and is worse than the
+Gaussian MF model by 0.0013 (CI $[0.0003, 0.0024]$, Holm $p = 0.21$), so H1 holds against one
+comparator. Log loss scores the whole distribution and favours the model that fits each threshold
+separately; the MF model's more accurate mean is enough for the single event $r \le 2$.
+
+\subsection{Risk-aware ranking (H2)}
+
+The preregistered comparison changes bad-hit@10 by $+0.0002$ (95\% CI $[-0.0012, 0.0017]$,
+Wilcoxon Holm $p = 0.46$) and NDCG@10 by $-0.0038$ (CI $[-0.0058, -0.0019]$), so H2 is not
+supported. A paired $t$-test and a bootstrap test of the mean change give $p = 0.62$. Every $\CVaR$
+level and every dislike penalty gives a bad-hit rate between 0.0770 and 0.0781, against 0.0776 for
+the mean, and ranking by the dislike probability gives 0.0766 at a cost of 0.008 in NDCG@10
+(Figure~\ref{fig:rr}). On validation the effect at the chosen levels was $-0.0020$; the test
+interval rules out a reduction larger than 0.0012.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/risk_return.pdf}
+\caption{Change in NDCG@10 and bad-hit@10 against mean ranking under P1 for every $\CVaR$ level,
+penalty and the dislike-probability ranker, pooled over the five test folds, with 95\% bootstrap
+intervals over users. Descriptive; the preregistered test used the level chosen in each fold.}
+\label{fig:rr}
+\end{figure}
+
+\paragraph{Why.} Three of the four models are shift families and give a change of exactly zero
+at every level (Proposition~\ref{prop:shift}). For the threshold SVM, a synthetic world fitted to
+u1.base, where the true distribution of every pair is known, separates two causes. When items
+differ in the dispersion of their ratings, the oracle $\CVaR_{0.1}$ list lowers the true dislike
+share of a top-10 list from 1.76\% to 1.60\%, and the best possible list
+(Proposition~\ref{prop:best}) reaches 1.59\%: the attainable gain is about 0.17 points. The threshold
+SVM's $\CVaR_{0.1}$ is off by 0.22 rating points on average over the unseen catalogue, and its
+$\CVaR$ rankings raise the true dislike share (2.89\% for the mean, 3.01\% at $\alpha = 0.1$).
+With an average $W_1$ error of 0.18, Corollary~\ref{cor:order} would need $\CVaR$ gaps of 1.8
+rating points at $\alpha = 0.2$ before it guaranteed the order. Theorem~\ref{thm:lip} held for
+every pair checked, and the errors used about a quarter of the bound on average.
+
+\subsection{Conformal risk control on Jester (H3)}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ccccc}
+\toprule
+target & exposure & jokes kept & dislike share & users with \\
+$\varepsilon$ & per candidate & (of 10) & among kept & none kept \\
+\midrule
+0.05 & 0.0496 & 4.04 & 0.123 & 0.180 \\
+0.10 & 0.0996 & 6.12 & 0.163 & 0.081 \\
+0.15 & 0.1497 & 7.58 & 0.198 & 0.037 \\
+\bottomrule
+\end{tabular}
+\caption{Conformal risk control on 14{,}672 Jester test users, means over 500 splits. The base
+rate of dislikes is 0.285.}
+\label{tab:h3}
+\end{table}
+
+Each mean exposure is below its target with a Monte Carlo standard error of at most 0.0001, so H3
+holds (Table~\ref{tab:h3}). The threshold SVM is well calibrated on this block (ECE 0.008), and a
+plug-in rule that trusts its probabilities lands at almost the same place, overshooting slightly
+at $\varepsilon = 0.05$ (0.0513). At the 0.05 target, the kept jokes are disliked at 12\%, less
+than half the base rate, at the cost of an empty list for 18\% of users.
+
+\subsection{When the guarantee does not carry over}
+
+In the synthetic world, a practitioner calibrates on each user's held-out rated items and the
+quantity of interest is the exposure on the whole catalogue. Self-selection multiplies the chance
+of rating an item with rating $r$ by $\rho_r^\gamma$, $\rho = (1, 1.5, 2.5, 4, 6)$, which satisfies
+the condition of Proposition~\ref{prop:mnar}(2) for every user whose average weight over the
+catalogue is at least $\rho_2^\gamma$, as it is when most of the catalogue would be rated above 2. With ratings missing at random the realised catalogue risk matches the target (0.0461 at
+$\varepsilon = 0.05$). With self-selection at $\gamma = 1$, the observed loss meets its target
+while the realised catalogue risk is 0.0415, 0.1313 and 0.2143 at $\varepsilon = 0.02$, 0.05 and
+0.10, between 2.1 and 2.6 times the target; it is up to 1.7 times the target at $\gamma = 0.5$ and
+4.4 to 6.3 times at $\gamma = 2$ for the two smaller targets (Figure~\ref{fig:guar}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/guarantee.pdf}
+\caption{Left, the guaranteed exposure per candidate on Jester. Middle, the dislike share among
+kept jokes, which is not controlled. Right, the synthetic world at $\gamma = 1$: realised
+catalogue risk (solid), fresh risk (dashed) and risk on held-out rated items (open circles).}
+\label{fig:guar}
+\end{figure}
+
+\subsection{Random exposure on Coat (H4)}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{cccccc}
+\toprule
+target $\varepsilon$ & H4a & H4b & H4b / $\varepsilon$ & 95\% CI of the excess & Holm $p$ \\
+\midrule
+0.05 & 0.0436 & 0.0431 & 0.86 & $[-0.0168, 0.0034]$ & 0.92 \\
+0.10 & 0.0939 & 0.1058 & 1.06 & $[-0.0084, 0.0272]$ & 0.36 \\
+0.15 & 0.1439 & 0.1728 & 1.15 & $[0.0045, 0.0429]$ & 0.023 \\
+\bottomrule
+\end{tabular}
+\caption{Coat. Exposure per candidate on the random coats, calibrated on random coats over 500
+user splits (H4a) or on the held-out chosen coats of all users (H4b).}
+\label{tab:h4}
+\end{table}
+
+Users dislike 47.5\% of the held-out chosen coats and 59.9\% of the random ones; the model predicts
+49.4\% and 53.2\%. Calibrated on random coats, the rule meets every target (Monte Carlo standard
+error at most 0.0007), so H4a holds (Table~\ref{tab:h4}). Calibrated on chosen coats, it is below
+the target at 0.05 and above it at 0.15, so it does not control the random-exposure risk at every
+level and H4b holds. A sign that changes with the level is what Proposition~\ref{prop:mnar} allows
+when the choice depends on covariates, and Coat's users chose while browsing by facets. Leaving out
+the random coats the model was fitted on gives 0.0444, 0.1095 and 0.1774. On the random coats,
+ranking by $\CVaR_{0.2}$ raises the share of dislikes in the top five from 0.448 to 0.463 (CI of
+the change $[0.006, 0.025]$), and ranking by the dislike probability does not beat the mean.
+
+\section{Discussion and limitations}
+
+The threshold SVM does what it was built for: calibrated, monotone distributions with the best
+log loss of the four models. Ranking by its lower tail does not help on MovieLens 100K, and the
+theory says what would be needed for it to help: a model whose distributions change shape across
+items, a truth in which items differ in shape, and distribution estimates accurate to a fraction
+$\alpha$ of the gaps between items. Conformal risk control delivers its bound when every candidate
+is rated, and certifies only the observed items when users choose what to rate: on Coat the miss
+is 15\% at the largest target, in simulation it is several-fold, and its sign depends on how users
+choose.
+
+The ranking result rests on one small dataset with 943 users, and a linear SVM is one point in the
+space of models. The five official MovieLens training sets overlap, so the intervals may be
+somewhat narrow. The synthetic world uses a matrix-factorisation mean, and its self-selection
+strength is assumed, though the conclusion holds at the three strengths tried. Jester's dislike
+cut and the targets are our choices, fixed before test data were used.
+
+\section{Deviations from the preregistration}\label{sec:deviations}
+
+After the first test results had been seen, the calibration step of the two SVM models was
+changed so that the side features are refitted inside each calibration fold; the development
+choices and the test analysis were rerun, no verdict changed, and every number here comes from the
+rerun. In the same revision $\CVaR$ ties became lexicographic (the $\CVaR$, then the mean). The
+dislike-probability ranker, the mean-change tests for H2, the dislike share among kept jokes and
+the realised catalogue risk at two further self-selection strengths are descriptive additions.
+
+\paragraph{Data and code.} Code, both preregistrations, per-user results and every table are at
+\url{https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System}. The datasets are not
+redistributed and keep their own terms.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

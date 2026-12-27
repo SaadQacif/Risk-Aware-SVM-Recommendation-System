@@ -1,9 +1,10 @@
-"""Figures for the README and report, written to docs/figures/ as SVG.
+"""Figures for the README and report, written to docs/figures/ as SVG (PDF for paper/).
 
 Needs the optional extra: pip install -e ".[figures]". Reads only committed files in results/
 (the risk-return figure reads the per-user tables in results/per_user/).
 
 Usage: python experiments/figures.py --results results --out docs/figures
+       python experiments/figures.py --format pdf --out paper/figures
 """
 
 from __future__ import annotations
@@ -33,7 +34,8 @@ plt.rcParams.update({
 
 
 def _save(fig, out: Path, name: str) -> None:
-    meta = {"Date": None} if FMT == "svg" else None  # no timestamp, so reruns are byte-stable
+    # no timestamp, so reruns are byte-stable
+    meta = {"svg": {"Date": None}, "pdf": {"CreationDate": None}}.get(FMT)
     fig.savefig(out / f"{name}.{FMT}", dpi=200, metadata=meta)
 
 
@@ -272,14 +274,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default="results")
     ap.add_argument("--out", default="docs/figures")
-    ap.add_argument("--format", default="svg", choices=["svg", "png"])
+    ap.add_argument("--format", default="svg", choices=["svg", "png", "pdf"])
     args = ap.parse_args()
     global FMT
     FMT = args.format
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     fig_cvar(out)
-    anim_cvar(out)
+    if FMT != "pdf":  # the paper uses the still figures only
+        anim_cvar(out)
     fig_risk_return(Path(args.results), out)
     fig_guarantee(Path(args.results), out)
 
