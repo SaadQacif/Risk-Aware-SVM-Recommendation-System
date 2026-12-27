@@ -38,7 +38,8 @@ jobs:
         run: python tailsvm/scripts/check_versions.py $TAG
       - name: Build
         run: |
-          # timestamps inside the archives come from the commit, so a rebuild gives the same bytes
+          # timestamps come from the commit, so a rebuild of the wheel and the crate gives the
+          # same bytes (checked on 2026-12-27; the source archive still records file times)
           SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
           export SOURCE_DATE_EPOCH
           mkdir dist

@@ -114,6 +114,17 @@ The three implementations are checked against the same vectors in [`tailsvm/test
 [`tailsvm/scripts/make_vectors.py`](scripts/make_vectors.py) from exact rational arithmetic and synthetic inputs. Every test
 uses synthetic data.
 
+[Continuous integration](../.github/workflows/ci.yml) runs the Python tests on Linux, Windows and
+macOS with Python 3.11, 3.12 and 3.13 and once at the lowest supported dependency versions, the
+Rust tests on the three systems and at Rust 1.87, and the Julia tests on the three systems with
+Julia 1.10 and the current release. It also checks types with mypy, holds line coverage above 90%
+in Python and Rust, scans the resolved dependencies for known vulnerabilities, installs and tests
+the built archives outside the repository, fuzzes each Rust entry point for a minute, runs timing
+gates that catch a structural slowdown and audits the workflows, with every action pinned to a
+commit. The [release workflow](../.github/workflows/release.yml) builds the release files from a
+tag, tests them, writes their checksums and attests their build provenance once the repository is
+public; the wheel and the crate it builds are reproducible byte for byte.
+
 ## Languages and benchmarks
 
 Python holds the models and the scikit-learn interface, Rust a validated, allocation-free core
