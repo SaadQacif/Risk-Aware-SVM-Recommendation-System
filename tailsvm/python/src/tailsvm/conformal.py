@@ -33,7 +33,10 @@ References:
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import numpy as np
+from numpy.typing import ArrayLike
 
 
 def _as_users(p_bad, y_bad):
@@ -45,15 +48,17 @@ def _as_users(p_bad, y_bad):
     pairs = zip(P, Y, strict=True) if len(P) == len(Y) else ()
     if len(P) != len(Y) or any(p.shape != y.shape or p.ndim != 1 for p, y in pairs):
         raise ValueError("p_bad and y_bad must match user by user")
+    if len(P) == 0:
+        raise ValueError("need at least one user")
     if any(len(p) == 0 for p in P):
         raise ValueError("every user needs at least one candidate")
     for p, y in zip(P, Y, strict=True):
-        if np.any((p < 0) | (p > 1)) or not np.all(np.isin(y, (0.0, 1.0))):
+        if not np.all((p >= 0) & (p <= 1)) or not np.all(np.isin(y, (0.0, 1.0))):
             raise ValueError("p_bad must lie in [0, 1] and y_bad in {0, 1}")
     return P, Y
 
 
-def exposure(p_bad, y_bad, lam: float) -> np.ndarray:
+def exposure(p_bad: ArrayLike, y_bad: ArrayLike, lam: float) -> np.ndarray:
     """L_i(lam) for every user."""
     P, Y = _as_users(p_bad, y_bad)
     return np.array([np.sum((1 - p > lam) * y) / len(p) for p, y in zip(P, Y, strict=True)])
@@ -65,7 +70,7 @@ def risk_floor(R0: float, n: int, eps: float) -> float:
     return float(min(R0, eps - 2.0 / (n + 1)))
 
 
-def observed_minus_catalogue(pi, recommended_disliked, m: int) -> float:
+def observed_minus_catalogue(pi: ArrayLike, recommended_disliked: ArrayLike, m: int) -> float:
     """E[L_i(lam)] - T_i(lam) given each catalogue item's chance pi_j of being a candidate
     (summing to m) and the indicator a_j of a recommended disliked item:
     (|A| / m) * (mean of pi over A - m / |C|), Proposition 9(b)."""
@@ -86,7 +91,7 @@ class ConformalRiskControl:
             raise ValueError("epsilon must be in (0, 1)")
         self.epsilon = epsilon
 
-    def fit(self, p_bad, y_bad) -> ConformalRiskControl:
+    def fit(self, p_bad: ArrayLike, y_bad: ArrayLike) -> ConformalRiskControl:
         P, Y = _as_users(p_bad, y_bad)
         n = len(P)
         # each disliked candidate adds 1/(n m_i) to the mean risk for lam below 1 - p_ij
@@ -107,11 +112,11 @@ class ConformalRiskControl:
         self.risk_at_zero_ = float(risk[0])
         return self
 
-    def keep(self, p_bad) -> list[np.ndarray] | np.ndarray:
+    def keep(self, p_bad: np.ndarray | Sequence[ArrayLike]) -> list[np.ndarray] | np.ndarray:
         """Boolean masks of the candidates kept at the fitted strictness."""
         if isinstance(p_bad, np.ndarray) and p_bad.ndim == 2:
             return (1 - p_bad) > self.lambda_
         return [(1 - np.asarray(p, float)) > self.lambda_ for p in p_bad]
 
-    def exposure(self, p_bad, y_bad) -> np.ndarray:
+    def exposure(self, p_bad: ArrayLike, y_bad: ArrayLike) -> np.ndarray:
         return exposure(p_bad, y_bad, self.lambda_)

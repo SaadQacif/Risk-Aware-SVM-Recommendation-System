@@ -34,13 +34,17 @@ References:
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
+from numpy.typing import ArrayLike
 from sklearn.base import BaseEstimator, ClassifierMixin
-from sklearn.utils.multiclass import check_classification_targets
+from sklearn.exceptions import ConvergenceWarning
+from sklearn.utils.multiclass import check_classification_targets, type_of_target
 from sklearn.utils.validation import check_is_fitted, validate_data
 
 
-def upper_cvar(losses, alpha: float) -> float:
+def upper_cvar(losses: ArrayLike, alpha: float) -> float:
     """Mean of the largest alpha-fraction of the losses, with a fractional weight at the cut."""
     if not 0 < alpha <= 1:
         raise ValueError("alpha must be in (0, 1]")
@@ -63,30 +67,36 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
     dual_coef_          the multipliers lambda_i >= 0, one per training point
     objective_          J(w, b), evaluated exactly from the hinge losses
     cvar_               CVaR^up_alpha of the hinge losses at the solution
+    tol                 the fit warns (ConvergenceWarning) when gap / max(1, |J|) exceeds it
     certificate_        dict with the primal value, a dual value at a dual-feasible repair of the
                         multipliers, their gap (an upper bound on J(w, b) - min J, Remark 18) and
                         the residual of every optimality condition of Theorem 14
     """
 
     def __init__(self, alpha: float = 0.1, C: float = 1.0, fit_intercept: bool = True,
-                 solver: str | None = "CLARABEL"):  # fmt: skip
+                 solver: str | None = "CLARABEL", tol: float = 1e-6):  # fmt: skip
         self.alpha = alpha
         self.C = C
         self.fit_intercept = fit_intercept
         self.solver = solver
+        self.tol = tol
 
-    def fit(self, X, y) -> CVaRSVM:
+    def fit(self, X: ArrayLike, y: ArrayLike) -> CVaRSVM:
         import cvxpy as cp
 
         if not 0 < self.alpha <= 1:
             raise ValueError("alpha must be in (0, 1]")
         if not self.C > 0:
             raise ValueError("C must be positive")
+        if not self.tol >= 0:
+            raise ValueError("tol must be non-negative")
         X, y = validate_data(self, X, y, dtype=float)
         check_classification_targets(y)
+        if type_of_target(y, input_name="y", raise_unknown=True) != "binary":
+            raise ValueError("Only binary classification is supported. CVaRSVM needs 2 classes.")
         self.classes_ = np.unique(y)
-        if len(self.classes_) != 2:
-            raise ValueError("CVaRSVM is a binary classifier")
+        if len(self.classes_) < 2:
+            raise ValueError("CVaRSVM needs 2 classes, got 1 class")
         s = np.where(y == self.classes_[1], 1.0, -1.0)
         n, d = X.shape
         w, rho, xi = cp.Variable(d), cp.Variable(), cp.Variable(n)
@@ -100,14 +110,24 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
             raise RuntimeError(f"solver status {problem.status}")
         self.solver_status_ = problem.status
         self.coef_ = np.asarray(w.value, float)
-        self.intercept_ = float(b.value) if self.fit_intercept else 0.0
-        self.rho_ = min(float(rho.value), 1.0)
+        self.intercept_ = float(np.asarray(b.value, float)) if isinstance(b, cp.Variable) else 0.0
+        self.rho_ = min(float(np.asarray(rho.value, float)), 1.0)
         self.var_ = 1.0 - self.rho_
         self.dual_coef_ = np.maximum(np.asarray(constraints[0].dual_value, float), 0.0)
         self.cvar_ = upper_cvar(self.hinge_losses(X, y), self.alpha)
         self.objective_ = 0.5 * float(self.coef_ @ self.coef_) + self.C * self.cvar_
         self.certificate_ = self._certificate(X, s)
+        relative = self.certificate_["gap"] / max(1.0, abs(self.objective_))
+        if relative > self.tol:
+            message = (f"CVaRSVM: relative duality gap {relative:.2e} exceeds tol = {self.tol:.0e} "
+                       f"(solver status {problem.status})")  # fmt: skip
+            warnings.warn(message, ConvergenceWarning, stacklevel=2)
         return self
+
+    def __sklearn_tags__(self):
+        tags = super().__sklearn_tags__()
+        tags.classifier_tags.multi_class = False
+        return tags
 
     def _certificate(self, X, s) -> dict:
         n = len(s)
@@ -143,14 +163,14 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
             "residuals": residuals,
         }
 
-    def decision_function(self, X) -> np.ndarray:
+    def decision_function(self, X: ArrayLike) -> np.ndarray:
         check_is_fitted(self)
         X = validate_data(self, X, dtype=float, reset=False)
         return X @ self.coef_ + self.intercept_
 
-    def predict(self, X) -> np.ndarray:
+    def predict(self, X: ArrayLike) -> np.ndarray:
         return np.where(self.decision_function(X) > 0, self.classes_[1], self.classes_[0])
 
-    def hinge_losses(self, X, y) -> np.ndarray:
+    def hinge_losses(self, X: ArrayLike, y: ArrayLike) -> np.ndarray:
         s = np.where(np.asarray(y) == self.classes_[1], 1.0, -1.0)
         return np.maximum(0.0, 1.0 - s * self.decision_function(X))

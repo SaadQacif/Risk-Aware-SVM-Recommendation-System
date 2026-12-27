@@ -77,15 +77,26 @@ downloaded, and gives each one's source, terms and citation.
 ## Use
 
 ```python
-from tailsvm import ThresholdSVM, ConformalRiskControl, rank
+from sklearn.model_selection import GridSearchCV
+from tailsvm import ConformalRiskControl, ThresholdSVM, rank
 
-model = ThresholdSVM(C=0.1).fit(X_train, y_train)  # y in {1, ..., 5}
-P = model.predict_proba(X_candidates)  # one distribution per row
-top = rank(model.levels_, P, k=10, by="cvar", alpha=0.2)  # indices of the top ten
+model = ThresholdSVM(C=0.1).fit(X_train, y_train, groups=users_train)  # y in {1, ..., 5}
+P = model.predict_proba(X_candidates)  # one distribution over model.classes_ per row
+mean, cvar = model.predict_mean(X_candidates), model.predict_cvar(X_candidates, alpha=0.2)
+top = rank(model.classes_, P, k=10, by="cvar", alpha=0.2)  # indices of the top ten
+
+search = GridSearchCV(ThresholdSVM(), {"C": [0.01, 0.1, 1.0]}, scoring="neg_log_loss")
 
 crc = ConformalRiskControl(epsilon=0.1).fit(p_bad_cal, y_bad_cal)
 kept = crc.keep(p_bad_new)  # boolean masks per user
 ```
+
+The three estimators pass scikit-learn's estimator checks, so they work in pipelines, model
+selection and `clone`. `predict` returns the most probable label, `predict_mean` the mean of the
+predictive distribution and `predict_cvar` its lower-tail CVaR. With `groups`, the calibration folds
+keep each group, for example each user, in one fold; otherwise they are stratified by label. Dense
+and sparse (CSR) inputs are accepted, and each fit records its optimiser's diagnostics in
+`convergence_` (`certificate_` for `CVaRSVM`).
 
 ## Install and test
 
