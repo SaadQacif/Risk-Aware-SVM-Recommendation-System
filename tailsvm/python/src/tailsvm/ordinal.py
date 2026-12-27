@@ -177,7 +177,9 @@ class _OrdinalBase(ClassifierMixin, BaseEstimator):
         check_is_fitted(self)
         if not np.issubdtype(self.classes_.dtype, np.number):
             raise TypeError("predict_mean needs numeric labels")
-        return self.predict_proba(X) @ self.classes_.astype(float)
+        from .risk import mean
+
+        return mean(self.classes_.astype(float), self.predict_proba(X))
 
     def predict_cvar(self, X: ArrayLike, alpha: float) -> np.ndarray:
         """Lower-tail CVaR_alpha of the predictive distribution of each row."""

@@ -9,8 +9,35 @@ fn cvar_matches_exact_values_by_both_forms() {
     for c in CVAR {
         let a = risk::lower_cvar(c.levels, c.probs, c.alpha).unwrap();
         let b = risk::lower_cvar_variational(c.levels, c.probs, c.alpha).unwrap();
-        assert!((a - c.value).abs() < 1e-9, "form A {a} vs {}", c.value);
-        assert!((b - c.value).abs() < 1e-9, "form C {b} vs {}", c.value);
+        // the same IEEE operations as the Python implementation, so the same bits
+        assert_eq!(
+            a.to_bits(),
+            c.python.to_bits(),
+            "form B {a} vs Python {}",
+            c.python
+        );
+        assert_eq!(b.to_bits(), c.python_variational.to_bits(), "form C {b}");
+        if c.float_case {
+            // `value` is the exact CVaR rounded to the nearest float, so allow that half ulp
+            let slack = c.value.abs() * f64::EPSILON;
+            assert_eq!(
+                risk::cvar_rounding_bound(c.levels, c.alpha).unwrap(),
+                c.bound
+            );
+            assert!(
+                (a - c.value).abs() <= c.bound + slack,
+                "form B {a} vs {}",
+                c.value
+            );
+            assert!(
+                (b - c.value).abs() <= 2.0 * c.bound + slack,
+                "form C {b} vs {}",
+                c.value
+            );
+        } else {
+            assert!((a - c.value).abs() < 1e-9, "form B {a} vs {}", c.value);
+            assert!((b - c.value).abs() < 1e-9, "form C {b} vs {}", c.value);
+        }
     }
 }
 
@@ -29,10 +56,14 @@ fn wasserstein_matches_exact_values_and_bounds_cvar() {
 }
 
 #[test]
-fn conformal_threshold_matches_python() {
+fn conformal_threshold_matches_the_exact_enumeration() {
     for c in CRC {
-        let lam = conformal::lambda_hat(c.p_bad, c.y_bad, c.epsilon).unwrap();
-        assert_eq!(lam, c.lambda);
+        let t = conformal::threshold(c.p_bad, c.y_bad, c.epsilon).unwrap();
+        assert_eq!((t.lambda, t.feasible), (c.lambda, c.feasible));
+        if c.float_boundary {
+            assert!(t.exact_fallback);
+        }
+        let lam = t.lambda;
         let losses = conformal::exposure(c.p_bad, c.y_bad, lam).unwrap();
         let n = losses.len() as f64;
         let mean: f64 = losses.iter().sum::<f64>() / n;
@@ -41,7 +72,7 @@ fn conformal_threshold_matches_python() {
 }
 
 #[test]
-fn lexicographic_ranks_match_python() {
+fn lexicographic_ranks_match_sorting() {
     for c in LEX {
         assert_eq!(
             rankers::lexicographic(c.primary, c.secondary).unwrap(),
@@ -55,7 +86,8 @@ fn boundary_case_and_input_errors() {
     let p: Vec<&[f64]> = vec![&[0.2, 0.7], &[0.4, 0.1]];
     let y: Vec<&[f64]> = vec![&[0.0, 0.0], &[0.0, 0.0]];
     assert_eq!(conformal::lambda_hat(&p, &y, 0.5).unwrap(), 0.0);
-    assert_eq!(conformal::risk_floor(0.0, 100, 0.1), 0.0);
+    assert_eq!(conformal::risk_floor(0.0, 100, 0.1).unwrap(), 0.0);
+    assert!(conformal::risk_floor(0.0, 0, 0.1).is_err());
     assert!(risk::lower_cvar(&[1.0, 2.0], &[0.5, 0.6], 0.2).is_err());
     assert!(risk::lower_cvar(&[1.0, 2.0], &[0.5, 0.5], 0.0).is_err());
     assert!(conformal::lambda_hat(&p, &y, 1.0).is_err());

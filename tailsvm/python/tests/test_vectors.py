@@ -1,11 +1,18 @@
 """The shared vectors that the Rust and Julia tests also check (a copy of tailsvm/testdata)."""
 
 import json
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
 
-from tailsvm import ConformalRiskControl, lower_cvar, lower_cvar_variational, wasserstein1
+from tailsvm import (
+    ConformalRiskControl,
+    lower_cvar,
+    lower_cvar_exact,
+    lower_cvar_variational,
+    wasserstein1,
+)
 from tailsvm.rankers import lexicographic
 
 HERE = Path(__file__).resolve().parent
@@ -22,15 +29,30 @@ def test_copy_matches_the_shared_vectors():
 
 def test_cvar_and_wasserstein():
     for c in DATA["cvar"]:
-        for f in (lower_cvar, lower_cvar_variational):
-            assert np.isclose(f(c["levels"], c["probs"], c["alpha"])[0], c["value"], atol=1e-9)
+        exact = Fraction(c["exact"])
+        for f, slack in ((lower_cvar, 1), (lower_cvar_variational, 2)):
+            got = f(c["levels"], c["probs"], c["alpha"])[0]
+            if c["kind"] == "float":  # within the proven rounding bound of the exact value
+                assert abs(Fraction(float(got)) - exact) <= slack * Fraction(c["bound"])
+            else:  # a float copy of a rational distribution
+                assert abs(got - c["value"]) <= 1e-9
     for c in DATA["wasserstein1"]:
         assert np.isclose(wasserstein1(c["levels"], c["p"], c["q"])[0], c["value"], atol=1e-9)
+
+
+def test_exact_reference_reproduces_every_cvar_value():
+    for c in DATA["cvar"]:
+        levels = [Fraction(x) for x in c.get("levels_exact", c["levels"])]
+        probs = [Fraction(x) for x in c["probs_exact"]]
+        assert lower_cvar_exact(levels, probs, Fraction(c["alpha_exact"])) == Fraction(c["exact"])
 
 
 def test_conformal_and_lexicographic():
     for c in DATA["conformal"]:
         p, y = np.array(c["p_bad"]), np.array(c["y_bad"])
-        assert ConformalRiskControl(c["epsilon"]).fit(p, y).lambda_ == c["lambda"]
+        crc = ConformalRiskControl(c["epsilon"]).fit(p, y)
+        assert (crc.lambda_, crc.feasible_) == (c["lambda"], c["feasible"])
+        if c.get("float_boundary"):
+            assert crc.exact_fallback_
     for c in DATA["lexicographic"]:
         assert lexicographic(c["primary"], c["secondary"]).tolist() == c["rank"]

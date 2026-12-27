@@ -4,10 +4,35 @@ using TailSVM
 include("vectors.jl")
 
 @testset "TailSVM" begin
-    @testset "CVaR against exact values" begin
+    @testset "CVaR against exact values, and bit for bit against Python" begin
         for c in CVAR
-            @test isapprox(lower_cvar(c.levels, c.probs, c.alpha), c.value; atol = 1e-9)
-            @test isapprox(lower_cvar_variational(c.levels, c.probs, c.alpha), c.value; atol = 1e-9)
+            a = lower_cvar(c.levels, c.probs, c.alpha)
+            b = lower_cvar_variational(c.levels, c.probs, c.alpha)
+            @test a === c.python
+            @test b === c.python_variational
+            @test cvar_rounding_bound(c.levels, c.alpha) === c.bound
+            if c.float_case  # within the proven bound of the exact value
+                @test abs(Rational{BigInt}(a) - c.exact.value) <= Rational{BigInt}(c.bound)
+                @test abs(Rational{BigInt}(b) - c.exact.value) <= 2 * Rational{BigInt}(c.bound)
+            else
+                @test isapprox(a, c.value; atol = 1e-9)
+                @test isapprox(b, c.value; atol = 1e-9)
+            end
+        end
+    end
+    @testset "rounding bound in Float32, Float64 and BigFloat" begin
+        for T in (Float32, Float64, BigFloat), c in CVAR
+            l, p, a = T.(c.levels), T.(c.probs), T(c.alpha)
+            r = try
+                lower_cvar(l, p, a)
+            catch e
+                e isa ArgumentError || rethrow()
+                continue  # levels or α that this type cannot represent
+            end
+            # the exact CVaR of the normalised row p*, in rational arithmetic
+            q = Rational{BigInt}.(max.(p, zero(T)))
+            exact = lower_cvar(Rational{BigInt}.(l), q ./ sum(q), Rational{BigInt}(a))
+            @test abs(Rational{BigInt}(r) - exact) <= Rational{BigInt}(cvar_rounding_bound(l, a))
         end
     end
     @testset "Wasserstein-1 and the Lipschitz bound" begin
@@ -20,12 +45,14 @@ include("vectors.jl")
             end
         end
     end
-    @testset "conformal threshold matches Python" begin
+    @testset "conformal threshold matches the exact enumeration" begin
         for c in CRC
+            th = threshold(c.p_bad, c.y_bad, c.epsilon)
+            @test (th.lambda, th.feasible) == (c.lambda, c.feasible)
             @test lambda_hat(c.p_bad, c.y_bad, c.epsilon) == c.lambda
         end
     end
-    @testset "lexicographic ranks match Python" begin
+    @testset "lexicographic ranks match sorting" begin
         for c in LEX
             @test lexicographic(c.primary, c.secondary) == c.rank
         end
@@ -41,10 +68,12 @@ include("vectors.jl")
         setprecision(BigFloat, 256) do
             for c in CVAR
                 v = lower_cvar(BigFloat.(c.levels), BigFloat.(c.exact.probs), BigFloat(c.exact.alpha))
-                @test abs(v - c.exact.value) <= big(10)^-60 * (1 + abs(c.exact.value))
+                # the error scales with the spread of the levels, not with the value
+                @test abs(v - c.exact.value) <= big(10)^-60 * (1 + maximum(abs, c.levels))
             end
         end
         for c in CVAR
+            c.float_case && continue  # covered by the rounding-bound test above
             # skip the edge cases whose tiny masses or levels Float32 cannot represent
             any(x -> x != 0 && Float32(x) == 0, c.probs) && continue
             Float32(c.alpha) == 0 && continue
@@ -95,10 +124,43 @@ include("vectors.jl")
         @test_throws ArgumentError lower_cvar([1.0, Inf], [0.5, 0.5], 0.5)
         @test_throws ArgumentError lower_cvar([1 // 1, 2 // 1], [1 // 2, 1 // 3], 1 // 2)
         @test_throws ArgumentError lower_cvar(Float64[], Float64[], 0.5)
+        @test_throws ArgumentError lower_cvar([-1e308, 1e308], [0.5, 0.5], 0.5)
+        @test_throws ArgumentError prob_at_most([0.0, 1.0], [0.5, 0.5], NaN)
+        @test_throws ArgumentError cvar_order_gap(NaN, 0.5)
+        @test_throws ArgumentError cvar_order_gap(-1.0, 0.5)
+        @test_throws ArgumentError lexicographic([NaN, 1.0], [0.0, 0.0])
+        @test_throws ArgumentError exposure([[0.5]], [[1.0]], NaN)
+        @test_throws ArgumentError keep([-0.5, 0.2], 1.0)
+        @test keep([0.1, 0.6, 0.3], 0.5) == [true, false, true]
+    end
+    @testset "defects found in review" begin
+        # a strict CVaR gap of 4e-13 is not reversed by the mean
+        levels = [0.0, 1.0, 2.0]
+        A, B = [0.5, 0.0, 0.5], [0.5 - 2e-13, 0.5 + 2e-13, 0.0]
+        c = [lower_cvar(levels, A, 0.5), lower_cvar(levels, B, 0.5)]
+        m = [mean_level(levels, A), mean_level(levels, B)]
+        @test c[2] - c[1] > 2 * cvar_rounding_bound(levels, 0.5)
+        @test lexicographic(c, m) == [1, 2]
+        @test lexicographic(c, m; tol = 1e-12) == [2, 1]
+        @test lexicographic([-0.0, 0.0], [1.0, 1.0]) == [1, 1]
+        # both forms are exact at the smallest scales
+        @test lower_cvar([0.0, 1e-200], [1e-200, 1.0], 1e-200) == 0.0
+        @test lower_cvar_variational([0.0, 1e-200], [1e-200, 1.0], 1e-200) == 0.0
+        # results stay in range for rows that sum slightly above one
+        @test mean_level([0.0, 1.0], [0.0, 1.0 + 9e-10]) <= 1.0
+        @test prob_at_most([0.0, 1.0], [0.5 + 4e-10, 0.5 + 4e-10], 1.0) <= 1.0
+        # lexicographic keeps the keys' own type: no rounding through Float64
+        x = big(1) // big(10)^400
+        @test lexicographic([x, 2x], [big(0) // 1, big(-1) // 1]) == [1, 2]
+        # the conformal condition at the float boundary: eps = fl(2/3) < 2/3
+        th = threshold([[0.1, 0.4, 0.7]], [[1.0, 1.0, 1.0]], 2 / 3)
+        @test th.exact_fallback && th.lambda == 1.0 - 0.1 && th.feasible
     end
     @testset "boundary case and errors" begin
         @test lambda_hat([[0.2, 0.7], [0.4, 0.1]], [[0.0, 0.0], [0.0, 0.0]], 0.5) == 0.0
         @test risk_floor(0.0, 100, 0.1) == 0.0
+        @test risk_floor(1 // 2, 9, 1 // 2) == 3 // 10
+        @test_throws ArgumentError risk_floor(0.0, 0, 0.1)
         @test_throws ArgumentError lower_cvar([1.0, 2.0], [0.5, 0.6], 0.2)
         @test_throws ArgumentError lower_cvar([1.0, 2.0], [0.5, 0.5], 0.0)
         @test_throws ArgumentError lambda_hat([[0.2]], [[1.0]], 1.0)

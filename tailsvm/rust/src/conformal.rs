@@ -1,13 +1,24 @@
 //! Exact conformal risk control for recommendation sets.
 //!
-//! At strictness `lambda` a user keeps the candidates with `1 - p > lambda`; the loss is the
-//! number of kept disliked candidates divided by the number of candidates. The rule
+//! At strictness `lambda` a user keeps the candidates with score `1 - p > lambda`, the score
+//! computed once in IEEE double arithmetic; the loss is the number of kept disliked candidates
+//! divided by the number of candidates. The rule
 //! `lambda_hat = inf { lambda : n/(n+1) * mean loss + 1/(n+1) <= epsilon }` gives
 //! `E[loss of a new user at lambda_hat] <= epsilon` for exchangeable users. The mean loss is a
-//! step function that jumps only at `1 - p` of disliked candidates, so the infimum is attained
-//! at 0 or at one of those values.
+//! step function that jumps only at the scores of disliked candidates, so the infimum is
+//! attained at 0 or at one of those values.
+//!
+//! The condition is decided in exact rational arithmetic (docs/theory.md, Proposition 20): with
+//! `C_m` the number of disliked candidates above `lambda` among users with `m` candidates, it
+//! reads `sum_m C_m / m + 1 <= epsilon (n + 1)`, with `epsilon` taken at its exact value. A
+//! float pass locates the threshold and the exact test confirms it, or a binary search with the
+//! exact test replaces it. The result is the same as the Python and Julia implementations'.
 
 use crate::Error;
+use num_bigint::BigInt;
+use num_rational::BigRational;
+use num_traits::One;
+use std::collections::BTreeMap;
 
 fn check(p_bad: &[&[f64]], y_bad: &[&[f64]]) -> Result<(), Error> {
     if p_bad.len() != y_bad.len() || p_bad.is_empty() {
@@ -25,9 +36,18 @@ fn check(p_bad: &[&[f64]], y_bad: &[&[f64]]) -> Result<(), Error> {
     Ok(())
 }
 
-/// Loss of every user at strictness `lambda`.
+fn check_lambda(lambda: f64) -> Result<(), Error> {
+    if (0.0..=1.0).contains(&lambda) {
+        Ok(())
+    } else {
+        Err(Error::Argument)
+    }
+}
+
+/// Loss of every user at strictness `lambda` in `[0, 1]`.
 pub fn exposure(p_bad: &[&[f64]], y_bad: &[&[f64]], lambda: f64) -> Result<Vec<f64>, Error> {
     check(p_bad, y_bad)?;
+    check_lambda(lambda)?;
     Ok(p_bad
         .iter()
         .zip(y_bad)
@@ -43,46 +63,132 @@ pub fn exposure(p_bad: &[&[f64]], y_bad: &[&[f64]], lambda: f64) -> Result<Vec<f
         .collect())
 }
 
-/// The exact conformal threshold `lambda_hat` with loss bound 1.
-pub fn lambda_hat(p_bad: &[&[f64]], y_bad: &[&[f64]], epsilon: f64) -> Result<f64, Error> {
+/// Which candidates of one user are kept at strictness `lambda`: `out[j] = 1 - p[j] > lambda`.
+/// Every probability must lie in `[0, 1]`, so an invalid input is never kept.
+pub fn keep(p: &[f64], lambda: f64, out: &mut [bool]) -> Result<(), Error> {
+    check_lambda(lambda)?;
+    if p.len() != out.len() {
+        return Err(Error::Length);
+    }
+    if p.iter().any(|&x| !(0.0..=1.0).contains(&x)) {
+        return Err(Error::Candidates);
+    }
+    for (o, q) in out.iter_mut().zip(p) {
+        *o = 1.0 - q > lambda;
+    }
+    Ok(())
+}
+
+/// The fitted threshold and whether any strictness in `[0, 1]` meets the target.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Threshold {
+    /// The strictness `lambda_hat`; 1 when the target cannot be met.
+    pub lambda: f64,
+    /// Whether some strictness meets the target, which holds exactly when
+    /// `epsilon >= 1/(n+1)`.
+    pub feasible: bool,
+    /// Whether the float pass missed the exact threshold and the exact search replaced it.
+    pub exact_fallback: bool,
+}
+
+struct Breaks {
+    score: Vec<f64>,
+    size: Vec<usize>,
+}
+
+impl Breaks {
+    /// `sum_m C_m / m + 1 <= epsilon (n + 1)` exactly, for the scores strictly above `lambda`.
+    fn meets(&self, lambda: f64, n: usize, epsilon: &BigRational) -> bool {
+        let first = self.score.partition_point(|&s| s <= lambda);
+        let mut counts: BTreeMap<usize, u64> = BTreeMap::new();
+        for &m in &self.size[first..] {
+            *counts.entry(m).or_insert(0) += 1;
+        }
+        let mut lhs = BigRational::one();
+        for (m, c) in counts {
+            lhs += BigRational::new(BigInt::from(c), BigInt::from(m));
+        }
+        lhs <= epsilon * BigRational::from_integer(BigInt::from(n + 1))
+    }
+}
+
+/// The exact conformal threshold with loss bound 1, and whether the target is feasible.
+pub fn threshold(p_bad: &[&[f64]], y_bad: &[&[f64]], epsilon: f64) -> Result<Threshold, Error> {
     check(p_bad, y_bad)?;
     if !(epsilon > 0.0 && epsilon < 1.0) {
         return Err(Error::Epsilon);
     }
-    let n = p_bad.len() as f64;
-    let mut breaks: Vec<(f64, f64)> = Vec::new();
+    let n = p_bad.len();
+    let nf = n as f64;
+    let mut pairs: Vec<(f64, usize)> = Vec::new();
     for (p, y) in p_bad.iter().zip(y_bad) {
-        let w = 1.0 / (n * p.len() as f64);
         for (q, v) in p.iter().zip(y.iter()) {
             if *v > 0.0 {
-                breaks.push((1.0 - q, w));
+                pairs.push((1.0 - q, p.len()));
             }
         }
     }
-    breaks.sort_by(|a, b| a.0.total_cmp(&b.0));
+    pairs.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let breaks = Breaks {
+        score: pairs.iter().map(|b| b.0).collect(),
+        size: pairs.iter().map(|b| b.1).collect(),
+    };
     let mut candidates: Vec<f64> = std::iter::once(0.0)
-        .chain(breaks.iter().map(|b| b.0))
+        .chain(breaks.score.iter().copied())
         .chain(std::iter::once(1.0))
         .collect();
     candidates.sort_by(f64::total_cmp);
     candidates.dedup();
-    // suffix sums of weights; the risk at lambda counts breakpoints strictly above lambda
-    let mut above = vec![0.0; breaks.len() + 1];
-    for k in (0..breaks.len()).rev() {
-        above[k] = above[k + 1] + breaks[k].1;
+    // float pass: suffix sums of the weights 1/(n m), in the same order as the Python code
+    let mut above = vec![0.0; pairs.len() + 1];
+    for k in (0..pairs.len()).rev() {
+        above[k] = above[k + 1] + 1.0 / (nf * breaks.size[k] as f64);
     }
-    for lam in candidates {
-        let first_above = breaks.partition_point(|b| b.0 <= lam);
-        let risk = above[first_above];
-        if n / (n + 1.0) * risk + 1.0 / (n + 1.0) <= epsilon {
-            return Ok(lam);
+    let float_ok = |lam: f64| {
+        let risk = above[breaks.score.partition_point(|&s| s <= lam)];
+        nf / (nf + 1.0) * risk + 1.0 / (nf + 1.0) <= epsilon
+    };
+    let eps = BigRational::from_float(epsilon).ok_or(Error::Epsilon)?;
+    let meets = |i: usize| breaks.meets(candidates[i], n, &eps);
+    let mut i = candidates
+        .iter()
+        .position(|&c| float_ok(c))
+        .unwrap_or(candidates.len());
+    let confirmed = (i == candidates.len() || meets(i)) && (i == 0 || !meets(i - 1));
+    if !confirmed {
+        let (mut lo, mut hi) = (0, candidates.len());
+        while lo < hi {
+            let mid = (lo + hi) / 2;
+            if meets(mid) {
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
         }
+        i = lo;
     }
-    Ok(1.0)
+    let feasible = i < candidates.len();
+    Ok(Threshold {
+        lambda: if feasible { candidates[i] } else { 1.0 },
+        feasible,
+        exact_fallback: !confirmed,
+    })
+}
+
+/// The exact conformal threshold `lambda_hat` with loss bound 1 (1 when infeasible).
+pub fn lambda_hat(p_bad: &[&[f64]], y_bad: &[&[f64]], epsilon: f64) -> Result<f64, Error> {
+    threshold(p_bad, y_bad, epsilon).map(|t| t.lambda)
 }
 
 /// `min(r0, epsilon - 2/(n+1))`, the lower bound on the expected loss at `lambda_hat` for a mean
-/// loss `r0` of recommending every candidate over all `n + 1` users, before the expectation.
-pub fn risk_floor(r0: f64, n: usize, epsilon: f64) -> f64 {
-    r0.min(epsilon - 2.0 / (n as f64 + 1.0))
+/// loss `r0` in `[0, 1]` of recommending every candidate over all `n + 1` users, before the
+/// expectation; `n >= 1` and `epsilon` in `(0, 1)`.
+pub fn risk_floor(r0: f64, n: usize, epsilon: f64) -> Result<f64, Error> {
+    if n == 0 || !(0.0..=1.0).contains(&r0) {
+        return Err(Error::Argument);
+    }
+    if !(epsilon > 0.0 && epsilon < 1.0) {
+        return Err(Error::Epsilon);
+    }
+    Ok(r0.min(epsilon - 2.0 / (n as f64 + 1.0)))
 }

@@ -5,7 +5,10 @@ use tailsvm::conformal;
 
 fuzz_target!(|data: (Vec<Vec<(f64, bool)>>, f64)| {
     let (users, eps) = data;
-    let p_rows: Vec<Vec<f64>> = users.iter().map(|u| u.iter().map(|x| x.0).collect()).collect();
+    let p_rows: Vec<Vec<f64>> = users
+        .iter()
+        .map(|u| u.iter().map(|x| x.0).collect())
+        .collect();
     let y_rows: Vec<Vec<f64>> = users
         .iter()
         .map(|u| u.iter().map(|x| x.1 as u8 as f64).collect())
