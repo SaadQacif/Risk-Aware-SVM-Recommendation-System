@@ -4,7 +4,7 @@
     "h2_params": {
       "C": 0.003
     },
-    "alpha": 0.2,
+    "alpha": 0.1,
     "params": {
       "ordinal_logit": {
         "l2": 1000.0
@@ -70,7 +70,7 @@
     "h2_params": {
       "C": 0.003
     },
-    "alpha": 0.2,
+    "alpha": 0.3,
     "params": {
       "ordinal_logit": {
         "l2": 100.0

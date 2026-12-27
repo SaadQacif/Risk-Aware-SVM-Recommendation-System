@@ -1,0 +1,3 @@
+scope,test,estimate,p,units
+pooled,"paired t, mean change in bad-hit < 0",0.000223,0.620372,844
+pooled,"bootstrap, mean change in bad-hit < 0",0.000223,0.618238,844
