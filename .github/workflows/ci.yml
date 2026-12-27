@@ -234,11 +234,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
           toolchain: nightly
-      - uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2
-        with:
-          tool: cargo-fuzz
       - name: Fuzz each target for a minute
         run: |
+          # built from source: the prebuilt binary targets musl, where the sanitizers do not run
+          cargo +nightly install cargo-fuzz --version 0.13.2 --locked
           cargo +nightly fuzz run risk -- -max_total_time=60
           cargo +nightly fuzz run conformal -- -max_total_time=60
 
