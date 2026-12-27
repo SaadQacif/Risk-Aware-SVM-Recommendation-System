@@ -78,8 +78,9 @@ def test_holdout_is_fixed_by_the_seed_and_takes_rated_coats_only():
 
 def test_analysis_on_known_probabilities():
     """With the true dislike probabilities, calibration on random coats controls the risk on
-    random coats (H4a). Calibration on coats chosen by self-selection is conservative at a small
-    target and exceeds a large one, so the sign of the H4b gap is not fixed by theory."""
+    random coats (H4a). When users choose coats by a low dislike probability (selection on
+    covariates, not on the rating), calibration on the chosen coats is conservative at a small
+    target and exceeds a large one: the sign of the H4b gap is then not fixed."""
     ex = _experiment()
     ex.N_SPLITS, ex.N_BOOT = 100, 300
     rng = np.random.default_rng(3)

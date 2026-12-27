@@ -261,12 +261,45 @@ rule $`\hat\lambda`$ depends on the calibration users' held-out sets, which are 
 new user's, so the identity also holds at $`\lambda = \hat\lambda`$. $`\blacksquare`$
 
 The hypothesis holds when ratings are missing at random: the observed set is then a uniform sample
-of all items whatever the ratings, and by symmetry the held-out part is uniform on the rest. Under
-self-selection, where an item is more likely to be rated when it is liked, it fails twice over.
-The held-out items lean towards liked ones, so $`\mathbb{E}[L_i] \lt \mathbb{E}[T_i]`$; and the
-ratings that were never observed lean low, so the realised risk $`T_i`$ also exceeds the fresh
-risk, the same sum with $`\Pr(r_{ij} \le 2)`$ in place of the indicator, which is what a newly
-drawn rating would give. The synthetic study reports all three quantities.
+of all items whatever the ratings, and by symmetry the held-out part is uniform on the rest.
+Under self-selection it fails, and which way the observed loss errs depends on what the selection
+depends on.
+
+**Proposition 9 (continued).** Keep everything fixed given the training data and $`r`$, and let
+$`\pi_{ij} = \Pr(j \in H_i \mid \text{training data}, r)`$, so that
+$`\sum_{j \in C_i} \pi_{ij} = m_i`$. If no disliked item is more likely to be held out than the
+user's average item,
+
+```math
+\max_{j \in C_i : \, r_{ij} \le 2} \pi_{ij} \le \frac{m_i}{\lvert C_i \rvert},
+```
+
+then $`\mathbb{E}[L_i(\lambda) \mid \text{training data}, r] \le T_i(\lambda)`$ for every $`\lambda`$.
+The condition holds, for instance, when $`\pi_{ij} = g_i(r_{ij})`$ with $`g_i`$ non-decreasing
+and $`g_i(1) = g_i(2)`$: the chance of being rated grows with the rating, the average of
+$`g_i(r_{ij})`$ over $`C_i`$ is then at least $`g_i(2)`$, and that average is
+$`m_i / \lvert C_i \rvert`$.
+
+*Proof.* With $`a_j`$ as above, $`a_j = 0`$ unless $`r_{ij} \le 2`$, so
+$`\mathbb{E}[L_i(\lambda)] = \frac{1}{m_i} \sum_{j : r_{ij} \le 2} \pi_{ij} a_j \le \frac{1}{\lvert C_i \rvert} \sum_{j} a_j = T_i(\lambda)`$.
+$`\blacksquare`$
+
+The guarantee then bounds a quantity that lies below the catalogue risk at every $`\lambda`$, so
+it gives no upper bound on $`T_{n+1}(\hat\lambda)`$. It gives a lower one: since $`\hat\lambda`$
+depends only on the calibration users, the inequality holds at $`\lambda = \hat\lambda`$, and when
+the users' losses are i.i.d. with no jump at any fixed $`\lambda`$ with positive probability,
+Theorem 2 of [Angelopoulos et al. (2024)](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html) gives
+$`\mathbb{E}[T_{n+1}(\hat\lambda)] \ge \mathbb{E}[L_{n+1}(\hat\lambda)] \ge \varepsilon - 2/(n+1)`$.
+The catalogue risk is at least about the target and can be much larger. When
+the selection depends on the items' covariates rather than on the ratings, no sign follows: if
+users pick items with a low dislike probability and the ratings are then drawn from those
+probabilities, the product $`\mathbf{1}\lbrace q_j \lt 1 - \lambda \rbrace q_j`$ is not monotone
+in $`q_j`$, and the observed loss can lie above or below $`T_i`$ depending on $`\lambda`$
+(`tests/test_coat.py`, `test_analysis_on_known_probabilities`, where the rule is conservative at
+$`\varepsilon = 0.05`$ and exceeds $`\varepsilon = 0.15`$). Self-selection also makes the ratings
+that were never observed lean low, so the realised risk $`T_i`$ exceeds the fresh risk, the same
+sum with $`\Pr(r_{ij} \le 2)`$ in place of the indicator, which is what a newly drawn rating would
+give. The synthetic study reports all three quantities.
 
 ## 7. The best list for the expected number of dislikes
 
