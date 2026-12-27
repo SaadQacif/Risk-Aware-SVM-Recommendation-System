@@ -16,6 +16,13 @@ model fitted on cross-fitted scores, which is monotone by construction.
 Both accept an optional `featurizer` with `fit_transform` and `transform`. When it is given, it is
 refitted on the fitting part of every calibration fold, so no calibration label reaches the
 features of the model it calibrates.
+
+References:
+    Frank and Hall 2001, https://doi.org/10.1007/3-540-44795-4_13
+    Bartlett, Jordan and McAuliffe 2006, https://doi.org/10.1198/016214505000000907
+    Platt 2000, https://ei.is.mpg.de/publications/974
+    Chernozhukov et al. 2009, https://doi.org/10.1093/biomet/asp030
+    Chu and Keerthi 2007, https://doi.org/10.1162/neco.2007.19.3.792
 """
 
 from __future__ import annotations

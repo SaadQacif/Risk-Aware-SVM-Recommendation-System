@@ -21,6 +21,9 @@ E[L_new(lam_hat)] >= E[min(R(0), eps - 2/(n+1))], with R(0) the mean loss of rec
 candidate (docs/theory.md, Proposition 9(d); `risk_floor`). The guarantee is about the observed
 loss: when the candidates are items users chose to rate, it says nothing about the catalogue
 (Proposition 9(b); `observed_minus_catalogue`).
+
+References:
+    Angelopoulos et al. 2024, https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html
 """
 
 from __future__ import annotations

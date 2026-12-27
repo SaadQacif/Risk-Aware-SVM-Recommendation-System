@@ -11,6 +11,11 @@ is at most eps + 2 SE for every eps. H4b: calibrated on L_sel of all users, the 
 eps has a 95% user-bootstrap interval above 0 for every eps.
 
 Usage: python experiments/coat_crc.py --root data
+
+References:
+    Frank and Hall 2001, https://doi.org/10.1007/3-540-44795-4_13
+    Schnabel et al. 2016, https://proceedings.mlr.press/v48/schnabel16.html
+    Holm 1979, https://www.jstor.org/stable/4615733
 """
 
 from __future__ import annotations

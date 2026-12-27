@@ -11,6 +11,9 @@ Features per (user, item): shrunk user and item means and variances and log coun
 rows these are computed out of fold (K-fold within the training data), so a row's own rating
 never enters its own features; otherwise the model would learn to over-trust the means. At
 prediction time the statistics come from all training ratings.
+
+References:
+    McCullagh 1980, https://doi.org/10.1111/j.2517-6161.1980.tb01109.x
 """
 
 from __future__ import annotations

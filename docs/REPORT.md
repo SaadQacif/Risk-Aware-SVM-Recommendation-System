@@ -1,8 +1,8 @@
 # Report
 
-This is the write-up of the preregistered study in `PREREGISTRATION.md`. Every number below is
-read from a file in `results/`, made by the script named next to it. Proofs are in
-`docs/theory.md`.
+This is the write-up of the preregistered study in [`PREREGISTRATION.md`](../PREREGISTRATION.md). Every number below is
+read from a file in [`results/`](../results/), made by the script named next to it. Proofs are in
+[`docs/theory.md`](theory.md).
 
 ## 1. Question and short answer
 
@@ -19,7 +19,7 @@ for the second. A ranking by the mean cannot tell them apart.*
 
 The answer has seven parts.
 
-**Distributions (H1).** The Frank-Hall threshold SVM gives the best log loss of the four
+**Distributions (H1).** The [Frank-Hall](https://doi.org/10.1007/3-540-44795-4_13) threshold SVM gives the best log loss of the four
 distributional models on all five MovieLens test folds ($`1.250`$ against $`1.279`$ to $`1.301`$). Its
 Brier score for $`\Pr(r \le 2)`$ beats the ordinal logit by $`0.0049`$ (95% CI $`[0.0041, 0.0058]`$).
 It is not non-inferior to matrix factorisation with a Gaussian noise model: it is worse by
@@ -55,7 +55,7 @@ when self-selection is stronger. On MovieLens the guarantee covers only items us
 conformal risk control calibrated and evaluated on the random coats meets every target. Calibrated
 on coats the users chose to rate and applied to random coats, it exceeds the 0.15 target
 ($`0.1728`$, 95% CI of the excess $`[+0.0045, +0.0429]`$, Holm $`p = 0.023`$), so the guarantee
-does not carry over at every level, as preregistered in `docs/PREREGISTRATION_COAT.md`. At the
+does not carry over at every level, as preregistered in [`docs/PREREGISTRATION_COAT.md`](PREREGISTRATION_COAT.md). At the
 two smaller targets the excess is not distinguishable from zero.
 
 **The first model.** The project's first model, an RBF SVM that tells rated from unrated pairs,
@@ -78,13 +78,13 @@ indicators plus out-of-fold side features, with cross-fitted Platt calibration (
 SVOR ([Chu and Keerthi 2007](https://doi.org/10.1162/neco.2007.19.3.792)) learns one shared score with a cumulative-logit calibration. The ordinal logit ([McCullagh 1980](https://doi.org/10.1111/j.2517-6161.1980.tb01109.x)) and matrix
 factorisation with Gaussian noise ([Koren et al. 2009](https://doi.org/10.1109/MC.2009.263)) (noise scale from out-of-fold residuals) complete the four.
 Every configuration and the CVaR level $`\alpha^{\star}`$ were chosen on a 10% validation split
-inside uX.base (`results/development.md`).
+inside uX.base ([`results/development.md`](../results/development.md)).
 
 ## 3. Results
 
 ### 3.1 Rating distributions (H1)
 
-Source `experiments/main.py`, output `results/main.md`. Mean over the five test folds, with
+Source [`experiments/main.py`](../experiments/main.py), output [`results/main.md`](../results/main.md). Mean over the five test folds, with
 [min, max] for log loss. The Brier and ECE columns score the dislike probability $`\Pr(r \le 2)`$.
 
 | model | log loss | RMSE | Brier | ECE |
@@ -121,7 +121,7 @@ mean ranking was kept.
 | change in NDCG@10 | -0.0038 | [-0.0058, -0.0019] | bootstrap, above -0.01 | 0.0004 |
 
 H2 needs both; the first fails. No fold shows a reduction distinguishable from zero (per-fold
-estimates $`-0.0012`$ to $`+0.0011`$, unadjusted $`p \ge 0.13`$, `results/main.md`), and no other ranker
+estimates $`-0.0012`$ to $`+0.0011`$, unadjusted $`p \ge 0.13`$, [`results/main.md`](../results/main.md)), and no other ranker
 does better descriptively: every CVaR level and
 every dislike penalty gives a bad-hit rate between 0.0770 and 0.0781 against 0.0776 for the mean,
 and ranking by the dislike probability gives 0.0766. The paired t-test and bootstrap test of the
@@ -141,10 +141,10 @@ validation estimate. The validation estimate did not replicate.
 *Figure 2. Every CVaR level, every dislike penalty and the dislike-probability ranker against mean ranking under P1, pooled over
 the five test folds, with 95% bootstrap intervals over users. Each user counts once, with their
 change averaged over the folds where they qualify, as in the preregistered tests; the table in
-`results/main.md` averages over folds instead, so the two differ slightly (for
+[`results/main.md`](../results/main.md) averages over folds instead, so the two differ slightly (for
 $`\mathrm{CVaR}_{0.2}`$, $`+0.0013`$ per user against $`+0.0006`$ per fold). These points are descriptive; the
 preregistered test used the level chosen on validation in each fold. All intervals for the bad-hit rate contain zero, and
-the NDCG cost grows as $`\alpha`$ falls. Made by `experiments/figures.py`.*
+the NDCG cost grows as $`\alpha`$ falls. Made by [`experiments/figures.py`](../experiments/figures.py).*
 
 ### 3.3 Why risk-aware ranking does not help here
 
@@ -152,11 +152,11 @@ the NDCG cost grows as $`\alpha`$ falls. Made by `experiments/figures.py`.*
 $`F_i(v_j) = \Psi((\theta_j - m_i)/s)`$, then the mean, every $`\mathrm{CVaR}_\alpha`$ and every
 $`\Pr(r \le t)`$ order items the same way (docs/theory.md, Proposition 8). The ordinal logit, SVOR and the Gaussian MF model
 all have this form. The development run confirms it: for those three models, every CVaR level
-and penalty gave a change of exactly 0 (`results/development.md`). Only a model whose
+and penalty gave a change of exactly 0 ([`results/development.md`](../results/development.md)). Only a model whose
 distribution shape varies across items, such as the threshold SVM, can test H2.
 
 **The truth has to reward it, and in a realistic world it barely does.** The script
-`experiments/synthetic_study.py` (output `results/synthetic.md`) fits a cumulative-logit world to u1.base, where
+[`experiments/synthetic_study.py`](../experiments/synthetic_study.py) (output [`results/synthetic.md`](../results/synthetic.md)) fits a cumulative-logit world to u1.base, where
 the true distribution of every pair is known. With one noise scale for all pairs, the oracle
 mean and oracle CVaR lists are identical (Proposition 8 again). With one scale per item (items
 differ in how polarising they are), the oracle $`\mathrm{CVaR}_{0.1}`$ list lowers the true dislike share of a
@@ -183,7 +183,7 @@ the bound on average.
 
 ### 3.4 Conformal risk control on Jester (H3)
 
-Source `experiments/jester_crc.py --stage test`, output `results/jester_test.md`. There are
+Source `experiments/jester_crc.py --stage test`, output [`results/jester_test.md`](../results/jester_test.md). There are
 14,672 test users with all ten jokes rated (12 dropped) and 500 random 50/50 calibration and
 evaluation splits. A joke is recommended when its predicted dislike probability is below
 $`1 - \lambda`$.
@@ -215,7 +215,7 @@ not monotone in $`\lambda`$.
 
 ### 3.5 When the guarantee does not carry over
 
-Source `experiments/crc_synthetic.py`, output `results/crc_synthetic.md`. In the synthetic world, a
+Source [`experiments/crc_synthetic.py`](../experiments/crc_synthetic.py), output [`results/crc_synthetic.md`](../results/crc_synthetic.md). In the synthetic world, a
 practitioner calibrates on each user's held-out rated items, and what matters is the exposure on
 the user's whole catalogue. Two catalogue quantities are reported: the realised risk, with the
 ratings that exist in the simulated world, observed or not, and the fresh risk, for a newly drawn
@@ -247,7 +247,7 @@ ratios (2.1 at $`\gamma = 1`$ and target 0.10; 4.4 and 2.2 at $`\gamma = 2`$ and
 0.10) measure a constraint that does not bind. Proposition 9(b) explains the direction: in this
 world the selection weight includes item popularity, so the uniform condition fails for almost
 every user, but the disliked items are held out less often than the average item for every user
-(`results/selection_condition.md`). The realised risk sits slightly above the fresh one,
+([`results/selection_condition.md`](../results/selection_condition.md)). The realised risk sits slightly above the fresh one,
 because the ratings that were never observed lean low. MovieLens ratings are of this second kind,
 so a conformal guarantee there certifies only the rated items.
 
@@ -261,8 +261,8 @@ ratings are missing at random and when users choose what to rate.*
 
 ### 3.6 Random exposure on Coat (H4)
 
-Source `experiments/coat_crc.py`, output `results/coat.md`, preregistered in
-`docs/PREREGISTRATION_COAT.md` before the data were downloaded. Coat ([Schnabel et al.
+Source [`experiments/coat_crc.py`](../experiments/coat_crc.py), output [`results/coat.md`](../results/coat.md), preregistered in
+[`docs/PREREGISTRATION_COAT.md`](PREREGISTRATION_COAT.md) before the data were downloaded. Coat ([Schnabel et al.
 2016](https://proceedings.mlr.press/v48/schnabel16.html)) has 290 users and 300 coats; each user rated 24 coats they chose while shopping and
 16 coats picked at random from the whole catalogue. For each user 8 of the 24 chosen coats are
 held out, and the threshold SVM ($`C = 0.01`$ by validation on the chosen coats) is fitted on the
@@ -297,7 +297,7 @@ exposure the model's tail is less reliable than its mean, as on MovieLens.
 
 ### 3.7 The first model under protocol P2
 
-Source `experiments/legacy_rerun.py`, output `results/legacy_rerun.md`. The original model, an
+Source [`experiments/legacy_rerun.py`](../experiments/legacy_rerun.py), output [`results/legacy_rerun.md`](../results/legacy_rerun.md). The original model, an
 RBF SVM that tells rated from unrated pairs, is run with errata A1, A3, B1, B2, B3 and B5 fixed
 under protocol P2.
 
@@ -373,7 +373,7 @@ and every number in this report comes from the rerun. In the same revision CVaR 
 lexicographic (CVaR first, then the mean) instead of being broken by adding $`10^{-6}`$ times the
 mean, which could reverse two CVaRs closer than that.
 
-The Coat analysis has its own preregistration, `docs/PREREGISTRATION_COAT.md`, which lists its
+The Coat analysis has its own preregistration, [`docs/PREREGISTRATION_COAT.md`](PREREGISTRATION_COAT.md), which lists its
 changes: before any Coat file was downloaded, the rule for H4b was changed from "above the target
 at every level" to "above the target at some level, after Holm's correction", once a test on
 synthetic users showed that the sign of the gap is not fixed by theory; after the release was
@@ -393,7 +393,7 @@ GroupLens Research. [MovieLens 100K](https://grouplens.org/datasets/movielens/10
 
 Harper, F. M. and Konstan, J. A. (2015). [The MovieLens datasets: history and context](https://doi.org/10.1145/2827872). *ACM Transactions on Interactive Intelligent Systems* 5(4), 1-19.
 
-Goldberg, K. [Jester datasets](https://eigentaste.berkeley.edu/dataset), free for research use with acknowledgement. Cite Goldberg et al. (2001).
+Goldberg, K. [Jester datasets](https://eigentaste.berkeley.edu/dataset), free for research use with acknowledgement. Cite [Goldberg et al. (2001)](https://doi.org/10.1023/A:1011419012209).
 
 Goldberg, K., Roeder, T., Gupta, D. and Perkins, C. (2001). [Eigentaste: a constant time collaborative filtering algorithm](https://doi.org/10.1023/A:1011419012209). *Information Retrieval* 4(2), 133-151.
 

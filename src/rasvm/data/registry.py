@@ -7,6 +7,11 @@ The digests were computed from the copies the project started from. Whether thos
 byte-identical to the current official archives has not been confirmed yet (see the README);
 `tests/test_movielens.py` and `tests/test_jester.py` check the structural facts documented by
 the dataset authors, and the `data-check` workflow compares against the official downloads.
+
+References:
+    Harper and Konstan 2015, https://doi.org/10.1145/2827872
+    Goldberg et al. 2001, https://doi.org/10.1023/A:1011419012209
+    Schnabel et al. 2016, https://proceedings.mlr.press/v48/schnabel16.html
 """
 
 from __future__ import annotations

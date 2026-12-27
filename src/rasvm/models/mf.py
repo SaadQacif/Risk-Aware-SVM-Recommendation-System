@@ -9,6 +9,9 @@ With the item side fixed, each user's (p_u, b_u) is a ridge regression on the it
 (design [q_i, 1], target r_ui - mu - b_i), solved exactly; then the same for items. Every
 half-step is an exact block minimiser, so L never increases (Koren, Bell and Volinsky 2009 for the
 model; the monotonicity is the usual block-coordinate argument and is checked in the tests).
+
+References:
+    Koren, Bell and Volinsky 2009, https://doi.org/10.1109/MC.2009.263
 """
 
 from __future__ import annotations

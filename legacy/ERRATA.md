@@ -1,15 +1,15 @@
-# Errata for `svm_recommendation_system.ipynb`
+# Errata for [`svm_recommendation_system.ipynb`](svm_recommendation_system.ipynb)
 
 The notebook in this folder is the first version of the project, kept byte for byte as it was.
 Its results do not hold. This file lists what is wrong so that nothing from it is reused by
-mistake. Items marked *(reproduced)* are re-run by the scripts in `checks/` on the pinned data:
+mistake. Items marked *(reproduced)* are re-run by the scripts in [`checks/`](checks/) on the pinned data:
 
 ```bash
 python legacy/checks/movielens_serving_bug.py --root data
 python legacy/checks/jester_leakage.py --root data
 ```
 
-Exact outputs are in `checks/expected-output.txt`.
+Exact outputs are in [`checks/expected-output.txt`](checks/expected-output.txt).
 
 ## A. Bugs that invalidate the results
 
@@ -52,7 +52,7 @@ not used, and the 20-user comparisons have no confidence intervals or tests.
 
 ## C. Mathematical and modelling errors
 
-**C1.** Cell 1 writes $`\Pr(y = 1 \mid x) = 1/(1 + e^{-f(x)})`$. scikit-learn fits Platt's
+**C1.** Cell 1 writes $`\Pr(y = 1 \mid x) = 1/(1 + e^{-f(x)})`$. scikit-learn fits [Platt's](https://ei.is.mpg.de/publications/974)
 $`1/(1 + e^{A f(x) + B})`$ with internal 5-fold cross-validation; cell 44 states it correctly.
 
 **C2.** The "bilevel" upper level optimises nothing: its objective is defined and never called; the platform draws 100 random candidates. Cell 7 then calls the outcome a Nash equilibrium, which is not the Stackelberg concept the section describes.
