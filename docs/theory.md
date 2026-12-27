@@ -31,7 +31,7 @@ worst $`\alpha`$-fraction of probability mass,
 
 Form (A) is the one computed in code (`rasvm.risk.lower_cvar`, and `lower_cvar_exact` in
 rational arithmetic); (B) gives the Lipschitz bound of Section 2 and (C) is the variational form
-of Rockafellar and Uryasev (2000).
+of [Rockafellar and Uryasev (2000)](https://doi.org/10.21314/JOR.2000.038).
 
 *Proof.* (A). The quantile function equals $`v_j`$ on $`(F_{j-1}, F_j]`$, and this interval meets
 $`(0, \alpha]`$ in a set of length $`(\min(F_j, \alpha) - F_{j-1})^{+} = \min(p_j, (\alpha - F_{j-1})^{+})`$.
@@ -119,9 +119,9 @@ The Frank-Hall decomposition fits one binary classifier per threshold for
 $`G_t(x) = \Pr(X \gt v_t \mid x)`$, $`t = 1, \dots, K-1`$. Two facts matter.
 
 **Remark 5 (an SVM score is not a probability).** The hinge loss is classification-calibrated
-(Bartlett, Jordan and McAuliffe 2006): its minimiser has the sign of $`2 G_t(x) - 1`$, but its size
+([Bartlett, Jordan and McAuliffe 2006](https://doi.org/10.1198/016214505000000907)): its minimiser has the sign of $`2 G_t(x) - 1`$, but its size
 carries no probability. A monotone map from score to probability has to be fitted separately. We
-fit Platt's sigmoid (Platt 1999) on decision values of data the SVM did not see, by $`K`$-fold
+fit Platt's sigmoid ([Platt 2000](https://ei.is.mpg.de/publications/974)) on decision values of data the SVM did not see, by $`K`$-fold
 cross-fitting within the training data, because in-sample decision values are systematically
 too confident.
 
@@ -134,7 +134,7 @@ non-increasing order. For every convex $`\varphi`$,
 ```
 
 so in particular the squared and absolute errors summed over thresholds do not increase
-(Chernozhukov, Fernandez-Val and Galichon 2009 prove the continuous version). The statement is
+([Chernozhukov, Fernández-Val and Galichon 2009](https://doi.org/10.1093/biomet/asp030) prove the continuous version). The statement is
 about such sums only: it says nothing about each threshold separately, or about the log loss of
 the distribution built from $`\hat G^{\star}`$, which are measured, not guaranteed. Code:
 `rasvm.models.svm.rearrange`.
@@ -155,7 +155,7 @@ p_1 = 1 - \hat G^{\star}_1, \qquad p_j = \hat G^{\star}_{j-1} - \hat G^{\star}_j
 is a valid distribution once $`\hat G^{\star}`$ is clipped to $`[0, 1]`$. Clipping is a projection
 onto a convex set that contains $`G`$, so it does not increase $`\lvert \hat G - G \rvert`$ either.
 
-The second SVM variant (SVOR, after Chu and Keerthi 2007) learns one score $`s(x) = w^{\top} x`$
+The second SVM variant (SVOR, after [Chu and Keerthi 2007](https://doi.org/10.1162/neco.2007.19.3.792)) learns one score $`s(x) = w^{\top} x`$
 shared by all thresholds. Its distribution comes from a cumulative-logit model in $`s`$ fitted by
 cross-fitting, which is monotone by construction, so no rearrangement is needed. We use a squared
 hinge on all thresholds, a smooth variant of their implicit-constraint formulation, so that
@@ -171,7 +171,7 @@ user dislikes divided by $`m`$. Then $`L_i(\lambda) \in [0, 1]`$ is non-increasi
 right-continuous in $`\lambda`$, because the recommended sets shrink as $`\lambda`$ grows, and
 $`L_i(1) = 0`$.
 
-**Theorem 7 (Angelopoulos, Bates, Fisch, Lei and Schuster 2024, Theorem 1).** Let
+**Theorem 7 ([Angelopoulos, Bates, Fisch, Lei and Schuster 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html), Theorem 1).** Let
 $`\hat R_n(\lambda) = \frac{1}{n} \sum_{i=1}^{n} L_i(\lambda)`$ and
 
 ```math
@@ -188,7 +188,7 @@ users are split at random; the 0.1% who did not rate all ten dense-block jokes a
 the split. And the loss must be observed. On the Jester dense block every recommended joke has a
 rating, but on MovieLens only the items a user chose to rate do, so the guarantee covers the
 observed loss and not the dislike rate among unrated items, which is what a recommender faces
-when ratings are missing not at random (Marlin and Zemel 2009). Section 6 makes this precise.
+when ratings are missing not at random ([Marlin and Zemel 2009](https://doi.org/10.1145/1639714.1639717)). Section 6 makes this precise.
 
 ## 5. When risk-aware ranking can differ from mean ranking
 
@@ -288,22 +288,28 @@ penalty rankers $`\mathbb{E}[r] - \lambda q`$ are its Lagrangian relaxations.
 
 ## References
 
-Angelopoulos, Bates, Candès, Jordan and Lei. Learn then Test: Calibrating Predictive Algorithms to
-Achieve Risk Control. arXiv:2110.01052, 2021.
+### Risk measures and rearrangement
 
-Angelopoulos, Bates, Fisch, Lei and Schuster. Conformal Risk Control. ICLR 2024.
+Rockafellar, R. T. and Uryasev, S. (2000). [Optimization of conditional value-at-risk](https://doi.org/10.21314/JOR.2000.038). *Journal of Risk* 2(3), 21-41.
 
-Bartlett, Jordan and McAuliffe. Convexity, Classification, and Risk Bounds. JASA 2006.
+Chernozhukov, V., Fernández-Val, I. and Galichon, A. (2009). [Improving point and interval estimators of monotone functions by rearrangement](https://doi.org/10.1093/biomet/asp030). *Biometrika* 96(3), 559-575. Preprint [arXiv:0806.4730](https://arxiv.org/abs/0806.4730).
 
-Chernozhukov, Fernandez-Val and Galichon. Improving Point and Interval Estimators of Monotone
-Functions by Rearrangement. Biometrika 2009.
+### Ordinal models, support vector machines and calibration
 
-Chu and Keerthi. Support Vector Ordinal Regression. Neural Computation 2007.
+Bartlett, P. L., Jordan, M. I. and McAuliffe, J. D. (2006). [Convexity, classification, and risk bounds](https://doi.org/10.1198/016214505000000907). *Journal of the American Statistical Association* 101(473), 138-156.
 
-Frank and Hall. A Simple Approach to Ordinal Classification. ECML 2001.
+Chu, W. and Keerthi, S. S. (2007). [Support vector ordinal regression](https://doi.org/10.1162/neco.2007.19.3.792). *Neural Computation* 19(3), 792-815.
 
-Marlin and Zemel. Collaborative Prediction and Ranking with Non-Random Missing Data. RecSys 2009.
+Frank, E. and Hall, M. (2001). [A simple approach to ordinal classification](https://doi.org/10.1007/3-540-44795-4_13). *ECML 2001*, 145-156.
 
-Platt. Probabilistic Outputs for Support Vector Machines. 1999.
+Platt, J. C. (2000). Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. In Smola, Bartlett, Schölkopf and Schuurmans (eds.), [*Advances in Large Margin Classifiers*](https://ei.is.mpg.de/publications/974), MIT Press.
 
-Rockafellar and Uryasev. Optimization of Conditional Value-at-Risk. Journal of Risk 2000.
+### Conformal risk control
+
+Angelopoulos, A. N., Bates, S., Fisch, A., Lei, L. and Schuster, T. (2024). [Conformal risk control](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html). *ICLR 2024*. Preprint [arXiv:2208.02814](https://arxiv.org/abs/2208.02814).
+
+Angelopoulos, A. N., Bates, S., Candès, E. J., Jordan, M. I. and Lei, L. (2025). [Learn then test: calibrating predictive algorithms to achieve risk control](https://doi.org/10.1214/24-AOAS1998). *Annals of Applied Statistics* 19(2), 1641-1662. Preprint [arXiv:2110.01052](https://arxiv.org/abs/2110.01052).
+
+### Missing data in recommendation
+
+Marlin, B. M. and Zemel, R. S. (2009). [Collaborative prediction and ranking with non-random missing data](https://doi.org/10.1145/1639714.1639717). *RecSys 2009*.

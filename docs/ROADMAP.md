@@ -111,42 +111,54 @@ assigned items and so gives an unbiased check of H2 and H3.
 
 ## References
 
-Angelopoulos, Bates, Fisch, Lei, Schuster. Conformal Risk Control. ICLR 2024.
+### Risk measures and risk-aware ranking
 
-Bengio, Grandvalet. No Unbiased Estimator of the Variance of K-Fold Cross-Validation. JMLR 2004.
+Rockafellar, R. T. and Uryasev, S. (2000). [Optimization of conditional value-at-risk](https://doi.org/10.21314/JOR.2000.038). *Journal of Risk* 2(3), 21-41.
 
-Chu, Keerthi. Support Vector Ordinal Regression. Neural Computation 2007.
+Wang, J. and Zhu, J. (2009). [Portfolio theory of information retrieval](https://doi.org/10.1145/1571941.1571963). *SIGIR 2009*.
 
-Dacrema, Cremonesi, Jannach. Are We Really Making Much Progress? RecSys 2019.
+### Ordinal models, support vector machines and calibration
 
-Dietterich. Approximate statistical tests for comparing supervised classification learning algorithms. Neural Computation 1998.
+Chu, W. and Keerthi, S. S. (2007). [Support vector ordinal regression](https://doi.org/10.1162/neco.2007.19.3.792). *Neural Computation* 19(3), 792-815.
 
-Frank, Hall. A Simple Approach to Ordinal Classification. ECML 2001.
+Frank, E. and Hall, M. (2001). [A simple approach to ordinal classification](https://doi.org/10.1007/3-540-44795-4_13). *ECML 2001*, 145-156.
 
-Goldberg, Roeder, Gupta, Perkins. Eigentaste. Information Retrieval 2001.
+McCullagh, P. (1980). [Regression models for ordinal data](https://doi.org/10.1111/j.2517-6161.1980.tb01109.x). *Journal of the Royal Statistical Society, Series B* 42(2), 109-127.
 
-Harper, Konstan. The MovieLens Datasets. ACM TiiS 2015.
+Platt, J. C. (2000). Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. In Smola, Bartlett, Schölkopf and Schuurmans (eds.), [*Advances in Large Margin Classifiers*](https://ei.is.mpg.de/publications/974), MIT Press.
 
-Koren, Bell, Volinsky. Matrix Factorization Techniques for Recommender Systems. Computer 2009.
+Niculescu-Mizil, A. and Caruana, R. (2005). [Predicting good probabilities with supervised learning](https://doi.org/10.1145/1102351.1102430). *ICML 2005*.
 
-Koren. Factor in the Neighbors: Scalable and Accurate Collaborative Filtering. ACM TKDD 2010.
+Kumar, A., Liang, P. and Ma, T. (2019). [Verified uncertainty calibration](https://papers.nips.cc/paper/8635-verified-uncertainty-calibration). *NeurIPS 2019*. Preprint [arXiv:1909.10155](https://arxiv.org/abs/1909.10155).
 
-Krichene, Rendle. On Sampled Metrics for Item Recommendation. KDD 2020.
+### Recommendation baselines and evaluation
 
-Kumar, Liang, Ma. Verified Uncertainty Calibration. NeurIPS 2019.
+Koren, Y., Bell, R. and Volinsky, C. (2009). [Matrix factorization techniques for recommender systems](https://doi.org/10.1109/MC.2009.263). *Computer* 42(8), 30-37.
 
-McCullagh. Regression Models for Ordinal Data. JRSS B 1980.
+Koren, Y. (2010). [Factor in the neighbors: scalable and accurate collaborative filtering](https://doi.org/10.1145/1644873.1644874). *ACM Transactions on Knowledge Discovery from Data* 4(1), 1-24.
 
-McSherry, Najork. Computing Information Retrieval Performance Measures Efficiently in the Presence of Tied Scores. ECIR 2008.
+Ferrari Dacrema, M., Cremonesi, P. and Jannach, D. (2019). [Are we really making much progress? A worrying analysis of recent neural recommendation approaches](https://doi.org/10.1145/3298689.3347058). *RecSys 2019*.
 
-Nadeau, Bengio. Inference for the Generalization Error. Machine Learning 2003.
+Krichene, W. and Rendle, S. (2020). [On sampled metrics for item recommendation](https://doi.org/10.1145/3394486.3403226). *KDD 2020*.
 
-Niculescu-Mizil, Caruana. Predicting Good Probabilities with Supervised Learning. ICML 2005.
+McSherry, F. and Najork, M. (2008). [Computing information retrieval performance measures efficiently in the presence of tied scores](https://doi.org/10.1007/978-3-540-78646-7_38). *ECIR 2008*, 414-421.
 
-Platt. Probabilistic Outputs for Support Vector Machines. 1999.
+### Conformal risk control and missing data
 
-Rockafellar, Uryasev. Optimization of Conditional Value-at-Risk. Journal of Risk 2000.
+Angelopoulos, A. N., Bates, S., Fisch, A., Lei, L. and Schuster, T. (2024). [Conformal risk control](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html). *ICLR 2024*. Preprint [arXiv:2208.02814](https://arxiv.org/abs/2208.02814).
 
-Schnabel, Swaminathan, Singh, Chandak, Joachims. Recommendations as Treatments. ICML 2016.
+Schnabel, T., Swaminathan, A., Singh, A., Chandak, N. and Joachims, T. (2016). [Recommendations as treatments: debiasing learning and evaluation](https://proceedings.mlr.press/v48/schnabel16.html). *ICML 2016*, PMLR 48. Preprint [arXiv:1602.05352](https://arxiv.org/abs/1602.05352).
 
-Wang, Zhu. Portfolio Theory of Information Retrieval. SIGIR 2009.
+### Statistical comparison of learning algorithms
+
+Bengio, Y. and Grandvalet, Y. (2004). [No unbiased estimator of the variance of K-fold cross-validation](https://www.jmlr.org/papers/v5/grandvalet04a.html). *Journal of Machine Learning Research* 5, 1089-1105.
+
+Dietterich, T. G. (1998). [Approximate statistical tests for comparing supervised classification learning algorithms](https://doi.org/10.1162/089976698300017197). *Neural Computation* 10(7), 1895-1923.
+
+Nadeau, C. and Bengio, Y. (2003). [Inference for the generalization error](https://doi.org/10.1023/A:1024068626366). *Machine Learning* 52(3), 239-281.
+
+### Datasets
+
+Harper, F. M. and Konstan, J. A. (2015). [The MovieLens datasets: history and context](https://doi.org/10.1145/2827872). *ACM Transactions on Interactive Intelligent Systems* 5(4), 1-19.
+
+Goldberg, K., Roeder, T., Gupta, D. and Perkins, C. (2001). [Eigentaste: a constant time collaborative filtering algorithm](https://doi.org/10.1023/A:1011419012209). *Information Retrieval* 4(2), 133-151.

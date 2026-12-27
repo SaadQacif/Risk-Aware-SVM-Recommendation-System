@@ -56,19 +56,19 @@ evaluated under protocol P2, recalls fewer liked films than ranking by popularit
 
 ## 2. Data, protocols and models
 
-**MovieLens 100k** is used through its official folds u1 to u5 (80/20, disjoint test sets). A
+**MovieLens 100k** ([Harper and Konstan 2015](https://doi.org/10.1145/2827872)) is used through its official folds u1 to u5 (80/20, disjoint test sets). A
 dislike is a rating $`r \le 2`$, 17.5% of all ratings. Protocol P1 ranks each user's rated test
 items and keeps users with more than 10 of them (2,311 user-fold pairs, 844 users). Protocol P2
 ranks the full catalogue. Ties are scored by their exact expectation over random tie orders.
 
-**Jester dataset 1** is split by user, 80/20 with seed 0. The ten jokes rated by 99.9% of users
+**Jester dataset 1** ([Goldberg et al. 2001](https://doi.org/10.1023/A:1011419012209)) is split by user, 80/20 with seed 0. The ten jokes rated by 99.9% of users
 form the dense block, and a dislike is a rating $`r \le -5`$ (28.5% of test ratings). For a test
 user, the other 90 jokes are the input and the ten dense-block ratings are the targets.
 
-**Models.** The Frank-Hall SVM fits one linear SVM per threshold on one-hot user and item
-indicators plus out-of-fold side features, with cross-fitted Platt calibration and rearrangement.
-SVOR learns one shared score with a cumulative-logit calibration. The ordinal logit and matrix
-factorisation with Gaussian noise (noise scale from out-of-fold residuals) complete the four.
+**Models.** The Frank-Hall SVM ([Frank and Hall 2001](https://doi.org/10.1007/3-540-44795-4_13)) fits one linear SVM per threshold on one-hot user and item
+indicators plus out-of-fold side features, with cross-fitted Platt calibration ([Platt 2000](https://ei.is.mpg.de/publications/974)) and rearrangement ([Chernozhukov et al. 2009](https://doi.org/10.1093/biomet/asp030)).
+SVOR ([Chu and Keerthi 2007](https://doi.org/10.1162/neco.2007.19.3.792)) learns one shared score with a cumulative-logit calibration. The ordinal logit ([McCullagh 1980](https://doi.org/10.1111/j.2517-6161.1980.tb01109.x)) and matrix
+factorisation with Gaussian noise ([Koren et al. 2009](https://doi.org/10.1109/MC.2009.263)) (noise scale from out-of-fold residuals) complete the four.
 Every configuration and the CVaR level $`\alpha^{\star}`$ were chosen on a 10% validation split
 inside uX.base (`results/development.md`).
 
@@ -86,7 +86,7 @@ Source `experiments/main.py`, output `results/main.md`. Mean over the five test 
 | MF + Gaussian noise | 1.2786 [1.2729, 1.2866] | **0.9173** | **0.1123** | 0.0156 |
 | ordinal logit | 1.3007 [1.2980, 1.3038] | 0.9536 | 0.1186 | 0.0092 |
 
-The preregistered tests pool the folds, bootstrap over 943 users and apply Holm's correction.
+The preregistered tests pool the folds, bootstrap over 943 users and apply Holm's correction ([Holm 1979](https://www.jstor.org/stable/4615733)).
 
 
 | comparison | Brier difference (SVM - other) | 95% CI | Holm p | non-inferior at 0.002 |
@@ -118,7 +118,7 @@ estimates $`-0.0012`$ to $`+0.0011`$, unadjusted $`p \ge 0.13`$, `results/main.m
 does better descriptively: every CVaR level and
 every dislike penalty gives a bad-hit rate between 0.0770 and 0.0781 against 0.0776 for the mean,
 and ranking by the dislike probability gives 0.0766. The paired t-test and bootstrap test of the
-mean change, which match the estimand more closely than the Wilcoxon test, give $`p = 0.62`$.
+mean change, which match the estimand more closely than the Wilcoxon signed-rank test ([Wilcoxon 1945](https://doi.org/10.2307/3001968)), give $`p = 0.62`$.
 Over the full catalogue (P2) CVaR ranking lowers recall@10 slightly in three of four folds and
 raises catalogue coverage by 0.2 to 1.1 points.
 
@@ -200,7 +200,7 @@ calibration to hold, which is the property worth having when the model changes. 
 dislikes in the block is 0.285, so at the 0.05 target the kept jokes are disliked at 12%, less
 than half the base rate, at the cost of an empty list for 18% of users. Controlling the dislike
 share among the kept jokes, rather than the exposure, needs a different procedure, for instance
-Learn then Test (Angelopoulos et al. 2021), which tests a family of thresholds for a risk that is
+Learn then Test ([Angelopoulos et al. 2025](https://doi.org/10.1214/24-AOAS1998)), which tests a family of thresholds for a risk that is
 not monotone in $`\lambda`$.
 
 ### 3.5 When the guarantee does not carry over
@@ -320,3 +320,43 @@ Four additions are reported as descriptive or sensitivity results and are not te
 preregistered hypotheses: the ranker by dislike probability, tests of the mean change in bad-hit
 beside the preregistered Wilcoxon test, the dislike share among recommended jokes on Jester, and,
 in the synthetic world, the realised catalogue risk and two further self-selection strengths.
+
+## References
+
+### Datasets
+
+GroupLens Research. [MovieLens 100K](https://grouplens.org/datasets/movielens/100k), with its [terms of use](https://files.grouplens.org/datasets/movielens/ml-100k-README.txt). Cite Harper and Konstan (2015).
+
+Harper, F. M. and Konstan, J. A. (2015). [The MovieLens datasets: history and context](https://doi.org/10.1145/2827872). *ACM Transactions on Interactive Intelligent Systems* 5(4), 1-19.
+
+Goldberg, K. [Jester datasets](https://eigentaste.berkeley.edu/dataset), free for research use with acknowledgement. Cite Goldberg et al. (2001).
+
+Goldberg, K., Roeder, T., Gupta, D. and Perkins, C. (2001). [Eigentaste: a constant time collaborative filtering algorithm](https://doi.org/10.1023/A:1011419012209). *Information Retrieval* 4(2), 133-151.
+
+### Models and calibration
+
+Frank, E. and Hall, M. (2001). [A simple approach to ordinal classification](https://doi.org/10.1007/3-540-44795-4_13). *ECML 2001*, 145-156.
+
+Chu, W. and Keerthi, S. S. (2007). [Support vector ordinal regression](https://doi.org/10.1162/neco.2007.19.3.792). *Neural Computation* 19(3), 792-815.
+
+McCullagh, P. (1980). [Regression models for ordinal data](https://doi.org/10.1111/j.2517-6161.1980.tb01109.x). *Journal of the Royal Statistical Society, Series B* 42(2), 109-127.
+
+Koren, Y., Bell, R. and Volinsky, C. (2009). [Matrix factorization techniques for recommender systems](https://doi.org/10.1109/MC.2009.263). *Computer* 42(8), 30-37.
+
+Platt, J. C. (2000). Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. In Smola, Bartlett, Schölkopf and Schuurmans (eds.), [*Advances in Large Margin Classifiers*](https://ei.is.mpg.de/publications/974), MIT Press.
+
+Chernozhukov, V., Fernández-Val, I. and Galichon, A. (2009). [Improving point and interval estimators of monotone functions by rearrangement](https://doi.org/10.1093/biomet/asp030). *Biometrika* 96(3), 559-575. Preprint [arXiv:0806.4730](https://arxiv.org/abs/0806.4730).
+
+### Risk measures and conformal risk control
+
+Rockafellar, R. T. and Uryasev, S. (2000). [Optimization of conditional value-at-risk](https://doi.org/10.21314/JOR.2000.038). *Journal of Risk* 2(3), 21-41.
+
+Angelopoulos, A. N., Bates, S., Fisch, A., Lei, L. and Schuster, T. (2024). [Conformal risk control](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html). *ICLR 2024*. Preprint [arXiv:2208.02814](https://arxiv.org/abs/2208.02814).
+
+Angelopoulos, A. N., Bates, S., Candès, E. J., Jordan, M. I. and Lei, L. (2025). [Learn then test: calibrating predictive algorithms to achieve risk control](https://doi.org/10.1214/24-AOAS1998). *Annals of Applied Statistics* 19(2), 1641-1662. Preprint [arXiv:2110.01052](https://arxiv.org/abs/2110.01052).
+
+### Statistical tests
+
+Wilcoxon, F. (1945). [Individual comparisons by ranking methods](https://doi.org/10.2307/3001968). *Biometrics Bulletin* 1(6), 80.
+
+Holm, S. (1979). [A simple sequentially rejective multiple test procedure](https://www.jstor.org/stable/4615733). *Scandinavian Journal of Statistics* 6(2), 65-70.

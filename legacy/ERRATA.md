@@ -73,7 +73,7 @@ y \, (w^{\top} x + b) - \kappa \sqrt{w^{\top} \Sigma w} \ge 1 - \xi .
 
 **C8.** The "bias" estimate includes label noise; the quoted PAC bound uses VC dimension, which is infinite for an RBF kernel.
 
-**C9.** The fuzzy rules take a "noise" input computed from test-set predictions (cell 53), and the significance tests are per-sample tests on one split, which ignore training variance (Dietterich 1998; Nadeau and Bengio 2003).
+**C9.** The fuzzy rules take a "noise" input computed from test-set predictions (cell 53), and the significance tests are per-sample tests on one split, which ignore training variance ([Dietterich 1998](https://doi.org/10.1162/089976698300017197); [Nadeau and Bengio 2003](https://doi.org/10.1023/A:1024068626366)).
 
 ## Claims withdrawn
 

@@ -125,7 +125,7 @@ class Design:
 
 
 class Platt:
-    """Platt's (1999) sigmoid p = 1 / (1 + exp(A f + B)) fitted by maximum likelihood with his
+    """Platt's (2000) sigmoid p = 1 / (1 + exp(A f + B)) fitted by maximum likelihood with his
     smoothed targets t+ = (N+ + 1) / (N+ + 2) and t- = 1 / (N- + 2)."""
 
     def fit(self, f: np.ndarray, y: np.ndarray) -> Platt:

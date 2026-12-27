@@ -183,8 +183,15 @@ legacy model is the slowest. Seeds are fixed in every script.
 
 ## Data
 
-The datasets are not in this repository. Every file the code reads is pinned by SHA-256 in
-`src/rasvm/data/registry.py`, and loading refuses a file that differs.
+The datasets are not in this repository and are never redistributed. The study uses
+[MovieLens 100K](https://grouplens.org/datasets/movielens/100k) from GroupLens, whose
+[terms](https://files.grouplens.org/datasets/movielens/ml-100k-README.txt) allow research use with a
+citation of [Harper and Konstan (2015)](https://doi.org/10.1145/2827872) and forbid redistribution and commercial use
+without permission, and [Jester dataset 1](https://eigentaste.berkeley.edu/dataset) from UC Berkeley,
+free for research use with a citation of [Goldberg et al. (2001)](https://doi.org/10.1023/A:1011419012209). Every file the
+code reads is pinned by SHA-256 in `src/rasvm/data/registry.py`, and loading refuses a file that
+differs. The full reference lists, with links, are in [docs/theory.md](docs/theory.md#references)
+and [docs/REPORT.md](docs/REPORT.md#references).
 
 ```bash
 python -m rasvm.data fetch --root data     # download from GroupLens and UC Berkeley
