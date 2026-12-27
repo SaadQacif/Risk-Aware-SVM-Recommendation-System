@@ -66,7 +66,10 @@ def main() -> None:
         lex.append({"primary": primary, "secondary": secondary,
                     "rank": lexicographic(primary, secondary).tolist()})  # fmt: skip
     data = {"cvar": cvar, "wasserstein1": w1, "conformal": crc, "lexicographic": lex}
-    (ROOT / "testdata" / "vectors.json").write_text(json.dumps(data, indent=1) + "\n")
+    text = json.dumps(data, indent=1) + "\n"
+    (ROOT / "testdata" / "vectors.json").write_text(text)
+    # The Python tests read their own copy, so the source archive is self-contained.
+    (ROOT / "python" / "tests" / "vectors.json").write_text(text)
     write_rust(data)
     write_julia(data)
 

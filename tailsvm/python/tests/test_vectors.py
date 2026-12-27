@@ -1,4 +1,4 @@
-"""The shared vectors that the Rust and Julia tests also check (tailsvm/testdata)."""
+"""The shared vectors that the Rust and Julia tests also check (a copy of tailsvm/testdata)."""
 
 import json
 from pathlib import Path
@@ -8,7 +8,16 @@ import numpy as np
 from tailsvm import ConformalRiskControl, lower_cvar, lower_cvar_variational, wasserstein1
 from tailsvm.rankers import lexicographic
 
-DATA = json.loads((Path(__file__).resolve().parents[2] / "testdata" / "vectors.json").read_text())
+HERE = Path(__file__).resolve().parent
+DATA = json.loads((HERE / "vectors.json").read_text())
+SHARED = HERE.parents[1] / "testdata" / "vectors.json"
+
+
+def test_copy_matches_the_shared_vectors():
+    """In the repository the Python copy must equal the file the Rust and Julia vectors come from.
+    In an unpacked source archive the shared file is absent and there is nothing to compare."""
+    if SHARED.exists():
+        assert json.loads(SHARED.read_text()) == DATA
 
 
 def test_cvar_and_wasserstein():
