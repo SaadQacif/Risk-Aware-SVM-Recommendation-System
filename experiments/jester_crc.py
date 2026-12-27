@@ -7,7 +7,10 @@ PREREGISTRATION.md.
 
 For each user the candidates are the 10 dense-block jokes. A joke is recommended when its
 predicted dislike probability is below 1 - l; the loss is the number of recommended disliked
-jokes / 10. Three rules pick l on calibration users and are scored on the other users:
+jokes / 10, a harmful exposure per candidate joke. It is the quantity that conformal risk
+control guarantees; it is not the share of recommended jokes that are disliked, which is
+reported next to it (added after the audit of Dec 26, 2026, a reporting change only). Three
+rules pick l on calibration users and are scored on the other users:
 
 * crc: conformal risk control at level eps (src/rasvm/conformal.py);
 * plug-in: smallest l whose model-predicted risk, mean_i sum_j p_ij 1[p_ij < 1 - l] / 10, is <= eps;
@@ -27,7 +30,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from rasvm.conformal import GRID, risk_control, set_losses
+from rasvm.conformal import GRID, in_set, recommended_dislike_share, risk_control, set_losses
 from rasvm.data.jester import Jester1, dense_block_split, split_users
 from rasvm.metrics import brier, ece
 from rasvm.models.jester_svm import DENSE, DenseBlockSVM
@@ -52,21 +55,28 @@ def rules(p, y, eps, rng_seed):
         lams = {"crc": risk_control(L[cal], eps), "plug-in": float(GRID[ok[0]]), "fixed": 0.5}
         for rule, lam in lams.items():
             g = np.searchsorted(GRID, lam)
-            size = (p[ev] < 1 - GRID[g]).sum(axis=1).mean()
+            sizes = in_set(p[ev], GRID[g]).sum(axis=1)
             out.append({"eps": eps, "split": s, "rule": rule, "lam": lam,
-                        "risk": L[ev, g].mean(), "set_size": size})  # fmt: skip
+                        "risk": L[ev, g].mean(), "set_size": sizes.mean(),
+                        "rec_dislike": recommended_dislike_share(p[ev], y[ev], GRID[g]),
+                        "empty_share": (sizes == 0).mean()})  # fmt: skip
     return out
 
 
 def summarise(df: pd.DataFrame) -> list[str]:
-    L = ["| eps | rule | mean l | mean realised risk | 95% range over splits "
-         "| share of splits with risk > eps | mean set size |",
-         "|---|---|---|---|---|---|---|"]  # fmt: skip
+    L = ["Realised risk is disliked recommended jokes per candidate joke (the guaranteed "
+         "quantity). Dislike share is disliked recommended jokes over recommended jokes, pooled "
+         "over the evaluation users of a split; it is not controlled.", "",
+         "| eps | rule | mean l | mean realised risk | 95% range over splits "
+         "| share of splits with risk > eps | mean set size | dislike share among recommended "
+         "| users with an empty set |",
+         "|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
     for (eps, rule), h in df.groupby(["eps", "rule"], sort=False):
         lo, hi = np.quantile(h.risk, [0.025, 0.975])
         L.append(f"| {eps} | {rule} | {h.lam.mean():.3f} | {h.risk.mean():.4f} | "
                  f"[{lo:.4f}, {hi:.4f}] | {(h.risk > eps).mean():.3f} | "
-                 f"{h.set_size.mean():.2f} |")  # fmt: skip
+                 f"{h.set_size.mean():.2f} | {h.rec_dislike.mean():.4f} | "
+                 f"{h.empty_share.mean():.3f} |")  # fmt: skip
     return L
 
 
