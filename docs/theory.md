@@ -119,10 +119,15 @@ which real data cannot reveal; the synthetic study measures it where the truth i
 The Frank-Hall decomposition fits one binary classifier per threshold for
 $`G_t(x) = \Pr(X \gt v_t \mid x)`$, $`t = 1, \dots, K-1`$. Two facts matter.
 
-**Remark 5 (an SVM score is not a probability).** The hinge loss is classification-calibrated
-([Bartlett, Jordan and McAuliffe 2006](https://doi.org/10.1198/016214505000000907)): its minimiser has the sign of $`2 G_t(x) - 1`$, but its size
-carries no probability. A monotone map from score to probability has to be fitted separately. We
-fit Platt's sigmoid ([Platt 2000](https://ei.is.mpg.de/publications/974)) on decision values of data the SVM did not see, by $`K`$-fold
+**Remark 5 (an SVM score is not a probability).** Each threshold classifier minimises a
+regularised empirical risk for the squared hinge loss $`\phi(a) = \max(0, 1 - a)^2`$. Over all
+measurable scores its population minimiser is $`2 G_t(x) - 1`$
+([Bartlett, Jordan and McAuliffe 2006](https://doi.org/10.1198/016214505000000907), Example 3), so in the limit of a rich enough class the score would
+determine the probability. The fitted score is not that minimiser. It is a linear function of the
+features, it is shrunk towards zero by the penalty on $`\lVert w \rVert^2`$, and it is not confined
+to $`[-1, 1]`$, so $`(1 + s(x))/2`$ is neither a probability nor a consistent estimate of
+$`G_t(x)`$. A monotone map from score to probability has to be fitted separately. We fit Platt's
+sigmoid ([Platt 2000](https://ei.is.mpg.de/publications/974)) on decision values of data the SVM did not see, by $`K`$-fold
 cross-fitting within the training data, because in-sample decision values are systematically
 too confident.
 

@@ -2,7 +2,8 @@
 
 Two variants, both on the same sparse design (see `Design`):
 
-* `FrankHallSVM`: one linear SVM per threshold for P(r > v_t) (Frank and Hall 2001), each turned
+* `FrankHallSVM`: one linear SVM per threshold for P(r > v_t) (Frank and Hall 2001), fitted with
+  the squared hinge loss and an l2 penalty (docs/theory.md, Remark 5), each turned
   into a probability by Platt's sigmoid fitted on cross-fitted decision values, then made
   monotone across thresholds by rearrangement (docs/theory.md, Proposition 6).
 * `SVOR`: one score w . x shared by every threshold, fitted with a squared hinge on all

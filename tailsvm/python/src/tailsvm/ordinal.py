@@ -1,12 +1,13 @@
 """Ordinal support vector machines that return a predictive distribution over ordered labels.
 
-`ThresholdSVM` (Frank and Hall 2001) fits one linear SVM for each event y > v_t. The hinge loss is
-classification-calibrated, so a score carries the sign of 2 P(y > v_t | x) - 1 but not a
-probability (Bartlett, Jordan and McAuliffe 2006). Each score is therefore mapped to a
-probability by Platt's sigmoid, fitted on decision values of data the classifier did not see
-(K-fold cross-fitting). The K - 1 estimates are then sorted into non-increasing order, which for
-every convex phi does not increase sum_t phi(G_hat_t - G_t) (rearrangement; docs/theory.md,
-Proposition 6), and differenced into a distribution.
+`ThresholdSVM` (Frank and Hall 2001) fits one linear SVM for each event y > v_t, with the squared
+hinge loss max(0, 1 - a)^2 and an l2 penalty. Over all measurable scores that loss is minimised by
+2 P(y > v_t | x) - 1 (Bartlett, Jordan and McAuliffe 2006, Example 3), but the fitted score is
+linear, shrunk by the penalty and not confined to [-1, 1], so it is not a probability. Each score
+is therefore mapped to a probability by Platt's sigmoid, fitted on decision values of data the
+classifier did not see (K-fold cross-fitting). The K - 1 estimates are then sorted into
+non-increasing order, which for every convex phi does not increase sum_t phi(G_hat_t - G_t)
+(rearrangement; docs/theory.md, Proposition 6), and differenced into a distribution.
 
 `OrdinalSVM` (after Chu and Keerthi 2007) learns one score w . x shared by all thresholds, with a
 squared hinge on every threshold, and maps the score to a distribution by a cumulative-logit
