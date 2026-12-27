@@ -11,6 +11,7 @@ from rasvm.models.svm import (
     Design,
     Platt,
     UserGenreAffinity,
+    crossfit_designs,
     exceedance_to_dist,
     rearrange,
     svor_objective,
@@ -101,6 +102,19 @@ def test_design_training_rows_never_see_their_own_rating():
     b = Design(genres, seed=7).dense_oof(changed)
     assert np.allclose(a[11], b[11])
     assert not np.allclose(a, b)
+
+
+def test_calibration_labels_never_reach_the_fold_they_calibrate():
+    """Changing the ratings of one calibration fold leaves that fold's training design, and so
+    its fitted SVM, exactly as it was (audit of Dec 26, 2026)."""
+    df, genres = ordinal_world(seed=4)
+    a = crossfit_designs(genres, df, 5, seed=0)
+    hold = a[2][0]
+    changed = df.copy()
+    changed.loc[hold, "rating"] = 6 - changed.loc[hold, "rating"]
+    b = crossfit_designs(genres, changed, 5, seed=0)
+    assert (a[2][1] != b[2][1]).nnz == 0 and (a[2][2] != b[2][2]).nnz == 0
+    assert any((x[1] != y[1]).nnz > 0 for x, y in zip(a, b, strict=True))
 
 
 # --- whole models -------------------------------------------------------------------------------

@@ -154,6 +154,24 @@ def _folds(n, k, seed):
     return np.random.default_rng(seed).permutation(n) % k
 
 
+def crossfit_designs(genres: pd.DataFrame, train: pd.DataFrame, n_folds: int, seed: int):
+    """One (hold, X_fit, X_hold) per calibration fold.
+
+    The design is refitted on the fitting part alone, so no rating in the held-out part reaches
+    the features or the standardisation that the fold's model is trained on; the held-out rows are
+    then transformed as test pairs are at prediction time.
+    """
+    fold = _folds(len(train), n_folds, seed + 1)
+    users, items = train["user"].to_numpy(), train["item"].to_numpy()
+    out = []
+    for f in range(n_folds):
+        hold = fold == f
+        d = Design(genres, seed=seed)
+        X_fit = d.fit_transform(train[~hold].reset_index(drop=True))
+        out.append((hold, X_fit, d.transform(users[hold], items[hold])))
+    return out
+
+
 class FrankHallSVM:
     def __init__(self, genres: pd.DataFrame, C: float = 0.1, n_folds: int = 5, seed: int = 0):
         self.genres, self.C, self.n_folds, self.seed = genres, C, n_folds, seed
@@ -167,14 +185,13 @@ class FrankHallSVM:
         self.design_ = Design(self.genres, seed=self.seed)
         X = self.design_.fit_transform(train)
         r = train["rating"].to_numpy(float)
-        fold = _folds(len(r), self.n_folds, self.seed + 1)
+        inner = crossfit_designs(self.genres, train, self.n_folds, self.seed)
         self.svms_, self.platt_ = [], []
         for t in self.levels_[:-1]:
             y = (r > t).astype(int)
             oof = np.empty(len(y))
-            for f in range(self.n_folds):
-                hold = fold == f
-                oof[hold] = self._svm().fit(X[~hold], y[~hold]).decision_function(X[hold])
+            for hold, X_fit, X_hold in inner:
+                oof[hold] = self._svm().fit(X_fit, y[~hold]).decision_function(X_hold)
             platt = Platt().fit(oof, y)
             self.platt_.append(platt)
             self.svms_.append(self._svm().fit(X, y))
@@ -234,12 +251,10 @@ class SVOR:
         y = np.searchsorted(self.levels_, train["rating"].to_numpy(float))
         self.design_ = Design(self.genres, seed=self.seed)
         X = self.design_.fit_transform(train)
-        fold = _folds(len(y), self.n_folds, self.seed + 1)
         oof = np.empty(len(y))
-        for f in range(self.n_folds):
-            hold = fold == f
-            w, _ = self._fit_score(X[~hold], y[~hold], K)
-            oof[hold] = X[hold] @ w
+        for hold, X_fit, X_hold in crossfit_designs(self.genres, train, self.n_folds, self.seed):
+            w, _ = self._fit_score(X_fit, y[~hold], K)
+            oof[hold] = X_hold @ w
         self.s_mean_, self.s_sd_ = oof.mean(), oof.std() or 1.0
         z = ((oof - self.s_mean_) / self.s_sd_)[:, None]
         cum = np.cumsum(np.bincount(y, minlength=K))[:-1] / len(y)
