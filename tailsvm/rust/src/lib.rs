@@ -1,0 +1,49 @@
+//! Numerical core of tailsvm.
+//!
+//! A predictive distribution is a probability vector over strictly increasing levels
+//! `v_1 < ... < v_K`; higher levels are better. The lower-tail conditional value at risk at level
+//! `alpha` in (0, 1] is
+//!
+//! ```text
+//! CVaR_alpha = (1/alpha) * sum_j v_j * min(p_j, (alpha - F_{j-1})^+)
+//!            = max_c { c - E[(c - X)^+] / alpha }.
+//! ```
+//!
+//! It is `1/alpha`-Lipschitz in the Wasserstein-1 distance with a tight constant. The conformal
+//! module computes conformal risk control for recommendation sets exactly. The Python package
+//! of the same name holds the models; this crate holds the numerics, checked against the same
+//! test vectors.
+
+pub mod conformal;
+pub mod rankers;
+pub mod risk;
+
+/// Errors returned for invalid input.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Error {
+    /// Levels are empty or not strictly increasing.
+    Levels,
+    /// A row is not a probability vector of the right length.
+    Probabilities,
+    /// `alpha` is outside (0, 1].
+    Alpha,
+    /// Mismatched or empty candidate sets, or values outside their range.
+    Candidates,
+    /// `epsilon` is outside (0, 1).
+    Epsilon,
+}
+
+impl std::fmt::Display for Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let msg = match self {
+            Error::Levels => "levels must be strictly increasing and non-empty",
+            Error::Probabilities => "each row must be a probability vector over the levels",
+            Error::Alpha => "alpha must lie in (0, 1]",
+            Error::Candidates => "candidate sets must match and lie in range",
+            Error::Epsilon => "epsilon must lie in (0, 1)",
+        };
+        f.write_str(msg)
+    }
+}
+
+impl std::error::Error for Error {}
