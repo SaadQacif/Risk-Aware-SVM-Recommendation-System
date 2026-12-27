@@ -70,3 +70,14 @@ def test_input_checks():
         lower_cvar(LEVELS, dists(5), 0.0)
     with pytest.raises(ValueError):
         lower_cvar([1, 1, 2, 3, 4], dists(5), 0.5)
+
+
+def test_regression_a_tiny_first_mass_is_kept():
+    """cumsum(P) - P used to drop p_1 = 1e-200 next to p_2 = 1 and return 1 instead of 0."""
+    for f in (lower_cvar, lower_cvar_variational):
+        assert f([0.0, 1.0], [[1e-200, 1.0]], 5e-201)[0] == 0.0
+
+
+def test_regression_a_subnormal_level_does_not_underflow():
+    """(p @ levels) / alpha used to underflow for alpha near the smallest float."""
+    assert lower_cvar([-1.0, 1.0], [[1.0, 1e-320]], 5e-321)[0] == -1.0
