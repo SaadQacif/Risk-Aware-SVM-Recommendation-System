@@ -4,7 +4,19 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  CARGO_TERM_COLOR: always
+
 jobs:
+  # The study: analysis code and its tests (the data tests skip without local data).
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -12,14 +24,14 @@ jobs:
       matrix:
         python-version: ["3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]" -c requirements/constraints.txt
+        run: pip install -e ".[dev]" -c requirements/constraints.txt
       - name: Lint
         run: ruff check .
       - name: Format
@@ -30,45 +42,101 @@ jobs:
   minimum-versions:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Install lowest supported versions
         run: |
-          python -m pip install --upgrade pip
           pip install -r requirements/minimum.txt
           pip install --no-deps -e .
       - name: Test
         run: pytest
 
+  # The library: Python on three systems and three versions.
   tailsvm-python:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.13"]
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e "tailsvm/python[dev]"
-      - name: Lint
-        working-directory: tailsvm/python
-        run: ruff check . && ruff format --check .
+        run: pip install -e "tailsvm/python[dev]"
       - name: Test
         working-directory: tailsvm/python
         run: pytest
-      - name: Test the built archives outside the repository
+
+  tailsvm-python-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: pip install -e "tailsvm/python[dev]" pip-audit
+      - name: Versions and changelog agree
+        run: python tailsvm/scripts/check_versions.py
+      - name: Lint and format
+        working-directory: tailsvm/python
+        run: ruff check . && ruff format --check .
+      - name: Types
+        working-directory: tailsvm/python
+        run: mypy src
+      - name: Coverage
+        working-directory: tailsvm/python
+        run: pytest --cov=tailsvm --cov-report=term-missing --cov-fail-under=90
+      - name: Known vulnerabilities in the resolved dependencies
+        run: pip-audit --skip-editable
+
+  tailsvm-python-minimum:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install lowest supported versions
+        run: |
+          pip install -r tailsvm/python/requirements-minimum.txt
+          pip install --no-deps -e tailsvm/python
+      - name: Test
+        working-directory: tailsvm/python
+        run: pytest
+
+  tailsvm-python-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Build, then install and test the archives outside the repository
         run: |
           pip install build
           python -m build --outdir "$RUNNER_TEMP/dist" tailsvm/python
           unzip -l "$RUNNER_TEMP"/dist/*.whl > "$RUNNER_TEMP/wheel.txt"
           grep -q "dist-info/licenses/LICENSE" "$RUNNER_TEMP/wheel.txt"
+          grep -q "tailsvm/py.typed" "$RUNNER_TEMP/wheel.txt"
+          python -m venv "$RUNNER_TEMP/wheel-venv"
+          "$RUNNER_TEMP/wheel-venv/bin/pip" install "$(ls "$RUNNER_TEMP"/dist/*.whl)[cvar]"
+          (cd "$RUNNER_TEMP" && "$RUNNER_TEMP/wheel-venv/bin/python" -c "import tailsvm; print(tailsvm.__version__)")
           mkdir "$RUNNER_TEMP/sdist"
           tar xzf "$RUNNER_TEMP"/dist/*.tar.gz -C "$RUNNER_TEMP/sdist"
           cd "$RUNNER_TEMP"/sdist/tailsvm-*
@@ -77,32 +145,146 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install ".[dev]"
           "$RUNNER_TEMP/venv/bin/python" -m pytest
 
+  # Rust on three systems, and at the minimum supported compiler.
   tailsvm-rust:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy, rustfmt
-      - name: Test
-        working-directory: tailsvm/rust
-        run: |
-          cargo fmt --check
-          cargo clippy --all-targets -- -D warnings
-          cargo test
-          cargo package --allow-dirty --list > "$RUNNER_TEMP/crate.txt"
-          grep -qx LICENSE "$RUNNER_TEMP/crate.txt"
-
-  tailsvm-julia:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        working-directory: tailsvm/rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+      - name: Test
+        run: cargo test --all-features
+      - name: Timing gates
+        run: cargo test --release --test performance -- --ignored
+
+  tailsvm-rust-msrv:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tailsvm/rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: "1.87"
+      - name: Test with dependency versions that support Rust 1.87
+        env:
+          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
+        run: |
+          cargo generate-lockfile
+          cargo test --all-features
+
+  tailsvm-rust-checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tailsvm/rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+          components: clippy, rustfmt, llvm-tools-preview
+      - uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2
+        with:
+          tool: cargo-llvm-cov,cargo-audit
+      - name: Format and lints
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets --all-features -- -D warnings
+      - name: Documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --no-deps --all-features
+      - name: Coverage
+        run: cargo llvm-cov --all-features --fail-under-lines 90
+      - name: Known vulnerabilities in the resolved dependencies
+        run: cargo audit
+      - name: Benchmarks build and run
+        run: cargo bench --bench risk -- --warm-up-time 0.2 --measurement-time 0.5
+      - name: The crate archive carries the licence and no fuzz targets
+        run: |
+          cargo package --allow-dirty --list > "$RUNNER_TEMP/crate.txt"
+          grep -qx LICENSE "$RUNNER_TEMP/crate.txt"
+          ! grep -q "^fuzz/" "$RUNNER_TEMP/crate.txt"
+
+  tailsvm-rust-fuzz:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tailsvm/rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: nightly
+      - uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2
+        with:
+          tool: cargo-fuzz
+      - name: Fuzz each target for a minute
+        run: |
+          cargo +nightly fuzz run risk -- -max_total_time=60
+          cargo +nightly fuzz run conformal -- -max_total_time=60
+
+  # Julia on three systems, at the oldest supported and the current release.
+  tailsvm-julia:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
         julia-version: ["1.10", "1"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: julia-actions/setup-julia@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
         with:
           version: ${{ matrix.julia-version }}
       - name: Test
-        run: julia --project=tailsvm/julia -e 'using Pkg; Pkg.test()'
+        run: julia --project=tailsvm/julia -e "using Pkg; Pkg.test()"
+
+  tailsvm-julia-bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
+        with:
+          version: "1"
+      - name: Benchmarks run
+        run: |
+          julia --project=tailsvm/julia/bench -e "using Pkg; Pkg.instantiate()"
+          julia --project=tailsvm/julia/bench tailsvm/julia/bench/bench.jl
+
+  # The workflows themselves.
+  workflows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Audit the workflows
+        run: |
+          pip install zizmor==1.33.1
+          zizmor --offline .github/workflows

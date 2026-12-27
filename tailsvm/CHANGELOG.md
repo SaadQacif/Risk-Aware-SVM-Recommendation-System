@@ -30,6 +30,20 @@ when the gap exceeds `tol`. `ConformalRiskControl.feasible_` reports whether the
 prediction, and `convergence_` records each fit's optimiser diagnostics. The theory behind these
 is in Sections 8 to 11 of [docs/theory.md](../docs/theory.md).
 
+In Rust, `lower_cvar_batch` computes the CVaR of many distributions without allocating, and
+`lower_cvar_batch_par` does it in parallel behind the `parallel` feature. The Julia functions are
+generic over the number type, so they run in `Float32`, `BigFloat` and exact `Rational{BigInt}`
+arithmetic. The Python conformal fit builds its breakpoints as one matrix and is about 170 times
+faster. Measured times for the three languages are in [BENCHMARKS.md](BENCHMARKS.md).
+
+Continuous integration now tests the Python package on Linux, Windows and macOS with Python 3.11
+to 3.13 and at the lowest supported dependency versions, the Rust crate on the three systems and
+at Rust 1.87, and the Julia package on the three systems with Julia 1.10 and the current release.
+It also checks types, coverage, known vulnerabilities in the dependencies, the built archives,
+the workflows themselves and order-of-magnitude timing gates, and fuzzes the Rust core. Every
+action is pinned to a commit. A release workflow builds and tests the release files, writes their
+checksums and, once the repository is public, attests their build provenance.
+
 ## 0.1.0
 
 First release: the threshold and ordinal SVMs, the CVaR-SVM, the tail-risk rankers, conformal risk
