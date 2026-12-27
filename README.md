@@ -25,13 +25,15 @@ polarising film's drops to 1.0, so a ranking by CVaR tells them apart where the 
 **Short answer.** A threshold (Frank-Hall) SVM gives the best log loss of the four
 distributional models tested, though not the lowest calibration error for a dislike. Ranking by
 its $`\mathrm{CVaR}_\alpha`$ does not lower the share of disliked items in a top-10 list: the
-change is $`+0.0005`$ (95% CI $`[-0.0010, +0.0020]`$) at a cost of $`0.0035`$ in NDCG@10. Two facts
-explain it. Any model with one score per pair ranks by CVaR exactly as it ranks by the mean, so
-most models cannot test the idea at all; and for the one that can, tail estimation error is
-several times larger than the gain that exists even in a synthetic world built to contain it.
-Conformal risk control, by contrast, keeps the dislike rate of a recommendation set at its target
-on Jester ($`0.0496`$ for a target of $`0.05`$), and the synthetic world shows by how much that
-guarantee fails when users choose what to rate.
+change is $`+0.0002`$ (95% CI $`[-0.0012, +0.0017]`$) at a cost of $`0.0038`$ in NDCG@10. Two facts
+explain it. Any model whose predicted distributions are shifts of one shape ranks by CVaR exactly
+as it ranks by the mean, so three of the four models cannot test the idea at all; and for the one
+that can, tail estimation error is several times larger than the gain that exists even in a
+synthetic world built to contain it, a gain that ranking by the true dislike probability shows to
+be the most any list can reach. Conformal risk control, by contrast, keeps the number of disliked
+recommended jokes per candidate joke at its target on Jester ($`0.0496`$ for a target of $`0.05`$);
+among the jokes it keeps, 12% are disliked, against a base rate of 28.5%. The synthetic world shows
+by how much that guarantee fails when users choose what to rate.
 
 The full write-up is in [docs/REPORT.md](docs/REPORT.md), the proofs in
 [docs/theory.md](docs/theory.md) and the preregistration in [PREREGISTRATION.md](PREREGISTRATION.md).
@@ -64,16 +66,17 @@ are Holm-corrected (`results/main.md`); H3 uses the Jester test users (`results/
 
 | hypothesis | result | estimate (95% CI) | verdict |
 |---|---|---|---|
-| H1: the SVM's dislike probability is no worse than the ordinal logit's (Brier, margin 0.002) | SVM better | -0.0049 [-0.0057, -0.0041] | holds |
-| H1: no worse than MF with Gaussian noise | SVM worse | +0.0014 [+0.0004, +0.0024] | fails |
-| H2: CVaR ranking lowers bad-hit@10 | no change | +0.0005 [-0.0010, +0.0020] | fails |
-| H2: at an NDCG@10 cost under 0.01 | cost 0.0035 | -0.0035 [-0.0052, -0.0017] | holds |
+| H1: the SVM's dislike probability is no worse than the ordinal logit's (Brier, margin 0.002) | SVM better | -0.0049 [-0.0058, -0.0041] | holds |
+| H1: no worse than MF with Gaussian noise | SVM worse | +0.0013 [+0.0003, +0.0024] | fails |
+| H2: CVaR ranking lowers bad-hit@10 | no change | +0.0002 [-0.0012, +0.0017] | fails |
+| H2: at an NDCG@10 cost under 0.01 | cost 0.0038 | -0.0038 [-0.0058, -0.0019] | holds |
 | H3: conformal risk control meets targets 0.05, 0.10, 0.15 on Jester | 0.0496, 0.0996, 0.1497 | Monte Carlo SE at most 0.0001 | holds |
 
 Every risk-aware ranking was compared with ranking by the mean on the same users. The figure shows
 the change in NDCG@10 and in the share of disliked films in the top ten, with 95% intervals over
-users, for each CVaR level and each penalty on the dislike probability. No setting lowers the
-dislike share by an amount distinguishable from zero, and the lower CVaR levels cost the most
+users, for each CVaR level, each penalty on the dislike probability, and ranking by the dislike
+probability itself, the rule that minimises expected dislikes (Proposition 10). No setting lowers
+the dislike share by an amount distinguishable from zero, and the lower CVaR levels cost the most
 NDCG; at $`\alpha = 0.05`$ the cost passes the preregistered margin.
 
 ![Change in NDCG@10 and bad-hit rate@10 against mean ranking for every CVaR level and penalty](docs/figures/risk_return.svg)
@@ -83,25 +86,28 @@ predicted probability of a dislike, $`\Pr(r \le 2)`$.
 
 | model | log loss | RMSE | Brier | ECE |
 |---|---|---|---|---|
-| Frank-Hall SVM | **1.250** | 0.933 | 0.1137 | 0.013 |
-| SVOR | 1.278 | 0.932 | 0.1148 | 0.010 |
+| Frank-Hall SVM | **1.250** | 0.933 | 0.1137 | 0.012 |
+| SVOR | 1.278 | 0.931 | 0.1147 | **0.008** |
 | MF + Gaussian noise | 1.279 | **0.917** | **0.1123** | 0.016 |
-| ordinal logit | 1.301 | 0.954 | 0.1186 | **0.009** |
+| ordinal logit | 1.301 | 0.954 | 0.1186 | 0.009 |
 
 Conformal risk control when ratings are missing at random or self-selected, in the synthetic
 world fitted to MovieLens (`results/crc_synthetic.md`):
 
-| missingness | target | risk on rated items | true risk on the unseen catalogue |
+| missingness | target | risk on held-out rated items | realised risk on the catalogue |
 |---|---|---|---|
 | at random | 0.05 | 0.045 | 0.046 |
-| self-selected | 0.05 | 0.046 | 0.127 |
+| self-selected | 0.05 | 0.046 | 0.131 |
 
-On Jester the conformal rule lands on the diagonal at every target, and so does the plug-in rule,
-because the SVM is well calibrated there; a fixed threshold misses at every target. In the
-synthetic world, the risk measured on rated items stays at the target in both cases, but the true
-risk on the unseen catalogue follows it only when ratings are missing at random.
+Every risk here counts disliked recommended items per candidate item, the quantity conformal risk
+control bounds. On Jester the conformal rule lands on the diagonal at every target, and so does
+the plug-in rule, because the SVM is well calibrated there; a fixed threshold misses at every
+target. The share of disliked jokes among those kept is a different quantity that the guarantee
+leaves free: it sits above the target and well below the base rate. In the synthetic world, the
+risk measured on held-out rated items stays at the target in both cases, but the realised risk on
+the catalogue follows it only when ratings are missing at random.
 
-![Realised dislike rate against target on Jester, and observed and true risk in the synthetic world](docs/figures/guarantee.svg)
+![Dislikes per candidate and dislike share of kept jokes on Jester, and catalogue risk in the synthetic world](docs/figures/guarantee.svg)
 
 ## What the theory says
 
@@ -126,9 +132,11 @@ than ranking by the mean. Proposition 6 shows that sorting crossing threshold pr
 increases any convex loss, which makes the Frank-Hall SVM's distribution valid at no cost.
 Proposition 8 shows that when every predicted distribution is a shift of one shape,
 $`F_i(v_j) = \Psi((\theta_j - m_i)/s)`$, the mean, every $`\mathrm{CVaR}_\alpha`$ and every
-$`\Pr(X \le t)`$ give the same ranking, so single-index models cannot rank by risk. Proposition 9
-shows that the conformal guarantee on observed ratings transfers to the unseen catalogue when the
-held-out items are a uniform sample of it, and not otherwise.
+$`\Pr(X \le t)`$ give the same ranking, so such models cannot rank by risk. Proposition 9 shows
+that the conformal guarantee on observed ratings transfers to the catalogue when the held-out
+items are a uniform sample of it, and not otherwise. Proposition 10 shows that ranking by the
+dislike probability gives the fewest expected dislikes in a top-$`k`$ list, which makes it the
+benchmark for any risk-aware ranking.
 
 ## Repository
 
@@ -144,7 +152,8 @@ src/rasvm/
   synthetic.py   rating world with known distributions and chosen missingness
   conformal.py   conformal risk control for recommendation sets
 experiments/     one script per result file in results/
-results/         every reported number, with the script that made it
+results/         every reported number, with the script that made it; per_user/ holds
+                 per-user metrics with users replaced by row numbers
 docs/            ROADMAP.md, theory.md, REPORT.md, figures/
 legacy/          the first notebook, unchanged, with ERRATA.md and reproduction scripts
 ```
@@ -154,7 +163,7 @@ legacy/          the first notebook, unchanged, with ERRATA.md and reproduction 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,figures]" -c requirements/constraints.txt
-pytest                                       # 171 tests; data tests skip without data
+pytest                                       # 176 tests; data tests skip without data
 
 python -m rasvm.data fetch --root data       # or: install --from DIR (see Data)
 cd experiments
@@ -166,7 +175,7 @@ python jester_crc.py --root ../data --stage dev --out ../results
 python main.py --root ../data --out ../results                 # preregistered, test folds
 python jester_crc.py --root ../data --stage test --out ../results
 python legacy_rerun.py --root ../data --out ../results
-python figures.py --results ../results --out ../docs/figures  # needs main.py's raw tables
+python figures.py --results ../results --out ../docs/figures  # reads committed files only
 ```
 
 On four CPU cores each script takes between a few minutes and about forty minutes; the fixed
