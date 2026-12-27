@@ -1,0 +1,2 @@
+[tool.ruff]
+extend = "../python/pyproject.toml"
