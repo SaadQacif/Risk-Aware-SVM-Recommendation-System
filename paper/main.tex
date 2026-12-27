@@ -268,8 +268,10 @@ depending on $\lambda$.
 \paragraph{Threshold SVM.} Following \citet{frank2001ordinal}, one linear SVM is fitted for each
 event $r > v_t$, $t = 1, \dots, K-1$, on one-hot user and item indicators and dense side features
 (shrunk user and item means, variances and counts, item genres and user-genre affinities). The
-hinge loss is classification-calibrated~\citep{bartlett2006convexity}, so its scores carry the sign
-of $2\Pr(r > v_t) - 1$ and not a probability; each score is mapped to a probability by Platt's
+classifiers minimise the squared hinge loss $\max(0, 1 - a)^2$ with an $\ell_2$ penalty. Over all
+measurable scores this loss is minimised by $2\Pr(r > v_t \mid x) - 1$~\citep[Example
+3]{bartlett2006convexity}, but the fitted score is linear, shrunk by the penalty and not confined to
+$[-1, 1]$, so it is not a probability; each score is mapped to a probability by Platt's
 sigmoid~\citep{platt2000probabilistic} fitted on decision values of data the classifier did not
 see. The cross-fitting refits the whole design, side features included, on the fitting part of
 each calibration fold, so no calibration label reaches the features of the model it calibrates.
@@ -323,7 +325,7 @@ sign of the gap is not fixed when the choice of items depends on their covariate
 
 \subsection{Predictive distributions (H1)}
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \begin{tabular}{lcccc}
 \toprule
@@ -380,7 +382,7 @@ every pair checked, and the errors used about a quarter of the bound on average.
 
 \subsection{Conformal risk control on Jester (H3)}
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \begin{tabular}{ccccc}
 \toprule
@@ -432,7 +434,7 @@ catalogue risk (solid), fresh risk (dashed) and risk on held-out rated items (op
 
 \subsection{Random exposure on Coat (H4)}
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \begin{tabular}{ccccccc}
 \toprule

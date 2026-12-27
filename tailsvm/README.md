@@ -21,8 +21,9 @@ and it is $`1/\alpha`$-Lipschitz in the Wasserstein-1 distance, with a constant 
 improved. The proofs are in [docs/theory.md](../docs/theory.md); `tailsvm.risk` implements the
 forms, an exact rational reference and $`W_1`$.
 
-`ThresholdSVM` fits one linear SVM for each event $`y \gt v_t`$ (Frank and Hall), maps each score
-to a probability with Platt's sigmoid fitted on cross-fitted decision values, and sorts the
+`ThresholdSVM` fits one linear SVM with the squared hinge loss for each event $`y \gt v_t`$
+(Frank and Hall), maps each score to a probability with Platt's sigmoid fitted on cross-fitted
+decision values, and sorts the
 $`K - 1`$ estimates into a monotone sequence, which never increases a convex error summed over
 thresholds. `OrdinalSVM` learns one score shared by all thresholds (after Chu and Keerthi) with a
 cumulative-logit calibration. Both take an optional featurizer, refitted on the fitting part of
