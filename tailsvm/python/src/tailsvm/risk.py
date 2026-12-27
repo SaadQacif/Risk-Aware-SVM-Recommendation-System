@@ -15,9 +15,9 @@ CVaR order is 2e/a, against 2e for the mean (`cvar_order_gap`). Proofs: docs/the
 Theorems 1 and 2 and Corollary 3.
 
 Input contract (tailsvm/SPEC.md, Section 2). Levels must be finite, strictly increasing and
-non-empty, with a finite spread v_K - v_1. A row is accepted when every entry is finite and at
-least -1e-9 and the row sums to 1 within 1e-9; it then stands for the distribution
-p* = max(q, 0) / sum(max(q, 0)), and every function here evaluates p*. Results are returned in
+non-empty, with a spread v_K - v_1 of at most half the largest float. A row is accepted when
+every entry is finite and at least -1e-9 and the row sums to 1 within 1e-9; it then stands for
+the distribution p* = max(q, 0) / sum(max(q, 0)), and every function here evaluates p*. Results are returned in
 their exact range: means and CVaRs in [v_1, v_K], probabilities in [0, 1], Wasserstein distances
 in [0, v_K - v_1]. Projecting onto a set that contains the exact value never moves a computed
 value away from it.
@@ -42,6 +42,7 @@ from numpy.typing import ArrayLike
 ATOL = 1e-9
 _U = 2.0**-53  # unit roundoff of float64
 _ETA = 2.0**-1074  # smallest positive subnormal float64
+_HALF_MAX = np.finfo(float).max / 2  # sums of gaps stay finite below this spread
 
 
 def _check_levels(levels) -> np.ndarray:
@@ -51,8 +52,9 @@ def _check_levels(levels) -> np.ndarray:
     with np.errstate(over="ignore"):
         if np.any(np.diff(levels) <= 0):
             raise ValueError("levels must be strictly increasing")
-        if not np.isfinite(levels[-1] - levels[0]):
-            raise ValueError("the spread of the levels, v_K - v_1, must be a finite float")
+        if not levels[-1] - levels[0] <= _HALF_MAX:
+            raise ValueError("the spread of the levels, v_K - v_1, must be at most half the "
+                             "largest float")  # fmt: skip
     return levels
 
 

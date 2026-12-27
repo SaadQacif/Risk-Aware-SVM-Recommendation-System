@@ -1,0 +1,155 @@
+# Specification of the tailsvm numerical core
+
+This document is the contract that the Python package, the Rust crate and the Julia package all
+implement for the numerical core: risk summaries of discrete distributions, ranking keys and
+conformal risk control. The models (the threshold and ordinal SVMs, the CVaR-SVM and the
+calibrators) exist only in Python and are specified by their docstrings and by
+[`docs/theory.md`](../docs/theory.md). Where this document and an implementation disagree, the implementation
+has a bug. Version 0.2.0.
+
+## 1. Conformance
+
+An implementation conforms when it accepts exactly the inputs of Section 2, returns the values of
+Section 3, reports the errors of Section 6, and passes the shared vectors in
+[`testdata/vectors.json`](testdata/vectors.json). Every expected value in those vectors is computed in exact rational
+arithmetic by [`scripts/make_vectors.py`](scripts/make_vectors.py), independently of the code under test. In binary64 the three
+implementations also perform the same sequence of IEEE operations (Section 5), and the vectors
+require them to agree bit for bit on every CVaR value.
+
+## 2. Inputs
+
+**Levels.** A non-empty vector $`v_1 \lt \dots \lt v_K`$ of finite values, strictly increasing, whose
+computed spread $`\mathrm{fl}(v_K - v_1)`$ is at most half the largest float of its type. The limit keeps
+every sum of gaps finite; exact types have none.
+
+**Rows.** A probability row $`q`$ over the levels has one entry per level. It is accepted when every
+entry is finite and at least $`-\tau`$ and its left-to-right sum differs from 1 by at most $`\tau`$, where
+$`\tau = \max(10^{-9}, 256 \epsilon)`$ for a floating-point type with machine epsilon $`\epsilon`$ (so
+$`\tau = 10^{-9}`$ in binary64) and $`\tau = 0`$ for exact types. An accepted row stands for the distribution
+
+```math
+p^{\star} = \frac{q^{+}}{\sum_j q_j^{+}}, \qquad q^{+}_j = \max(q_j, 0),
+```
+
+and every function evaluates $`p^{\star}`$. A batch of rows may be empty; its results are empty.
+
+**Levels of risk.** $`\alpha \in (0, 1]`$. NaN is rejected.
+
+**Scalars.** A threshold $`t`$ for $`\Pr(X \le t)`$ may be infinite but not NaN. A distribution error
+for the order gap must be non-negative and not NaN. A tolerance for ranking must be non-negative
+and not NaN, and in Rust a tolerance is given to a separate function and must be positive. A
+penalty weight must be finite and non-negative. A strictness $`\lambda`$ lies in $`[0, 1]`$, and a target
+$`\varepsilon`$ in $`(0, 1)`$. A count $`k`$ of items to return is a non-negative integer, and asking for more
+items than there are returns all of them.
+
+**Ranking keys.** Two vectors of the same length with no NaN. Infinite keys are allowed.
+
+**Candidate sets.** For conformal risk control, $`n \ge 1`$ users, each with $`m_i \ge 1`$ candidates, a
+dislike probability $`p_{ij} \in [0, 1]`$ and a label $`y_{ij} \in \lbrace 0, 1 \rbrace`$ for each. The probabilities given
+to `keep` are checked in the same way, so an invalid input is refused and never kept.
+
+## 3. Functions and outputs
+
+Write $`d_j = v_{j+1} - v_j`$ and $`F_j = p^{\star}_1 + \dots + p^{\star}_j`$.
+
+**Mean** $`\sum_j p^{\star}_j v_j`$, returned in $`[v_1, v_K]`$.
+
+**Probability** $`\Pr(X \le t) = \sum_{v_j \le t} p^{\star}_j`$, returned in $`[0, 1]`$.
+
+**Lower-tail CVaR** at level $`\alpha`$, computed as
+
+```math
+\mathrm{CVaR}_\alpha = v_K - \sum_{j \lt K} d_j \min\Bigl(\frac{F_j}{\alpha}, 1\Bigr)
+```
+
+and returned in $`[v_1, v_K]`$. The **variational form** $`\max_k \lbrace v_k - \sum_{j \lt k} d_j F_j / \alpha \rbrace`$
+is computed separately as a check. The **rounding bound** of Theorem 19 is
+
+```math
+B(v, \alpha) = \gamma_{3K} \, \mathrm{fl}(v_K - v_1) + u \max(\lvert v_1 \rvert, \lvert v_K \rvert) + 3K\eta + 3K \, \mathrm{fl}(v_K - v_1) \, \frac{\eta}{\alpha},
+```
+
+evaluated as the sum of the first two terms plus the sum of the last two, and then raised by
+eight steps to the next float upwards, with $`u`$ the unit
+roundoff, $`\eta`$ the smallest positive float and $`\gamma_m = m u / (1 - m u)`$. It is zero for exact types.
+In Python an exact reference `lower_cvar_exact` evaluates form (A) of Theorem 1 in rational
+arithmetic.
+
+**Wasserstein-1** $`\sum_{j \lt K} d_j \lvert F_P(v_j) - F_Q(v_j) \rvert`$ between two rows on the same levels,
+returned in $`[0, v_K - v_1]`$.
+
+**Order gap** $`2e/\alpha`$ for a distribution error $`e`$ (Corollary 3), infinite for an infinite error.
+
+**Lexicographic rank.** The dense rank, as integers from 1 with 1 the lowest, of the pairs
+(primary, secondary) in lexicographic order, so equal pairs share a rank and ranks have no gaps.
+Primary values tie only when they are equal. With a tolerance $`\tau \gt 0`$, each primary value $`x`$ is
+first replaced by $`\lfloor x/\tau + 1/2 \rfloor`$. Signed zeros are equal. The CVaR score is the
+lexicographic rank of (CVaR, mean).
+
+**Conformal threshold.** With scores $`s_{ij} = 1 - p_{ij}`$, computed once in the type of the inputs,
+and $`C_m(\lambda)`$ the number of disliked candidates with $`s_{ij} \gt \lambda`$ among users with $`m`$ candidates,
+the threshold is the smallest $`\lambda`$ in $`\lbrace 0, 1 \rbrace`$ or among the scores of disliked candidates with
+
+```math
+\sum_m \frac{C_m(\lambda)}{m} + 1 \le \varepsilon (n + 1),
+```
+
+decided in exact rational arithmetic with $`\varepsilon`$ at its exact value. If none qualifies, the
+threshold is 1 and the target is infeasible, which happens exactly when $`\varepsilon \lt 1/(n+1)`$. The
+result reports the threshold, whether it is feasible, and whether a float pass missed it.
+`keep` returns $`s_{ij} \gt \lambda`$ for each candidate. `exposure` returns each user's share of
+candidates that are disliked and kept. `risk_floor` returns $`\min(R_0, \varepsilon - 2/(n+1))`$ for
+$`R_0 \in [0, 1]`$ and $`n \ge 1`$.
+
+## 4. Order of results and ties
+
+Batch functions return one value per row, in the order of the rows. The conformal candidate
+scores are sorted with a stable sort, so equal scores keep the order in which users and their
+candidates were given. The top-$`k`$ list keeps the input order among equal scores.
+
+## 5. Arithmetic
+
+**Python** converts every input to binary64 and computes in it, except `lower_cvar_exact` and the
+conformal decision, which use rational arithmetic. Integers above $`2^{53}`$ and extended-precision
+floats lose precision in the conversion.
+
+**Rust** computes in binary64.
+
+**Julia** computes in the type of its inputs, with no conversion to binary64: `Float32`, `Float64`,
+`BigFloat` and `Rational{BigInt}` all work, and rational inputs give exact results.
+
+**Operation order.** Sums are added left to right; the CVaR terms are $`d_j \cdot \min(\mathrm{fl}(F_j/\alpha), 1)`$,
+the variational terms $`\mathrm{fl}(F_j/\alpha) \cdot d_j`$, and each normalised entry $`q^{+}_j / s`$ with $`s`$ the
+left-to-right sum of the clipped row. No implementation fuses a multiplication with an addition.
+In binary64 this makes the CVaR values of the three implementations identical, which the shared
+vectors check, and Theorem 19 bounds them all.
+
+## 6. Errors
+
+| condition | Python | Rust | Julia |
+| --- | --- | --- | --- |
+| invalid levels | `ValueError` | `Error::Levels` | `ArgumentError` |
+| invalid row or shape | `ValueError` | `Error::Probabilities` | `ArgumentError` |
+| $`\alpha`$ outside $`(0, 1]`$ | `ValueError` | `Error::Alpha` | `ArgumentError` |
+| invalid candidate sets or probabilities to keep | `ValueError` | `Error::Candidates` | `ArgumentError` |
+| $`\varepsilon`$ outside $`(0, 1)`$ | `ValueError` | `Error::Epsilon` | `ArgumentError` |
+| lengths that do not match | `ValueError` | `Error::Length` | `DimensionMismatch` or `ArgumentError` |
+| a NaN or out-of-range scalar | `ValueError` | `Error::Argument` | `ArgumentError` |
+| a fitted object used before `fit` | `NotFittedError` | not applicable | not applicable |
+
+No function panics or returns NaN for an input it accepts. The Rust batch functions check the
+whole batch's shape first and then each row; on an invalid row they return the error, and the
+values of other rows may already have been written.
+
+## 7. Guarantees
+
+In exact arithmetic every value is the quantity named in Section 3, and the results of
+[`docs/theory.md`](../docs/theory.md) hold as stated. In floating point three statements are proved in its
+Section 11. The computed CVaR is within $`B(v, \alpha)`$ of the exact CVaR of $`p^{\star}`$ (Theorem 19), so
+two computed CVaRs that differ by more than $`2B`$ are in the order of the exact ones. The
+conformal threshold is exactly the threshold of conformal risk control for the scores
+$`\mathrm{fl}(1 - p)`$, and its finite-sample guarantee holds with no rounding term (Proposition 20). The
+exact certificate of the CVaR-SVM, in Python, bounds the suboptimality of any returned weights
+and their distance to the optimal weights, whatever the solver returned (Proposition 21).
+Nothing else is guaranteed in floating point: the other summaries are computed with the usual
+care and returned in range, and their tests use explicit tolerances.

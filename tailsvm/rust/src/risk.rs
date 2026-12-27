@@ -30,7 +30,8 @@ fn check_levels(levels: &[f64]) -> Result<(), Error> {
     if levels.is_empty()
         || levels.iter().any(|v| !v.is_finite())
         || levels.windows(2).any(|w| w[1] <= w[0])
-        || !(levels[levels.len() - 1] - levels[0]).is_finite()
+        || levels[levels.len() - 1] - levels[0] > f64::MAX / 2.0
+    // finite levels: never NaN
     {
         return Err(Error::Levels);
     }

@@ -24,6 +24,15 @@ C/(alpha n); if alpha is small compared with the share of points that a linear r
 the minimiser can be w = 0 (all three appear in the tests). `var_` is the fitted c and `cvar_`
 the CVaR of the hinge losses at the solution.
 
+Two checks of a fit are kept apart. `diagnostics_` holds the solver's duality gap and the residual
+of every optimality condition, computed in floating point: they describe the solve and prove
+nothing. `certify(X, y)` recomputes, in exact rational arithmetic on the float data and the
+returned weights, an upper bound J(w, b) on the optimum and a lower bound D(lambda) at a dual
+point made exactly feasible, so that J(w, b) - min J <= J(w, b) - D(lambda) holds as a theorem,
+and from the strong convexity of the objective in w, |w - w*| <= sqrt(2 (J(w, b) - D(lambda)))
+(docs/theory.md, Proposition 21). Neither the intercept nor the margin parameter is bounded:
+they need not be unique.
+
 Requires the optional dependency cvxpy: pip install "tailsvm[cvar]".
 
 References:
@@ -34,7 +43,10 @@ References:
 
 from __future__ import annotations
 
+import math
 import warnings
+from dataclasses import dataclass, field
+from fractions import Fraction
 
 import numpy as np
 from numpy.typing import ArrayLike
@@ -42,6 +54,98 @@ from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.utils.multiclass import check_classification_targets, type_of_target
 from sklearn.utils.validation import check_is_fitted, validate_data
+
+
+@dataclass(frozen=True)
+class ExactCertificate:
+    """Bounds on a CVaR-SVM fit, proved in exact rational arithmetic (Proposition 21).
+
+    upper            J(w, b) at the given weights, exactly: an upper bound on min J
+    lower            D(lambda) at the repaired multipliers, exactly: a lower bound on min J
+    gap              upper - lower, an upper bound on J(w, b) - min J
+    weight_radius    a float at least sqrt(2 * gap), an upper bound on |w - w*|
+    repaired         the exactly feasible multipliers that give `lower`
+    """
+
+    upper: Fraction
+    lower: Fraction
+    gap: Fraction
+    weight_radius: float
+    repaired: tuple[Fraction, ...] = field(repr=False)
+
+    def certifies(self, tol: float) -> bool:
+        """Whether the proved gap is at most tol * max(1, |J(w, b)|)."""
+        return self.gap <= Fraction(tol) * max(Fraction(1), abs(self.upper))
+
+
+def _sqrt_up(x: Fraction) -> float:
+    """A float r with r * r >= x, for x >= 0: the square root rounded upwards."""
+    f = float(x)
+    if Fraction(f) < x:
+        f = math.nextafter(f, math.inf)
+    r = math.sqrt(f)
+    while Fraction(r) * Fraction(r) < Fraction(f):
+        r = math.nextafter(r, math.inf)
+    return r
+
+
+def _upper_cvar_exact(losses: list[Fraction], alpha: Fraction) -> Fraction:
+    v = sorted(losses, reverse=True)
+    mass = alpha * len(v)
+    full = math.floor(mass)
+    total = sum(v[:full], Fraction(0))
+    if full < len(v):
+        total += (mass - full) * v[full]
+    return total / mass
+
+
+def certify_exact(X: ArrayLike, s: ArrayLike, coef: ArrayLike, intercept: float,
+                  dual_coef: ArrayLike, alpha: float, C: float,
+                  fit_intercept: bool = True) -> ExactCertificate:  # fmt: skip
+    """Exact bounds for weights (coef, intercept) of the CVaR-SVM with labels s in {-1, +1},
+    from any multipliers: they are clipped to [0, C/(alpha n)], the larger class is scaled down
+    to balance the classes (when there is an intercept), and all are scaled so that their sum is
+    at most C. Every float input is read at its exact rational value. Non-finite inputs raise.
+    """
+    X = np.asarray(X, float)
+    s = np.asarray(s, float)
+    w_f = np.asarray(coef, float).ravel()
+    lam_f = np.asarray(dual_coef, float).ravel()
+    n, d = X.shape
+    if s.shape != (n,) or lam_f.shape != (n,) or w_f.shape != (d,):
+        raise ValueError("X, s, coef and dual_coef have inconsistent shapes")
+    arrays = (X, w_f, lam_f, np.asarray([intercept, alpha, C], float))
+    if not all(np.all(np.isfinite(a)) for a in arrays):
+        raise ValueError("a certificate needs finite data, weights and multipliers")
+    if not np.all((s == 1) | (s == -1)) or not 0 < alpha <= 1 or not C > 0:
+        raise ValueError("labels must be +-1, alpha in (0, 1] and C > 0")
+    Xq = [[Fraction(v) for v in row] for row in X.tolist()]
+    sq = [int(v) for v in s.tolist()]
+    wq = [Fraction(v) for v in w_f.tolist()]
+    bq = Fraction(float(intercept)) if fit_intercept else Fraction(0)
+    a, Cq = Fraction(float(alpha)), Fraction(float(C))
+    # the primal value at (w, b)
+    hinge = [max(Fraction(0), 1 - si * (sum(x * w for x, w in zip(row, wq, strict=True)) + bq))
+             for row, si in zip(Xq, sq, strict=True)]  # fmt: skip
+    upper = sum(w * w for w in wq) / 2 + Cq * _upper_cvar_exact(hinge, a)
+    # an exactly feasible dual point
+    cap = Cq / (a * n)
+    rep = [min(max(Fraction(v), Fraction(0)), cap) for v in lam_f.tolist()]
+    if fit_intercept:
+        pos = sum((r for r, si in zip(rep, sq, strict=True) if si > 0), Fraction(0))
+        neg = sum((r for r, si in zip(rep, sq, strict=True) if si < 0), Fraction(0))
+        if pos > neg:
+            rep = [r * neg / pos if si > 0 else r for r, si in zip(rep, sq, strict=True)]
+        elif neg > pos:
+            rep = [r * pos / neg if si < 0 else r for r, si in zip(rep, sq, strict=True)]
+    total = sum(rep, Fraction(0))
+    if total > Cq:
+        rep = [r * Cq / total for r in rep]
+    v = [sum((r * si * row[j] for r, si, row in zip(rep, sq, Xq, strict=True)), Fraction(0))
+         for j in range(d)]  # fmt: skip
+    lower = sum(rep, Fraction(0)) - sum(x * x for x in v) / 2
+    gap = upper - lower
+    return ExactCertificate(upper, lower, gap, _sqrt_up(2 * gap), tuple(rep))
 
 
 def upper_cvar(losses: ArrayLike, alpha: float) -> float:
@@ -68,9 +172,9 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
     objective_          J(w, b), evaluated exactly from the hinge losses
     cvar_               CVaR^up_alpha of the hinge losses at the solution
     tol                 the fit warns (ConvergenceWarning) when gap / max(1, |J|) exceeds it
-    certificate_        dict with the primal value, a dual value at a dual-feasible repair of the
-                        multipliers, their gap (an upper bound on J(w, b) - min J, Remark 18) and
-                        the residual of every optimality condition of Theorem 14
+    diagnostics_        dict, in floating point: the primal value, a dual value at a repair of
+                        the multipliers, their gap and the residual of every optimality condition
+                        of Theorem 14. Solver diagnostics, not a proof; see `certify`
     """
 
     def __init__(self, alpha: float = 0.1, C: float = 1.0, fit_intercept: bool = True,
@@ -116,8 +220,8 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
         self.dual_coef_ = np.maximum(np.asarray(constraints[0].dual_value, float), 0.0)
         self.cvar_ = upper_cvar(self.hinge_losses(X, y), self.alpha)
         self.objective_ = 0.5 * float(self.coef_ @ self.coef_) + self.C * self.cvar_
-        self.certificate_ = self._certificate(X, s)
-        relative = self.certificate_["gap"] / max(1.0, abs(self.objective_))
+        self.diagnostics_ = self._diagnostics(X, s)
+        relative = self.diagnostics_["gap"] / max(1.0, abs(self.objective_))
         if relative > self.tol:
             message = (f"CVaRSVM: relative duality gap {relative:.2e} exceeds tol = {self.tol:.0e} "
                        f"(solver status {problem.status})")  # fmt: skip
@@ -129,7 +233,16 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
         tags.classifier_tags.multi_class = False
         return tags
 
-    def _certificate(self, X, s) -> dict:
+    def certify(self, X: ArrayLike, y: ArrayLike) -> ExactCertificate:
+        """Exact bounds for the fitted weights on the training data (X, y): see `certify_exact`
+        and docs/theory.md, Proposition 21. The cost is O(n d) rational operations."""
+        check_is_fitted(self)
+        X = validate_data(self, X, dtype=float, reset=False)
+        s = np.where(np.asarray(y) == self.classes_[1], 1.0, -1.0)
+        return certify_exact(X, s, self.coef_, self.intercept_, self.dual_coef_, self.alpha,
+                             self.C, self.fit_intercept)  # fmt: skip
+
+    def _diagnostics(self, X, s) -> dict:
         n = len(s)
         cap = self.C / (self.alpha * n)
         lam = self.dual_coef_
