@@ -6,15 +6,23 @@ use crate::Error;
 pub const ATOL: f64 = 1e-9;
 
 fn check(levels: &[f64], p: &[f64]) -> Result<(), Error> {
-    if levels.is_empty() || levels.windows(2).any(|w| w[1] <= w[0]) {
-        return Err(Error::Levels);
-    }
+    check_levels(levels)?;
     let sum: f64 = p.iter().sum();
     if p.len() != levels.len()
         || p.iter().any(|&x| !x.is_finite() || x < -ATOL)
         || (sum - 1.0).abs() > ATOL
     {
         return Err(Error::Probabilities);
+    }
+    Ok(())
+}
+
+fn check_levels(levels: &[f64]) -> Result<(), Error> {
+    if levels.is_empty()
+        || levels.iter().any(|v| !v.is_finite())
+        || levels.windows(2).any(|w| w[1] <= w[0])
+    {
+        return Err(Error::Levels);
     }
     Ok(())
 }
@@ -96,4 +104,46 @@ pub fn wasserstein1(levels: &[f64], p: &[f64], q: &[f64]) -> Result<f64, Error> 
 pub fn cvar_order_gap(error: f64, alpha: f64) -> Result<f64, Error> {
     check_alpha(alpha)?;
     Ok(2.0 * error / alpha)
+}
+
+/// Lower-tail `CVaR_alpha` of each row of `rows`, a row-major `n x K` slice with `K` the number
+/// of levels, written into `out` (length `n`). Allocates nothing.
+pub fn lower_cvar_batch(
+    levels: &[f64],
+    rows: &[f64],
+    alpha: f64,
+    out: &mut [f64],
+) -> Result<(), Error> {
+    check_levels(levels)?;
+    check_alpha(alpha)?;
+    let k = levels.len();
+    if !rows.len().is_multiple_of(k) || rows.len() / k != out.len() {
+        return Err(Error::Length);
+    }
+    for (p, o) in rows.chunks_exact(k).zip(out.iter_mut()) {
+        *o = lower_cvar(levels, p, alpha)?;
+    }
+    Ok(())
+}
+
+/// [`lower_cvar_batch`] split across threads with rayon. Worth it only for large batches; see
+/// the benchmarks.
+#[cfg(feature = "parallel")]
+pub fn lower_cvar_batch_par(
+    levels: &[f64],
+    rows: &[f64],
+    alpha: f64,
+    out: &mut [f64],
+) -> Result<(), Error> {
+    use rayon::prelude::*;
+    check_levels(levels)?;
+    check_alpha(alpha)?;
+    let k = levels.len();
+    if !rows.len().is_multiple_of(k) || rows.len() / k != out.len() {
+        return Err(Error::Length);
+    }
+    const CHUNK: usize = 4096;
+    rows.par_chunks(CHUNK * k)
+        .zip(out.par_chunks_mut(CHUNK))
+        .try_for_each(|(r, o)| lower_cvar_batch(levels, r, alpha, o))
 }

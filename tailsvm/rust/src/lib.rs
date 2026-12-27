@@ -13,6 +13,11 @@
 //! module computes conformal risk control for recommendation sets exactly. The Python package
 //! of the same name holds the models; this crate holds the numerics, checked against the same
 //! test vectors.
+//!
+//! Every function validates its input and returns [`Error`] instead of panicking. The batch
+//! functions in [`risk`] take distributions as one contiguous row-major slice and write into a
+//! caller's buffer, so they allocate nothing; with the `parallel` feature, `lower_cvar_batch_par`
+//! splits large batches across threads with rayon.
 
 pub mod conformal;
 pub mod rankers;
@@ -31,6 +36,8 @@ pub enum Error {
     Candidates,
     /// `epsilon` is outside (0, 1).
     Epsilon,
+    /// Two inputs that must have the same length do not, or a batch is not whole rows.
+    Length,
 }
 
 impl std::fmt::Display for Error {
@@ -41,6 +48,7 @@ impl std::fmt::Display for Error {
             Error::Alpha => "alpha must lie in (0, 1]",
             Error::Candidates => "candidate sets must match and lie in range",
             Error::Epsilon => "epsilon must lie in (0, 1)",
+            Error::Length => "inputs must have matching lengths",
         };
         f.write_str(msg)
     }

@@ -111,3 +111,15 @@ def test_ties_can_break_the_lower_bound():
     realised = crc.exposure(p, y).mean()
     floor = risk_floor(1.0, n, eps)
     assert realised == 0.0 < floor
+
+
+def test_matrix_and_ragged_inputs_give_the_same_threshold():
+    rng = np.random.default_rng(3)
+    for _ in range(50):
+        n, m = rng.integers(1, 30), rng.integers(1, 8)
+        p = np.round(rng.random((n, m)), 2)
+        y = (rng.random((n, m)) < 0.4).astype(float)
+        eps = rng.uniform(0.02, 0.6)
+        a = ConformalRiskControl(eps).fit(p, y)
+        b = ConformalRiskControl(eps).fit(list(p), list(y))
+        assert (a.lambda_, a.feasible_) == (b.lambda_, b.feasible_)

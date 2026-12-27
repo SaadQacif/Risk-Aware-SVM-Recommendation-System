@@ -83,6 +83,25 @@ def observed_minus_catalogue(pi: ArrayLike, recommended_disliked: ArrayLike, m: 
     return float(a.sum() / m * (pi[a].mean() - m / len(pi)))
 
 
+def _breakpoints(p_bad, y_bad):
+    """Values 1 - p_ij of disliked candidates and their weights 1/(n m_i) in the mean risk."""
+    if isinstance(p_bad, np.ndarray) and p_bad.ndim == 2 and np.ndim(y_bad) == 2:
+        P, Y = np.asarray(p_bad, float), np.asarray(y_bad, float)
+        if P.shape != Y.shape or P.shape[0] == 0 or P.shape[1] == 0:
+            raise ValueError("p_bad and y_bad must be non-empty and of the same shape")
+        if not np.all((P >= 0) & (P <= 1)) or not np.all((Y == 0) | (Y == 1)):
+            raise ValueError("p_bad must lie in [0, 1] and y_bad in {0, 1}")
+        n, m = P.shape
+        hit = Y > 0
+        return 1 - P[hit], np.full(int(hit.sum()), 1.0 / (n * m)), n
+    P_list, Y_list = _as_users(p_bad, y_bad)
+    n = len(P_list)
+    pairs = list(zip(P_list, Y_list, strict=True))
+    b = np.concatenate([1 - p[y > 0] for p, y in pairs])
+    w = np.concatenate([np.full(int(y.sum()), 1.0 / (n * len(p))) for p, y in pairs])
+    return b, w, n
+
+
 class ConformalRiskControl:
     """Exact conformal risk control on the loss above, with bound B = 1."""
 
@@ -92,12 +111,7 @@ class ConformalRiskControl:
         self.epsilon = epsilon
 
     def fit(self, p_bad: ArrayLike, y_bad: ArrayLike) -> ConformalRiskControl:
-        P, Y = _as_users(p_bad, y_bad)
-        n = len(P)
-        # each disliked candidate adds 1/(n m_i) to the mean risk for lam below 1 - p_ij
-        b = np.concatenate([1 - p[y > 0] for p, y in zip(P, Y, strict=True)] or [np.empty(0)])
-        w = np.concatenate([np.full(int(y.sum()), 1.0 / (n * len(p)))
-                            for p, y in zip(P, Y, strict=True)] or [np.empty(0)])  # fmt: skip
+        b, w, n = _breakpoints(p_bad, y_bad)
         order = np.argsort(b)
         b, w = b[order], w[order]
         above = np.r_[np.cumsum(w[::-1])[::-1], 0.0]  # above[k] = sum of w over b[k:]

@@ -17,59 +17,85 @@ module TailSVM
 export lower_cvar, lower_cvar_variational, mean_level, prob_at_most, wasserstein1,
        cvar_order_gap, lexicographic, exposure, lambda_hat, risk_floor
 
-const ATOL = 1e-9
+# Tolerance on a probability vector's sum and on negative rounding error: none for exact
+# types, a few hundred ulps but at least 1e-9 for floating point.
+tolerance(::Type{T}) where {T<:AbstractFloat} = max(T(1e-9), 256 * eps(T))
+tolerance(::Type{<:Real}) = 0
 
 function check(levels::AbstractVector{<:Real}, p::AbstractVector{<:Real})
-    (isempty(levels) || any(diff(levels) .<= 0)) &&
-        throw(ArgumentError("levels must be strictly increasing and non-empty"))
-    (length(p) != length(levels) || any(x -> !isfinite(x) || x < -ATOL, p) ||
-     abs(sum(p) - 1) > ATOL) &&
+    Base.require_one_based_indexing(levels, p)
+    (isempty(levels) || any(!isfinite, levels) ||
+     any(i -> levels[i+1] <= levels[i], 1:length(levels)-1)) &&
+        throw(ArgumentError("levels must be finite, strictly increasing and non-empty"))
+    atol = tolerance(promote_type(eltype(levels), eltype(p)))
+    (length(p) != length(levels) || any(x -> !isfinite(x) || x < -atol, p) ||
+     abs(sum(p) - 1) > atol) &&
         throw(ArgumentError("p must be a probability vector over the levels"))
     return nothing
 end
 
-check_alpha(α) = (0 < α <= 1) || throw(ArgumentError("α must lie in (0, 1]"))
+check_alpha(α::Real) = (0 < α <= 1) || throw(ArgumentError("α must lie in (0, 1]"))
 
-"""Mean of the distribution."""
-function mean_level(levels, p)
+"""
+    mean_level(levels, p)
+
+Mean of the distribution. Like every function here, it works for any real element type:
+`Float32`, `Float64`, `BigFloat`, and `Rational{BigInt}` for exact arithmetic.
+"""
+function mean_level(levels::AbstractVector{<:Real}, p::AbstractVector{<:Real})
     check(levels, p)
-    return sum(levels .* max.(p, 0))
+    return sum(v * max(q, zero(q)) for (v, q) in zip(levels, p))
 end
 
 """`P(X ≤ t)`."""
-function prob_at_most(levels, p, t)
+function prob_at_most(levels::AbstractVector{<:Real}, p::AbstractVector{<:Real}, t::Real)
     check(levels, p)
-    return sum(max.(p, 0)[levels .<= t]; init = 0.0)
+    return sum((max(q, zero(q)) for (v, q) in zip(levels, p) if v <= t); init = zero(eltype(p)))
 end
 
-"""Lower-tail `CVaR_α` by the closed form (A)."""
-function lower_cvar(levels, p, α)
+"""
+    lower_cvar(levels, p, α)
+
+Lower-tail `CVaR_α` by the closed form (A). Generic in the element types, type-stable and
+allocation-free; with `Rational{BigInt}` inputs the result is exact.
+"""
+function lower_cvar(levels::AbstractVector{<:Real}, p::AbstractVector{<:Real}, α::Real)
     check(levels, p)
     check_alpha(α)
-    before, total = 0.0, 0.0
+    W = typeof(zero(eltype(p)) / α)
+    total = zero(promote_type(eltype(levels), W))
+    before = zero(eltype(p))
     for (v, q) in zip(levels, p)
-        q = max(q, 0.0)
+        q = max(q, zero(q))
         # weights formed after dividing by α, so a tiny α neither underflows nor cancels
-        total += v * min(q / α, max(1 - before / α, 0.0))
+        total += v * min(q / α, max(one(W) - before / α, zero(W)))
         before += q
     end
     return total
 end
 
 """Lower-tail `CVaR_α` by the variational form (C), maximised over the levels."""
-function lower_cvar_variational(levels, p, α)
+function lower_cvar_variational(levels::AbstractVector{<:Real}, p::AbstractVector{<:Real},
+                                α::Real)
     check(levels, p)
     check_alpha(α)
-    value(c) = c - sum(max.(p, 0) .* max.(c .- levels, 0)) / α
+    value(c) = c - sum(max(q, zero(q)) * max(c - v, zero(c)) for (v, q) in zip(levels, p)) / α
     return maximum(value, levels)
 end
 
 """Wasserstein-1 distance `Σ_j (v_{j+1} - v_j) |F_P(v_j) - F_Q(v_j)|`."""
-function wasserstein1(levels, p, q)
+function wasserstein1(levels::AbstractVector{<:Real}, p::AbstractVector{<:Real},
+                      q::AbstractVector{<:Real})
     check(levels, p)
     check(levels, q)
-    Fp, Fq = cumsum(p), cumsum(q)
-    return sum(diff(levels) .* abs.(Fp[1:end-1] .- Fq[1:end-1]); init = 0.0)
+    Fp, Fq = zero(eltype(p)), zero(eltype(q))
+    total = zero(promote_type(eltype(levels), eltype(p), eltype(q)))
+    for j in 1:length(levels)-1
+        Fp += p[j]
+        Fq += q[j]
+        total += (levels[j+1] - levels[j]) * abs(Fp - Fq)
+    end
+    return total
 end
 
 """Gap in true CVaR above which predictions within W1 distance `error` order two items
@@ -109,9 +135,10 @@ function check_candidates(p_bad, y_bad)
 end
 
 """Disliked kept candidates per candidate, for every user, at strictness `λ`."""
-function exposure(p_bad, y_bad, λ)
+function exposure(p_bad, y_bad, λ::Real)
     check_candidates(p_bad, y_bad)
-    return [sum(y[(1 .- p) .> λ]; init = 0.0) / length(p) for (p, y) in zip(p_bad, y_bad)]
+    return [sum((y[i] for i in eachindex(p, y) if 1 - p[i] > λ); init = zero(eltype(y))) /
+            length(p) for (p, y) in zip(p_bad, y_bad)]
 end
 
 """
@@ -119,32 +146,36 @@ end
 
 Exact conformal risk control threshold with loss bound 1: the infimum over `[0, 1]` of the
 strictness whose inflated mean calibration loss is at most `ε`. The mean loss jumps only at
-`1 - p` of disliked candidates, so the infimum is 0 or one of those values.
+`1 - p` of disliked candidates, so the infimum is 0 or one of those values. With rational
+inputs the computation is exact; with floating point it repeats the Python implementation's
+operations, so the two return the same threshold.
 """
-function lambda_hat(p_bad, y_bad, ε)
+function lambda_hat(p_bad, y_bad, ε::Real)
     check_candidates(p_bad, y_bad)
     (0 < ε < 1) || throw(ArgumentError("ε must lie in (0, 1)"))
     n = length(p_bad)
-    b, w = Float64[], Float64[]
+    T = typeof(one(eltype(first(p_bad))) - zero(eltype(first(p_bad))))
+    W = typeof(one(T) / 1)
+    b, w = T[], W[]
     for (p, y) in zip(p_bad, y_bad)
         for (q, v) in zip(p, y)
             if v > 0
                 push!(b, 1 - q)
-                push!(w, 1 / (n * length(p)))
+                push!(w, one(W) / (n * length(p)))
             end
         end
     end
     order = sortperm(b)
     b, w = b[order], w[order]
-    above = vcat(reverse(cumsum(reverse(w))), 0.0)
-    candidates = unique(sort(vcat(0.0, b, 1.0)))
+    above = vcat(reverse(cumsum(reverse(w))), zero(W))
+    candidates = unique(sort(vcat(zero(T), b, one(T))))
     for λ in candidates
         risk = above[searchsortedlast(b, λ) + 1]
-        if n / (n + 1) * risk + 1 / (n + 1) <= ε
+        if W(n) / W(n + 1) * risk + one(W) / W(n + 1) <= ε
             return λ
         end
     end
-    return 1.0
+    return one(T)
 end
 
 """`min(r0, ε - 2/(n+1))`, the lower bound on the expected loss at `lambda_hat` for a mean loss
