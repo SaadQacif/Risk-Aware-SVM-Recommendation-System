@@ -41,7 +41,11 @@ $`\alpha = 1`$ it is the soft-margin SVM with penalty $`C/n`$. For $`\alpha \lt 
 $`\nu`$-SVM ([Schölkopf et al. 2000](https://doi.org/10.1162/089976600300015565)) with $`\nu = \alpha`$ whose margin parameter is capped at 1 ([Takeda and Sugiyama 2008](https://doi.org/10.1145/1390156.1390289) relate the $`\nu`$-SVM to CVaR minimisation), and the tests check the
 three regimes that follow: the $`\nu`$-SVM solution when the cap does not bind, the soft-margin
 SVM with penalty $`C / (\alpha n)`$ when it does, and $`w = 0`$ when $`\alpha`$ is small against
-the share of points a linear rule gets wrong.
+the share of points a linear rule gets wrong. Every fit returns the dual multipliers, a duality
+gap that bounds how far the returned weights are from optimal whatever the solver did, and the
+residual of every optimality condition. The dual, the optimality conditions, uniqueness, the exact
+condition for $`w = 0`$ and the relation to the soft-margin SVM and the $`\nu`$-SVM are proved in
+[Section 10 of the theory](../docs/theory.md#10-an-svm-that-minimises-tail-loss).
 
 `tailsvm.rankers` scores items by the mean, by $`\mathrm{CVaR}_\alpha`$ in lexicographic order
 with the mean (so a tie-break never reverses a strict CVaR order), by the dislike probability,
@@ -62,7 +66,10 @@ exactly. When every jump of the mean loss over the $`n + 1`$ users is at most $`
 $`\mathbb{E}[L_{n+1}(\hat\lambda)] \ge \mathbb{E}[\min\lbrace \bar R(0), \varepsilon - 2/(n+1) \rbrace]`$,
 with $`\bar R(0)`$ the mean loss of recommending every candidate (`risk_floor`). The guarantee
 covers the observed loss only: `observed_minus_catalogue` gives the exact gap to the catalogue
-risk when candidates are not a uniform sample of the catalogue.
+risk when candidates are not a uniform sample of the catalogue. When $`\varepsilon \lt 1/(n+1)`$ no
+threshold qualifies, nothing is recommended and `feasible_` is false; ties and boundary scores are
+treated in [Section 9 of the theory](../docs/theory.md#9-edge-cases-of-conformal-risk-control).
+[Section 11](../docs/theory.md#11-where-the-results-come-from) says which results are known, which are adapted and which are ours.
 
 `tailsvm.datasets` reads [MovieLens 100K](https://doi.org/10.1145/2827872), [Jester dataset 1](https://doi.org/10.1023/A:1011419012209) and [Coat](https://proceedings.mlr.press/v48/schnabel16.html) from copies the user has
 downloaded, and gives each one's source, terms and citation.

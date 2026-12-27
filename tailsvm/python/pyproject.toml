@@ -11,12 +11,12 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Saad Qacif" }]
 requires-python = ">=3.11"
-dependencies = ["numpy>=1.26", "scipy>=1.11", "scikit-learn>=1.4"]
+dependencies = ["numpy>=1.26", "scipy>=1.11", "scikit-learn>=1.6"]
 
 [project.optional-dependencies]
 cvar = ["cvxpy>=1.5"]
 jester = ["pandas>=2.1", "xlrd>=2.0.1"]
-dev = ["pytest>=8", "ruff>=0.6", "cvxpy>=1.5"]
+dev = ["pytest>=8", "hypothesis>=6.100", "ruff>=0.6", "cvxpy>=1.5"]
 
 [project.urls]
 Source = "https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/tree/main/tailsvm"

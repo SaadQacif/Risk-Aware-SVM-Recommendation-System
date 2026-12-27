@@ -35,6 +35,9 @@ References:
 from __future__ import annotations
 
 import numpy as np
+from sklearn.base import BaseEstimator, ClassifierMixin
+from sklearn.utils.multiclass import check_classification_targets
+from sklearn.utils.validation import check_is_fitted, validate_data
 
 
 def upper_cvar(losses, alpha: float) -> float:
@@ -49,42 +52,101 @@ def upper_cvar(losses, alpha: float) -> float:
     return float(total / mass)
 
 
-class CVaRSVM:
+class CVaRSVM(ClassifierMixin, BaseEstimator):
+    """CVaR-SVM: min (1/2)|w|^2 + C * CVaR^up_alpha(hinge losses), docs/theory.md, Section 10.
+
+    The fit solves the quadratic program (P) of Lemma 13 and reads the multipliers of its margin
+    constraints as a solution of the dual (D) of Theorem 14. After `fit`:
+
+    coef_, intercept_   the weight vector and the intercept
+    rho_, var_          the margin parameter rho and the threshold c = 1 - rho
+    dual_coef_          the multipliers lambda_i >= 0, one per training point
+    objective_          J(w, b), evaluated exactly from the hinge losses
+    cvar_               CVaR^up_alpha of the hinge losses at the solution
+    certificate_        dict with the primal value, a dual value at a dual-feasible repair of the
+                        multipliers, their gap (an upper bound on J(w, b) - min J, Remark 18) and
+                        the residual of every optimality condition of Theorem 14
+    """
+
     def __init__(self, alpha: float = 0.1, C: float = 1.0, fit_intercept: bool = True,
                  solver: str | None = "CLARABEL"):  # fmt: skip
-        if not 0 < alpha <= 1:
-            raise ValueError("alpha must be in (0, 1]")
-        if C <= 0:
-            raise ValueError("C must be positive")
-        self.alpha, self.C, self.fit_intercept, self.solver = alpha, C, fit_intercept, solver
+        self.alpha = alpha
+        self.C = C
+        self.fit_intercept = fit_intercept
+        self.solver = solver
 
     def fit(self, X, y) -> CVaRSVM:
         import cvxpy as cp
 
-        X = np.asarray(X, float)
-        y = np.asarray(y)
+        if not 0 < self.alpha <= 1:
+            raise ValueError("alpha must be in (0, 1]")
+        if not self.C > 0:
+            raise ValueError("C must be positive")
+        X, y = validate_data(self, X, y, dtype=float)
+        check_classification_targets(y)
         self.classes_ = np.unique(y)
         if len(self.classes_) != 2:
             raise ValueError("CVaRSVM is a binary classifier")
         s = np.where(y == self.classes_[1], 1.0, -1.0)
         n, d = X.shape
-        w, c = cp.Variable(d), cp.Variable()
+        w, rho, xi = cp.Variable(d), cp.Variable(), cp.Variable(n)
         b = cp.Variable() if self.fit_intercept else 0.0
-        hinge = cp.pos(1 - cp.multiply(s, X @ w + b))
-        tail = c + cp.sum(cp.pos(hinge - c)) / (self.alpha * n)
-        problem = cp.Problem(cp.Minimize(0.5 * cp.sum_squares(w) + self.C * tail))
+        margin = cp.multiply(s, X @ w + b)
+        constraints = [margin >= rho - xi, xi >= 0, rho <= 1]
+        cost = 0.5 * cp.sum_squares(w) + self.C * (1 - rho) + self.C / (self.alpha * n) * cp.sum(xi)
+        problem = cp.Problem(cp.Minimize(cost), constraints)
         problem.solve(solver=self.solver)
         if problem.status not in ("optimal", "optimal_inaccurate"):
             raise RuntimeError(f"solver status {problem.status}")
+        self.solver_status_ = problem.status
         self.coef_ = np.asarray(w.value, float)
         self.intercept_ = float(b.value) if self.fit_intercept else 0.0
-        self.var_ = float(c.value)
-        self.objective_ = float(problem.value)
+        self.rho_ = min(float(rho.value), 1.0)
+        self.var_ = 1.0 - self.rho_
+        self.dual_coef_ = np.maximum(np.asarray(constraints[0].dual_value, float), 0.0)
         self.cvar_ = upper_cvar(self.hinge_losses(X, y), self.alpha)
+        self.objective_ = 0.5 * float(self.coef_ @ self.coef_) + self.C * self.cvar_
+        self.certificate_ = self._certificate(X, s)
         return self
 
+    def _certificate(self, X, s) -> dict:
+        n = len(s)
+        cap = self.C / (self.alpha * n)
+        lam = self.dual_coef_
+        # a dual-feasible repair of the multipliers (Remark 18)
+        rep = np.clip(lam, 0.0, cap)
+        if self.fit_intercept:
+            pos, neg = rep[s > 0].sum(), rep[s < 0].sum()
+            if pos > neg:
+                rep[s > 0] *= neg / pos
+            elif neg > pos:
+                rep[s < 0] *= pos / neg
+        if rep.sum() > self.C:
+            rep *= self.C / rep.sum()
+        v = (rep * s) @ X
+        dual = float(rep.sum() - 0.5 * v @ v)
+        f = s * self.decision_function(X)
+        xi = np.maximum(self.rho_ - f, 0.0)
+        residuals = {
+            "stationarity_w": float(np.max(np.abs(self.coef_ - (lam * s) @ X), initial=0.0)),
+            "stationarity_b": float(abs(lam @ s)) if self.fit_intercept else 0.0,
+            "dual_box": float(max(0.0, -lam.min(), (lam - cap).max())),
+            "dual_sum": float(max(0.0, lam.sum() - self.C)),
+            "complementarity_margin": float(np.max(np.abs(lam * (f - self.rho_ + xi)))),
+            "complementarity_slack": float(np.max(np.abs((cap - lam) * xi))),
+            "complementarity_rho": float(abs((self.C - lam.sum()) * (1.0 - self.rho_))),
+        }
+        return {
+            "primal": self.objective_,
+            "dual": dual,
+            "gap": self.objective_ - dual,
+            "residuals": residuals,
+        }
+
     def decision_function(self, X) -> np.ndarray:
-        return np.asarray(X, float) @ self.coef_ + self.intercept_
+        check_is_fitted(self)
+        X = validate_data(self, X, dtype=float, reset=False)
+        return X @ self.coef_ + self.intercept_
 
     def predict(self, X) -> np.ndarray:
         return np.where(self.decision_function(X) > 0, self.classes_[1], self.classes_[0])
