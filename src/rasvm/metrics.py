@@ -10,6 +10,10 @@ For a tie group occupying positions s+1..s+g of the ranking (1-based), each memb
 
   * is in the top k with probability  clip(k - s, 0, g) / g,
   * has expected DCG discount         (1/g) * sum_{q=s+1}^{min(s+g, k)} 1 / log2(q + 1).
+
+References:
+    McSherry and Najork 2008, https://doi.org/10.1007/978-3-540-78646-7_38
+    Kumar, Liang and Ma 2019, https://papers.nips.cc/paper/8635-verified-uncertainty-calibration
 """
 
 from __future__ import annotations

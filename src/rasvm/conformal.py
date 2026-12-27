@@ -11,6 +11,9 @@ l = 1 (empty set). Given n exchangeable calibration users,
 
 gives E[L_new(l_hat)] <= eps (Angelopoulos et al. 2024). Using a finite grid that contains l = 1
 keeps the guarantee: the infimum over the grid is at least the infimum over [0, 1].
+
+References:
+    Angelopoulos et al. 2024, https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html
 """
 
 from __future__ import annotations

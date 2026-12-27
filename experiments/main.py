@@ -13,6 +13,10 @@ descriptive rankers, and per-user tables in results/per_user/ with users replace
 random row number, so that the figures and paired tests can be rerun without the data.
 
 Usage: python experiments/main.py --root data
+
+References:
+    Wilcoxon 1945, https://doi.org/10.2307/3001968
+    Holm 1979, https://www.jstor.org/stable/4615733
 """
 
 from __future__ import annotations

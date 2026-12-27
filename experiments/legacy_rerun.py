@@ -15,6 +15,9 @@ The model still learns "was this pair rated", not "was it liked" (errata B4); th
 original design and is kept so that the comparison is with the method as proposed.
 
 Usage: python experiments/legacy_rerun.py --root data
+
+References:
+    Platt 2000, https://ei.is.mpg.de/publications/974
 """
 
 from __future__ import annotations

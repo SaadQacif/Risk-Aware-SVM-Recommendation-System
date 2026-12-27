@@ -15,6 +15,13 @@ Design per (user, item): one-hot user, one-hot item, and a standardised dense bl
 six `RatingStats` features, the 19 genre flags, and 19 user-genre affinities (how much the user's
 ratings of that genre exceed the item means, shrunk, times the item's flag for that genre). The
 dense block is computed out of fold for training rows, as in `OrdinalLogit`.
+
+References:
+    Frank and Hall 2001, https://doi.org/10.1007/3-540-44795-4_13
+    Platt 2000, https://ei.is.mpg.de/publications/974
+    Chu and Keerthi 2007, https://doi.org/10.1162/neco.2007.19.3.792
+    Chernozhukov et al. 2009, https://doi.org/10.1093/biomet/asp030
+    Bartlett, Jordan and McAuliffe 2006, https://doi.org/10.1198/016214505000000907
 """
 
 from __future__ import annotations

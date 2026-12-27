@@ -5,6 +5,9 @@ coats picked at random by the experimenters (`test.ascii`). The release also has
 item covariates. The data are CC BY-NC 4.0 and are not redistributed with this project.
 
 Users and coats are numbered from 1 here, in file order, as in MovieLens.
+
+References:
+    Schnabel et al. 2016, https://proceedings.mlr.press/v48/schnabel16.html
 """
 
 from __future__ import annotations

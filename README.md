@@ -9,6 +9,9 @@
 ![pytest](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
 ![Ruff](https://img.shields.io/badge/lint-Ruff-D7FF64?logo=ruff&logoColor=D7FF64)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+[![tailsvm 0.1.0](https://img.shields.io/badge/tailsvm-0.1.0-2F6F9F)](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/releases/tag/tailsvm-v0.1.0)
+![Rust](https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white)
+![Julia 1.10 | 1](https://img.shields.io/badge/Julia-1.10%20%7C%201-9558B2?logo=julia&logoColor=white)
 
 Does ranking by the lower tail of a predicted rating distribution keep disliked items out of a
 recommendation list? This repository answers that question for ordinal SVMs on MovieLens 100k
@@ -22,7 +25,7 @@ $`\alpha`$-fraction of each film's rating distribution, and $`\mathrm{CVaR}_\alp
 average. As $`\alpha`$ falls from 1 to 0.2, the steady film's CVaR falls only to 2.4 while the
 polarising film's drops to 1.0, so a ranking by CVaR tells them apart where the mean cannot.
 
-**Short answer.** A threshold (Frank-Hall) SVM gives the best log loss of the four
+**Short answer.** A threshold ([Frank-Hall](https://doi.org/10.1007/3-540-44795-4_13)) SVM gives the best log loss of the four
 distributional models tested, though not the lowest calibration error for a dislike. Ranking by
 its $`\mathrm{CVaR}_\alpha`$ does not lower the share of disliked items in a top-10 list: the
 change is $`+0.0002`$ (95% CI $`[-0.0012, +0.0017]`$) at a cost of $`0.0038`$ in NDCG@10. Two facts
@@ -45,7 +48,7 @@ and [docs/PREREGISTRATION_COAT.md](docs/PREREGISTRATION_COAT.md), and the manusc
 ## How it works
 
 A threshold SVM is trained for each event $`r > k`$, its scores are turned into probabilities by
-Platt scaling fitted on held-out folds, and the four probabilities are sorted so that they form a
+[Platt scaling](https://ei.is.mpg.de/publications/974) fitted on held-out folds, and the four probabilities are sorted so that they form a
 valid distribution over the five rating levels. That distribution is used twice: to rank items by
 a risk measure instead of the mean, and to choose recommendation sets in which conformal risk
 control bounds the number of disliked recommended items per candidate item.
@@ -66,8 +69,8 @@ tests.
 ## Results
 
 The preregistered tests pool the five official MovieLens test folds with one unit per user and
-are Holm-corrected (`results/main.md`); H3 uses the Jester test users (`results/jester_test.md`)
-and H4 the Coat users (`results/coat.md`, preregistered in `docs/PREREGISTRATION_COAT.md`).
+are [Holm](https://www.jstor.org/stable/4615733)-corrected ([`results/main.md`](results/main.md)); H3 uses the Jester test users ([`results/jester_test.md`](results/jester_test.md))
+and H4 the Coat users ([`results/coat.md`](results/coat.md), preregistered in [`docs/PREREGISTRATION_COAT.md`](docs/PREREGISTRATION_COAT.md)).
 
 | hypothesis | result | estimate (95% CI) | verdict |
 |---|---|---|---|
@@ -99,7 +102,7 @@ predicted probability of a dislike, $`\Pr(r \le 2)`$.
 | ordinal logit | 1.301 | 0.954 | 0.1186 | 0.009 |
 
 Conformal risk control when ratings are missing at random or self-selected, in the synthetic
-world fitted to MovieLens (`results/crc_synthetic.md`):
+world fitted to MovieLens ([`results/crc_synthetic.md`](results/crc_synthetic.md)):
 
 | missingness | target | risk on held-out rated items | realised risk on the catalogue |
 |---|---|---|---|
@@ -119,7 +122,7 @@ the catalogue follows it only when ratings are missing at random.
 ## What the theory says
 
 [docs/theory.md](docs/theory.md) states and proves what the experiments lean on, and
-`tests/test_theory.py` checks each statement numerically. For a rating $`X`$ on levels
+[`tests/test_theory.py`](tests/test_theory.py) checks each statement numerically. For a rating $`X`$ on levels
 $`v_1 \lt \dots \lt v_K`$, the lower-tail risk measure is
 
 ```math
@@ -154,9 +157,26 @@ benchmark for any risk-aware ranking.
 The models and methods of this study are also a library, [tailsvm](tailsvm/README.md), for any
 data: the threshold and ordinal SVMs with calibrated distributions, a CVaR-SVM that minimises the
 conditional value at risk of its hinge losses, the tail-risk rankers, and conformal risk control
-with an exact threshold and the lower bound of Proposition 9(d). It is written in Python, with the
-numerical core also in Rust and Julia, all three checked against the same test vectors and tested
-on synthetic data only.
+with an exact threshold and the lower bound of [Proposition 9(d)](docs/theory.md#6-when-the-observed-loss-stands-for-the-catalogue). It is written in Python, with the
+numerical core also in Rust and Julia, all three checked against the same
+[test vectors](tailsvm/testdata/vectors.json) and tested on synthetic data only. Version 0.1.0 is
+[released](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/releases/tag/tailsvm-v0.1.0) with the Python wheel and source archive and the Rust crate attached; the Julia
+package is in [`tailsvm/julia/`](tailsvm/julia/). To install the Python package from the release,
+with the CVaR-SVM solver,
+
+```
+pip install "tailsvm-0.1.0-py3-none-any.whl[cvar]"
+```
+
+and to add the Rust crate or the Julia package from this repository,
+
+```
+cargo add tailsvm --git https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System
+```
+
+```julia
+using Pkg; Pkg.add(url="https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System", subdir="tailsvm/julia", rev="tailsvm-v0.1.0")
+```
 
 ## Repository
 
@@ -217,7 +237,7 @@ without permission, and [Jester dataset 1](https://eigentaste.berkeley.edu/datas
 free for research use with a citation of [Goldberg et al. (2001)](https://doi.org/10.1023/A:1011419012209), and
 [Coat](https://www.cs.cornell.edu/~schnabts/mnar/) from Cornell, under CC BY-NC 4.0 with a citation
 of [Schnabel et al. (2016)](https://proceedings.mlr.press/v48/schnabel16.html). Every file the
-code reads is pinned by SHA-256 in `src/rasvm/data/registry.py`, and loading refuses a file that
+code reads is pinned by SHA-256 in [`src/rasvm/data/registry.py`](src/rasvm/data/registry.py), and loading refuses a file that
 differs. The full reference lists, with links, are in [docs/theory.md](docs/theory.md#references)
 and [docs/REPORT.md](docs/REPORT.md#references).
 
@@ -234,8 +254,8 @@ digests are checked either way.
 
 ## History
 
-The project began as a single notebook, kept unchanged in `legacy/` with notes and reproduction
-scripts (`legacy/ERRATA.md`, `results/legacy_rerun.md`).
+The project began as a single notebook, kept unchanged in [`legacy/`](legacy/) with notes and reproduction
+scripts ([`legacy/ERRATA.md`](legacy/ERRATA.md), [`results/legacy_rerun.md`](results/legacy_rerun.md)).
 
 ## Citation
 

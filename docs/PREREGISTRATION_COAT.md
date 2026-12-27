@@ -1,9 +1,9 @@
 # Preregistration addendum: conformal risk control on Coat
 
 Frozen at the commit that adds this file. It was written before any Coat file was downloaded,
-opened or read. The analysis is `experiments/coat_crc.py`, which refuses to run without this
+opened or read. The analysis is [`experiments/coat_crc.py`](../experiments/coat_crc.py), which refuses to run without this
 file; any change to it after this commit is listed under Deviations below. The main
-preregistration (`PREREGISTRATION.md`) is unchanged.
+preregistration ([`PREREGISTRATION.md`](../PREREGISTRATION.md)) is unchanged.
 
 ## What is known before the data
 
@@ -15,14 +15,14 @@ covariates and item covariates (gender, coat type, colour, whether the coat was 
 data are released under CC BY-NC 4.0 and are not redistributed here.
 
 Every other choice below was made from work whose results are known: the MovieLens and Jester
-analyses (`results/main.md`, `results/jester_test.md`) and the synthetic world
-(`results/crc_synthetic.md`), where conformal risk control calibrated on self-selected ratings
+analyses ([`results/main.md`](../results/main.md), [`results/jester_test.md`](../results/jester_test.md)) and the synthetic world
+([`results/crc_synthetic.md`](../results/crc_synthetic.md)), where conformal risk control calibrated on self-selected ratings
 left a realised catalogue risk of 2.1 to 2.6 times the target at the middle self-selection
 strength.
 
 ## The question
 
-Proposition 9 of `docs/theory.md` says that calibration on self-selected held-out ratings
+Proposition 9 of [`docs/theory.md`](theory.md) says that calibration on self-selected held-out ratings
 controls the risk on the items users choose to rate, not on the catalogue. Coat makes the
 catalogue side measurable on real users, because the random ratings are drawn by the
 experimenters and not by the users.
@@ -53,7 +53,7 @@ states which the release supports and reads $`T_i`$ accordingly.
 
 A dislike is a rating $`r \le 2`$. For each user, in increasing user order, a permutation drawn
 from `numpy.random.default_rng(0)` sets aside 8 of the 24 self-selected ratings as $`H_i`$; the
-model is fitted on the other 16 per user. The model is the Frank-Hall SVM of the main study,
+model is fitted on the other 16 per user. The model is the [Frank-Hall](https://doi.org/10.1007/3-540-44795-4_13) SVM of the main study,
 unchanged, with Coat's one-hot item covariates in the place of the MovieLens genres; user
 covariates are not used. Its $`C`$ is chosen from $`\{0.001, 0.003, 0.01, 0.03\}`$ by validation
 log loss after withholding 4 of each user's 16 fitting ratings (seed 1), and the model is then
@@ -79,20 +79,20 @@ The 95% interval is the percentile interval of 10,000 bootstrap resamples of use
 with $`\hat\lambda_{\mathrm{sel}}`$ recomputed in each resample, and the one-sided p-value of
 $`\Delta(\varepsilon) \le 0`$ is the share of resamples with $`\Delta \le 0`$. Conformal risk
 control promises the bound at every level, so the guarantee fails to carry over if it fails at
-one: H4b holds if, for at least one $`\varepsilon`$, the Holm-adjusted p-value over the three
+one: H4b holds if, for at least one $`\varepsilon`$, the [Holm](https://www.jstor.org/stable/4615733)-adjusted p-value over the three
 levels is below 0.05. The interval at every level is the result to read either way. The sign of
 $`\Delta`$ is fixed when the chance that a user rates a coat depends on the rating and is no
-higher than average for disliked coats (`docs/theory.md`, Proposition 9 continued): then
+higher than average for disliked coats ([`docs/theory.md`](theory.md), Proposition 9 continued): then
 $`\Delta`$ is at least about 0. It is not fixed when the choice depends on the coats'
 covariates: with exact probabilities and choice by a low dislike probability, the rule is
-conservative at a small target and exceeds a large one (`tests/test_coat.py`,
+conservative at a small target and exceeds a large one ([`tests/test_coat.py`](../tests/test_coat.py),
 `test_analysis_on_known_probabilities`). Coat's users chose coats while browsing by facets, so
 both kinds of selection may act.
 
 ## Reported, not tested
 
 The same 500 splits with calibration and evaluation on $`L^{\mathrm{sel}}`$, where the guarantee
-applies; the split version of H4b; the plug-in rule of `experiments/jester_crc.py`; dislike base
+applies; the split version of H4b; the plug-in rule of [`experiments/jester_crc.py`](../experiments/jester_crc.py); dislike base
 rates, Brier score, expected calibration error and log loss of $`p_{ij}`$ on the held-out
 self-selected and on the random ratings; mean set sizes, the dislike share among recommended
 coats and the share of users with an empty set; and the ratio of the realised random-exposure
@@ -127,6 +127,6 @@ same rating in both.
 
 Dec 27, 2026, after the analysis. The sentence above that "$`\Delta`$ is at least about 0" when
 disliked coats are no more likely than average to be chosen rested on a lower bound in
-`docs/theory.md` that needs a boundary term (now Proposition 9(d), with the condition above now Proposition 9(b)): it holds only when
+[`docs/theory.md`](theory.md) that needs a boundary term (now Proposition 9(d), with the condition above now Proposition 9(b)): it holds only when
 recommending every coat has an observed loss above the target. H4a and H4b and their rules are
 unchanged. Any later change is listed here with its reason and date.

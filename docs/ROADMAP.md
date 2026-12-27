@@ -1,9 +1,9 @@
 # Roadmap
 
 This is the research plan for the repository, written before the work began. Its hypotheses were
-a draft; they were frozen, with margins and decision rules, in `PREREGISTRATION.md` (step 8)
+a draft; they were frozen, with margins and decision rules, in [`PREREGISTRATION.md`](../PREREGISTRATION.md) (step 8)
 before any test fold was used, and anything that changed after that is reported as a deviation.
-All eleven steps are done. Results and discussion are in `docs/REPORT.md`.
+All eleven steps are done. Results and discussion are in [`docs/REPORT.md`](REPORT.md).
 
 ## Research question
 
@@ -17,16 +17,16 @@ the $`[-10, 10]`$ scale, fixed in the preregistration before any test data were 
 
 ## Method in one paragraph
 
-Ratings are ordinal, from 1 to 5. Following Frank and Hall (2001), we fit one SVM per threshold
+Ratings are ordinal, from 1 to 5. Following [Frank and Hall (2001)](https://doi.org/10.1007/3-540-44795-4_13), we fit one SVM per threshold
 $`t`$ for $`\Pr(r \gt t \mid u, i)`$, on sparse one-hot user and item indicators plus side features
-computed from training folds only. Each is calibrated by cross-fitting (Platt, or isotonic
-regression following Niculescu-Mizil and Caruana 2005), monotonicity across thresholds is
+computed from training folds only. Each is calibrated by cross-fitting ([Platt](https://ei.is.mpg.de/publications/974), or isotonic
+regression following [Niculescu-Mizil and Caruana 2005](https://doi.org/10.1145/1102351.1102430)), monotonicity across thresholds is
 enforced, and a probability is read off for each rating level. From that distribution we compute
 the mean, $`\Pr(r \le 2)`$ and $`\mathrm{CVaR}_\alpha`$, the mean of the worst $`\alpha`$-fraction of
-the rating distribution (Rockafellar and Uryasev 2000), which has an exact closed form for a
+the rating distribution ([Rockafellar and Uryasev 2000](https://doi.org/10.21314/JOR.2000.038)), which has an exact closed form for a
 discrete distribution. The rankers are the mean, $`\mathbb{E}[r] - \lambda \, \mathrm{sd}(r)`$ (the
-portfolio view of ranking, Wang and Zhu 2009), the mean with a $`\Pr(r \le 2)`$ penalty, and
-$`\mathrm{CVaR}_\alpha`$. Chu and Keerthi's support vector ordinal regression is the second SVM
+portfolio view of ranking, [Wang and Zhu 2009](https://doi.org/10.1145/1571941.1571963)), the mean with a $`\Pr(r \le 2)`$ penalty, and
+$`\mathrm{CVaR}_\alpha`$. [Chu and Keerthi's](https://doi.org/10.1162/neco.2007.19.3.792) support vector ordinal regression is the second SVM
 variant.
 
 ## Hypotheses (draft, frozen later in the preregistration)
@@ -37,12 +37,12 @@ matrix-factorisation model with a fitted noise model, with a non-inferiority mar
 advance.
 
 **H2, risk-return.** CVaR ranking lowers the bad-hit rate in the top 10 relative to mean ranking,
-while NDCG@10 drops by at most a preset margin. Tests are paired by user, with a Wilcoxon
+while NDCG@10 drops by at most a preset margin. Tests are paired by user, with a [Wilcoxon](https://doi.org/10.2307/3001968)
 signed-rank test and bootstrap confidence intervals, replicated on each of the five official
-ML-100k folds, with Holm's correction.
+ML-100k folds, with [Holm's](https://www.jstor.org/stable/4615733) correction.
 
 **H3, guarantee.** On the Jester block of 10 jokes rated by 99.9% of users, which is close to
-missing at random, conformal risk control (Angelopoulos et al. 2024) keeps the realised bad rate
+missing at random, conformal risk control ([Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html)) keeps the realised bad rate
 at or below the target $`\varepsilon`$. On MovieLens, where ratings are missing not at random, we
 expect violations and will report them. That is a planned negative result, not a failure to hide.
 
@@ -66,7 +66,7 @@ exists, so the bias is negligible there.
 
 **P2, full catalogue.** Rank every item the user has not rated in the training split, and score
 recall@10 and NDCG@10 against held-out ratings $`r \ge 4`$, with catalogue coverage. Sampled metrics
-are never used (Krichene and Rendle 2020). P2 cannot measure the bad-hit rate and is reported for
+are never used ([Krichene and Rendle 2020](https://doi.org/10.1145/3394486.3403226)). P2 cannot measure the bad-hit rate and is reported for
 comparability. Genre entropy was also planned for P2; it was not reported.
 
 **Splits.** On MovieLens the official u1 to u5 folds serve all tests. Everything that is fitted
@@ -78,15 +78,15 @@ user, ratings outside the dense block are the observed history; the dense-block 
 targets and never reach any feature.
 
 **Ties.** Every ranking metric is the exact expectation over a uniformly random order of tied items
-(McSherry and Najork 2008), so a model that scores everything the same gets the random-ranking
+([McSherry and Najork 2008](https://doi.org/10.1007/978-3-540-78646-7_38)), so a model that scores everything the same gets the random-ranking
 value rather than whatever order the data happened to be stored in. For small $`\alpha`$ many items
 share $`\mathrm{CVaR}_\alpha = 1`$, so $`\alpha`$ is chosen from a preset grid on validation data and
 CVaR ties are broken by the mean.
 
 **Metrics, baselines and statistics.** RMSE and MAE serve as sanity checks next to the P1 and P2
 metrics, weighted ECE and the Brier score of $`\Pr(r \le 2)`$. The baselines are the strong ones
-that Dacrema et al. (2019) ask for: popularity, item mean, user and item biases, biased MF (Koren
-et al. 2009), item kNN and ordinal logistic regression. Statistics are per-user paired tests with
+that [Ferrari Dacrema et al. (2019)](https://doi.org/10.1145/3298689.3347058) ask for: popularity, item mean, user and item biases, biased MF ([Koren
+et al. 2009](https://doi.org/10.1109/MC.2009.263)), item kNN and ordinal logistic regression. Statistics are per-user paired tests with
 fold-level replication and effect sizes with confidence intervals, seeds are fixed, and one
 command reproduces each table.
 
@@ -100,13 +100,13 @@ command reproduces each table.
 | 4 | Baselines with fold-level results and confidence intervals | done |
 | 5 | Threshold SVM on sparse features with cross-fitted calibration and the monotonicity fix, SVOR as the second variant. A kernel approximation was not added: the linear models fit in seconds and validation gave no sign it was needed | done |
 | 6 | Synthetic generator (one noise scale, or one per item) with exact distributions and tests; a cumulative logit rather than the probit first planned | done |
-| 7 | Risk-aware rankers and risk-return curves on validation folds only (`results/development.md`) | done |
-| 8 | Preregistration frozen (`PREREGISTRATION.md`) | done |
-| 9 | Conformal risk control on the Jester dense block (`results/jester_test.md`) and the missing-not-at-random analysis in the synthetic world (`results/crc_synthetic.md`) | done |
-| 10 | Main runs on the test folds, statistics and the write-up, including what failed (`results/main.md`, `docs/REPORT.md`) | done |
-| 11 | The original notebook's recommender re-run with its bugs fixed (`results/legacy_rerun.md`) | done |
-| 12 | Conformal risk control from chosen to random exposure on Coat, preregistered separately (`docs/PREREGISTRATION_COAT.md`, `results/coat.md`) | done |
-| 13 | The tailsvm library in Python, Rust and Julia (`tailsvm/`) | done |
+| 7 | Risk-aware rankers and risk-return curves on validation folds only ([`results/development.md`](../results/development.md)) | done |
+| 8 | Preregistration frozen ([`PREREGISTRATION.md`](../PREREGISTRATION.md)) | done |
+| 9 | Conformal risk control on the Jester dense block ([`results/jester_test.md`](../results/jester_test.md)) and the missing-not-at-random analysis in the synthetic world ([`results/crc_synthetic.md`](../results/crc_synthetic.md)) | done |
+| 10 | Main runs on the test folds, statistics and the write-up, including what failed ([`results/main.md`](../results/main.md), [`docs/REPORT.md`](REPORT.md)) | done |
+| 11 | The original notebook's recommender re-run with its bugs fixed ([`results/legacy_rerun.md`](../results/legacy_rerun.md)) | done |
+| 12 | Conformal risk control from chosen to random exposure on Coat, preregistered separately ([`docs/PREREGISTRATION_COAT.md`](PREREGISTRATION_COAT.md), [`results/coat.md`](../results/coat.md)) | done |
+| 13 | The tailsvm library in Python, Rust and Julia ([`tailsvm/`](../tailsvm/)) | done |
 
 ## References
 

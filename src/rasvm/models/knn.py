@@ -11,6 +11,10 @@ similarities only). Prediction:
     r_hat_ui = baseline_ui + sum_{j in N_k(i), u rated j} s_ij z_uj / sum_{same j} s_ij,
 
 falling back to the baseline when u rated none of N_k(i).
+
+References:
+    Koren 2010, https://doi.org/10.1145/1644873.1644874
+    Sarwar et al. 2001, https://doi.org/10.1145/371920.372071
 """
 
 from __future__ import annotations

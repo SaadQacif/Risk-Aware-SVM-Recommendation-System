@@ -23,6 +23,9 @@ chosen in one of two ways:
   the item's real popularity. rho increasing in r is self-selection: users rate what they like.
   The default rho = (1, 1.5, 2.5, 4, 6) is an assumption, chosen so that observed ratings skew
   high relative to random exposure, as Marlin and Zemel (2009) found on Yahoo! data.
+
+References:
+    Marlin and Zemel 2009, https://doi.org/10.1145/1639714.1639717
 """
 
 from __future__ import annotations

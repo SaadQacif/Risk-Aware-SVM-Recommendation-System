@@ -17,6 +17,9 @@ never u1.test): item kNN improves up to about k = 320 and is flat after it, so a
 largest k there sits on a plateau rather than on a cut-off.
 
 Usage: python experiments/baselines.py --root data [--folds u1 u2 ...]
+
+References:
+    Bengio and Grandvalet 2004, https://jmlr.org/papers/v5/grandvalet04a.html
 """
 
 from __future__ import annotations

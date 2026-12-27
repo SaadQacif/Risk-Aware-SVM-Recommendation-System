@@ -5,6 +5,9 @@ user's history outside the block: ratings / 10 (0 where missing), a missing-indi
 the history mean and the history count / 100. The decision values are calibrated with Platt's
 method fitted on 5-fold cross-fitted decision values of the training users, as for the MovieLens
 models (docs/theory.md, Remark 5). Training users' dense-block ratings are the only labels used.
+
+References:
+    Platt 2000, https://ei.is.mpg.de/publications/974
 """
 
 from __future__ import annotations

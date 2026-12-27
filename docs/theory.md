@@ -1,7 +1,7 @@
 # Theory
 
 This note states and proves the results that the experiments rely on. Each statement names the
-code that implements it, and each is also checked numerically in `tests/test_theory.py`.
+code that implements it, and each is also checked numerically in [`tests/test_theory.py`](../tests/test_theory.py).
 
 **Notation.** A rating $`X`$ takes values in levels $`v_1 \lt v_2 \lt \dots \lt v_K`$ with
 probabilities $`p_1, \dots, p_K`$ and distribution function $`F(x) = \Pr(X \le x)`$. Write
@@ -116,7 +116,7 @@ which real data cannot reveal; the synthetic study measures it where the truth i
 
 ## 3. Turning threshold SVMs into a distribution
 
-The Frank-Hall decomposition fits one binary classifier per threshold for
+The [Frank-Hall](https://doi.org/10.1007/3-540-44795-4_13) decomposition fits one binary classifier per threshold for
 $`G_t(x) = \Pr(X \gt v_t \mid x)`$, $`t = 1, \dots, K-1`$. Two facts matter.
 
 **Remark 5 (an SVM score is not a probability).** Each threshold classifier minimises a
@@ -292,8 +292,8 @@ $`1/(n+1)`$. Then
 
 The jump condition holds when the predicted dislike probabilities of the disliked candidates are
 almost surely distinct across all users and items, since $`L_i`$ then jumps by $`1/m_i \le 1`$ at
-a time. Code: `experiments/crc_synthetic.py`, `experiments/selection_condition.py`; checked in
-`tests/test_theory.py`.
+a time. Code: [`experiments/crc_synthetic.py`](../experiments/crc_synthetic.py), [`experiments/selection_condition.py`](../experiments/selection_condition.py); checked in
+[`tests/test_theory.py`](../tests/test_theory.py).
 
 *Proof.* (b) Given $`D`$ and $`r_{i\cdot}`$ the $`a_{ij}`$ are fixed, so
 $`\mathbb{E}[L_i(\lambda)] = \frac{1}{m_i} \sum_{j \in C_i} \pi_{ij} a_{ij}(\lambda) = \frac{1}{m_i} \sum_{j \in A_i(\lambda)} \pi_{ij}`$,
@@ -333,11 +333,11 @@ $`n + 1 \gt 2/\varepsilon`$.
 When the choice of items depends on their covariates rather than on their ratings, no sign
 follows: if users pick items with a low dislike probability and the ratings are then drawn from
 those probabilities, (b) can be positive or negative depending on $`\lambda`$
-(`tests/test_coat.py`, `test_analysis_on_known_probabilities`, where the rule is conservative at
+([`tests/test_coat.py`](../tests/test_coat.py), `test_analysis_on_known_probabilities`, where the rule is conservative at
 $`\varepsilon = 0.05`$ and exceeds $`\varepsilon = 0.15`$). In the synthetic world, selection
 weights include item popularity, so the uniform condition at the end of (b) holds for almost no
 user at $`\gamma \le 1`$, while the condition at $`\lambda = 0`$ holds for every user
-(`results/selection_condition.md`). Self-selection also makes the ratings that were never
+([`results/selection_condition.md`](../results/selection_condition.md)). Self-selection also makes the ratings that were never
 observed lean low, so the realised risk $`T_i`$ exceeds the fresh risk, the same sum with
 $`\Pr(r_{ij} \le 2)`$ in place of the indicator, which is what a newly drawn rating would give.
 The synthetic study reports all three quantities.

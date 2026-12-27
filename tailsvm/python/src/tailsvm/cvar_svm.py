@@ -25,6 +25,11 @@ the minimiser can be w = 0 (all three appear in the tests). `var_` is the fitted
 the CVaR of the hinge losses at the solution.
 
 Requires the optional dependency cvxpy: pip install "tailsvm[cvar]".
+
+References:
+    Rockafellar and Uryasev 2000, https://doi.org/10.21314/JOR.2000.038
+    Schölkopf et al. 2000, https://doi.org/10.1162/089976600300015565
+    Takeda and Sugiyama 2008, https://doi.org/10.1145/1390156.1390289
 """
 
 from __future__ import annotations

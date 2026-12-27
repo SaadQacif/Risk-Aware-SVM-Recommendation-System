@@ -10,6 +10,9 @@ Lower-tail CVaR at level a in (0, 1] is the mean of the worst a-fraction of prob
 Equivalently (Rockafellar and Uryasev 2000), CVaR_a = max_c { c - E[(c - X)^+] / a }, attained at
 the lower a-quantile. CVaR_1 is the mean; as a -> 0 it tends to the smallest level with positive
 probability. Higher is better here, because X is a rating.
+
+References:
+    Rockafellar and Uryasev 2000, https://doi.org/10.21314/JOR.2000.038
 """
 
 from __future__ import annotations
