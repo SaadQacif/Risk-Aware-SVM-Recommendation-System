@@ -22,6 +22,11 @@ candidate (docs/theory.md, Proposition 9(d); `risk_floor`). The guarantee is abo
 loss: when the candidates are items users chose to rate, it says nothing about the catalogue
 (Proposition 9(b); `observed_minus_catalogue`).
 
+When eps < 1/(n+1) no strictness meets the condition; then lam_hat = 1, nothing is recommended,
+and `feasible_` is False. A candidate with 1 - p_ij equal to lam_hat is not kept. Ties among the
+probabilities of disliked candidates leave the upper bound intact but can break the lower bound
+(docs/theory.md, Proposition 12).
+
 References:
     Angelopoulos et al. 2024, https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html
 """
@@ -95,6 +100,8 @@ class ConformalRiskControl:
         # mean risk at lam counts the breakpoints strictly above lam
         risk = above[np.searchsorted(b, candidates, side="right")]
         ok = n / (n + 1) * risk + 1 / (n + 1) <= self.epsilon
+        # feasible iff eps >= 1/(n+1) (Proposition 12(a)); otherwise lam = 1 keeps nothing
+        self.feasible_ = bool(ok.any())
         self.lambda_ = float(candidates[np.argmax(ok)]) if ok.any() else 1.0
         self.n_ = n
         self.risk_at_zero_ = float(risk[0])

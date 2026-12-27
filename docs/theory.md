@@ -360,30 +360,336 @@ agree. Trading the mean rating against dislikes is the constrained problem of ma
 $`\sum_{j \in S} \mathbb{E}[r_{ij}]`$ subject to $`\frac{1}{k} \sum_{j \in S} q_j \le \varepsilon`$; the
 penalty rankers $`\mathbb{E}[r] - \lambda q`$ are its Lagrangian relaxations.
 
+## 8. Properties of lower-tail CVaR used by the library
+
+Ratings are rewards, so $`\mathrm{CVaR}_\alpha`$ averages the lower tail and a larger value is
+safer. In the sign convention of [Artzner, Delbaen, Eber and Heath (1999)](https://doi.org/10.1111/1467-9965.00068), the risk measure is
+$`\rho(X) = -\mathrm{CVaR}_\alpha(X)`$, the expected shortfall of $`X`$. The statements below are
+for distributions on a finite set of levels, as in Section 1, and for jointly distributed
+integrable ratings in part (e).
+
+**Proposition 11 (properties of $`\mathrm{CVaR}_\alpha`$).** Let $`P`$ and $`Q`$ be distributions
+and $`0 \lt \alpha \le \beta \le 1`$.
+
+(a) Level. $`\mathrm{CVaR}_\alpha(P) \le \mathrm{CVaR}_\beta(P)`$ and $`\mathrm{CVaR}_1(P)`$ is the
+mean. The map $`\alpha \mapsto \alpha \, \mathrm{CVaR}_\alpha(P)`$ is continuous, convex and
+piecewise linear on $`[0, 1]`$, so $`\mathrm{CVaR}_\alpha(P)`$ is continuous on $`(0, 1]`$, and
+$`\lim_{\alpha \to 0} \mathrm{CVaR}_\alpha(P) = \min \lbrace v_j : p_j \gt 0 \rbrace`$.
+
+(b) Translation and scale. If $`X`$ has distribution $`P`$, then
+$`\mathrm{CVaR}_\alpha(a + sX) = a + s \, \mathrm{CVaR}_\alpha(X)`$ for all $`a \in \mathbb{R}`$ and $`s \ge 0`$.
+
+(c) Stochastic dominance. If $`F_P \le F_Q`$ everywhere, then
+$`\mathrm{CVaR}_\alpha(P) \ge \mathrm{CVaR}_\alpha(Q)`$ for every $`\alpha`$.
+
+(d) Mixtures. $`\mathrm{CVaR}_\alpha\bigl(tP + (1-t)Q\bigr) \le t \, \mathrm{CVaR}_\alpha(P) + (1-t) \, \mathrm{CVaR}_\alpha(Q)`$
+for $`t \in [0, 1]`$.
+
+(e) Coherence. For jointly distributed integrable $`X`$ and $`Y`$,
+$`\mathrm{CVaR}_\alpha(X + Y) \ge \mathrm{CVaR}_\alpha(X) + \mathrm{CVaR}_\alpha(Y)`$, so with (b) and (c),
+$`-\mathrm{CVaR}_\alpha`$ is a coherent risk measure.
+
+Code: `tailsvm.risk`; each part is checked in `tailsvm/python/tests/test_properties.py`.
+
+*Proof.* Write $`q_P = F_P^{-1}`$, a non-decreasing step function on $`(0, 1]`$. (a) By the
+definition, $`\alpha \, \mathrm{CVaR}_\alpha(P) = \int_0^\alpha q_P(t) \, dt`$, the integral of a
+non-decreasing step function, which is continuous, convex and piecewise linear in $`\alpha`$, and the
+average of a non-decreasing function over $`(0, \alpha]`$ does not decrease as $`\alpha`$ grows. At
+$`\alpha = 1`$ the average is the mean, and as $`\alpha \to 0`$ it tends to $`q_P(0^{+})`$, the smallest
+level with positive probability. (b) The quantile function of $`a + sX`$ is $`a + s \, q_P`$
+for $`s \ge 0`$. (c) $`F_P \le F_Q`$ gives $`q_P \ge q_Q`$ pointwise. (d) By form (C) of Theorem 1,
+$`\mathrm{CVaR}_\alpha(P) = \max_c \lbrace c - \frac{1}{\alpha} \mathbb{E}_P[(c - X)^{+}] \rbrace`$ is a
+maximum of functions that are affine in $`P`$. (e) This is the subadditivity of expected
+shortfall ([Acerbi and Tasche 2002](https://doi.org/10.1016/S0378-4266(02)00283-2)) applied to $`-X`$ and $`-Y`$. $`\blacksquare`$
+
+Parts (a) to (c) and (e) are known; (d) is the convexity under mixtures noted after Theorem 1,
+and it is why a model that averages two predicted distributions can only lower their CVaR.
+Ranking stability is Theorem 2 and Corollary 3. Strict order is kept by the lexicographic ranker:
+items are sorted by $`\mathrm{CVaR}_\alpha`$ and only exact ties are broken by the mean, so if
+$`\mathrm{CVaR}_\alpha(P_i) \gt \mathrm{CVaR}_\alpha(P_j)`$ then $`i`$ is ranked above $`j`$.
+
+## 9. Edge cases of conformal risk control
+
+**Proposition 12.** In the setting of Theorem 7, with the loss of Section 4 and the bound
+$`B = 1`$:
+
+(a) Feasibility. The set that defines $`\hat\lambda`$ is non-empty if and only if
+$`\varepsilon \ge 1/(n+1)`$. When $`\varepsilon \lt 1/(n+1)`$, the convention $`\hat\lambda = 1`$
+recommends nothing, so $`L_{n+1}(\hat\lambda) = 0`$ and the guarantee holds trivially.
+
+(b) Attainment and boundaries. $`\hat R_n`$ is a non-increasing, right-continuous step function
+whose jumps lie at the values $`1 - p_{ij}`$ of disliked candidates, so the infimum is a minimum,
+attained at $`0`$ or at one of those values. A candidate with $`1 - p_{ij} = \hat\lambda`$ is not
+kept. A candidate with $`p_{ij} = 0`$ is kept for every $`\lambda \lt 1`$, and one with
+$`p_{ij} = 1`$ is never kept.
+
+(c) Ties. Equal probabilities do not affect the upper bound of Theorem 7. The lower bound of
+Proposition 9(d) assumes that every jump of the mean loss over the $`n + 1`$ users is at most
+$`1/(n+1)`$. Each disliked candidate contributes at most $`1/(n+1)`$ to a jump, so the assumption
+holds when the probabilities of disliked candidates are distinct, and it can fail with ties: if
+every user has one candidate, all disliked and all with the same $`p`$, and
+$`2/(n+1) \lt \varepsilon \lt 1`$, then $`\hat\lambda = 1 - p`$, nothing is recommended, and the
+realised loss $`0`$ is below the bound $`\min\lbrace 1, \varepsilon - 2/(n+1) \rbrace \gt 0`$.
+
+Code: `tailsvm.conformal.ConformalRiskControl`, whose attribute `feasible_` reports (a); the
+counterexample in (c) is a test in `tailsvm/python/tests/test_conformal.py`.
+
+*Proof.* (a) Every $`L_i(1) = 0`$, so the condition at $`\lambda = 1`$ reads
+$`1/(n+1) \le \varepsilon`$, and for $`\lambda \lt 1`$ its left side is at least $`1/(n+1)`$. (b) Each
+indicator $`\mathbf{1}\lbrace 1 - p_{ij} \gt \lambda \rbrace`$ is non-increasing and right-continuous in
+$`\lambda`$, and only disliked candidates carry weight. A non-increasing right-continuous function
+attains the infimum of the set where it lies below a level, because that set is a closed
+interval $`[\hat\lambda, 1]`$. The statements on boundaries are the strict inequality in the rule.
+(c) The upper bound uses only that each $`L_i`$ is bounded, non-increasing and right-continuous.
+In the example $`\hat R_n(\lambda) = 1`$ for $`\lambda \lt 1 - p`$ and $`0`$ from $`1 - p`$ on, and the
+condition fails below $`1 - p`$ because $`n/(n+1) + 1/(n+1) = 1 \gt \varepsilon`$. $`\blacksquare`$
+
+## 10. An SVM that minimises tail loss
+
+**Setting.** Data $`(x_i, y_i)`$, $`i = 1, \dots, n`$, with $`x_i \in \mathbb{R}^d`$ and
+$`y_i \in \lbrace -1, +1 \rbrace`$, a linear score $`f(x) = w^{\top} x + b`$, hinge losses
+$`\ell_i = (1 - y_i f(x_i))^{+}`$, a level $`\alpha \in (0, 1]`$ and $`C \gt 0`$. The upper-tail CVaR of
+the losses is the mean of their largest $`\alpha`$-fraction,
+
+```math
+\mathrm{CVaR}^{\uparrow}_\alpha(\ell) = \min_{c \in \mathbb{R}} \Bigl\lbrace c + \frac{1}{\alpha n} \sum_{i=1}^{n} (\ell_i - c)^{+} \Bigr\rbrace ,
+```
+
+which is form (C) of Theorem 1 applied to $`-\ell`$. The CVaR-SVM solves
+
+```math
+\text{(P0)} \qquad \min_{w, b} \; J(w, b) = \frac{1}{2} \lVert w \rVert^2 + C \, \mathrm{CVaR}^{\uparrow}_\alpha\bigl(\ell(w, b)\bigr) .
+```
+
+Without an intercept, fix $`b = 0`$ and drop every statement about $`b`$ below, together with the
+constraint $`\sum_i \lambda_i y_i = 0`$.
+
+**Lemma 13 (reformulation).** The infimum over $`c`$ may be restricted to $`c \ge 0`$ for every
+$`\alpha \in (0, 1]`$. With $`\rho = 1 - c`$, problem (P0) is equivalent to the convex quadratic
+program
+
+```math
+\text{(P)} \qquad \min_{w, b, \rho, \xi} \; \frac{1}{2} \lVert w \rVert^2 + C (1 - \rho) + \frac{C}{\alpha n} \sum_{i=1}^{n} \xi_i
+\quad \text{s.t.} \quad y_i (w^{\top} x_i + b) \ge \rho - \xi_i , \;\; \xi_i \ge 0 , \;\; \rho \le 1 ,
+```
+
+in the sense that $`(w, b)`$ solves (P0) if and only if $`(w, b, \rho, \xi)`$ solves (P) for some
+$`\rho`$ and $`\xi`$, and the optimal values agree.
+
+*Proof.* For $`c \lt 0`$ every $`\ell_i - c \gt 0`$, so the objective in $`c`$ is
+$`c (1 - 1/\alpha) + \frac{1}{\alpha n} \sum_i \ell_i`$, which does not increase when $`c`$ is raised
+to $`0`$ because $`1 - 1/\alpha \le 0`$. For $`c \ge 0`$,
+$`(\ell_i - c)^{+} = \bigl(\max(-c, 1 - c - y_i f(x_i))\bigr)^{+} = (\rho - y_i f(x_i))^{+}`$, and at
+the optimum of (P) each $`\xi_i`$ equals $`(\rho - y_i f(x_i))^{+}`$. $`\blacksquare`$
+
+**Theorem 14 (dual, strong duality and optimality conditions).** The dual of (P) is
+
+```math
+\text{(D)} \qquad \max_{\lambda} \; \sum_{i=1}^{n} \lambda_i - \frac{1}{2} \Bigl\lVert \sum_{i=1}^{n} \lambda_i y_i x_i \Bigr\rVert^2
+\quad \text{s.t.} \quad 0 \le \lambda_i \le \frac{C}{\alpha n} , \;\; \sum_{i=1}^{n} \lambda_i y_i = 0 , \;\; \sum_{i=1}^{n} \lambda_i \le C .
+```
+
+Both problems have solutions and their optimal values are equal. A primal point
+$`(w, b, \rho, \xi)`$ and a dual point $`\lambda`$ are both optimal if and only if they are feasible and
+
+```math
+w = \sum_i \lambda_i y_i x_i , \quad
+\lambda_i \bigl(y_i f(x_i) - \rho + \xi_i\bigr) = 0 , \quad
+\Bigl(\frac{C}{\alpha n} - \lambda_i\Bigr) \xi_i = 0 , \quad
+\Bigl(C - \sum_i \lambda_i\Bigr) (1 - \rho) = 0 .
+```
+
+*Proof.* Attach $`\lambda_i \ge 0`$ to the margin constraints, $`\mu_i \ge 0`$ to $`\xi_i \ge 0`$ and
+$`\eta \ge 0`$ to $`\rho \le 1`$. The Lagrangian is minimised over the primal variables only if
+$`w = \sum_i \lambda_i y_i x_i`$, $`\sum_i \lambda_i y_i = 0`$, $`\mu_i = C/(\alpha n) - \lambda_i`$
+and $`\eta = C - \sum_i \lambda_i`$; substituting gives the objective of (D), and $`\mu_i \ge 0`$,
+$`\eta \ge 0`$ give its constraints. The primal is feasible, with $`w = 0`$, $`b = 0`$,
+$`\rho = 0`$, $`\xi = 0`$, and its objective is bounded below by $`0`$, since $`\rho \le 1`$. A convex
+quadratic program that is feasible and bounded below attains its minimum (the Frank and Wolfe
+theorem), and for linear constraints Lagrangian duality holds without a constraint
+qualification, so (D) attains the same value. The conditions are complementary slackness for the
+three multipliers together with stationarity. $`\blacksquare`$
+
+**Proposition 15 (existence, uniqueness and counts).** (P0) has a solution. The weight vector
+$`w^{\star}`$ is unique, and so are the optimal value and the CVaR of the hinge losses at the solution. Let
+$`\lambda^{\star}`$ solve (D), $`s^{\star} = \sum_i \lambda^{\star}_i`$, $`E`$ the set of margin errors
+($`y_i f(x_i) \lt \rho^{\star}`$) and $`S`$ the set of support vectors ($`\lambda^{\star}_i \gt 0`$). Then
+$`\lvert E \rvert \le \alpha n s^{\star} / C \le \alpha n`$, and if $`\rho^{\star} \lt 1`$ then
+$`s^{\star} = C`$ and $`\lvert S \rvert \ge \alpha n`$. The intercept and $`\rho^{\star}`$ are unique when
+the support vectors with $`0 \lt \lambda^{\star}_i \lt C/(\alpha n)`$ fix them through
+$`y_i f(x_i) = \rho^{\star}`$, and otherwise form a polytope cut out by the conditions of Theorem 14.
+
+*Proof.* Existence is Theorem 14 with Lemma 13. The objective of (P) is strictly convex in
+$`w`$ and the feasible set is convex, so two solutions with different $`w`$ would have a midpoint
+with a smaller objective. If $`i \in E`$ then $`\xi_i \gt 0`$, so
+$`\lambda^{\star}_i = C/(\alpha n)`$ and $`s^{\star} \ge \lvert E \rvert C/(\alpha n)`$. If
+$`\rho^{\star} \lt 1`$, the last condition gives $`s^{\star} = C`$, and since every
+$`\lambda^{\star}_i \le C/(\alpha n)`$, at least $`\alpha n`$ of them are positive. For fixed
+$`w^{\star}`$ and $`\lambda^{\star}`$ the conditions are linear in $`(b, \rho)`$. $`\blacksquare`$
+
+The counts are the $`\nu`$-property of [Schölkopf, Smola, Williamson and Bartlett (2000)](https://doi.org/10.1162/089976600300015565),
+Proposition 5, here with $`\nu = \alpha`$ and capped by $`\rho \le 1`$: the level $`\alpha`$ bounds the
+share of margin errors from above and, when the cap does not bind, the share of support vectors
+from below.
+
+**Proposition 16 (when the solution is trivial).** For a finite set $`Z = \lbrace z_1, \dots, z_k \rbrace`$
+and $`\mu \ge 1/k`$, let
+$`\mathrm{RCH}(Z, \mu) = \lbrace \sum_i u_i z_i : u_i \in [0, \mu], \sum_i u_i = 1 \rbrace`$ be its
+reduced convex hull, the whole convex hull when $`\mu \ge 1`$. Let $`X_{+}`$ and $`X_{-}`$ be the two classes, of sizes $`n_{+}, n_{-} \ge 1`$,
+and
+
+```math
+\mu = \max\Bigl( \frac{2}{\alpha n}, \frac{1}{\min(n_{+}, n_{-})} \Bigr) .
+```
+
+With an intercept, $`w^{\star} = 0`$ if and only if $`\mathrm{RCH}(X_{+}, \mu) \cap \mathrm{RCH}(X_{-}, \mu) \ne \emptyset`$.
+Without an intercept and with $`\alpha n \ge 1`$, $`w^{\star} = 0`$ if and only if
+$`0 \in \mathrm{RCH}(\lbrace y_i x_i \rbrace, 1/(\alpha n))`$.
+
+*Proof.* Write the objective of (P), minimised over $`\xi`$, as $`\frac{1}{2} \lVert w \rVert^2 + L(w, b, \rho)`$
+with $`L`$ convex and piecewise linear. At a point with $`w = 0`$ the quadratic term has zero
+directional derivative, so such a point minimises the objective if and only if it minimises
+$`L`$; since $`w^{\star}`$ is unique, $`w^{\star} = 0`$ if and only if $`L`$ attains its minimum at a point
+with $`w = 0`$. Both minimisations are linear programs. By the derivation of Theorem 14 without
+the quadratic term, the minimum of $`L`$ equals
+$`\max \lbrace \sum_i \lambda_i : \lambda \in \Lambda, \sum_i \lambda_i y_i x_i = 0 \rbrace`$, where
+$`\Lambda`$ is the feasible set of (D), and the minimum of $`L`$ with $`w = 0`$ equals
+$`\max \lbrace \sum_i \lambda_i : \lambda \in \Lambda \rbrace = \bar s`$. With an intercept,
+$`\bar s = \min\bigl(C, 2 C \min(n_{+}, n_{-}) / (\alpha n)\bigr)`$, because each class carries half
+of $`\sum_i \lambda_i`$ and each $`\lambda_i \le C/(\alpha n)`$. So $`w^{\star} = 0`$ if and only if some
+$`\lambda \in \Lambda`$ has $`\sum_i \lambda_i = \bar s`$ and $`\sum_i \lambda_i y_i x_i = 0`$. Dividing
+each class's multipliers by $`\bar s / 2`$ turns them into weights $`u_i \le 2 C / (\alpha n \bar s) = \mu`$
+that sum to one, and the last equation says that the two weighted means coincide. Without an
+intercept, $`\bar s = C`$ and the same division by $`C`$ gives weights at most $`1/(\alpha n)`$. $`\blacksquare`$
+
+So the level $`\alpha`$ plays the part of $`\nu`$ in the geometry of [Crisp and Burges (1999)](https://papers.nips.cc/paper/1687-a-geometric-interpretation-of-v-svm-classifiers). The
+weights may reach $`2/(\alpha n)`$, so a small $`\alpha`$ gives large reduced hulls, which meet when
+the classes overlap, and the solution is then trivial: CVaR at a small level is driven by the few
+points that any linear rule gets most wrong, and $`w = 0`$, which gives every point the loss 1, is
+the safest choice. As $`\alpha`$ grows the hulls shrink, until at
+$`\alpha = 2 \min(n_{+}, n_{-}) / n`$ the weight cap reaches $`1/\min(n_{+}, n_{-})`$, the smaller class
+is represented by its mean alone, and beyond it the condition for a trivial solution no longer
+changes. That threshold is the largest
+feasible $`\nu`$ of [Chang and Lin (2001)](https://doi.org/10.1162/089976601750399335), Lemma 1.
+
+**Theorem 17 (relation to the soft-margin SVM and the $`\nu`$-SVM).**
+
+(a) For $`\alpha = 1`$, (P0) is the soft-margin SVM with penalty $`C/n`$ on the summed hinge loss.
+
+(b) Let $`\alpha \lt 1`$, and let $`w_\nu`$ be the unique weight vector of the $`\nu`$-SVM
+$`\min \frac{1}{2} \lVert w \rVert^2 - \nu \rho + \frac{1}{n} \sum_i \xi_i`$ (same constraints, with
+$`\rho`$ free) at $`\nu = \alpha`$, when it has a solution. If it has a solution with
+$`\rho_\nu \le \alpha / C`$, then $`w^{\star} = (C/\alpha) \, w_\nu`$. Otherwise, including when it has no
+solution, every solution of (P)
+has $`\rho^{\star} = 1`$, and $`w^{\star}`$ is the weight vector of the soft-margin SVM with penalty
+$`C/(\alpha n)`$.
+
+(c) For $`\alpha n \le 1`$, $`\mathrm{CVaR}^{\uparrow}_\alpha(\ell) = \max_i \ell_i`$ and (P0) minimises
+$`\frac{1}{2} \lVert w \rVert^2 + C \max_i \ell_i`$.
+
+*Proof.* (a) $`\mathrm{CVaR}^{\uparrow}_1`$ is the mean. (c) The largest $`\alpha`$-fraction of $`n`$
+equal weights $`1/n`$ is a fraction of the largest loss. (b) Substitute $`(w, b, \rho, \xi) = t \, (w', b', \rho', \xi')`$
+with $`t = C/\alpha`$ in (P). The objective becomes $`t \bigl(\frac{1}{2} \lVert w' \rVert^2 - \alpha \rho' + \frac{1}{n} \sum_i \xi'_i\bigr) + C`$,
+so (P) is the $`\nu`$-SVM at $`\nu = \alpha`$, scaled, with the extra constraint
+$`\rho' \le r = \alpha / C`$. If some $`\nu`$-SVM solution satisfies it, that solution is optimal
+for the constrained problem, and by uniqueness of $`w`$ in both, $`w^{\star} = t w_\nu`$. Otherwise let
+$`z_c`$ solve the constrained problem and suppose $`\rho'_c \lt r`$. The constraint is then inactive
+near $`z_c`$, so $`z_c`$ is a local, hence global, minimiser of the convex unconstrained problem,
+which then has a solution with $`\rho' \lt r`$, against the assumption. So $`\rho'_c = r`$, that is $`\rho^{\star} = 1`$, and with $`\rho = 1`$ problem (P) is
+$`\frac{1}{2} \lVert w \rVert^2 + \frac{C}{\alpha n} \sum_i (1 - y_i f(x_i))^{+}`$. $`\blacksquare`$
+
+That the $`\nu`$-SVM minimises a CVaR of the margin is due to [Takeda and Sugiyama (2008)](https://doi.org/10.1145/1390156.1390289).
+Theorem 17(b) is the version for the CVaR of the hinge loss, where the hinge's kink at zero
+becomes the cap $`\rho \le 1`$ and splits the solutions into the three regimes tested in
+`tailsvm/python/tests/test_cvar_svm.py`: the scaled $`\nu`$-SVM, the soft-margin SVM with penalty
+$`C/(\alpha n)`$, and, by Proposition 16, $`w^{\star} = 0`$.
+
+**Remark 18 (computation and certificates).** (P) is a convex quadratic program in
+$`n + d + 2`$ variables with $`2n + 1`$ linear constraints. `tailsvm.CVaRSVM` solves it with the
+interior-point solver Clarabel through cvxpy; a dense interior-point step costs
+$`O\bigl((n + d)^3\bigr)`$ in general, and the dual (D) has the box, one equality and one inequality of
+the $`\nu`$-SVM dual, for which decomposition methods with $`O(nd)`$ work per iteration exist
+([Chang and Lin 2001](https://doi.org/10.1162/089976601750399335)). Every fit returns a certificate. The solver's multipliers are made
+dual feasible by clipping them to $`[0, C/(\alpha n)]`$, scaling the larger class down to the smaller
+one's total and scaling all of them down if their sum exceeds $`C`$, which keeps the box. For such a
+$`\tilde\lambda`$, weak duality gives
+
+```math
+J(w, b) - \mathrm{D}(\tilde\lambda) \ge J(w, b) - J(w^{\star}, b^{\star}) \ge 0 ,
+```
+
+so the reported gap bounds the suboptimality of the returned $`(w, b)`$ whatever the solver did,
+with $`J`$ evaluated exactly from the hinge losses. The fit also reports the residuals of each
+condition of Theorem 14.
+
+## 11. Where the results come from
+
+The table says which results are known, which adapt a known result, and which are ours, with the
+closest prior work. "Ours" means that we derived it here and did not find it stated in the work
+we cite; most of these results are short consequences of known ones.
+
+| result | status | closest prior work |
+| --- | --- | --- |
+| Theorem 1 | known; written for discrete ratings | [Rockafellar and Uryasev 2000](https://doi.org/10.21314/JOR.2000.038), [Acerbi and Tasche 2002](https://doi.org/10.1016/S0378-4266(02)00283-2) |
+| Theorem 2 | known bound; tightness example ours | [Prashanth and Bhat](https://arxiv.org/abs/1902.10709), Section 3 |
+| Corollary 3, Proposition 4 | ours, short consequences | Theorem 2 |
+| Remark 5 | known | [Bartlett, Jordan and McAuliffe 2006](https://doi.org/10.1198/016214505000000907) |
+| Proposition 6 | known | [Chernozhukov, Fernández-Val and Galichon 2009](https://doi.org/10.1093/biomet/asp030) |
+| Theorem 7 | known | [Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html), Theorem 1 |
+| Proposition 8 | ours, a consequence of translation equivariance | Proposition 11(b) |
+| Proposition 9(a), (b), (c) | ours | [Marlin and Zemel 2009](https://doi.org/10.1145/1639714.1639717) on ratings missing not at random |
+| Proposition 9(d) | adaptation; the boundary term is ours | [Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html), Theorem 2 |
+| Proposition 10 | known | [Robertson 1977](https://doi.org/10.1108/eb026647), the probability ranking principle |
+| Proposition 11 | known except (d), which is elementary | [Artzner et al. 1999](https://doi.org/10.1111/1467-9965.00068), [Acerbi and Tasche 2002](https://doi.org/10.1016/S0378-4266(02)00283-2) |
+| Proposition 12 | ours, from the definitions | [Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html) |
+| Lemma 13, Theorem 14 | standard derivation for this problem | [Schölkopf et al. 2000](https://doi.org/10.1162/089976600300015565) for the $`\nu`$-SVM |
+| Proposition 15 | adaptation of the $`\nu`$-property | [Schölkopf et al. 2000](https://doi.org/10.1162/089976600300015565), Proposition 5 |
+| Proposition 16 | adaptation | [Crisp and Burges 1999](https://papers.nips.cc/paper/1687-a-geometric-interpretation-of-v-svm-classifiers), [Chang and Lin 2001](https://doi.org/10.1162/089976601750399335) |
+| Theorem 17 | adaptation for the hinge loss | [Takeda and Sugiyama 2008](https://doi.org/10.1145/1390156.1390289) |
+| Remark 18 | standard | [Chang and Lin 2001](https://doi.org/10.1162/089976601750399335) |
+
 ## References
 
 ### Risk measures and rearrangement
 
-Rockafellar, R. T. and Uryasev, S. (2000). [Optimization of conditional value-at-risk](https://doi.org/10.21314/JOR.2000.038). *Journal of Risk* 2(3), 21-41.
+Acerbi, C. and Tasche, D. (2002). [On the coherence of expected shortfall](https://doi.org/10.1016/S0378-4266(02)00283-2). *Journal of Banking and Finance* 26(7), 1487-1503.
+
+Artzner, P., Delbaen, F., Eber, J.-M. and Heath, D. (1999). [Coherent measures of risk](https://doi.org/10.1111/1467-9965.00068). *Mathematical Finance* 9(3), 203-228.
 
 Chernozhukov, V., Fernández-Val, I. and Galichon, A. (2009). [Improving point and interval estimators of monotone functions by rearrangement](https://doi.org/10.1093/biomet/asp030). *Biometrika* 96(3), 559-575. Preprint [arXiv:0806.4730](https://arxiv.org/abs/0806.4730).
+
+Prashanth, L. A. and Bhat, S. P. [A Wasserstein distance approach for concentration of empirical risk estimates](https://arxiv.org/abs/1902.10709). Preprint arXiv:1902.10709.
+
+Rockafellar, R. T. and Uryasev, S. (2000). [Optimization of conditional value-at-risk](https://doi.org/10.21314/JOR.2000.038). *Journal of Risk* 2(3), 21-41.
 
 ### Ordinal models, support vector machines and calibration
 
 Bartlett, P. L., Jordan, M. I. and McAuliffe, J. D. (2006). [Convexity, classification, and risk bounds](https://doi.org/10.1198/016214505000000907). *Journal of the American Statistical Association* 101(473), 138-156.
 
+Chang, C.-C. and Lin, C.-J. (2001). [Training ν-support vector classifiers: theory and algorithms](https://doi.org/10.1162/089976601750399335). *Neural Computation* 13, 2119-2147.
+
 Chu, W. and Keerthi, S. S. (2007). [Support vector ordinal regression](https://doi.org/10.1162/neco.2007.19.3.792). *Neural Computation* 19(3), 792-815.
+
+Crisp, D. J. and Burges, C. J. C. (1999). [A geometric interpretation of ν-SVM classifiers](https://papers.nips.cc/paper/1687-a-geometric-interpretation-of-v-svm-classifiers). *Advances in Neural Information Processing Systems 12*.
 
 Frank, E. and Hall, M. (2001). [A simple approach to ordinal classification](https://doi.org/10.1007/3-540-44795-4_13). *ECML 2001*, 145-156.
 
 Platt, J. C. (2000). Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. In Smola, Bartlett, Schölkopf and Schuurmans (eds.), [*Advances in Large Margin Classifiers*](https://ei.is.mpg.de/publications/974), MIT Press.
 
+Schölkopf, B., Smola, A. J., Williamson, R. C. and Bartlett, P. L. (2000). [New support vector algorithms](https://doi.org/10.1162/089976600300015565). *Neural Computation* 12(5), 1207-1245.
+
+Takeda, A. and Sugiyama, M. (2008). [ν-support vector machine as conditional value-at-risk minimization](https://doi.org/10.1145/1390156.1390289). *ICML 2008*, 1056-1063.
+
 ### Conformal risk control
 
-Angelopoulos, A. N., Bates, S., Fisch, A., Lei, L. and Schuster, T. (2024). [Conformal risk control](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html). *ICLR 2024*. Preprint [arXiv:2208.02814](https://arxiv.org/abs/2208.02814).
-
 Angelopoulos, A. N., Bates, S., Candès, E. J., Jordan, M. I. and Lei, L. (2025). [Learn then test: calibrating predictive algorithms to achieve risk control](https://doi.org/10.1214/24-AOAS1998). *Annals of Applied Statistics* 19(2), 1641-1662. Preprint [arXiv:2110.01052](https://arxiv.org/abs/2110.01052).
+
+Angelopoulos, A. N., Bates, S., Fisch, A., Lei, L. and Schuster, T. (2024). [Conformal risk control](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html). *ICLR 2024*. Preprint [arXiv:2208.02814](https://arxiv.org/abs/2208.02814).
 
 ### Missing data in recommendation
 
 Marlin, B. M. and Zemel, R. S. (2009). [Collaborative prediction and ranking with non-random missing data](https://doi.org/10.1145/1639714.1639717). *RecSys 2009*.
+
+### Ranking
+
+Robertson, S. E. (1977). [The probability ranking principle in IR](https://doi.org/10.1108/eb026647). *Journal of Documentation* 33(4), 294-304.

@@ -76,3 +76,38 @@ def test_input_checks():
         _as_users([np.array([0.2, 1.2])], [np.array([0.0, 1.0])])
     with pytest.raises(ValueError):
         ConformalRiskControl(1.5)
+
+
+def test_infeasible_target_recommends_nothing():
+    """Proposition 12(a): eps < 1/(n+1) has no feasible strictness."""
+    rng = np.random.default_rng(0)
+    p = rng.uniform(size=(9, 5))
+    y = (rng.uniform(size=(9, 5)) < p).astype(float)
+    crc = ConformalRiskControl(epsilon=0.09).fit(p, y)  # 1/(n+1) = 0.1
+    assert not crc.feasible_ and crc.lambda_ == 1.0
+    assert not np.any(crc.keep(p))
+    assert ConformalRiskControl(epsilon=0.1).fit(p, y).feasible_
+
+
+def test_boundary_candidates():
+    """Proposition 12(b): a score equal to lam_hat is dropped, p = 0 is kept below lam = 1."""
+    p = np.array([[0.0, 0.4, 1.0]])
+    y = np.array([[0.0, 1.0, 1.0]])
+    crc = ConformalRiskControl(epsilon=0.9).fit(np.repeat(p, 20, 0), np.repeat(y, 20, 0))
+    assert crc.lambda_ in (0.0, 0.6)
+    kept = crc.keep(p)[0]
+    assert kept[0] and not kept[2]
+    if crc.lambda_ == 0.6:
+        assert not kept[1]
+
+
+def test_ties_can_break_the_lower_bound():
+    """Proposition 12(c): one tied disliked candidate per user."""
+    n, p0, eps = 30, 0.3, 0.5
+    p = np.full((n, 1), p0)
+    y = np.ones((n, 1))
+    crc = ConformalRiskControl(epsilon=eps).fit(p, y)
+    assert crc.lambda_ == pytest.approx(1 - p0)
+    realised = crc.exposure(p, y).mean()
+    floor = risk_floor(1.0, n, eps)
+    assert realised == 0.0 < floor
