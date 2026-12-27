@@ -403,7 +403,8 @@ maximum of functions that are affine in $`P`$. (e) This is the subadditivity of 
 shortfall ([Acerbi and Tasche 2002](https://doi.org/10.1016/S0378-4266(02)00283-2)) applied to $`-X`$ and $`-Y`$. $`\blacksquare`$
 
 Parts (a) to (c) and (e) are known; (d) is the convexity under mixtures noted after Theorem 1,
-and it is why a model that averages two predicted distributions can only lower their CVaR.
+and it means that the CVaR of a mixture of two predicted distributions is at most the weighted
+average of their CVaRs, though it can exceed the smaller of the two.
 Ranking stability is Theorem 2 and Corollary 3. Strict order is kept by the lexicographic ranker:
 items are sorted by $`\mathrm{CVaR}_\alpha`$ and only exact ties are broken by the mean, so if
 $`\mathrm{CVaR}_\alpha(P_i) \gt \mathrm{CVaR}_\alpha(P_j)`$ then $`i`$ is ranked above $`j`$.
@@ -427,7 +428,7 @@ $`p_{ij} = 1`$ is never kept.
 Proposition 9(d) assumes that every jump of the mean loss over the $`n + 1`$ users is at most
 $`1/(n+1)`$. Each disliked candidate contributes at most $`1/(n+1)`$ to a jump, so the assumption
 holds when the probabilities of disliked candidates are distinct, and it can fail with ties: if
-every user has one candidate, all disliked and all with the same $`p`$, and
+every user has one candidate, all disliked and all with the same $`p \lt 1`$, and
 $`2/(n+1) \lt \varepsilon \lt 1`$, then $`\hat\lambda = 1 - p`$, nothing is recommended, and the
 realised loss $`0`$ is below the bound $`\min\lbrace 1, \varepsilon - 2/(n+1) \rbrace \gt 0`$.
 
@@ -543,7 +544,7 @@ and
 ```
 
 With an intercept, $`w^{\star} = 0`$ if and only if $`\mathrm{RCH}(X_{+}, \mu) \cap \mathrm{RCH}(X_{-}, \mu) \ne \emptyset`$.
-Without an intercept and with $`\alpha n \ge 1`$, $`w^{\star} = 0`$ if and only if
+Without an intercept, $`w^{\star} = 0`$ if and only if
 $`0 \in \mathrm{RCH}(\lbrace y_i x_i \rbrace, 1/(\alpha n))`$.
 
 *Proof.* Write the objective of (P), minimised over $`\xi`$, as $`\frac{1}{2} \lVert w \rVert^2 + L(w, b, \rho)`$
@@ -565,8 +566,8 @@ intercept, $`\bar s = C`$ and the same division by $`C`$ gives weights at most $
 So the level $`\alpha`$ plays the part of $`\nu`$ in the geometry of [Crisp and Burges (1999)](https://papers.nips.cc/paper/1687-a-geometric-interpretation-of-v-svm-classifiers). The
 weights may reach $`2/(\alpha n)`$, so a small $`\alpha`$ gives large reduced hulls, which meet when
 the classes overlap, and the solution is then trivial: CVaR at a small level is driven by the few
-points that any linear rule gets most wrong, and $`w = 0`$, which gives every point the loss 1, is
-the safest choice. As $`\alpha`$ grows the hulls shrink, until at
+points that any linear rule gets most wrong, and $`w = 0`$, which with $`b = 0`$ gives every point
+the loss 1, is the safest choice. As $`\alpha`$ grows the hulls shrink, until at
 $`\alpha = 2 \min(n_{+}, n_{-}) / n`$ the weight cap reaches $`1/\min(n_{+}, n_{-})`$, the smaller class
 is represented by its mean alone, and beyond it the condition for a trivial solution no longer
 changes. That threshold is the largest
@@ -589,7 +590,8 @@ $`\frac{1}{2} \lVert w \rVert^2 + C \max_i \ell_i`$.
 
 *Proof.* (a) $`\mathrm{CVaR}^{\uparrow}_1`$ is the mean. (c) The largest $`\alpha`$-fraction of $`n`$
 equal weights $`1/n`$ is a fraction of the largest loss. (b) Substitute $`(w, b, \rho, \xi) = t \, (w', b', \rho', \xi')`$
-with $`t = C/\alpha`$ in (P). The objective becomes $`t \bigl(\frac{1}{2} \lVert w' \rVert^2 - \alpha \rho' + \frac{1}{n} \sum_i \xi'_i\bigr) + C`$,
+with $`t = C/\alpha`$ in (P). Since $`C t = t^2 \alpha`$ and $`C t / (\alpha n) = t^2 / n`$, the objective
+becomes $`t^2 \bigl(\frac{1}{2} \lVert w' \rVert^2 - \alpha \rho' + \frac{1}{n} \sum_i \xi'_i\bigr) + C`$,
 so (P) is the $`\nu`$-SVM at $`\nu = \alpha`$, scaled, with the extra constraint
 $`\rho' \le r = \alpha / C`$. If some $`\nu`$-SVM solution satisfies it, that solution is optimal
 for the constrained problem, and by uniqueness of $`w`$ in both, $`w^{\star} = t w_\nu`$. Otherwise let
@@ -636,8 +638,9 @@ we cite; most of these results are short consequences of known ones.
 | Remark 5 | known | [Bartlett, Jordan and McAuliffe 2006](https://doi.org/10.1198/016214505000000907) |
 | Proposition 6 | known | [Chernozhukov, Fernández-Val and Galichon 2009](https://doi.org/10.1093/biomet/asp030) |
 | Theorem 7 | known | [Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html), Theorem 1 |
-| Proposition 8 | ours, a consequence of translation equivariance | Proposition 11(b) |
-| Proposition 9(a), (b), (c) | ours | [Marlin and Zemel 2009](https://doi.org/10.1145/1639714.1639717) on ratings missing not at random |
+| Proposition 8 | ours, a consequence of first-order dominance | Proposition 11(c) |
+| Proposition 9(a), (b) | the identity for a sample mean under unequal inclusion probabilities, written for this loss; the uniform sufficient condition is ours | [Schnabel et al. 2016](https://proceedings.mlr.press/v48/schnabel16.html), Section 3, on the bias of the naive estimator |
+| Proposition 9(c) | adaptation | [Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html), Section 4.1, and [Tibshirani et al. 2019](https://papers.nips.cc/paper/8522-conformal-prediction-under-covariate-shift) on risk control and conformal prediction under shift |
 | Proposition 9(d) | adaptation; the boundary term is ours | [Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html), Theorem 2 |
 | Proposition 10 | known | [Robertson 1977](https://doi.org/10.1108/eb026647), the probability ranking principle |
 | Proposition 11 | known except (d), which is elementary | [Artzner et al. 1999](https://doi.org/10.1111/1467-9965.00068), [Acerbi and Tasche 2002](https://doi.org/10.1016/S0378-4266(02)00283-2) |
@@ -686,9 +689,13 @@ Angelopoulos, A. N., Bates, S., Candès, E. J., Jordan, M. I. and Lei, L. (2025)
 
 Angelopoulos, A. N., Bates, S., Fisch, A., Lei, L. and Schuster, T. (2024). [Conformal risk control](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html). *ICLR 2024*. Preprint [arXiv:2208.02814](https://arxiv.org/abs/2208.02814).
 
+Tibshirani, R. J., Barber, R. F., Candès, E. J. and Ramdas, A. (2019). [Conformal prediction under covariate shift](https://papers.nips.cc/paper/8522-conformal-prediction-under-covariate-shift). *Advances in Neural Information Processing Systems 32*.
+
 ### Missing data in recommendation
 
 Marlin, B. M. and Zemel, R. S. (2009). [Collaborative prediction and ranking with non-random missing data](https://doi.org/10.1145/1639714.1639717). *RecSys 2009*.
+
+Schnabel, T., Swaminathan, A., Singh, A., Chandak, N. and Joachims, T. (2016). [Recommendations as treatments: debiasing learning and evaluation](https://proceedings.mlr.press/v48/schnabel16.html). *ICML 2016*.
 
 ### Ranking
 

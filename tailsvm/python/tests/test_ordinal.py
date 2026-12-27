@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from tailsvm import OrdinalSVM, ThresholdSVM, exceedance_to_dist, rearrange
+from tailsvm.ordinal import _folds
 
 
 def ordinal_data(n=1500, d=6, seed=0, heteroscedastic=True):
@@ -57,7 +58,7 @@ def test_featurizer_is_refitted_inside_every_calibration_fold():
     Xi = np.c_[X, np.arange(len(X))]
     model = ThresholdSVM(C=0.1, n_folds=4, featurizer=Recorder()).fit(Xi, y)
     assert len(seen) == 5 and seen[0] == set(range(len(X)))  # the final fit, then four folds
-    fold = np.random.default_rng(model.seed + 1).permutation(len(X)) % 4
+    fold = _folds(len(X), 4, model.random_state + 1, labels=np.searchsorted(model.classes_, y))
     for f in range(4):
         assert seen[f + 1] == set(np.flatnonzero(fold != f).tolist())
     assert model.predict_proba(Xi[:5]).shape == (5, 5)

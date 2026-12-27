@@ -216,3 +216,18 @@ def test_tiny_alpha_minimises_the_largest_loss():
     prob = cp.Problem(cp.Minimize(0.5 * cp.sum_squares(w) + C * worst))
     prob.solve(solver="CLARABEL")
     assert m.objective_ == pytest.approx(prob.value, rel=1e-6)
+
+
+def test_a_large_gap_raises_a_convergence_warning(monkeypatch):
+    from sklearn.exceptions import ConvergenceWarning
+
+    X, y = data(n=60, seed=9)
+    real = CVaRSVM._certificate
+
+    def loose(self, X, s):
+        cert = real(self, X, s)
+        return {**cert, "gap": 1e-2}
+
+    monkeypatch.setattr(CVaRSVM, "_certificate", loose)
+    with pytest.warns(ConvergenceWarning):
+        CVaRSVM(alpha=0.3).fit(X, y)

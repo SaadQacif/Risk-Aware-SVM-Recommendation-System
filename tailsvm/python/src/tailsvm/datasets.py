@@ -73,7 +73,7 @@ def _find(root, base: str) -> Path:
     return hits[0]
 
 
-def verify(name: str, root) -> dict[str, bool]:
+def verify(name: str, root: str | Path) -> dict[str, bool]:
     """Whether each file of the dataset under `root` has the study's digest."""
     out = {}
     for base, digest in SOURCES[name].files.items():
@@ -81,12 +81,12 @@ def verify(name: str, root) -> dict[str, bool]:
     return out
 
 
-def load_movielens100k(root) -> np.ndarray:
+def load_movielens100k(root: str | Path) -> np.ndarray:
     """u.data as an (n, 4) integer array of user, item, rating, timestamp."""
     return np.loadtxt(_find(root, "u.data"), dtype=np.int64)
 
 
-def load_coat(root) -> dict[str, np.ndarray]:
+def load_coat(root: str | Path) -> dict[str, np.ndarray]:
     """Coat's self-selected and random rating matrices (users x items, 0 = not rated) and the
     one-hot item covariates."""
     return {
@@ -96,7 +96,7 @@ def load_coat(root) -> dict[str, np.ndarray]:
     }
 
 
-def load_jester1(root) -> np.ndarray:
+def load_jester1(root: str | Path) -> np.ndarray:
     """Jester dataset 1 as a float matrix, NaN where not rated. Needs tailsvm[jester]."""
     import pandas as pd
 

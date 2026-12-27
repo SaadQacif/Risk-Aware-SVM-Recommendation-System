@@ -16,7 +16,7 @@ dependencies = ["numpy>=1.26", "scipy>=1.11", "scikit-learn>=1.6"]
 [project.optional-dependencies]
 cvar = ["cvxpy>=1.5"]
 jester = ["pandas>=2.1", "xlrd>=2.0.1"]
-dev = ["pytest>=8", "hypothesis>=6.100", "ruff>=0.6", "cvxpy>=1.5"]
+dev = ["pytest>=8", "hypothesis>=6.100", "mypy>=1.11", "ruff>=0.6", "cvxpy>=1.5"]
 
 [project.urls]
 Source = "https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/tree/main/tailsvm"
@@ -37,3 +37,7 @@ select = ["E", "F", "W", "I", "B", "UP", "NPY"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["tailsvm"]
+
+[tool.mypy]
+ignore_missing_imports = true
+allow_redefinition = true

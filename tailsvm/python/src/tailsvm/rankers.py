@@ -16,13 +16,14 @@ order items as the mean does (Proposition 8), so a model of that form cannot ran
 from __future__ import annotations
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from .risk import lower_cvar, mean, prob_at_most
 
 _DECIMALS = 12
 
 
-def lexicographic(primary, secondary) -> np.ndarray:
+def lexicographic(primary: ArrayLike, secondary: ArrayLike) -> np.ndarray:
     """Dense rank, higher is better, of the pairs (primary, secondary) in lexicographic order.
     Primary values equal to 12 decimals count as tied."""
     p = np.round(np.asarray(primary, float), _DECIMALS)
@@ -53,7 +54,7 @@ def score(levels, P, by: str = "mean", alpha: float | None = None, cut: float | 
     raise ValueError(f"unknown ranker {by!r}")
 
 
-def rank(levels, P, k: int, **kwargs) -> np.ndarray:
+def rank(levels: ArrayLike, P: ArrayLike, k: int, **kwargs) -> np.ndarray:
     """Indices of the top k rows by `score(levels, P, **kwargs)`; ties keep the input order."""
     s = score(levels, P, **kwargs)
     return np.argsort(-s, kind="stable")[:k]
