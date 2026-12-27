@@ -149,6 +149,15 @@ covariates, the miss can go either way. Proposition 10 shows that ranking by the
 dislike probability gives the fewest expected dislikes in a top-$`k`$ list, which makes it the
 benchmark for any risk-aware ranking.
 
+## The tailsvm library
+
+The models and methods of this study are also a library, [tailsvm](tailsvm/README.md), for any
+data: the threshold and ordinal SVMs with calibrated distributions, a CVaR-SVM that minimises the
+conditional value at risk of its hinge losses, the tail-risk rankers, and conformal risk control
+with an exact threshold and the lower bound of Proposition 9(d). It is written in Python, with the
+numerical core also in Rust and Julia, all three checked against the same test vectors and tested
+on synthetic data only.
+
 ## Repository
 
 ```
@@ -167,6 +176,7 @@ results/         every reported number, with the script that made it; per_user/ 
                  per-user metrics with users replaced by row numbers
 docs/            ROADMAP.md, theory.md, REPORT.md, PREREGISTRATION_COAT.md, figures/
 paper/           the manuscript (main.tex, main.pdf) and its bibliography
+tailsvm/         the library: python/, rust/, julia/ and their shared test vectors
 legacy/          the first notebook, unchanged, with ERRATA.md and reproduction scripts
 ```
 
