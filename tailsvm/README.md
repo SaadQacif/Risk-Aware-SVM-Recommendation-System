@@ -114,6 +114,13 @@ The three implementations are checked against the same vectors in [`tailsvm/test
 [`tailsvm/scripts/make_vectors.py`](scripts/make_vectors.py) from exact rational arithmetic and synthetic inputs. Every test
 uses synthetic data.
 
+## Languages and benchmarks
+
+Python holds the models and the scikit-learn interface, Rust a validated, allocation-free core
+for large batches, and Julia a generic core that runs in exact rational arithmetic and serves as
+the reference. [BENCHMARKS.md](BENCHMARKS.md) gives the measurements and the reasons for this
+split, and [CHANGELOG.md](CHANGELOG.md) lists the changes since 0.1.0.
+
 ## Data and licence
 
 The code is MIT. The datasets that `tailsvm.datasets` reads keep their own terms: MovieLens 100K
