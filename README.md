@@ -43,8 +43,8 @@ The full write-up is in [docs/REPORT.md](docs/REPORT.md), the proofs in
 A threshold SVM is trained for each event $`r > k`$, its scores are turned into probabilities by
 Platt scaling fitted on held-out folds, and the four probabilities are sorted so that they form a
 valid distribution over the five rating levels. That distribution is used twice: to rank items by
-a risk measure instead of the mean, and to choose recommendation sets whose dislike rate is
-controlled by conformal risk control.
+a risk measure instead of the mean, and to choose recommendation sets in which conformal risk
+control bounds the number of disliked recommended items per candidate item.
 
 ```mermaid
 flowchart TB
@@ -52,7 +52,7 @@ flowchart TB
   B --> C["cross-fitted Platt scaling and rearrangement"]
   C --> D["predicted distribution of the rating"]
   D --> E["rank by CVaR or by the mean"]
-  D --> F["conformal sets with a target dislike rate"]
+  D --> F["conformal sets with a bound on dislikes per candidate"]
 ```
 
 Whether a learned model can find differences like the one in the animation in real ratings, and
@@ -199,12 +199,8 @@ digests are checked either way.
 
 ## History
 
-The first version of this project was a single notebook. Its results do not hold: its scoring
-code returned one constant probability, and its Jester labels could be computed from two of its
-features. It is kept unchanged in `legacy/` with an errata and scripts that reproduce each
-problem. With those bugs fixed (`results/legacy_rerun.md`), its model gives each user their own
-list again, and recalls fewer liked films than ranking by popularity (recall@10 0.080 against
-0.136).
+The project began as a single notebook, kept unchanged in `legacy/` with notes and reproduction
+scripts (`legacy/ERRATA.md`, `results/legacy_rerun.md`).
 
 ## Citation
 

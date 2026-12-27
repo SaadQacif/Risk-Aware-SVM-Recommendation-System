@@ -8,8 +8,8 @@ read from a file in `results/`, made by the script named next to it. Proofs are 
 
 Can an ordinal SVM, turned into a predictive distribution over a user's rating, rank items by a
 lower-tail risk measure, $`\mathrm{CVaR}_\alpha`$, so that fewer disliked items reach a top-10 list, at a small cost
-in ranking accuracy? And can conformal risk control turn the dislike rate of a recommendation
-set into a finite-sample guarantee?
+in ranking accuracy? And can conformal risk control give a finite-sample guarantee on the number
+of disliked recommended items per candidate item?
 
 ![Two rating distributions with mean 3.0 and lower-tail CVaR 2.4 and 1.0](figures/cvar.svg)
 
@@ -50,8 +50,8 @@ rule calibrated on observed ratings keeps the observed rate at target while the 
 the catalogue is 2.1 to 2.6 times the target, and more when self-selection is stronger. On MovieLens the guarantee covers only items users
 chose to rate (Proposition 9).
 
-**The original notebook.** With its bugs fixed, its recommender returns 447 to 543 distinct
-top-10 lists per fold instead of one, and recalls fewer liked films than popularity on every fold
+**The first model.** The project's first model, an RBF SVM that tells rated from unrated pairs,
+evaluated under protocol P2, recalls fewer liked films than ranking by popularity on every fold
 ($`0.080`$ against $`0.136`$).
 
 ## 2. Data, protocols and models
@@ -123,9 +123,11 @@ Over the full catalogue (P2) CVaR ranking lowers recall@10 slightly in three of 
 raises catalogue coverage by 0.2 to 1.1 points.
 
 The power statement in the preregistration said a true effect of the size seen on validation
-(-0.0019) could go undetected. The test estimate is +0.0002 with an upper confidence bound of
-+0.0017 and a lower bound of -0.0012, so it rules out a reduction larger than 0.0012, about two thirds
-the validation estimate. The validation estimate did not replicate.
+could go undetected; it quoted $`-0.0019`$ at $`\alpha = 0.2`$ from the first development run. The
+rerun of the development stage gives $`-0.0020`$ at the chosen levels, pooled over the four folds
+where a level was chosen. The test estimate is $`+0.0002`$ with a confidence interval of
+$`[-0.0012, +0.0017]`$, so it rules out a reduction larger than $`0.0012`$, about 60% of the
+validation estimate. The validation estimate did not replicate.
 
 ![Change in NDCG@10 and bad-hit rate@10 against mean ranking for every CVaR level and penalty](figures/risk_return.svg)
 
@@ -239,7 +241,7 @@ kept, which the guarantee does not control. Right, the synthetic world at $`\gam
 catalogue risk (solid), fresh risk (dashed) and risk on held-out rated items (open circles), when
 ratings are missing at random and when users choose what to rate.*
 
-### 3.6 The original notebook, fixed
+### 3.6 The first model under protocol P2
 
 Source `experiments/legacy_rerun.py`, output `results/legacy_rerun.md`. The original model, an
 RBF SVM that tells rated from unrated pairs, is run with errata A1, A3, B1, B2, B3 and B5 fixed
@@ -285,7 +287,8 @@ random exposure (Coat, Yahoo! R3) or known propensities.
 H2 rests on one dataset, and a small one with 943 users. A linear SVM on one-hot and side
 features is one point in the space of models, and a model with explicit per-item variance might
 behave differently. The level $`\alpha^{\star}`$ was chosen on about 260 validation users per fold,
-a noisy choice: the validation estimate was $`-0.0019`$ and the test estimate $`+0.0002`$.
+a noisy choice: the validation estimate at the chosen levels was $`-0.0020`$ and the test estimate
+$`+0.0002`$.
 
 The synthetic world is built from a matrix-factorisation mean, which favours MF-like models, and
 its self-selection strength is an assumption, not an estimate, though the conclusion holds across
