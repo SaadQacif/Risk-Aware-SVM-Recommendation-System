@@ -1,0 +1,73 @@
+name: release
+
+# Builds the files for a tailsvm release from a tag named tailsvm-vX.Y.Z, checks that they
+# install and pass their tests, writes SHA256SUMS and, once the repository is public, a signed
+# build provenance attestation for every file. The GitHub release itself is created by hand
+# from these files; nothing is published to PyPI, crates.io or the Julia registry.
+# Run it by hand (workflow_dispatch) to build and check the files without a tag.
+
+on:
+  push:
+    tags: ["tailsvm-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+      - name: Versions, changelog and tag agree
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: python tailsvm/scripts/check_versions.py $TAG
+      - name: Build
+        run: |
+          # timestamps inside the archives come from the commit, so a rebuild gives the same bytes
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          export SOURCE_DATE_EPOCH
+          mkdir dist
+          pip install build
+          python -m build --outdir dist tailsvm/python
+          (cd tailsvm/rust && cargo package --allow-dirty --no-verify)
+          cp tailsvm/rust/target/package/tailsvm-*.crate dist/
+          cp paper/main.pdf dist/paper.pdf
+          (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
+      - name: Install and test the built files outside the repository
+        run: |
+          python -m venv "$RUNNER_TEMP/wheel-venv"
+          "$RUNNER_TEMP/wheel-venv/bin/pip" install "$(ls dist/*.whl)[dev]"
+          cp -r tailsvm/python/tests "$RUNNER_TEMP/tests"
+          cp -r tailsvm/testdata "$RUNNER_TEMP/testdata"
+          (cd "$RUNNER_TEMP" && "$RUNNER_TEMP/wheel-venv/bin/python" -m pytest -q tests)
+          mkdir "$RUNNER_TEMP/sdist" "$RUNNER_TEMP/crate"
+          tar xzf dist/tailsvm-*.tar.gz -C "$RUNNER_TEMP/sdist"
+          python -m venv "$RUNNER_TEMP/sdist-venv"
+          (cd "$RUNNER_TEMP"/sdist/tailsvm-* && "$RUNNER_TEMP/sdist-venv/bin/pip" install ".[dev]" && "$RUNNER_TEMP/sdist-venv/bin/python" -m pytest -q)
+          tar xzf dist/tailsvm-*.crate -C "$RUNNER_TEMP/crate"
+          (cd "$RUNNER_TEMP"/crate/tailsvm-* && cargo test -q)
+      - name: Attest build provenance
+        if: github.event.repository.visibility == 'public'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tailsvm-release-files
+          path: dist/
+          if-no-files-found: error
