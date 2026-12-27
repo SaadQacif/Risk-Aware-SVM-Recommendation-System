@@ -17,10 +17,10 @@ Theorems 1 and 2 and Corollary 3.
 Input contract (tailsvm/SPEC.md, Section 2). Levels must be finite, strictly increasing and
 non-empty, with a spread v_K - v_1 of at most half the largest float. A row is accepted when
 every entry is finite and at least -1e-9 and the row sums to 1 within 1e-9; it then stands for
-the distribution p* = max(q, 0) / sum(max(q, 0)), and every function here evaluates p*. Results are returned in
-their exact range: means and CVaRs in [v_1, v_K], probabilities in [0, 1], Wasserstein distances
-in [0, v_K - v_1]. Projecting onto a set that contains the exact value never moves a computed
-value away from it.
+the distribution p* = max(q, 0) / sum(max(q, 0)), and every function here evaluates p*.
+Results are returned in their exact range: means and CVaRs in [v_1, v_K], probabilities in
+[0, 1], Wasserstein distances in [0, v_K - v_1]. Projecting onto a set that contains the exact
+value never moves a computed value away from it.
 
 Floating point (docs/theory.md, Theorem 19). `lower_cvar` computes form (B), whose terms are all
 non-negative, and its result differs from the exact CVaR of p* by at most
