@@ -30,13 +30,17 @@ export lower_cvar, lower_cvar_variational, mean_level, prob_at_most, wasserstein
 tolerance(::Type{T}) where {T<:AbstractFloat} = max(T(1e-9), 256 * eps(T))
 tolerance(::Type{<:Real}) = 0
 
+# Below this spread, sums of the gaps cannot overflow; exact types have no such limit.
+half_max(::Type{T}) where {T<:AbstractFloat} = floatmax(T) / 2
+half_max(::Type{<:Real}) = Inf
+
 function check_levels(levels::AbstractVector{<:Real})
     Base.require_one_based_indexing(levels)
     (isempty(levels) || any(!isfinite, levels) ||
      any(i -> levels[i+1] <= levels[i], 1:length(levels)-1) ||
-     !isfinite(levels[end] - levels[1])) &&
+     !(levels[end] - levels[1] <= half_max(eltype(levels)))) &&
         throw(ArgumentError("levels must be finite, strictly increasing and non-empty, " *
-                            "with a finite spread"))
+                            "with a spread of at most half the largest float"))
     return nothing
 end
 

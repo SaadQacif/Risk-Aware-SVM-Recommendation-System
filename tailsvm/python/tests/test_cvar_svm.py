@@ -94,7 +94,7 @@ def solve_dual(X, s, alpha, C, intercept=True):
 def test_certificate_gap_and_kkt_residuals(alpha, intercept):
     X, y = data(n=200, seed=3)
     m = CVaRSVM(alpha=alpha, C=4.0, fit_intercept=intercept).fit(X, y)
-    cert = m.certificate_
+    cert = m.diagnostics_
     scale = max(1.0, abs(cert["primal"]))
     assert -1e-9 * scale <= cert["gap"] <= 1e-6 * scale
     for name, r in cert["residuals"].items():
@@ -222,12 +222,12 @@ def test_a_large_gap_raises_a_convergence_warning(monkeypatch):
     from sklearn.exceptions import ConvergenceWarning
 
     X, y = data(n=60, seed=9)
-    real = CVaRSVM._certificate
+    real = CVaRSVM._diagnostics
 
     def loose(self, X, s):
         cert = real(self, X, s)
         return {**cert, "gap": 1e-2}
 
-    monkeypatch.setattr(CVaRSVM, "_certificate", loose)
+    monkeypatch.setattr(CVaRSVM, "_diagnostics", loose)
     with pytest.warns(ConvergenceWarning):
         CVaRSVM(alpha=0.3).fit(X, y)

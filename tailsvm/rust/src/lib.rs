@@ -28,7 +28,8 @@ pub mod risk;
 /// Errors returned for invalid input.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Error {
-    /// Levels are empty, not finite, not strictly increasing, or their spread overflows.
+    /// Levels are empty, not finite or not strictly increasing, or their spread exceeds half the
+    /// largest float.
     Levels,
     /// A row is not a probability vector of the right length.
     Probabilities,
@@ -48,7 +49,7 @@ impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let msg = match self {
             Error::Levels => {
-                "levels must be finite, strictly increasing and non-empty, with a finite spread"
+                "levels must be finite, strictly increasing and non-empty, with a spread of at most half the largest float"
             }
             Error::Probabilities => "each row must be a probability vector over the levels",
             Error::Alpha => "alpha must lie in (0, 1]",

@@ -29,9 +29,11 @@ worst $`\alpha`$-fraction of probability mass,
 \end{aligned}
 ```
 
-Form (A) is the one computed in code (`rasvm.risk.lower_cvar`, and `lower_cvar_exact` in
-rational arithmetic); (B) gives the Lipschitz bound of Section 2 and (C) is the variational form
-of [Rockafellar and Uryasev (2000)](https://doi.org/10.21314/JOR.2000.038).
+Form (A) is the one computed in the study's code (`rasvm.risk.lower_cvar`) and in
+`tailsvm.lower_cvar_exact`, in rational arithmetic. The library computes (B) in floating point,
+written as $`v_K - \sum_{j \lt K} (v_{j+1} - v_j) \min(F_j / \alpha, 1)`$, because all its terms are
+non-negative (Section 11), and it computes (C) as an independent check. (B) gives the Lipschitz
+bound of Section 2 and (C) is the variational form of [Rockafellar and Uryasev (2000)](https://doi.org/10.21314/JOR.2000.038).
 
 *Proof.* (A). The quantile function equals $`v_j`$ on $`(F_{j-1}, F_j]`$, and this interval meets
 $`(0, \alpha]`$ in a set of length $`(\min(F_j, \alpha) - F_{j-1})^{+} = \min(p_j, (\alpha - F_{j-1})^{+})`$.
@@ -208,8 +210,10 @@ F_i(v_j) = \Psi\left(\frac{\theta_j - m_i}{s}\right), \qquad j = 1, \dots, K-1,
 with one strictly increasing $`\Psi`$, one set of thresholds $`\theta`$ and one scale $`s \gt 0`$
 shared by all items. If $`m_i \gt m_k`$, then $`\mathbb{E}[X_i] \gt \mathbb{E}[X_k]`$, and
 $`\mathrm{CVaR}_\alpha(X_i) \ge \mathrm{CVaR}_\alpha(X_k)`$ and $`\Pr(X_i \le t) \le \Pr(X_k \le t)`$
-for every $`\alpha`$ and $`t`$. The code ranks by CVaR and breaks exact ties by the mean
-(lexicographic order), so in such a family CVaR ranking is exactly mean ranking. Code:
+for every $`\alpha`$ and $`t`$. The code ranks by CVaR and breaks ties by the mean
+(lexicographic order), so in such a family CVaR ranking is exactly mean ranking. This holds in
+exact arithmetic; in floating point, two CVaRs that are equal in exact arithmetic are computed
+within twice the bound of Theorem 19 of each other and can then be ordered either way. Code:
 `rasvm.rankers.score`, `rasvm.synthetic.fit_world`.
 
 *Proof.* If $`m_i \gt m_k`$ then $`F_i(v_j) \lt F_k(v_j)`$ for every $`j \lt K`$, since $`\Psi`$ is
@@ -292,7 +296,8 @@ $`1/(n+1)`$. Then
 
 The jump condition holds when the predicted dislike probabilities of the disliked candidates are
 almost surely distinct across all users and items, since $`L_i`$ then jumps by $`1/m_i \le 1`$ at
-a time. Code: [`experiments/crc_synthetic.py`](../experiments/crc_synthetic.py), [`experiments/selection_condition.py`](../experiments/selection_condition.py); checked in
+a time. In floating point the condition is on the scores $`\mathrm{fl}(1 - p_{ij})`$ that the code
+compares (Proposition 20): two distinct probabilities below $`2^{-54}`$ have the same score 1. Code: [`experiments/crc_synthetic.py`](../experiments/crc_synthetic.py), [`experiments/selection_condition.py`](../experiments/selection_condition.py); checked in
 [`tests/test_theory.py`](../tests/test_theory.py).
 
 *Proof.* (b) Given $`D`$ and $`r_{i\cdot}`$ the $`a_{ij}`$ are fixed, so
@@ -611,20 +616,181 @@ $`n + d + 2`$ variables with $`2n + 1`$ linear constraints. `tailsvm.CVaRSVM` so
 interior-point solver Clarabel through cvxpy; a dense interior-point step costs
 $`O\bigl((n + d)^3\bigr)`$ in general, and the dual (D) has the box, one equality and one inequality of
 the $`\nu`$-SVM dual, for which decomposition methods with $`O(nd)`$ work per iteration exist
-([Chang and Lin 2001](https://doi.org/10.1162/089976601750399335)). Every fit returns a certificate. The solver's multipliers are made
-dual feasible by clipping them to $`[0, C/(\alpha n)]`$, scaling the larger class down to the smaller
-one's total and scaling all of them down if their sum exceeds $`C`$, which keeps the box. For such a
-$`\tilde\lambda`$, weak duality gives
+([Chang and Lin 2001](https://doi.org/10.1162/089976601750399335)). The solver returns approximate primal and dual points, and the fit
+reports, in floating point, the residual of each condition of Theorem 14 and a duality gap
+(`diagnostics_`). These describe the solve and prove nothing: rounding in the repair of the
+multipliers and in the two objective values can make the computed gap smaller than the true
+one. A proof needs the inequality of Proposition 21 evaluated exactly, which `CVaRSVM.certify`
+does.
+
+## 11. Exact and floating-point guarantees
+
+The results above are statements about real numbers. The library computes in IEEE double
+arithmetic, and this section states what survives. The model is binary floating point with
+precision $`p`$, round to nearest and gradual underflow, as in IEEE 754 binary32 and binary64
+([IEEE 754-2019](https://standards.ieee.org/standard/754-2019/)), with unit roundoff $`u = 2^{-p}`$ and smallest positive number $`\eta`$; for
+binary64, $`u = 2^{-53}`$ and $`\eta = 2^{-1074}`$. Write $`\mathrm{fl}(\cdot)`$ for a computed value and
+$`\gamma_m = m u / (1 - m u)`$ for $`m u \lt 1`$. Following [Higham (2002)](https://doi.org/10.1137/1.9780898718027), Chapters 2 to 4, an
+addition or subtraction gives $`\mathrm{fl}(a \pm b) = (a \pm b)(1 + \delta)`$ with $`\lvert \delta \rvert \le u`$,
+also when the result is subnormal, and a product or quotient that does not overflow gives
+$`\mathrm{fl}(a \circ b) = (a \circ b)(1 + \delta) + e`$ with $`\lvert \delta \rvert \le u`$, $`\lvert e \rvert \le \eta/2`$ and
+$`\delta e = 0`$. A sum of $`m`$ non-negative numbers added left to right is
+$`\sum_i a_i (1 + \theta_i)`$ with $`\lvert \theta_i \rvert \le \gamma_{m-1}`$, and products of such factors combine
+as $`(1 + \theta_a)(1 + \theta_b) = 1 + \theta_{a+b}`$, with $`\gamma_a + \gamma_b \le \gamma_{a+b}`$.
+
+**Input contract.** Levels are accepted when they are finite and strictly increasing and their
+computed spread $`D = \mathrm{fl}(v_K - v_1)`$ is at most half the largest float. A row $`q`$ is
+accepted when every entry is finite and at least $`-\tau`$ and $`\lvert \mathrm{fl}(\sum_j q_j) - 1 \rvert \le \tau`$,
+with $`\tau = 10^{-9}`$ in binary64. It stands for $`p^{\star} = q^{+} / \sum_j q_j^{+}`$, the exact
+normalisation of its clipped entries, and every result is a statement about $`p^{\star}`$. Results
+are returned in their exact range (means and CVaRs in $`[v_1, v_K]`$, probabilities in $`[0, 1]`$),
+and since the exact value lies in that range, the projection never moves a computed value away
+from it. The full contract, shared by the three implementations, is
+[`tailsvm/SPEC.md`](../tailsvm/SPEC.md).
+
+**Theorem 19 (rounding error of the CVaR kernel).** For accepted levels and row and
+$`\alpha \in (0, 1]`$, let the kernel compute $`s = \mathrm{fl}(\sum_j q_j^{+})`$, $`p_j = \mathrm{fl}(q_j^{+}/s)`$, the prefix
+sums $`F_j = \mathrm{fl}(F_{j-1} + p_j)`$, $`r_j = \min(\mathrm{fl}(F_j/\alpha), 1)`$, the terms
+$`t_j = \mathrm{fl}\bigl(\mathrm{fl}(v_{j+1} - v_j) \, r_j\bigr)`$ and their left-to-right sum $`S`$ for $`j \lt K`$, and return
+$`\hat c`$, the value $`\mathrm{fl}(v_K - S)`$ projected onto $`[v_1, v_K]`$. Then
 
 ```math
-J(w, b) - \mathrm{D}(\tilde\lambda) \ge J(w, b) - J(w^{\star}, b^{\star}) \ge 0 ,
+\bigl\lvert \hat c - \mathrm{CVaR}_\alpha(p^{\star}) \bigr\rvert
+\le \gamma_{3K} \, D + u \max(\lvert v_1 \rvert, \lvert v_K \rvert) + 3 K \eta \Bigl(1 + \frac{D}{\alpha}\Bigr) .
 ```
 
-so the reported gap bounds the suboptimality of the returned $`(w, b)`$ whatever the solver did,
-with $`J`$ evaluated exactly from the hinge losses. The fit also reports the residuals of each
-condition of Theorem 14.
+Outside the subnormal range the last term is negligible and the bound has no factor $`1/\alpha`$,
+although $`\mathrm{CVaR}_\alpha`$ is $`1/\alpha`$-Lipschitz in $`W_1`$. Code: `cvar_rounding_bound` in all three
+languages returns the right side, rounded upwards.
 
-## 11. Where the results come from
+*Proof.* Write $`\sigma = \sum_j q_j^{+}`$ and $`F^{\star}_j`$, $`r^{\star}_j = \min(F^{\star}_j/\alpha, 1)`$ for the exact
+quantities of $`p^{\star}`$, so that $`\mathrm{CVaR}_\alpha(p^{\star}) = v_K - S^{\star}`$ with
+$`S^{\star} = \sum_{j \lt K} (v_{j+1} - v_j) r^{\star}_j`$ by form (B).
+
+(i) $`s = \sigma (1 + \theta)`$ with $`\lvert \theta \rvert \le \gamma_{K-1}`$, so $`p_j = p^{\star}_j (1 + \phi_j) + e_j`$ with
+$`\lvert \phi_j \rvert \le \gamma_K`$ and $`\lvert e_j \rvert \le \eta/2`$.
+
+(ii) The prefix sums are sums of non-negative terms, so
+$`F_j = F^{\star}_j + a_j + \epsilon_j`$ with $`\lvert a_j \rvert \le \gamma_{2K-2} F^{\star}_j`$ and $`\lvert \epsilon_j \rvert \le j \eta`$.
+Dividing by $`\alpha`$, $`\mathrm{fl}(F_j / \alpha) = (F^{\star}_j / \alpha)(1 + \psi_j) + \epsilon'_j`$ with
+$`\lvert \psi_j \rvert \le \gamma_{2K-1}`$ and $`\lvert \epsilon'_j \rvert \le K \eta / \alpha`$; an overflow to $`+\infty`$ can only
+occur when $`F^{\star}_j / \alpha \gt 1`$, where $`r_j = r^{\star}_j = 1`$.
+
+(iii) For $`y \ge 0`$, $`\lvert \min(y (1 + \psi) + \epsilon, 1) - \min(y, 1) \rvert \le \lvert \psi \rvert + \lvert \epsilon \rvert`$: the map
+$`x \mapsto \min(x, 1)`$ is 1-Lipschitz, which handles $`\epsilon`$; if $`y \le 1`$ the remaining
+difference is at most $`y \lvert \psi \rvert \le \lvert \psi \rvert`$, and if $`y \gt 1`$ both minima lie in
+$`[1 - \lvert \psi \rvert, 1]`$. Hence $`\lvert r_j - r^{\star}_j \rvert \le \gamma_{2K-1} + K \eta / \alpha`$. The relative
+error of $`F_j`$ becomes an absolute error of $`r_j`$ that does not grow as $`\alpha`$ shrinks,
+because $`r^{\star}_j`$ differs from 1 only where $`F^{\star}_j \lt \alpha`$.
+
+(iv) The gaps are computed with one rounding each and are finite because $`D`$ is. With the
+product and the sum of $`K - 1`$ non-negative terms, $`S = \sum_j (v_{j+1} - v_j) r_j (1 + \theta'_j) + e`$
+with $`\lvert \theta'_j \rvert \le \gamma_K`$ and $`\lvert e \rvert \le K \eta`$. Since $`0 \le r_j \le 1`$ and the gaps sum to
+$`v_K - v_1 \le D (1 + u)`$,
+
+```math
+\lvert S - S^{\star} \rvert \le D \bigl(\gamma_{2K-1} + \gamma_K\bigr)(1 + u) + D (1 + u) \frac{K \eta}{\alpha} + K \eta
+\le \gamma_{3K-1} D + 2 K \eta \Bigl(1 + \frac{D}{\alpha}\Bigr) ,
+```
+
+using $`\gamma_a + \gamma_b \le \gamma_{a+b}`$ and absorbing the factors $`1 + u`$ into the constants.
+
+(v) $`\mathrm{fl}(v_K - S) = (v_K - S)(1 + \delta)`$, and $`\lvert v_K - S \rvert \le \max(\lvert v_1 \rvert, \lvert v_K \rvert) + \lvert S - S^{\star} \rvert`$
+because $`v_K - S^{\star} \in [v_1, v_K]`$. The error is therefore at most
+$`(1 + u)\lvert S - S^{\star} \rvert + u \max(\lvert v_1 \rvert, \lvert v_K \rvert)`$, which is the bound, since
+$`(1 + u)\gamma_{3K-1} \le \gamma_{3K}`$. The final projection onto $`[v_1, v_K]`$, a convex set containing the
+exact value, does not increase the error. $`\blacksquare`$
+
+The bound is tested against exact rational values on adversarial rows in the three languages
+(levels from $`10^{-300}`$ to $`10^{300}`$, masses and levels at the subnormal limit, $`\alpha`$ down to
+$`10^{-300}`$); over 3,000 random rows of this kind the largest error was 15% of the bound
+([`tailsvm/scripts/rounding_study.py`](../tailsvm/scripts/rounding_study.py)). The variational
+form (C), computed as $`\max_k \lbrace v_k - \sum_{j \lt k} (v_{j+1} - v_j) \, \mathrm{fl}(F_j / \alpha) \rbrace`$, is an
+independent check: at the quantile index the same argument applies, and at any other index the
+computed value lies below the exact CVaR unless its own sum is small. The tests hold it within
+twice the bound; we state no separate theorem for it.
+
+**Corollary (ranking in floating point).** If two rows on the same levels have computed CVaRs
+that differ by more than twice the bound of Theorem 19, their exact CVaRs are in the same
+order. The lexicographic ranker treats computed CVaRs as tied only when they are equal, so a
+strict order of computed values is never reversed by the mean. With a tolerance $`\tau \gt 0`$ the
+ranker first maps each value $`x`$ to $`\lfloor x/\tau + 1/2 \rfloor`$; two values more than $`\tau`$ apart are
+then never reversed while $`\max \lvert x \rvert / \tau \lt 2^{51}`$, and two values within $`\tau`$ may be.
+
+*Proof.* The first claim is the triangle inequality. For the grid, if $`b - a \gt \tau`$ then
+$`b/\tau + 1/2 \gt a/\tau + 1/2 + 1`$, so the floors differ, and below $`2^{51}`$ the computed quotients
+keep a gap of more than one half. $`\blacksquare`$
+
+**Proposition 20 (conformal risk control without a rounding term).** Let every candidate's
+score be the float $`s_{ij} = \mathrm{fl}(1 - p_{ij})`$, kept when $`s_{ij} \gt \lambda`$, and let $`\varepsilon`$ be read
+at its exact value. Write $`C_m(\lambda)`$ for the number of disliked candidates with $`s_{ij} \gt \lambda`$
+among users with $`m`$ candidates. Then
+
+```math
+\frac{n}{n+1} \hat R_n(\lambda) + \frac{1}{n+1} \le \varepsilon
+\iff \sum_m \frac{C_m(\lambda)}{m} + 1 \le \varepsilon (n + 1),
+```
+
+a comparison of rational numbers that the code makes exactly, and `ConformalRiskControl.fit`
+returns exactly the threshold of Theorem 7 for these scores. Since $`p \mapsto \mathrm{fl}(1 - p)`$ is a
+fixed function applied to each user's probabilities, exchangeable users give exchangeable loss
+functions, and $`\mathbb{E}[L_{n+1}(\hat\lambda)] \le \varepsilon`$ holds as stated when `keep` uses the same
+scores.
+
+*Proof.* $`n \hat R_n(\lambda) = \sum_i \frac{1}{m_i} \#\lbrace j : y_{ij} = 1, s_{ij} \gt \lambda \rbrace = \sum_m C_m(\lambda)/m`$, and
+the equivalence multiplies by $`n + 1 \gt 0`$. By Proposition 12(b) the infimum is attained at 0 or at
+a score of a disliked candidate, and the candidate set contains all of them and 1. The exact
+condition is monotone in $`\lambda`$. The code locates the first candidate that meets the condition
+with a float pass and then tests that candidate and its predecessor exactly; by monotonicity the
+two tests prove that it is the first. When either test fails, a binary search with the exact
+test replaces the float result. $`\blacksquare`$
+
+The float test alone is not enough. With one user, three disliked candidates and
+$`\varepsilon = \mathrm{fl}(2/3) \lt 2/3`$, keeping one disliked candidate gives
+$`\frac{1}{2} \cdot \frac{1}{3} + \frac{1}{2} = 2/3 \gt \varepsilon`$, yet the float test accepts it. Over 812
+targets placed at such boundaries, a float test of the condition chose a smaller threshold than
+the exact one in 307 cases, which keeps more candidates than the guarantee allows, and a larger
+one in 11 ([`tailsvm/scripts/rounding_study.py`](../tailsvm/scripts/rounding_study.py)). The exact test returns the enumerated threshold
+in every case (`tailsvm/python/tests/test_regressions.py`), and twelve such cases are shared test
+vectors for Rust and Julia, whose implementations make the same exact comparison.
+
+**Proposition 21 (an exact certificate for the CVaR-SVM).** Let $`\Lambda`$ be the feasible set of
+(D). For every $`(w, b)`$ and every $`\lambda \in \Lambda`$,
+
+```math
+\mathrm{D}(\lambda) \le \min J \le J(w, b)
+\qquad\text{and}\qquad
+\frac{1}{2} \lVert w - w^{\star} \rVert^2 \le J(w, b) - \min J \le J(w, b) - \mathrm{D}(\lambda) .
+```
+
+The repair of Remark 18 maps any finite $`\lambda \in \mathbb{R}^n`$ into $`\Lambda`$. So
+$`J(w, b) - \mathrm{D}(\tilde\lambda)`$, evaluated exactly at the repaired multipliers, bounds the
+suboptimality of $`(w, b)`$, and $`\sqrt{2 (J(w, b) - \mathrm{D}(\tilde\lambda))}`$ bounds
+$`\lVert w - w^{\star} \rVert`$, whatever the solver returned. Nothing is claimed for $`b`$ or $`\rho`$, which need
+not be unique (Proposition 15). Code: `CVaRSVM.certify` and `tailsvm.cvar_svm.certify_exact`,
+which read every float input at its exact rational value, evaluate $`J`$, the repair and
+$`\mathrm{D}`$ in rational arithmetic, and round the square root upwards.
+
+*Proof.* The first chain is weak duality for (P), whose optimal value is $`\min J`$ by Lemma 13.
+For the second, write $`J(w, b) = \frac{1}{2} \lVert w \rVert^2 + h(w, b)`$ with $`h`$ convex. At a minimiser
+$`(w^{\star}, b^{\star})`$, which exists by Proposition 15, the sum rule gives a subgradient $`g`$ of $`h`$
+with $`(w^{\star}, 0) + g = 0`$. Then
+
+```math
+J(w, b) - J(w^{\star}, b^{\star}) \ge \tfrac{1}{2} \lVert w \rVert^2 - \tfrac{1}{2} \lVert w^{\star} \rVert^2 - \langle w^{\star}, w - w^{\star} \rangle = \tfrac{1}{2} \lVert w - w^{\star} \rVert^2 ,
+```
+
+the strong convexity of $`J`$ in $`w`$ ([Nesterov 2018](https://doi.org/10.1007/978-3-319-91578-4)). The repair clips to the box,
+scales the larger class down so that $`\sum_i \lambda_i y_i = 0`$, which keeps the box, and scales all
+multipliers down if their sum exceeds $`C`$, which keeps both. $`\blacksquare`$
+
+The tests feed the certificate perturbed weights, multipliers that are random, negative, zero or
+of size $`10^6`$, and a forged fit whose weights are off by 20%. Each time the exact lower bound
+stays below every exact upper bound, the proved gap covers the true suboptimality, the weight
+radius covers the distance to the best fit found, and the forged fit is not certified
+(`tailsvm/python/tests/test_certificate.py`).
+
+## 12. Where the results come from
 
 The table says which results are known, which adapt a known result, and which are ours, with the
 closest prior work. "Ours" means that we derived it here and did not find it stated in the work
@@ -650,6 +816,10 @@ we cite; most of these results are short consequences of known ones.
 | Proposition 16 | adaptation | [Crisp and Burges 1999](https://papers.nips.cc/paper/1687-a-geometric-interpretation-of-v-svm-classifiers), [Chang and Lin 2001](https://doi.org/10.1162/089976601750399335) |
 | Theorem 17 | adaptation for the hinge loss | [Takeda and Sugiyama 2008](https://doi.org/10.1145/1390156.1390289) |
 | Remark 18 | standard | [Chang and Lin 2001](https://doi.org/10.1162/089976601750399335) |
+| Theorem 19 | ours: a standard forward error analysis of this kernel | [Higham 2002](https://doi.org/10.1137/1.9780898718027), Chapters 2 to 4 |
+| Corollary of Theorem 19 | ours, from the triangle inequality | Theorem 19 |
+| Proposition 20 | ours: the exact decision; that the guarantee holds for any fixed score is immediate | [Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html), Theorem 1 |
+| Proposition 21 | known: weak duality and strong convexity; the exact evaluation and repair are ours | [Nesterov 2018](https://doi.org/10.1007/978-3-319-91578-4) |
 
 ## References
 
@@ -664,6 +834,14 @@ Chernozhukov, V., Fernández-Val, I. and Galichon, A. (2009). [Improving point a
 Prashanth, L. A. and Bhat, S. P. [A Wasserstein distance approach for concentration of empirical risk estimates](https://arxiv.org/abs/1902.10709). Preprint arXiv:1902.10709.
 
 Rockafellar, R. T. and Uryasev, S. (2000). [Optimization of conditional value-at-risk](https://doi.org/10.21314/JOR.2000.038). *Journal of Risk* 2(3), 21-41.
+
+### Numerical analysis and optimisation
+
+Higham, N. J. (2002). [*Accuracy and Stability of Numerical Algorithms*](https://doi.org/10.1137/1.9780898718027), 2nd edition. SIAM.
+
+IEEE (2019). [*IEEE Standard for Floating-Point Arithmetic*](https://standards.ieee.org/standard/754-2019/), IEEE Std 754-2019.
+
+Nesterov, Y. (2018). [*Lectures on Convex Optimization*](https://doi.org/10.1007/978-3-319-91578-4). Springer Optimization and Its Applications 137.
 
 ### Ordinal models, support vector machines and calibration
 
