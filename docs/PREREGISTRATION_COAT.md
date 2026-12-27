@@ -76,12 +76,16 @@ $`\hat\lambda_{\mathrm{sel}}`$ on $`L^{\mathrm{sel}}`$ of all 290 users and let
 ```
 
 The 95% interval is the percentile interval of 10,000 bootstrap resamples of users (seed 5),
-with $`\hat\lambda_{\mathrm{sel}}`$ recomputed in each resample. H4b holds if the lower end of the
-interval is above 0 for all three $`\varepsilon`$. The direction is stated in advance: coats
-users choose to rate are disliked less often than random coats, so the calibration losses are
-small, $`\hat\lambda_{\mathrm{sel}}`$ is lenient and the random-exposure risk exceeds the
-target. Requiring all three levels makes each of H4a and H4b an intersection of conditions, so
-no correction across levels is applied.
+with $`\hat\lambda_{\mathrm{sel}}`$ recomputed in each resample, and the one-sided p-value of
+$`\Delta(\varepsilon) \le 0`$ is the share of resamples with $`\Delta \le 0`$. Conformal risk
+control promises the bound at every level, so the guarantee fails to carry over if it fails at
+one: H4b holds if, for at least one $`\varepsilon`$, the Holm-adjusted p-value over the three
+levels is below 0.05. The interval at every level is the result to read either way. Theory does
+not fix the sign of $`\Delta`$. Chosen coats are disliked less often, which makes the
+calibration losses small and $`\hat\lambda_{\mathrm{sel}}`$ lenient; but with a loss counted
+per candidate, the shift also changes how many candidates fall under a given threshold, and with
+exact probabilities the rule can then be conservative at a small target and exceed a large one
+(`tests/test_coat.py`, `test_analysis_on_known_probabilities`).
 
 ## Reported, not tested
 
@@ -103,4 +107,10 @@ written under Deviations before any rating is analysed.
 
 ## Deviations
 
-None yet. Any change after this commit is listed here with its reason and date.
+Dec 27, 2026, before any Coat file was downloaded or read. The first version of this file
+stated that $`\Delta`$ is positive and required the interval to lie above 0 at all three levels.
+Writing the test of the analysis on synthetic users with known dislike probabilities showed that
+the sign is not fixed: there the rule was conservative at $`\varepsilon = 0.05`$ and exceeded
+$`\varepsilon = 0.15`$. The rule for H4b was therefore changed to the one above, which matches
+what the guarantee promises (control at every level). Nothing else changed. Any later change is
+listed here with its reason and date.
