@@ -1387,5 +1387,40 @@
   "before": "cost = 0.5 * cp.sum_squares(w) + C * (1 - rho) + C / (alpha * n) * cp.sum(xi)",
   "after": "cost = 0.5 * cp.sum_squares(w) + C * (2 - rho) + C / (alpha * n) * cp.sum(xi)",
   "reason": "equivalent: a constant C added to the convex objective leaves the minimiser unchanged, and the reported objective is computed from the weights"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x__float_array",
+  "before": "warnings.simplefilter(\"error\", np.exceptions.ComplexWarning)",
+  "after": "warnings.simplefilter(\"error\", None)",
+  "reason": "equivalent: every warning becomes an error instead of ComplexWarning alone, and converting an array or scalar of real numbers raises no warning, so the same inputs are accepted and refused"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x__float_array",
+  "before": "warnings.simplefilter(\"error\", np.exceptions.ComplexWarning)",
+  "after": "warnings.simplefilter(\"error\", )",
+  "reason": "equivalent: every warning becomes an error instead of ComplexWarning alone, and converting an array or scalar of real numbers raises no warning, so the same inputs are accepted and refused"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x__real_scalar",
+  "before": "warnings.simplefilter(\"error\", np.exceptions.ComplexWarning)",
+  "after": "warnings.simplefilter(\"error\", None)",
+  "reason": "equivalent: every warning becomes an error instead of ComplexWarning alone, and converting an array or scalar of real numbers raises no warning, so the same inputs are accepted and refused"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x__real_scalar",
+  "before": "warnings.simplefilter(\"error\", np.exceptions.ComplexWarning)",
+  "after": "warnings.simplefilter(\"error\", )",
+  "reason": "equivalent: every warning becomes an error instead of ComplexWarning alone, and converting an array or scalar of real numbers raises no warning, so the same inputs are accepted and refused"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x__real_scalar",
+  "before": "if isinstance(x, np.ndarray) and x.dtype.kind not in \"iuf\":",
+  "after": "if isinstance(x, np.ndarray) and x.dtype.kind not in \"XXiufXX\":",
+  "reason": "equivalent: the string \"XXiufXX\" holds the same array kinds as \"iuf\", since no NumPy array kind is the letter X"
  }
 ]

@@ -207,7 +207,7 @@ them with no error or only a warning, by dropping an imaginary part, parsing a s
 days. A refused or failed conversion raises the `ValueError` of the argument's check, never an error
 from inside NumPy, so a caller needs to catch one exception type for invalid input
 ([`test_input_types.py`](python/tests/test_input_types.py) checks 43 arguments of the public
-functions against 26 kinds of input, and the exact message of each in the core).
+functions against 28 kinds of input, and the exact message of each in the core).
 No function panics or returns NaN for an input it accepts. The Rust batch functions check the
 whole batch's shape first and then each row; on an invalid row they return the error, and the
 values of other rows may already have been written.

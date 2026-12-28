@@ -46,6 +46,8 @@ BAD = {
     "dates": np.array([1, 2, 3], dtype="datetime64[D]"),
     "duration": np.timedelta64(3, "D"),
     "durations": np.array([1, 2, 3], dtype="timedelta64[D]"),
+    "numeric string array": np.array("0.5"),
+    "complex array": np.array(0.5 + 0.5j),
 }
 CALLS = {
     "mean, levels": lambda b: risk.mean(b, P),
@@ -241,3 +243,17 @@ def test_a_conversion_failure_gives_the_documented_message(name):
         with pytest.raises(ValueError) as error:
             CALLS[name](bad)
         assert str(error.value) == exceptions.get(label, default), (name, label)
+
+
+def test_real_numbers_of_other_types_are_accepted_as_their_float64_values():
+    # zero-dimensional arrays, NumPy scalars, fractions and decimals of real numbers are valid
+    from decimal import Decimal
+    from fractions import Fraction
+
+    expected = risk.lower_cvar(L, P, 0.5)
+    for a in (np.array(0.5), np.float32(0.5), np.array(0.5, dtype=np.float16), Fraction(1, 2)):
+        assert risk.lower_cvar(L, P, a).tolist() == expected.tolist()
+    assert risk.lower_cvar(L, [[Fraction(1, 5), Decimal("0.3"), 0.5]], 0.5).tolist() == (
+        expected.tolist()
+    )
+    assert risk_floor(np.array(0.5), 9, np.array(0.5)) == risk_floor(0.5, 9, 0.5)

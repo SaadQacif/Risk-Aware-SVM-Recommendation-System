@@ -6,7 +6,7 @@ how strong the tests are under mutation testing, and how to rerun everything.
 
 ## What the tests check
 
-The Python suite has 858 tests in [`python/tests`](python/tests). Contract tests
+The Python suite has 859 tests in [`python/tests`](python/tests). Contract tests
 ([`test_contracts.py`](python/tests/test_contracts.py)) pin every input check and documented
 output of the specification exactly, including the boundaries of the input contract, the bits
 of the rounding bound of Theorem 19 and the inputs where rounding would push a summary past the
@@ -35,7 +35,7 @@ could go wrong: values within a few ulps of every cell boundary, cells just abov
 one float cannot hold, keys whose ratios differ by less than $`2^{-256}`$, and rows whose exact
 CVaR is the lowest level. Every error message of the core is checked word for word
 ([`test_messages.py`](python/tests/test_messages.py)), and so is the error that every public
-function raises for an input that does not convert to real float64 values, over 26 kinds of
+function raises for an input that does not convert to real float64 values, over 28 kinds of
 such input from None and strings to complex matrices, booleans, integers beyond the float range
 and values that NumPy converts silently, such as NumPy complex numbers, numeric strings, dates and
 durations ([`test_input_types.py`](python/tests/test_input_types.py)). The certificate tests
@@ -86,7 +86,7 @@ each survivor kept in [`mutation/reviewed.json`](mutation/reviewed.json).
 
 | code | mutants | detected | equivalent or message only | survive, not shown equivalent |
 | --- | --- | --- | --- | --- |
-| Python `risk`, `rankers`, `conformal` | 2,010 | 1,889 | 112 | 9 |
+| Python `risk`, `rankers`, `conformal` | 2,044 | 1,916 | 119 | 9 |
 | Python `cvar_svm` (the CVaR-SVM, its diagnostics and the certificate) | 881 | 772 | 105 | 4 |
 | Rust `risk`, `rankers`, `conformal` | 623 | 569 | 39 | 15 |
 

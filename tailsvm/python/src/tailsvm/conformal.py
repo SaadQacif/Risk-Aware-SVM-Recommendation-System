@@ -243,7 +243,8 @@ class ConformalRiskControl:
                 raise ValueError("p_bad must lie in [0, 1]")
             return (1 - P) > self.lambda_
         message = "every user's p_bad must be a 1-d array in [0, 1]"
-        if isinstance(p_bad, str | bytes) or not hasattr(p_bad, "__iter__"):
+        zero_d = isinstance(p_bad, np.ndarray) and p_bad.ndim == 0  # has __iter__ but no items
+        if isinstance(p_bad, str | bytes) or not hasattr(p_bad, "__iter__") or zero_d:
             raise ValueError(message)
         out = []
         for p in p_bad:

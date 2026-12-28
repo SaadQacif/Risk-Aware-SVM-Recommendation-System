@@ -2,7 +2,7 @@
  "tool": "mutmut",
  "version": "3.10.0",
  "run": "core",
- "commit": "53ca244be9eda582195318928bf4deee5ed50da2",
+ "commit": "63f5b38c8ac1b0e872d13b2d114cfab689ef1416",
  "mutated": [
   "risk.py",
   "rankers.py",
@@ -21,8 +21,8 @@
   "--ignore=tests/test_readme.py"
  ],
  "counts": {
-  "killed": 1883,
-  "survived": 121,
+  "killed": 1910,
+  "survived": 128,
   "timeout": 6
  },
  "mutants": {
@@ -370,6 +370,9 @@
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_62": "killed",
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_63": "killed",
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_64": "killed",
+  "tailsvm.conformal.x_observed_minus_catalogue__mutmut_65": "killed",
+  "tailsvm.conformal.x_observed_minus_catalogue__mutmut_66": "killed",
+  "tailsvm.conformal.x_observed_minus_catalogue__mutmut_67": "killed",
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_7": "killed",
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_8": "killed",
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_9": "killed",
@@ -626,6 +629,11 @@
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_68": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_69": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_7": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_70": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_71": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_72": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_73": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_74": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_8": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_9": "killed",
   "tailsvm.rankers.x__bottom_tests__mutmut_1": "killed",
@@ -1597,10 +1605,25 @@
   "tailsvm.risk.x__exact_key__mutmut_8": "killed",
   "tailsvm.risk.x__exact_key__mutmut_9": "survived",
   "tailsvm.risk.x__float_array__mutmut_1": "killed",
-  "tailsvm.risk.x__float_array__mutmut_2": "killed",
+  "tailsvm.risk.x__float_array__mutmut_10": "killed",
+  "tailsvm.risk.x__float_array__mutmut_11": "killed",
+  "tailsvm.risk.x__float_array__mutmut_12": "killed",
+  "tailsvm.risk.x__float_array__mutmut_13": "survived",
+  "tailsvm.risk.x__float_array__mutmut_14": "killed",
+  "tailsvm.risk.x__float_array__mutmut_15": "survived",
+  "tailsvm.risk.x__float_array__mutmut_16": "killed",
+  "tailsvm.risk.x__float_array__mutmut_17": "killed",
+  "tailsvm.risk.x__float_array__mutmut_18": "killed",
+  "tailsvm.risk.x__float_array__mutmut_19": "killed",
+  "tailsvm.risk.x__float_array__mutmut_2": "survived",
+  "tailsvm.risk.x__float_array__mutmut_20": "killed",
   "tailsvm.risk.x__float_array__mutmut_3": "killed",
-  "tailsvm.risk.x__float_array__mutmut_4": "killed",
+  "tailsvm.risk.x__float_array__mutmut_4": "survived",
   "tailsvm.risk.x__float_array__mutmut_5": "killed",
+  "tailsvm.risk.x__float_array__mutmut_6": "killed",
+  "tailsvm.risk.x__float_array__mutmut_7": "killed",
+  "tailsvm.risk.x__float_array__mutmut_8": "killed",
+  "tailsvm.risk.x__float_array__mutmut_9": "killed",
   "tailsvm.risk.x__float_up__mutmut_1": "killed",
   "tailsvm.risk.x__float_up__mutmut_2": "killed",
   "tailsvm.risk.x__float_up__mutmut_3": "killed",
@@ -1696,8 +1719,19 @@
   "tailsvm.risk.x__mean_of_normalised__mutmut_8": "killed",
   "tailsvm.risk.x__mean_of_normalised__mutmut_9": "killed",
   "tailsvm.risk.x__real_scalar__mutmut_1": "killed",
+  "tailsvm.risk.x__real_scalar__mutmut_10": "survived",
+  "tailsvm.risk.x__real_scalar__mutmut_11": "killed",
+  "tailsvm.risk.x__real_scalar__mutmut_12": "killed",
+  "tailsvm.risk.x__real_scalar__mutmut_13": "killed",
+  "tailsvm.risk.x__real_scalar__mutmut_14": "killed",
   "tailsvm.risk.x__real_scalar__mutmut_2": "killed",
   "tailsvm.risk.x__real_scalar__mutmut_3": "killed",
+  "tailsvm.risk.x__real_scalar__mutmut_4": "survived",
+  "tailsvm.risk.x__real_scalar__mutmut_5": "killed",
+  "tailsvm.risk.x__real_scalar__mutmut_6": "killed",
+  "tailsvm.risk.x__real_scalar__mutmut_7": "killed",
+  "tailsvm.risk.x__real_scalar__mutmut_8": "survived",
+  "tailsvm.risk.x__real_scalar__mutmut_9": "killed",
   "tailsvm.risk.x__scale__mutmut_1": "killed",
   "tailsvm.risk.x__scale__mutmut_10": "survived",
   "tailsvm.risk.x__scale__mutmut_11": "killed",
@@ -2712,6 +2746,32 @@
    "after": "for v, x in zip(levels, q, strict=None):",
    "kind": "zip-strict"
   },
+  "tailsvm.risk.x__float_array__mutmut_13": {
+   "status": "survived",
+   "before": "raise ValueError(message)",
+   "after": "raise ValueError(None)",
+   "kind": "message"
+  },
+  "tailsvm.risk.x__float_array__mutmut_15": {
+   "status": "survived",
+   "before": "raise ValueError(message)",
+   "after": "raise ValueError(None)",
+   "kind": "message"
+  },
+  "tailsvm.risk.x__float_array__mutmut_2": {
+   "status": "survived",
+   "before": "warnings.simplefilter(\"error\", np.exceptions.ComplexWarning)",
+   "after": "warnings.simplefilter(\"error\", None)",
+   "kind": "reviewed",
+   "reason": "equivalent: every warning becomes an error instead of ComplexWarning alone, and converting an array or scalar of real numbers raises no warning, so the same inputs are accepted and refused"
+  },
+  "tailsvm.risk.x__float_array__mutmut_4": {
+   "status": "survived",
+   "before": "warnings.simplefilter(\"error\", np.exceptions.ComplexWarning)",
+   "after": "warnings.simplefilter(\"error\", )",
+   "kind": "reviewed",
+   "reason": "equivalent: every warning becomes an error instead of ComplexWarning alone, and converting an array or scalar of real numbers raises no warning, so the same inputs are accepted and refused"
+  },
   "tailsvm.risk.x__lower_cvar_correctly_rounded__mutmut_10": {
    "status": "survived",
    "before": "raw = np.asarray(P, float)",
@@ -2730,6 +2790,27 @@
    "after": "Q = np.maximum(raw, 0.0) - 0.0",
    "kind": "reviewed",
    "reason": "equivalent: x - 0.0 keeps a negative zero that x + 0.0 removes; the value is used as a cache key or compared with IEEE equality, where -0.0 == 0.0, so the result is the same"
+  },
+  "tailsvm.risk.x__real_scalar__mutmut_10": {
+   "status": "survived",
+   "before": "warnings.simplefilter(\"error\", np.exceptions.ComplexWarning)",
+   "after": "warnings.simplefilter(\"error\", )",
+   "kind": "reviewed",
+   "reason": "equivalent: every warning becomes an error instead of ComplexWarning alone, and converting an array or scalar of real numbers raises no warning, so the same inputs are accepted and refused"
+  },
+  "tailsvm.risk.x__real_scalar__mutmut_4": {
+   "status": "survived",
+   "before": "if isinstance(x, np.ndarray) and x.dtype.kind not in \"iuf\":",
+   "after": "if isinstance(x, np.ndarray) and x.dtype.kind not in \"XXiufXX\":",
+   "kind": "reviewed",
+   "reason": "equivalent: the string \"XXiufXX\" holds the same array kinds as \"iuf\", since no NumPy array kind is the letter X"
+  },
+  "tailsvm.risk.x__real_scalar__mutmut_8": {
+   "status": "survived",
+   "before": "warnings.simplefilter(\"error\", np.exceptions.ComplexWarning)",
+   "after": "warnings.simplefilter(\"error\", None)",
+   "kind": "reviewed",
+   "reason": "equivalent: every warning becomes an error instead of ComplexWarning alone, and converting an array or scalar of real numbers raises no warning, so the same inputs are accepted and refused"
   },
   "tailsvm.risk.x__scale__mutmut_10": {
    "status": "survived",
@@ -2840,9 +2921,10 @@
   }
  },
  "undetected_kinds": {
-  "reviewed": 74,
+  "reviewed": 79,
   "zip-strict": 32,
   "dtype": 14,
-  "sum-start": 1
+  "sum-start": 1,
+  "message": 2
  }
 }
