@@ -55,12 +55,27 @@ test fails or the run times out (a mutated loop that no longer ends).
 
 | code | mutants | detected | survivors |
 | --- | --- | --- | --- |
-| Python `risk`, `rankers`, `conformal` | 1,078 | 931 | 147 |
-| Python `cvar_svm` (the CVaR-SVM, its diagnostics and the certificate) | 757 | 636 | 121 |
+| Python `risk`, `rankers`, `conformal` (0.2.1) | 1,347 | 1,153 | 194 |
+| Python `cvar_svm` (the CVaR-SVM, its diagnostics and the certificate; 0.2.1) | 841 | 696 | 145 |
 | Rust `risk`, `rankers`, `conformal` (0.2.1) | 438 | 422 | 16 |
 
-Every survivor was read. None changes a result that the specification defines. In Python, 115
-of the 268 survivors change only the wording of an error message or a warning; the tests check
+Every survivor was read. None changes a result that the specification defines. In the 0.2.1
+run of the Python core, 56 survivors lie in functions added or changed for 0.2.1 (the exact CVaR
+ranker, the exact reading of the target, the checks of the level of risk and of the inclusion
+probabilities): 25 change only an error message, and the other 31 are equivalent, being the
+`dtype` of an array whose values are already floats or small integers, `strict` in a `zip` over
+sequences of one length, the sort kind of an `argsort` whose ties do not affect the result, the
+start value of a sum of rationals or a constant added to every mean, and the grouping threshold
+or the handling of a single row, which change how much is computed exactly but not the ranks.
+In the 0.2.1 run of `cvar_svm`, 19 survivors lie in the square root of the certificate and the
+upper-tail CVaR, both changed for 0.2.1: 6 change only an error message, and 13 are equivalent,
+being the `dtype` of a float array, two formulas for the scaled argument that are equal, the
+divisor of the exponent of the scaling (any exponent gives the same root, and an overflow of the
+float conversion gives the same infinite result), comparisons at equality in the loops that step
+the root, the step down, which no input needed in 40,000 random trials because the estimate
+never exceeds the smallest valid float, and the first term of the upper-tail CVaR when it is a
+sum of no losses. The other 138 core survivors and 126 `cvar_svm` survivors lie in code that did
+not change and are of the kinds counted next for the 0.2.0 runs. In Python, 115 of the 268 survivors of the 0.2.0 runs change only the wording of an error message or a warning; the tests check
 the type of every exception and the wording of the main ones. The others are equivalent to the
 code they replace: 52 change the `dtype` argument of a conversion or a validation call whose
 input is already a float array or whose integer values convert exactly, 49 drop `strict=True`
