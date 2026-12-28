@@ -7,10 +7,12 @@
 //! within [`cvar_rounding_bound`] of the exact CVaR of `p*` (docs/theory.md, Theorem 19).
 
 use crate::Error;
+use num_bigint::BigInt;
+use num_rational::BigRational;
+use num_traits::{One, Signed, ToPrimitive};
 
 /// Tolerance for a probability vector's sum and for negative rounding error.
 pub const ATOL: f64 = 1e-9;
-const U: f64 = f64::EPSILON / 2.0; // 2^-53
 const ETA: f64 = f64::from_bits(1); // 2^-1074, the smallest positive subnormal
 
 /// Validates a row and returns the sum of its clipped entries, the normaliser of `p*`.
@@ -110,23 +112,54 @@ pub fn lower_cvar_variational(levels: &[f64], p: &[f64], alpha: f64) -> Result<f
 }
 
 /// Upper bound on `|lower_cvar(levels, p, alpha) - CVaR_alpha(p*)|` for every accepted row:
-/// `gamma_{3K} (v_K - v_1) + u max(|v_1|, |v_K|) + 3 K eta (1 + (v_K - v_1) / alpha)`, rounded
-/// upwards (docs/theory.md, Theorem 19). Two CVaRs on the same levels that differ by more than
+/// `gamma_{3K} (v_K - v_1) + u max(|v_1|, |v_K|) + 3 K eta (1 + (v_K - v_1) / alpha)`
+/// (docs/theory.md, Theorem 19). The expression is evaluated in exact rational arithmetic and
+/// the smallest float not below it is returned, infinity if it exceeds the largest float, so
+/// the value is itself a valid bound. Two CVaRs on the same levels that differ by more than
 /// twice this bound are in the order of the exact CVaRs of their rows.
 pub fn cvar_rounding_bound(levels: &[f64], alpha: f64) -> Result<f64, Error> {
     check_levels(levels)?;
     check_alpha(alpha)?;
-    let k = levels.len() as f64;
-    let spread = levels[levels.len() - 1] - levels[0];
-    let gamma = 3.0 * k * U / (1.0 - 3.0 * k * U);
-    let big = levels[0].abs().max(levels[levels.len() - 1].abs());
-    // eta / alpha <= 1 and spread * 3K is never formed, so no intermediate overflows
-    let tail = 3.0 * k * ETA + (3.0 * k) * (spread * (ETA / alpha));
-    let mut total = (gamma * spread + U * big) + tail;
-    for _ in 0..8 {
-        total = next_up(total);
+    let q = |x: f64| BigRational::from_float(x).expect("finite");
+    let m = BigRational::from_integer(BigInt::from(3 * levels.len()));
+    let (lo, hi) = (q(levels[0]), q(levels[levels.len() - 1]));
+    let spread = &hi - &lo;
+    let u = BigRational::new(BigInt::one(), BigInt::one() << 53);
+    let eta = BigRational::new(BigInt::one(), BigInt::one() << 1074);
+    let gamma = &m * &u / (BigRational::one() - &m * &u);
+    let big = if lo.abs() > hi.abs() {
+        lo.abs()
+    } else {
+        hi.abs()
+    };
+    let exact = gamma * &spread + u * big + m * eta * (BigRational::one() + spread / q(alpha));
+    Ok(float_up(&exact))
+}
+
+/// The smallest float not below the non-negative rational `x`, or infinity.
+fn float_up(x: &BigRational) -> f64 {
+    let largest = BigRational::from_float(f64::MAX).expect("finite");
+    if x > &largest {
+        return f64::INFINITY;
     }
-    Ok(total)
+    let estimate = x.to_f64().unwrap_or(f64::MAX);
+    let mut f = if estimate.is_finite() && estimate >= 0.0 {
+        estimate
+    } else {
+        f64::MAX
+    };
+    let q = |y: f64| BigRational::from_float(y).expect("finite");
+    while &q(f) < x {
+        f = next_up(f);
+    }
+    while f > 0.0 {
+        let below = next_down(f);
+        if &q(below) < x {
+            break;
+        }
+        f = below;
+    }
+    f
 }
 
 fn next_up(x: f64) -> f64 {
@@ -138,6 +171,11 @@ fn next_up(x: f64) -> f64 {
     }
     let bits = x.to_bits();
     f64::from_bits(if x > 0.0 { bits + 1 } else { bits - 1 })
+}
+
+/// The next float below a positive finite `x`.
+fn next_down(x: f64) -> f64 {
+    f64::from_bits(x.to_bits() - 1)
 }
 
 /// Wasserstein-1 distance `sum_j (v_{j+1} - v_j) |F_P(v_j) - F_Q(v_j)|`, in `[0, v_K - v_1]`.

@@ -139,21 +139,44 @@ end
 Upper bound on `|lower_cvar(levels, p, α) - CVaR_α(p*)|` for every accepted row `p`, for a
 binary floating-point type with round-to-nearest and gradual underflow (docs/theory.md,
 Theorem 19): `γ_{3K} (v_K - v_1) + u max(|v_1|, |v_K|) + 3K η (1 + (v_K - v_1)/α)`, with
-`u = eps/2` and `η` the smallest positive float, rounded upwards. Zero for exact types.
+`u = eps/2` and `η` the smallest positive float, evaluated in exact rational arithmetic and
+returned as the smallest float not below it. Zero for exact types.
 """
 function cvar_rounding_bound(levels::AbstractVector{T}, α::Real) where {T<:AbstractFloat}
     check_levels(levels)
     check_alpha(α)
+    # BigFloat has no subnormals and an exponent range too wide for its smallest value to be
+    # written as a rational, so it keeps the bound in its own arithmetic, stepped upwards
     u, η, K = eps(T) / 2, nextfloat(zero(T)), length(levels)
     spread = levels[end] - levels[1]
     γ = 3K * u / (1 - 3K * u)
     big = max(abs(levels[1]), abs(levels[end]))
-    tail = 3K * η + 3K * (spread * (η / T(α)))  # η / α ≤ 1 and 3K spread is never formed
-    total = (γ * spread + u * big) + tail
+    total = (γ * spread + u * big) + (3K * η + 3K * (spread * (η / T(α))))
     for _ in 1:8
         total = nextfloat(total)
     end
     return total
+end
+function cvar_rounding_bound(levels::AbstractVector{T},
+                             α::Real) where {T<:Union{Float16,Float32,Float64}}
+    check_levels(levels)
+    check_alpha(α)
+    # the expression in exact rational arithmetic, then the smallest T not below it
+    Q = Rational{BigInt}
+    u, η, m = Q(eps(T)) / 2, Q(nextfloat(zero(T))), 3 * length(levels)
+    lo, hi = Q(levels[1]), Q(levels[end])
+    spread = hi - lo
+    γ = m * u / (1 - m * u)
+    exact = γ * spread + u * max(abs(lo), abs(hi)) + m * η * (1 + spread / Q(T(α)))
+    exact > Q(floatmax(T)) && return T(Inf)
+    f = T(exact)
+    while Q(f) < exact
+        f = nextfloat(f)
+    end
+    while f > 0 && Q(prevfloat(f)) >= exact
+        f = prevfloat(f)
+    end
+    return f
 end
 function cvar_rounding_bound(levels::AbstractVector{<:Real}, α::Real)
     check_levels(levels)

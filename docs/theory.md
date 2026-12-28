@@ -660,8 +660,11 @@ $`\hat c`$, the value $`\mathrm{fl}(v_K - S)`$ projected onto $`[v_1, v_K]`$. Th
 ```
 
 Outside the subnormal range the last term is negligible and the bound has no factor $`1/\alpha`$,
-although $`\mathrm{CVaR}_\alpha`$ is $`1/\alpha`$-Lipschitz in $`W_1`$. Code: `cvar_rounding_bound` in all three
-languages returns the right side, rounded upwards.
+although $`\mathrm{CVaR}_\alpha`$ is $`1/\alpha`$-Lipschitz in $`W_1`$. Code: `cvar_rounding_bound` in all three languages
+evaluates the right side in exact rational arithmetic, with the levels and $`\alpha`$ read at their
+exact values, and returns the smallest float not below it, or infinity, so the returned number
+is a bound by construction and needs no rounding argument of its own (Julia's `BigFloat`, which
+has no subnormals, computes it in its own arithmetic and steps it up).
 
 *Proof.* Write $`\sigma = \sum_j q_j^{+}`$ and $`F^{\star}_j`$, $`r^{\star}_j = \min(F^{\star}_j/\alpha, 1)`$ for the exact
 quantities of $`p^{\star}`$, so that $`\mathrm{CVaR}_\alpha(p^{\star}) = v_K - S^{\star}`$ with
