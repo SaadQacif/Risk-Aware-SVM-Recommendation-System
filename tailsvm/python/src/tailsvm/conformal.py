@@ -128,6 +128,19 @@ def _meets_target(b, sizes, n, eps: Fraction, lam: float) -> bool:
     return nR + 1 <= eps * (n + 1)
 
 
+def _first_true(pred, n: int) -> int:
+    """The smallest i in [0, n) with pred(i), for a predicate that is False and then True; n if
+    there is none. Binary search: O(log n) calls."""
+    lo, hi = 0, n
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if pred(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+
+
 class ConformalRiskControl:
     """Exact conformal risk control on the loss above, with bound B = 1.
 
@@ -157,14 +170,7 @@ class ConformalRiskControl:
         i = int(np.argmax(ok)) if ok.any() else len(candidates)
         confirmed = (i == len(candidates) or meets(i)) and (i == 0 or not meets(i - 1))
         if not confirmed:  # the float pass erred at the boundary; search with the exact test
-            lo, hi = 0, len(candidates)  # meets is monotone in the candidate index
-            while lo < hi:
-                mid = (lo + hi) // 2
-                if meets(mid):
-                    hi = mid
-                else:
-                    lo = mid + 1
-            i = lo
+            i = _first_true(meets, len(candidates))
         # feasible iff eps >= 1/(n+1) (Proposition 12(a)); otherwise lam = 1 keeps nothing
         self.feasible_ = i < len(candidates)
         self.lambda_ = float(candidates[i]) if self.feasible_ else 1.0

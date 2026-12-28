@@ -27,3 +27,7 @@ proptest = "1.5"
 [[bench]]
 name = "risk"
 harness = false
+
+[[bench]]
+name = "latency"
+harness = false
