@@ -342,3 +342,8 @@ def test_observed_minus_catalogue_refuses_invalid_probabilities():
         observed_minus_catalogue([0.5, 0.5], [1, 0], 0)
     value = observed_minus_catalogue([0.9, 0.1], [1, 0], 1)
     assert value == pytest.approx(1 * (0.9 - 0.5))
+
+
+def test_signed_zero_keys_tie_and_the_secondary_key_decides():
+    np.testing.assert_array_equal(lexicographic([-0.0, 0.0], [2.0, 1.0]), [2, 1])
+    np.testing.assert_array_equal(lexicographic([-0.1, 0.1], [2.0, 1.0], tol=1.0), [2, 1])

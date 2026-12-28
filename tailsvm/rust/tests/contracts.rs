@@ -287,3 +287,16 @@ fn rounding_bound_has_no_intermediate_overflow() {
         assert!(b.is_finite() && b < 1e-12 * 8e307, "{b}");
     }
 }
+
+#[test]
+fn signed_zero_keys_tie_and_the_secondary_key_decides() {
+    assert_eq!(
+        rankers::lexicographic(&[-0.0, 0.0], &[2.0, 1.0]).unwrap(),
+        vec![2, 1]
+    );
+    // the cells of -0.1 and 0.1 are -0.0 and 0.0, which are one cell
+    assert_eq!(
+        rankers::lexicographic_tol(&[-0.1, 0.1], &[2.0, 1.0], 1.0).unwrap(),
+        vec![2, 1]
+    );
+}
