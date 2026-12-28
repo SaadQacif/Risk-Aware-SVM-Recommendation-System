@@ -161,9 +161,11 @@ with an exact threshold and the lower bound of [Proposition 9(d)](docs/theory.md
 numerical core also in Rust and Julia, all three checked against the same
 [test vectors](tailsvm/testdata/vectors.json) and tested on synthetic data only. From version
 0.2.0 the Python package and the Rust crate are distributed through PyPI and crates.io, and the
-Julia package, the reference implementation, stays in [`tailsvm/julia/`](tailsvm/julia/). To
-install the Python package with the CVaR-SVM solver, the Rust crate, or the Julia package from
-this repository,
+Julia package, the reference implementation, stays in [`tailsvm/julia/`](tailsvm/julia/). The
+files of each version, with their checksums, are on the
+[releases page](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/releases). To
+install the Python package with the CVaR-SVM solver from PyPI, the Rust crate from crates.io, or
+the Julia package from this repository,
 
 ```
 pip install "tailsvm[cvar]"
@@ -258,6 +260,9 @@ The project began as a single notebook, kept unchanged in [`legacy/`](legacy/) w
 scripts ([`legacy/ERRATA.md`](legacy/ERRATA.md), [`results/legacy_rerun.md`](results/legacy_rerun.md)).
 
 ## Citation
+
+To cite the tailsvm library, [CITATION.cff](CITATION.cff) gives the reference that GitHub shows
+under "Cite this repository". To cite the study,
 
 ```bibtex
 @misc{qacif2026riskaware,
