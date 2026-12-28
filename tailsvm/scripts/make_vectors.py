@@ -286,6 +286,10 @@ def main() -> None:
     # must reproduce bit for bit: all three perform the same IEEE operations (tailsvm/SPEC.md).
     for c in cvar:
         c["python"] = float(lower_cvar(c["levels"], c["probs"], c["alpha"])[0])
+        # the correctly rounded CVaR of p*, from an independent rational evaluation of form (A)
+        q = [Fraction(max(float(x), 0.0)) for x in c["probs"]]
+        c["rounded"] = float(lower_cvar_exact([Fraction(float(v)) for v in c["levels"]],
+                                              [x / sum(q) for x in q], Fraction(c["alpha"])))  # fmt: skip
         c["python_variational"] = float(
             lower_cvar_variational(c["levels"], c["probs"], c["alpha"])[0]
         )
@@ -325,7 +329,7 @@ def write_rust(d) -> None:
          "#![allow(dead_code, clippy::approx_constant)]",
          "pub struct Cvar { pub levels: &'static [f64], pub probs: &'static [f64], "
          "pub alpha: f64, pub value: f64, pub bound: f64, pub float_case: bool, "
-         "pub python: f64, pub python_variational: f64 }",
+         "pub python: f64, pub python_variational: f64, pub rounded: f64 }",
          "pub struct W1 { pub levels: &'static [f64], pub p: &'static [f64], "
          "pub q: &'static [f64], pub value: f64 }",
          "pub struct Crc { pub p_bad: &'static [&'static [f64]], "
@@ -341,7 +345,8 @@ def write_rust(d) -> None:
     L += [f"    Cvar {{ levels: {_rs(c['levels'])}, probs: {_rs(c['probs'])}, "
           f"alpha: {c['alpha']!r}, value: {c['value']!r}, bound: {c['bound']!r}, "
           f"float_case: {str(c['kind'] == 'float').lower()}, python: {c['python']!r}, "
-          f"python_variational: {c['python_variational']!r} }}," for c in d["cvar"]]  # fmt: skip
+          f"python_variational: {c['python_variational']!r}, rounded: {c['rounded']!r} }},"
+          for c in d["cvar"]]  # fmt: skip
     L += ["];", "pub const W1S: &[W1] = &["]
     L += [f"    W1 {{ levels: {_rs(c['levels'])}, p: {_rs(c['p'])}, q: {_rs(c['q'])}, "
           f"value: {c['value']!r} }}," for c in d["wasserstein1"]]  # fmt: skip

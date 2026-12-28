@@ -121,3 +121,19 @@ fn grid_ranks_use_the_exact_cells() {
         );
     }
 }
+
+#[test]
+fn correctly_rounded_cvar_matches_the_rational_value() {
+    for c in CVAR {
+        let got = risk::lower_cvar_correctly_rounded(c.levels, c.probs, c.alpha).unwrap();
+        assert_eq!(
+            got.to_bits(),
+            c.rounded.to_bits(),
+            "{:?} {:?}",
+            c.levels,
+            c.probs
+        );
+    }
+    let r = risk::lower_cvar_correctly_rounded(&[0.0, 1.0, 1e18], &[0.0, 1.0, 0.0], 0.5);
+    assert_eq!(r.unwrap(), 1.0);
+}

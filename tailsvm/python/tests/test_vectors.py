@@ -74,3 +74,9 @@ def test_conformal_and_lexicographic():
 def test_cvar_ranks_are_the_ranks_of_the_exact_pairs():
     for c in DATA["cvar_rank"]:
         assert cvar_rank(c["levels"], c["rows"], c["alpha"]).tolist() == c["rank"]
+
+
+def test_the_exact_cvar_option_gives_the_correctly_rounded_values():
+    for c in DATA["cvar"]:
+        got = lower_cvar(c["levels"], c["probs"], c["alpha"], exact=True)[0]
+        assert got == c["rounded"], c

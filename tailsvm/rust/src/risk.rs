@@ -9,7 +9,7 @@
 use crate::Error;
 use num_bigint::BigInt;
 use num_rational::BigRational;
-use num_traits::{One, Signed, ToPrimitive};
+use num_traits::{One, Signed, ToPrimitive, Zero};
 
 /// Tolerance for a probability vector's sum and for negative rounding error.
 pub const ATOL: f64 = 1e-9;
@@ -109,6 +109,125 @@ pub fn lower_cvar_variational(levels: &[f64], p: &[f64], alpha: f64) -> Result<f
         best = best.max(levels[j + 1] - g);
     }
     Ok(clamp_to_levels(best, levels))
+}
+
+/// An exponent `e` such that every value is an integer multiple of `2^-e`.
+pub(crate) fn scale(values: &[f64]) -> u32 {
+    values
+        .iter()
+        .filter(|x| **x != 0.0)
+        .map(|x| {
+            let biased = ((x.to_bits() >> 52) & 0x7ff) as u32;
+            if biased == 0 {
+                1074
+            } else {
+                1075u32.saturating_sub(biased)
+            }
+        })
+        .max()
+        .unwrap_or(0)
+}
+
+/// The integer `x * 2^e`, exact when `x` is a multiple of `2^-e`.
+pub(crate) fn dyadic(x: f64, e: u32) -> BigInt {
+    let q =
+        BigRational::from_float(x).expect("finite") * BigRational::from_integer(BigInt::one() << e);
+    q.to_integer()
+}
+
+/// Integers `(N, M, S)` with `CVaR_alpha(p*) = N / (alpha S 2^(ev + e))` and
+/// `E[p*] = M / (S 2^ev)` for `p* = q / sum(q)`, `q = max(row, 0)`; levels are scaled by `2^ev`
+/// and alpha by `2^e`. Two rows compare by cross-multiplication, with no division.
+#[derive(Clone)]
+pub(crate) struct ExactKey {
+    n: BigInt,
+    m: BigInt,
+    s: BigInt,
+}
+
+impl ExactKey {
+    /// Lexicographic comparison of the exact `(CVaR, mean)` of two keys of one ranking.
+    pub(crate) fn cmp_pair(&self, other: &ExactKey) -> std::cmp::Ordering {
+        (&self.n * &other.s)
+            .cmp(&(&other.n * &self.s))
+            .then_with(|| (&self.m * &other.s).cmp(&(&other.m * &self.s)))
+    }
+}
+
+pub(crate) fn exact_key(levels: &[BigInt], row: &[f64], alpha: &BigInt, e: u32) -> ExactKey {
+    let q: Vec<BigInt> = row.iter().map(|&x| dyadic(x.max(0.0), e)).collect();
+    let s = q.iter().fold(BigInt::zero(), |acc, x| acc + x);
+    let mut remaining = alpha * &s; // alpha s, scaled by 2^(2e)
+    let mut n = BigInt::zero();
+    for (v, x) in levels.iter().zip(&q) {
+        if remaining <= BigInt::zero() {
+            break;
+        }
+        let shifted = x << e;
+        let take = if shifted < remaining {
+            shifted
+        } else {
+            remaining.clone()
+        };
+        n += v * &take;
+        remaining -= take;
+    }
+    let m = levels
+        .iter()
+        .zip(&q)
+        .fold(BigInt::zero(), |acc, (v, x)| acc + v * x);
+    ExactKey { n, m, s }
+}
+
+/// The nearest float to the rational `x`, ties to even.
+fn nearest(x: &BigRational) -> f64 {
+    if x.is_negative() {
+        return -nearest(&-x);
+    }
+    let q = |y: f64| BigRational::from_float(y).expect("finite");
+    if x > &q(f64::MAX) {
+        // above the largest float by at least half an ulp rounds to infinity; a CVaR never is
+        return f64::MAX;
+    }
+    let mut lo = x.to_f64().unwrap_or(0.0).clamp(0.0, f64::MAX);
+    while lo > 0.0 && &q(lo) > x {
+        lo = next_down(lo);
+    }
+    while next_up(lo) <= f64::MAX && &q(next_up(lo)) <= x {
+        lo = next_up(lo);
+    }
+    if &q(lo) == x {
+        return lo;
+    }
+    let hi = next_up(lo);
+    let twice = x * BigRational::from_integer(BigInt::from(2));
+    match twice.cmp(&(q(lo) + q(hi))) {
+        std::cmp::Ordering::Less => lo,
+        std::cmp::Ordering::Greater => hi,
+        std::cmp::Ordering::Equal => {
+            if lo.to_bits() % 2 == 0 {
+                lo
+            } else {
+                hi
+            }
+        }
+    }
+}
+
+/// Lower-tail `CVaR_alpha` of `p*` computed in exact integer arithmetic and rounded once to the
+/// nearest float, so the result is correctly rounded whatever the levels; [`lower_cvar`] is
+/// within [`cvar_rounding_bound`] but can cancel when the levels are far apart.
+pub fn lower_cvar_correctly_rounded(levels: &[f64], p: &[f64], alpha: f64) -> Result<f64, Error> {
+    check(levels, p)?;
+    check_alpha(alpha)?;
+    let clipped: Vec<f64> = p.iter().map(|x| x.max(0.0)).collect();
+    let e = scale(&clipped).max(scale(&[alpha]));
+    let ev = scale(levels);
+    let levels_q: Vec<BigInt> = levels.iter().map(|&v| dyadic(v, ev)).collect();
+    let alpha_q = dyadic(alpha, e);
+    let key = exact_key(&levels_q, p, &alpha_q, e);
+    let den = (alpha_q * key.s) << ev;
+    Ok(nearest(&BigRational::new(key.n, den)))
 }
 
 /// Upper bound on `|lower_cvar(levels, p, alpha) - CVaR_alpha(p*)|` for every accepted row:
