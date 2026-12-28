@@ -226,6 +226,38 @@ include("vectors.jl")
         @test risk_floor(0.2, big(10)^400, 0.25) === 0.2
         @test risk_floor(0.5, 9, 0.5) === 0.5 - 2 / 10
     end
+    @testset "fifth audit: calibration and keep use the same scores" begin
+        # a Float64 score of 0.9 was stored in the Float32 of the first user and rounded down,
+        # so the threshold fell below it and keep then kept a candidate the exact condition
+        # excludes
+        p_bad, y_bad = (Float32[0.5], Float64[0.1]), ([0], [1])
+        th = threshold(p_bad, y_bad, 0.5)
+        @test th.lambda === 0.9
+        @test keep(p_bad[2], th.lambda) == [false]
+        @test exposure(collect(p_bad), collect(y_bad), th.lambda) == [0.0, 0.0]
+        # the inflated risk at the returned threshold meets the target, in exact arithmetic
+        n = 2
+        loss = exposure(collect(p_bad), collect(y_bad), th.lambda)
+        @test Rational{BigInt}(n) / (n + 1) * sum(Rational{BigInt}.(loss)) / n + 1 // (n + 1) <= Rational{BigInt}(0.5)
+        # every mixture of types gives the threshold of the scores computed in each user's type
+        for T1 in (Float16, Float32, Float64), T2 in (Float16, Float32, Float64), trial in 1:30
+            q1, q2 = T1.(rand(3)), T2.(rand(4))
+            y1, y2 = rand(0:1, 3), rand(0:1, 4)
+            # a tuple keeps each user's type; a vector literal would convert both to one type
+            th = threshold((q1, q2), (y1, y2), 0.6)
+            s1, s2 = Rational{BigInt}.(1 .- q1), Rational{BigInt}.(1 .- q2)  # in each user's type
+            ref = threshold([1 .- s1, 1 .- s2], [y1, y2], 0.6)
+            @test Rational{BigInt}(th.lambda) == ref.lambda
+            @test th.feasible == ref.feasible
+        end
+        # empty candidate sets follow the specification: no calibration, an empty mask
+        @test_throws ArgumentError threshold(Vector{Float64}[], Vector{Float64}[], 0.5)
+        @test_throws ArgumentError threshold([Float64[]], [Float64[]], 0.5)
+        @test_throws ArgumentError exposure([Float64[]], [Float64[]], 0.5)
+        @test keep(Float64[], 0.5) == Bool[]
+        # a score that the common type cannot hold is refused, not rounded
+        @test_throws ArgumentError threshold(([1 // 3], [0.5]), ([1], [1]), 0.5)
+    end
     @testset "risk floor against the shared vectors" begin
         for c in RISK_FLOOR
             @test risk_floor(c.r0, c.n, c.epsilon) === c.value

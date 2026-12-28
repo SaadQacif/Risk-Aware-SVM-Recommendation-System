@@ -53,8 +53,16 @@ items than there are returns all of them.
 **Ranking keys.** Two vectors of the same length with no NaN. Infinite keys are allowed.
 
 **Candidate sets.** For conformal risk control, $`n \ge 1`$ users, each with $`m_i \ge 1`$ candidates, a
-dislike probability $`p_{ij} \in [0, 1]`$ and a label $`y_{ij} \in \lbrace 0, 1 \rbrace`$ for each. The probabilities given
-to `keep` are checked in the same way, so an invalid input is refused and never kept.
+dislike probability $`p_{ij} \in [0, 1]`$ and a label $`y_{ij} \in \lbrace 0, 1 \rbrace`$ for each. No users, or a user with no
+candidates, is refused by the threshold and by `exposure` in all three implementations (Python
+`ValueError`, Rust `Error::Candidates`, Julia `ArgumentError`), because the mean loss of
+Proposition 20 divides by $`n`$ and by each $`m_i`$. `keep` takes one user's candidates and accepts an
+empty list, returning an empty mask, since keeping nothing from nothing needs no division. The
+probabilities given to `keep` are checked in the same way, so an invalid input is refused and
+never kept. In Julia each score $`1 - p_{ij}`$ is computed in the type of its own user's probabilities,
+as `keep` computes it, and stored in the promotion of those types; a score that this type cannot
+hold exactly, such as $`1 - 1/3`$ beside binary64 users, is refused, so that the threshold is decided
+on exactly the scores that `keep` compares with it.
 
 ## 3. Functions and outputs
 
@@ -188,8 +196,15 @@ vectors check, and Theorem 19 bounds them all.
 | lengths that do not match | `ValueError` | `Error::Length` | `DimensionMismatch` or `ArgumentError` |
 | a NaN or out-of-range scalar | `ValueError` | `Error::Argument` | `ArgumentError` |
 | a fitted object used before `fit` | `NotFittedError` | not applicable | not applicable |
+| an argument that does not convert to real numbers, such as `None`, a string, a complex number or an integer beyond the float range | `ValueError` | not applicable: the types are checked when compiling | `MethodError`, from dispatch on `Real` arguments |
+| a float or other non-rational argument to the exact reference | `TypeError` (`lower_cvar_exact` only) | not applicable | not applicable |
+| scores of users that no common type holds exactly | not applicable: every input is binary64 | not applicable | `ArgumentError` |
 
-No function panics or returns NaN for an input it accepts. The Rust batch functions check the
+In Python every argument is converted to binary64 before it is checked, and a conversion that
+fails raises the `ValueError` of the argument's check, never an error from inside NumPy, so a
+caller needs to catch one exception type for invalid input
+([`test_input_types.py`](python/tests/test_input_types.py) checks 41 entry points against 11 kinds of
+input). No function panics or returns NaN for an input it accepts. The Rust batch functions check the
 whole batch's shape first and then each row; on an invalid row they return the error, and the
 values of other rows may already have been written.
 

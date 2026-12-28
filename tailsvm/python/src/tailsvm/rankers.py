@@ -37,8 +37,10 @@ from .risk import (
     _cvar_of_normalised,
     _dyadic,
     _exact_key,
+    _float_array,
     _float_up,
     _mean_of_normalised,
+    _real_scalar,
     _scale,
     cvar_rounding_bound,
     lower_cvar,
@@ -94,16 +96,13 @@ def lexicographic(primary: ArrayLike, secondary: ArrayLike, tol: float = 0.0) ->
     cells and are never reversed, whatever their size, and two values within tol of each other
     may tie or not. Values must not be NaN. tol is converted to a float64 before it is checked.
     """
-    p = np.asarray(primary, float)
-    s = np.asarray(secondary, float)
+    message = "primary and secondary must be 1-d arrays of the same length"
+    p, s = _float_array(primary, message), _float_array(secondary, message)
     if p.ndim != 1 or p.shape != s.shape:
         raise ValueError("primary and secondary must be 1-d arrays of the same length")
     if np.isnan(p).any() or np.isnan(s).any():
         raise ValueError("ranking keys must not be NaN")
-    try:
-        tol = float(tol)
-    except (TypeError, ValueError):
-        raise ValueError("tol must be non-negative") from None
+    tol = _real_scalar(tol, "tol must be non-negative")
     if np.isnan(tol) or tol < 0:
         raise ValueError("tol must be non-negative")
     s = s + 0.0  # -0.0 and 0.0 are the same key
@@ -321,10 +320,7 @@ def score(levels, P, by: str = "mean", alpha: float | None = None, cut: float | 
     if by == "cvar":
         if alpha is None:
             raise ValueError("cvar needs alpha")
-        try:
-            tie_tol = float(tie_tol)  # converted first, as in lexicographic
-        except (TypeError, ValueError):
-            raise ValueError("tie_tol must be non-negative") from None
+        tie_tol = _real_scalar(tie_tol, "tie_tol must be non-negative")  # converted first
         if np.isnan(tie_tol) or tie_tol < 0:
             raise ValueError("tie_tol must be non-negative")
         if tie_tol == 0:
@@ -337,10 +333,7 @@ def score(levels, P, by: str = "mean", alpha: float | None = None, cut: float | 
     if by == "penalty":
         if cut is None or lam is None:
             raise ValueError("penalty needs cut and lam")
-        try:
-            lam = float(lam)
-        except (TypeError, ValueError):
-            raise ValueError("lam must be finite and non-negative") from None
+        lam = _real_scalar(lam, "lam must be finite and non-negative")
         if not np.isfinite(lam) or lam < 0:
             raise ValueError("lam must be finite and non-negative")
         return mean(levels, P) - lam * prob_at_most(levels, P, cut)

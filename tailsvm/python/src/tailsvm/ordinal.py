@@ -160,8 +160,14 @@ class _OrdinalBase(ClassifierMixin, BaseEstimator):
 
     def _check_params(self):
         _check_positive(self.C, "C")  # converted to float64 first, then checked
-        if int(self.n_folds) != self.n_folds or self.n_folds < 2:
+        try:
+            whole = int(self.n_folds) == self.n_folds
+        except (TypeError, ValueError, OverflowError):
+            whole = False
+        if isinstance(self.n_folds, bool) or not whole or self.n_folds < 2:
             raise ValueError("n_folds must be an integer of at least 2")
+        if self.n_folds > np.iinfo(np.int64).max:  # no data set has more rows to split
+            raise ValueError("n_folds must be at most the number of rows")
 
     def __sklearn_tags__(self):
         tags = super().__sklearn_tags__()

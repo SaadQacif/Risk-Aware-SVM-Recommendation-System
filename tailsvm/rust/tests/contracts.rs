@@ -310,3 +310,23 @@ fn signed_zero_keys_tie_and_the_secondary_key_decides() {
         vec![2, 1]
     );
 }
+
+#[test]
+fn empty_candidate_sets_follow_the_specification() {
+    let none: Vec<&[f64]> = vec![];
+    assert_eq!(
+        conformal::threshold(&none, &none, 0.5),
+        Err(Error::Candidates)
+    );
+    let empty: Vec<&[f64]> = vec![&[]];
+    assert_eq!(
+        conformal::threshold(&empty, &empty, 0.5),
+        Err(Error::Candidates)
+    );
+    assert_eq!(
+        conformal::exposure(&empty, &empty, 0.5),
+        Err(Error::Candidates)
+    );
+    let mut out: [bool; 0] = [];
+    assert_eq!(conformal::keep(&[], 0.5, &mut out), Ok(()));
+}

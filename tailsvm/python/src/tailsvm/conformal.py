@@ -52,6 +52,8 @@ import numpy as np
 from numpy.typing import ArrayLike
 from sklearn.exceptions import NotFittedError
 
+from .risk import _float_array, _real_scalar
+
 
 def _exact(x: Any) -> Fraction:
     """The exact rational value of a real number of any binary float type, or of an int or
@@ -67,23 +69,16 @@ def _exact(x: Any) -> Fraction:
     return Fraction(int(num), int(den))
 
 
-def _real_float(x: Any, message: str) -> float:
-    """x as a float64, converted before any check, so that a value of a wider type that rounds
-    to the edge of a range is checked as the value used."""
-    if isinstance(x, bool):
-        raise ValueError(message)
-    try:
-        return float(x)
-    except (TypeError, ValueError):
-        raise ValueError(message) from None
-
-
 def _as_users(p_bad, y_bad):
     """Lists of per-user float arrays from a matrix or from ragged lists."""
     if isinstance(p_bad, np.ndarray) and p_bad.ndim == 2:
         p_bad, y_bad = list(p_bad), list(np.asarray(y_bad))
-    P = [np.asarray(p, float) for p in p_bad]
-    Y = [np.asarray(y, float) for y in y_bad]
+    message = "p_bad and y_bad must match user by user"
+    try:
+        P = [_float_array(p, "p_bad must lie in [0, 1] and y_bad in {0, 1}") for p in p_bad]
+        Y = [_float_array(y, "p_bad must lie in [0, 1] and y_bad in {0, 1}") for y in y_bad]
+    except TypeError:  # p_bad or y_bad is not a sequence of users
+        raise ValueError(message) from None
     pairs = zip(P, Y, strict=True) if len(P) == len(Y) else ()
     if len(P) != len(Y) or any(p.shape != y.shape or p.ndim != 1 for p, y in pairs):
         raise ValueError("p_bad and y_bad must match user by user")
@@ -99,7 +94,7 @@ def _as_users(p_bad, y_bad):
 
 def exposure(p_bad: ArrayLike, y_bad: ArrayLike, lam: float) -> np.ndarray:
     """L_i(lam) for every user, for a strictness lam in [0, 1], converted to float64 first."""
-    lam = _real_float(lam, "lam must be in [0, 1]")
+    lam = _real_scalar(lam, "lam must be in [0, 1]")
     if not 0 <= lam <= 1:  # also rejects NaN
         raise ValueError("lam must be in [0, 1]")
     P, Y = _as_users(p_bad, y_bad)
@@ -116,7 +111,7 @@ def risk_floor(R0: float, n: int, eps: float) -> float:
     if isinstance(n, bool) or not integral or n < 1:
         raise ValueError("n must be a positive integer")
     message = "eps must be in (0, 1) and R0 in [0, 1]"
-    eps, R0 = _real_float(eps, message), _real_float(R0, message)
+    eps, R0 = _real_scalar(eps, message), _real_scalar(R0, message)
     if not 0 < eps < 1 or not 0 <= R0 <= 1:
         raise ValueError(message)
     # in exact arithmetic on a Python integer, so n + 1 cannot overflow and the one rounding
@@ -131,7 +126,9 @@ def observed_minus_catalogue(pi: ArrayLike, recommended_disliked: ArrayLike, m: 
     (|A| / m) * (mean of pi over A - m / |C|), Proposition 9(b)."""
     if isinstance(m, bool) or not isinstance(m, numbers.Integral | np.integer) or m < 1:
         raise ValueError("m must be a positive integer")
-    pi = np.asarray(pi, float)
+    if m > len(np.atleast_1d(np.asarray(recommended_disliked))):  # pi sums to m over the catalogue
+        raise ValueError("pi must match the catalogue and sum to m")
+    pi = _float_array(pi, "pi must match the catalogue and sum to m")
     a = np.asarray(recommended_disliked)
     if pi.ndim != 1 or pi.shape != a.shape or not np.isclose(pi.sum(), m):
         raise ValueError("pi must match the catalogue and sum to m")
@@ -149,7 +146,8 @@ def _breakpoints(p_bad, y_bad):
     """Scores s = fl(1 - p) of the disliked candidates, the number of candidates of the user each
     belongs to, and the number of users."""
     if isinstance(p_bad, np.ndarray) and p_bad.ndim == 2 and np.ndim(y_bad) == 2:
-        P, Y = np.asarray(p_bad, float), np.asarray(y_bad, float)
+        message = "p_bad must lie in [0, 1] and y_bad in {0, 1}"
+        P, Y = _float_array(p_bad, message), _float_array(y_bad, message)
         if P.shape != Y.shape or P.shape[0] == 0 or P.shape[1] == 0:
             raise ValueError("p_bad and y_bad must be non-empty and of the same shape")
         if not np.all((P >= 0) & (P <= 1)) or not np.all((Y == 0) | (Y == 1)):
@@ -235,13 +233,16 @@ class ConformalRiskControl:
         if not hasattr(self, "lambda_"):
             raise NotFittedError("ConformalRiskControl is not fitted; call fit first")
         if isinstance(p_bad, np.ndarray) and p_bad.ndim == 2:
-            P = np.asarray(p_bad, float)
+            P = _float_array(p_bad, "p_bad must lie in [0, 1]")
             if not np.all((P >= 0) & (P <= 1)):
                 raise ValueError("p_bad must lie in [0, 1]")
             return (1 - P) > self.lambda_
+        message = "every user's p_bad must be a 1-d array in [0, 1]"
+        if isinstance(p_bad, str | bytes) or not hasattr(p_bad, "__iter__"):
+            raise ValueError(message)
         out = []
         for p in p_bad:
-            p = np.asarray(p, float)
+            p = _float_array(p, message)
             if p.ndim != 1 or not np.all((p >= 0) & (p <= 1)):
                 raise ValueError("every user's p_bad must be a 1-d array in [0, 1]")
             out.append((1 - p) > self.lambda_)

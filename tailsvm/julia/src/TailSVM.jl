@@ -319,8 +319,10 @@ function exposure(p_bad, y_bad, λ::Real)
             length(p) for (p, y) in zip(p_bad, y_bad)]
 end
 
-"""Which candidates of one user are kept at strictness `λ`: `1 - p > λ`. Every probability
-must lie in `[0, 1]`, so an invalid input is never kept."""
+"""Which candidates of one user are kept at strictness `λ`: `1 - p > λ`, with `1 - p` computed in
+the type of `p` and compared with `λ` exactly. These are the scores on which `threshold` decides,
+whatever the types of the other users. Every probability must lie in `[0, 1]`, so an invalid
+input is never kept."""
 function keep(p::AbstractVector{<:Real}, λ::Real)
     check_lambda(λ)
     all(x -> 0 <= x <= 1, p) || throw(ArgumentError("p_bad must lie in [0, 1]"))
@@ -345,13 +347,21 @@ function threshold(p_bad, y_bad, ε::Real)
     check_candidates(p_bad, y_bad)
     (0 < ε < 1) || throw(ArgumentError("ε must lie in (0, 1)"))
     n = length(p_bad)
-    T = typeof(one(eltype(first(p_bad))) - zero(eltype(first(p_bad))))
+    # Each score is 1 - q in the type of its own user's probabilities, exactly as `keep` and
+    # `exposure` compute it. The scores are stored in the promotion of those types, and a
+    # score that this type cannot hold exactly is refused, so the threshold is decided on the
+    # very scores that `keep` later compares with it (Proposition 20).
+    T = mapreduce(p -> typeof(1 - zero(eltype(p))), promote_type, p_bad)
     W = typeof(one(T) / 1)
     b, sizes = T[], Int[]
     for (p, y) in zip(p_bad, y_bad)
         for (q, v) in zip(p, y)
             if v > 0
-                push!(b, 1 - q)
+                s = 1 - q
+                t = T(s)
+                t == s || throw(ArgumentError("the scores 1 - p of all users must be " *
+                                              "representable in one number type"))
+                push!(b, t)
                 push!(sizes, length(p))
             end
         end

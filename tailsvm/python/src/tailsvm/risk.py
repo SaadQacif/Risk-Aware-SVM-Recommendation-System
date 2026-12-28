@@ -43,8 +43,30 @@ ATOL = 1e-9
 _HALF_MAX = np.finfo(float).max / 2  # sums of gaps stay finite below this spread
 
 
+def _float_array(x, message: str) -> np.ndarray:
+    """x as a float64 array. Anything that does not convert to real float64 values, such as
+    None, a string, a complex number or an integer beyond the float range, raises
+    ValueError(message), the error that the specification documents for invalid input."""
+    try:
+        return np.asarray(x, dtype=float)
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError(message) from None
+
+
+def _real_scalar(x, message: str) -> float:
+    """x as a float64 scalar, converted before any check, so that a value of a wider type
+    that rounds to the edge of a range is checked as the value used. A bool, or anything that
+    does not convert to a real float64, raises ValueError(message)."""
+    if isinstance(x, bool | np.bool_):
+        raise ValueError(message)
+    try:
+        return float(x)
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError(message) from None
+
+
 def _check_levels(levels) -> np.ndarray:
-    levels = np.asarray(levels, dtype=float)
+    levels = _float_array(levels, "levels must be a non-empty 1-d array of finite values")
     if levels.ndim != 1 or len(levels) < 1 or not np.all(np.isfinite(levels)):
         raise ValueError("levels must be a non-empty 1-d array of finite values")
     with np.errstate(over="ignore"):
@@ -59,7 +81,7 @@ def _check_levels(levels) -> np.ndarray:
 def _check(levels, P, atol: float = ATOL):
     """Validated levels and the normalised distributions p* of the rows of P."""
     levels = _check_levels(levels)
-    P = np.asarray(P, dtype=float)
+    P = _float_array(P, "each row must be a probability vector")
     if P.ndim == 1:
         P = P[None, :]
     if P.ndim != 2 or P.shape[1] != len(levels):
@@ -81,10 +103,7 @@ def _seqsum(A):
 def _check_alpha(alpha) -> float:
     """alpha as a float64 in (0, 1]. The conversion comes first, so an alpha of a wider type
     that rounds to 0 in float64 is refused rather than divided by."""
-    try:
-        a = float(alpha)
-    except (TypeError, ValueError):
-        raise ValueError("alpha must be in (0, 1]") from None
+    a = _real_scalar(alpha, "alpha must be in (0, 1]")
     if not 0 < a <= 1:  # also rejects NaN
         raise ValueError("alpha must be in (0, 1]")
     return a
@@ -95,12 +114,7 @@ def _check_positive(x, name: str) -> float:
     wider type that rounds to 0 or to infinity in float64 is refused, and the value checked is
     the one used."""
     message = f"{name} must be a positive finite number"
-    if isinstance(x, bool):
-        raise ValueError(message)
-    try:
-        f = float(x)
-    except (TypeError, ValueError):
-        raise ValueError(message) from None
+    f = _real_scalar(x, message)
     if not 0 < f < math.inf:  # also rejects NaN
         raise ValueError(message)
     return f
@@ -115,6 +129,7 @@ def mean(levels: ArrayLike, P: ArrayLike) -> np.ndarray:
 def prob_at_most(levels: ArrayLike, P: ArrayLike, t: float) -> np.ndarray:
     """P(X <= t) for each row, in [0, 1]. The threshold t may be infinite but not NaN."""
     levels, P = _check(levels, P)
+    t = _real_scalar(t, "t must be a real number, not NaN")
     if np.isnan(t):
         raise ValueError("t must not be NaN")
     return np.clip(_seqsum(P[:, levels <= t]), 0.0, 1.0)
@@ -310,6 +325,7 @@ def cvar_order_gap(error: float, alpha: float) -> float:
     are guaranteed to order two items correctly: 2 * error / alpha (sufficient, not necessary).
     `error` must be non-negative and not NaN; an infinite error gives an infinite gap."""
     alpha = _check_alpha(alpha)
+    error = _real_scalar(error, "error must be non-negative")
     if np.isnan(error) or error < 0:
         raise ValueError("error must be non-negative")
-    return 2.0 * float(error) / alpha
+    return 2.0 * error / alpha
