@@ -460,3 +460,39 @@ def test_rounding_bound_is_the_smallest_float_not_below_the_exact_expression():
             assert exact > Fraction(np.finfo(float).max)
         else:
             assert Fraction(b) >= exact > Fraction(math.nextafter(b, -math.inf))
+
+
+def test_upper_cvar_does_not_overflow_on_large_finite_losses():
+    from tailsvm.cvar_svm import upper_cvar
+
+    big = np.finfo(float).max
+    assert upper_cvar([big, big, big / 2], 0.9) == pytest.approx(
+        float((Fraction(big) * 2 + Fraction(big / 2) * Fraction(0.7)) / Fraction(2.7)), rel=1e-12
+    )
+    assert upper_cvar([big] * 10, 1.0) == big
+
+
+def test_certificate_refuses_an_empty_dataset():
+    from tailsvm.cvar_svm import certify_exact
+
+    with pytest.raises(ValueError, match="at least one"):
+        certify_exact(np.zeros((0, 1)), [], [1.0], 0.0, [], 0.5, 1.0)
+
+
+def test_sample_counts_must_be_finite_integers():
+    for n in (math.inf, math.nan, 2.5, True, "3"):
+        with pytest.raises(ValueError, match="n must be"):
+            risk_floor(0.1, n, 0.2)
+    assert risk_floor(0.1, 4.0, 0.9) == risk_floor(0.1, np.int64(4), 0.9) == 0.1
+
+
+def test_parameters_of_wider_types_are_checked_after_conversion():
+    tiny = np.longdouble("1e-4000")
+    if tiny == 0:
+        pytest.skip("long double is float64 on this platform")
+    with pytest.raises(ValueError, match="eps"):
+        risk_floor(0.1, 5, tiny)  # rounds to 0 in float64
+    levels, P = [0.0, 1.0], [[0.5, 0.5], [0.4, 0.6]]
+    # a tolerance that rounds to 0 is the exact ranker, as tie_tol = 0 is
+    np.testing.assert_array_equal(score(levels, P, by="cvar", alpha=0.5, tie_tol=tiny),
+                                  score(levels, P, by="cvar", alpha=0.5))  # fmt: skip

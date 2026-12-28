@@ -203,6 +203,10 @@ def score(levels, P, by: str = "mean", alpha: float | None = None, cut: float | 
     if by == "cvar":
         if alpha is None:
             raise ValueError("cvar needs alpha")
+        try:
+            tie_tol = float(tie_tol)  # converted first, as in lexicographic
+        except (TypeError, ValueError):
+            raise ValueError("tie_tol must be non-negative") from None
         if np.isnan(tie_tol) or tie_tol < 0:
             raise ValueError("tie_tol must be non-negative")
         if tie_tol == 0:
@@ -215,6 +219,10 @@ def score(levels, P, by: str = "mean", alpha: float | None = None, cut: float | 
     if by == "penalty":
         if cut is None or lam is None:
             raise ValueError("penalty needs cut and lam")
+        try:
+            lam = float(lam)
+        except (TypeError, ValueError):
+            raise ValueError("lam must be finite and non-negative") from None
         if not np.isfinite(lam) or lam < 0:
             raise ValueError("lam must be finite and non-negative")
         return mean(levels, P) - lam * prob_at_most(levels, P, cut)

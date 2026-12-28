@@ -42,6 +42,7 @@ References:
 
 from __future__ import annotations
 
+import math
 import numbers
 from collections.abc import Sequence
 from fractions import Fraction
@@ -68,6 +69,17 @@ def _exact(x: Any) -> Fraction:
     return Fraction(int(num), int(den))
 
 
+def _real_float(x: Any, message: str) -> float:
+    """x as a float64, converted before any check, so that a value of a wider type that rounds
+    to the edge of a range is checked as the value used."""
+    if isinstance(x, bool):
+        raise ValueError(message)
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        raise ValueError(message) from None
+
+
 def _as_users(p_bad, y_bad):
     """Lists of per-user float arrays from a matrix or from ragged lists."""
     if isinstance(p_bad, np.ndarray) and p_bad.ndim == 2:
@@ -88,7 +100,8 @@ def _as_users(p_bad, y_bad):
 
 
 def exposure(p_bad: ArrayLike, y_bad: ArrayLike, lam: float) -> np.ndarray:
-    """L_i(lam) for every user, for a strictness lam in [0, 1]."""
+    """L_i(lam) for every user, for a strictness lam in [0, 1], converted to float64 first."""
+    lam = _real_float(lam, "lam must be in [0, 1]")
     if not 0 <= lam <= 1:  # also rejects NaN
         raise ValueError("lam must be in [0, 1]")
     P, Y = _as_users(p_bad, y_bad)
@@ -98,10 +111,15 @@ def exposure(p_bad: ArrayLike, y_bad: ArrayLike, lam: float) -> np.ndarray:
 def risk_floor(R0: float, n: int, eps: float) -> float:
     """min(R0, eps - 2/(n+1)): the lower bound of Proposition 9(d) for a given mean loss R0 of
     recommending every candidate, before taking the expectation over users."""
-    if isinstance(n, bool) or int(n) != n or n < 1:
+    integral = isinstance(n, numbers.Integral | np.integer) or (
+        isinstance(n, numbers.Real | np.floating) and math.isfinite(n) and float(n).is_integer()
+    )
+    if isinstance(n, bool) or not integral or n < 1:
         raise ValueError("n must be a positive integer")
+    message = "eps must be in (0, 1) and R0 in [0, 1]"
+    eps, R0 = _real_float(eps, message), _real_float(R0, message)
     if not 0 < eps < 1 or not 0 <= R0 <= 1:
-        raise ValueError("eps must be in (0, 1) and R0 in [0, 1]")
+        raise ValueError(message)
     return float(min(R0, eps - 2.0 / (n + 1)))
 
 
