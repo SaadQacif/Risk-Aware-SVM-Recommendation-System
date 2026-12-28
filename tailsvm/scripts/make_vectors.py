@@ -224,6 +224,17 @@ def main() -> None:
         ([-1e17, 0.0, 3.0, 1e17], [[0.0, 0.25, 0.75, 0.0], [0.0, 0.75, 0.0, 0.25],
                                    [0.0, 0.5, 0.5, 0.0], [0.0, 1.0, 0.0, 0.0]], 0.5),
         ([1.0, 2.0], [[0.5, 0.5], [0.5, 0.5], [-0.0, 1.0], [0.0, 1.0]], 1.0),
+        # a strict computed order that is the reverse of the exact one: computed 0 and 128,
+        # exact 111.6 and 56.3
+        ([0.0, 1.0, 1e18], [[0.1912280804600412, 0.3087719195399587, 0.5],
+                            [0.09395053668330172, 0.4060494633166982, 0.5]], 0.5),
+        # equal exact means 1.25 with CVaRs 1/3 and 1/3 - 2^-50 / 0.375, computed within the
+        # bound, so the exact CVaRs decide
+        ([0.0, 1.0, 2.0], [[0.25, 0.25, 0.5],
+                           [0.25 + 2**-50, 0.25 - 2**-49, 0.5 + 2**-50]], 0.375),
+        # equal exact CVaRs (1) with different means: the exact means decide
+        ([1.0, 2.0, 3.0, 4.0, 5.0], [[0.2, 0.0, 0.0, 0.0, 0.8], [0.2, 0.0, 0.0, 0.8, 0.0],
+                                     [0.2, 0.8, 0.0, 0.0, 0.0]], 0.2),
     ] + [(sorted(set(np.round(rng.uniform(-1, 1, 4) * 10.0 ** rng.integers(0, 19), 0)
                      .tolist()) | {1e18}),
           None, float(rng.choice([0.1, 0.25, 0.5]))) for _ in range(6)]:  # fmt: skip

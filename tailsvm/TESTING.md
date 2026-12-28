@@ -57,7 +57,7 @@ test fails or the run times out (a mutated loop that no longer ends).
 | --- | --- | --- | --- |
 | Python `risk`, `rankers`, `conformal` | 1,078 | 931 | 147 |
 | Python `cvar_svm` (the CVaR-SVM, its diagnostics and the certificate) | 757 | 636 | 121 |
-| Rust `risk`, `rankers`, `conformal` | 377 | 368 | 9 |
+| Rust `risk`, `rankers`, `conformal` (0.2.1) | 438 | 422 | 16 |
 
 Every survivor was read. None changes a result that the specification defines. In Python, 115
 of the 268 survivors change only the wording of an error message or a warning; the tests check
@@ -80,12 +80,20 @@ never the first feasible one, and changes to the float pass of the conformal thr
 result is confirmed exactly, so that a change can at most send the computation to the exact
 search on inputs at a boundary.
 
-In Rust, the 9 survivors are of the same kinds: `x + 0.0` written as `x - 0.0` for the secondary
+In Rust, 9 of the 16 survivors are of the same kinds: `x + 0.0` written as `x - 0.0` for the secondary
 key and for grid cells, where a negative zero is impossible or compares equal to a positive one
 in the tie test; the tie grid shifted by a whole cell; the comparison with a tolerance no
 binary64 value can equal; and four changes to the private `next_up` in branches that the bound
 never reaches (it is never negative and never zero there), the last of them leaving an infinite
-bound infinite because it is stepped an even number of times.
+bound infinite because it is stepped an even number of times. The other 7 are in the exact CVaR
+ranker of 0.2.1 and change only how much is computed exactly, not the ranks: taking a probability
+or a remaining mass when the two are equal, multiplying the exact CVaRs by $`\alpha`$ instead of
+dividing (the same order), treating a row that is alone in its group as a group of its own,
+merging every row into one group, and keying the cache of exact pairs on a negative zero. One of
+them, a threshold of $`2 + B`$ in place of $`2B`$, would be unsound for a bound $`B \gt 2`$ only if two rows
+had computed CVaRs between $`B + 2`$ and $`2B`$ apart in the reverse of their exact order; Theorem 19
+leaves room for that, but on levels $`(0, 1, 10^{18})`$, where $`B \approx 1110`$, the largest error
+observed over 40,000 rows built to cancel was 202, so no test input reaches it.
 
 The models in `ordinal.py` are not mutation tested, because each mutant would refit
 cross-fitted SVMs and a run would take hours. They are covered by the scikit-learn checks, the
