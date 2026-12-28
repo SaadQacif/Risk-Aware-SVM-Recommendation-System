@@ -2,7 +2,7 @@
  "tool": "mutmut",
  "version": "3.10.0",
  "run": "core",
- "commit": "2490462d486b3c9c0c226ae0ef2bdc046e7ee1b9",
+ "commit": "20e835dca8e1493aae148ecd5a5e914e3f04284d",
  "mutated": [
   "risk.py",
   "rankers.py",
@@ -21,42 +21,42 @@
   "--ignore=tests/test_readme.py"
  ],
  "counts": {
-  "killed": 1795,
-  "survived": 142,
+  "killed": 1883,
+  "survived": 121,
   "timeout": 6
  },
  "mutants": {
   "tailsvm.conformal.x__as_users__mutmut_1": "killed",
-  "tailsvm.conformal.x__as_users__mutmut_10": "survived",
+  "tailsvm.conformal.x__as_users__mutmut_10": "killed",
   "tailsvm.conformal.x__as_users__mutmut_11": "killed",
-  "tailsvm.conformal.x__as_users__mutmut_12": "survived",
+  "tailsvm.conformal.x__as_users__mutmut_12": "killed",
   "tailsvm.conformal.x__as_users__mutmut_13": "killed",
   "tailsvm.conformal.x__as_users__mutmut_14": "killed",
-  "tailsvm.conformal.x__as_users__mutmut_15": "survived",
+  "tailsvm.conformal.x__as_users__mutmut_15": "killed",
   "tailsvm.conformal.x__as_users__mutmut_16": "killed",
-  "tailsvm.conformal.x__as_users__mutmut_17": "survived",
+  "tailsvm.conformal.x__as_users__mutmut_17": "killed",
   "tailsvm.conformal.x__as_users__mutmut_18": "killed",
   "tailsvm.conformal.x__as_users__mutmut_19": "killed",
-  "tailsvm.conformal.x__as_users__mutmut_2": "survived",
-  "tailsvm.conformal.x__as_users__mutmut_20": "survived",
+  "tailsvm.conformal.x__as_users__mutmut_2": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_20": "killed",
   "tailsvm.conformal.x__as_users__mutmut_21": "killed",
   "tailsvm.conformal.x__as_users__mutmut_22": "killed",
-  "tailsvm.conformal.x__as_users__mutmut_23": "survived",
+  "tailsvm.conformal.x__as_users__mutmut_23": "killed",
   "tailsvm.conformal.x__as_users__mutmut_24": "killed",
   "tailsvm.conformal.x__as_users__mutmut_25": "killed",
-  "tailsvm.conformal.x__as_users__mutmut_26": "survived",
-  "tailsvm.conformal.x__as_users__mutmut_27": "survived",
+  "tailsvm.conformal.x__as_users__mutmut_26": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_27": "killed",
   "tailsvm.conformal.x__as_users__mutmut_28": "killed",
   "tailsvm.conformal.x__as_users__mutmut_29": "killed",
-  "tailsvm.conformal.x__as_users__mutmut_3": "survived",
-  "tailsvm.conformal.x__as_users__mutmut_30": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_3": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_30": "survived",
   "tailsvm.conformal.x__as_users__mutmut_31": "killed",
   "tailsvm.conformal.x__as_users__mutmut_32": "killed",
-  "tailsvm.conformal.x__as_users__mutmut_33": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_33": "survived",
   "tailsvm.conformal.x__as_users__mutmut_34": "killed",
   "tailsvm.conformal.x__as_users__mutmut_35": "killed",
-  "tailsvm.conformal.x__as_users__mutmut_36": "killed",
-  "tailsvm.conformal.x__as_users__mutmut_37": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_36": "survived",
+  "tailsvm.conformal.x__as_users__mutmut_37": "survived",
   "tailsvm.conformal.x__as_users__mutmut_38": "killed",
   "tailsvm.conformal.x__as_users__mutmut_39": "killed",
   "tailsvm.conformal.x__as_users__mutmut_4": "killed",
@@ -73,22 +73,22 @@
   "tailsvm.conformal.x__as_users__mutmut_5": "killed",
   "tailsvm.conformal.x__as_users__mutmut_50": "killed",
   "tailsvm.conformal.x__as_users__mutmut_51": "killed",
-  "tailsvm.conformal.x__as_users__mutmut_52": "survived",
+  "tailsvm.conformal.x__as_users__mutmut_52": "killed",
   "tailsvm.conformal.x__as_users__mutmut_53": "killed",
   "tailsvm.conformal.x__as_users__mutmut_54": "killed",
-  "tailsvm.conformal.x__as_users__mutmut_55": "survived",
-  "tailsvm.conformal.x__as_users__mutmut_56": "survived",
+  "tailsvm.conformal.x__as_users__mutmut_55": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_56": "killed",
   "tailsvm.conformal.x__as_users__mutmut_57": "killed",
   "tailsvm.conformal.x__as_users__mutmut_58": "killed",
   "tailsvm.conformal.x__as_users__mutmut_59": "killed",
   "tailsvm.conformal.x__as_users__mutmut_6": "killed",
   "tailsvm.conformal.x__as_users__mutmut_60": "killed",
   "tailsvm.conformal.x__as_users__mutmut_61": "killed",
-  "tailsvm.conformal.x__as_users__mutmut_62": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_62": "survived",
   "tailsvm.conformal.x__as_users__mutmut_63": "killed",
   "tailsvm.conformal.x__as_users__mutmut_64": "killed",
-  "tailsvm.conformal.x__as_users__mutmut_65": "killed",
-  "tailsvm.conformal.x__as_users__mutmut_66": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_65": "survived",
+  "tailsvm.conformal.x__as_users__mutmut_66": "survived",
   "tailsvm.conformal.x__as_users__mutmut_67": "killed",
   "tailsvm.conformal.x__as_users__mutmut_68": "killed",
   "tailsvm.conformal.x__as_users__mutmut_69": "killed",
@@ -99,16 +99,26 @@
   "tailsvm.conformal.x__as_users__mutmut_73": "killed",
   "tailsvm.conformal.x__as_users__mutmut_74": "killed",
   "tailsvm.conformal.x__as_users__mutmut_75": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_76": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_77": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_78": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_79": "killed",
   "tailsvm.conformal.x__as_users__mutmut_8": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_80": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_81": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_82": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_83": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_84": "killed",
+  "tailsvm.conformal.x__as_users__mutmut_85": "killed",
   "tailsvm.conformal.x__as_users__mutmut_9": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_1": "killed",
-  "tailsvm.conformal.x__breakpoints__mutmut_10": "survived",
+  "tailsvm.conformal.x__breakpoints__mutmut_10": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_11": "killed",
-  "tailsvm.conformal.x__breakpoints__mutmut_12": "survived",
+  "tailsvm.conformal.x__breakpoints__mutmut_12": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_13": "killed",
-  "tailsvm.conformal.x__breakpoints__mutmut_14": "survived",
+  "tailsvm.conformal.x__breakpoints__mutmut_14": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_15": "killed",
-  "tailsvm.conformal.x__breakpoints__mutmut_16": "survived",
+  "tailsvm.conformal.x__breakpoints__mutmut_16": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_17": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_18": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_19": "killed",
@@ -151,14 +161,14 @@
   "tailsvm.conformal.x__breakpoints__mutmut_52": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_53": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_54": "killed",
-  "tailsvm.conformal.x__breakpoints__mutmut_55": "survived",
+  "tailsvm.conformal.x__breakpoints__mutmut_55": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_56": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_57": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_58": "survived",
   "tailsvm.conformal.x__breakpoints__mutmut_59": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_6": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_60": "killed",
-  "tailsvm.conformal.x__breakpoints__mutmut_61": "killed",
+  "tailsvm.conformal.x__breakpoints__mutmut_61": "survived",
   "tailsvm.conformal.x__breakpoints__mutmut_62": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_63": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_64": "killed",
@@ -168,14 +178,14 @@
   "tailsvm.conformal.x__breakpoints__mutmut_68": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_69": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_7": "killed",
-  "tailsvm.conformal.x__breakpoints__mutmut_70": "survived",
+  "tailsvm.conformal.x__breakpoints__mutmut_70": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_71": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_72": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_73": "survived",
-  "tailsvm.conformal.x__breakpoints__mutmut_74": "survived",
+  "tailsvm.conformal.x__breakpoints__mutmut_74": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_75": "killed",
-  "tailsvm.conformal.x__breakpoints__mutmut_76": "killed",
-  "tailsvm.conformal.x__breakpoints__mutmut_77": "killed",
+  "tailsvm.conformal.x__breakpoints__mutmut_76": "survived",
+  "tailsvm.conformal.x__breakpoints__mutmut_77": "survived",
   "tailsvm.conformal.x__breakpoints__mutmut_78": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_79": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_8": "killed",
@@ -184,12 +194,15 @@
   "tailsvm.conformal.x__breakpoints__mutmut_82": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_83": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_84": "killed",
-  "tailsvm.conformal.x__breakpoints__mutmut_85": "survived",
+  "tailsvm.conformal.x__breakpoints__mutmut_85": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_86": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_87": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_88": "survived",
   "tailsvm.conformal.x__breakpoints__mutmut_89": "killed",
   "tailsvm.conformal.x__breakpoints__mutmut_9": "killed",
+  "tailsvm.conformal.x__breakpoints__mutmut_90": "killed",
+  "tailsvm.conformal.x__breakpoints__mutmut_91": "survived",
+  "tailsvm.conformal.x__breakpoints__mutmut_92": "killed",
   "tailsvm.conformal.x__exact__mutmut_1": "killed",
   "tailsvm.conformal.x__exact__mutmut_10": "killed",
   "tailsvm.conformal.x__exact__mutmut_11": "killed",
@@ -262,9 +275,6 @@
   "tailsvm.conformal.x__meets_target__mutmut_7": "killed",
   "tailsvm.conformal.x__meets_target__mutmut_8": "killed",
   "tailsvm.conformal.x__meets_target__mutmut_9": "survived",
-  "tailsvm.conformal.x__real_float__mutmut_1": "survived",
-  "tailsvm.conformal.x__real_float__mutmut_2": "killed",
-  "tailsvm.conformal.x__real_float__mutmut_3": "killed",
   "tailsvm.conformal.x_exposure__mutmut_1": "killed",
   "tailsvm.conformal.x_exposure__mutmut_10": "killed",
   "tailsvm.conformal.x_exposure__mutmut_11": "killed",
@@ -301,9 +311,9 @@
   "tailsvm.conformal.x_exposure__mutmut_9": "killed",
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_1": "killed",
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_10": "killed",
-  "tailsvm.conformal.x_observed_minus_catalogue__mutmut_11": "survived",
+  "tailsvm.conformal.x_observed_minus_catalogue__mutmut_11": "killed",
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_12": "killed",
-  "tailsvm.conformal.x_observed_minus_catalogue__mutmut_13": "survived",
+  "tailsvm.conformal.x_observed_minus_catalogue__mutmut_13": "killed",
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_14": "killed",
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_15": "killed",
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_16": "killed",
@@ -353,7 +363,13 @@
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_56": "killed",
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_57": "killed",
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_58": "killed",
+  "tailsvm.conformal.x_observed_minus_catalogue__mutmut_59": "killed",
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_6": "killed",
+  "tailsvm.conformal.x_observed_minus_catalogue__mutmut_60": "killed",
+  "tailsvm.conformal.x_observed_minus_catalogue__mutmut_61": "killed",
+  "tailsvm.conformal.x_observed_minus_catalogue__mutmut_62": "killed",
+  "tailsvm.conformal.x_observed_minus_catalogue__mutmut_63": "killed",
+  "tailsvm.conformal.x_observed_minus_catalogue__mutmut_64": "killed",
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_7": "killed",
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_8": "killed",
   "tailsvm.conformal.x_observed_minus_catalogue__mutmut_9": "killed",
@@ -551,9 +567,9 @@
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_14": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_15": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_16": "killed",
-  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_17": "survived",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_17": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_18": "killed",
-  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_19": "survived",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_19": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_2": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_20": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_21": "killed",
@@ -572,9 +588,9 @@
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_33": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_34": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_35": "killed",
-  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_36": "survived",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_36": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_37": "killed",
-  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_38": "survived",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_38": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_39": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_4": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_40": "killed",
@@ -594,7 +610,21 @@
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_53": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_54": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_55": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_56": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_57": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_58": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_59": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_6": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_60": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_61": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_62": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_63": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_64": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_65": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_66": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_67": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_68": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_69": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_7": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_8": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_9": "killed",
@@ -1157,22 +1187,22 @@
   "tailsvm.rankers.x_lexicographic__mutmut_36": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_37": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_38": "killed",
-  "tailsvm.rankers.x_lexicographic__mutmut_39": "survived",
+  "tailsvm.rankers.x_lexicographic__mutmut_39": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_4": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_40": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_41": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_42": "killed",
-  "tailsvm.rankers.x_lexicographic__mutmut_43": "killed",
+  "tailsvm.rankers.x_lexicographic__mutmut_43": "survived",
   "tailsvm.rankers.x_lexicographic__mutmut_44": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_45": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_46": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_47": "killed",
-  "tailsvm.rankers.x_lexicographic__mutmut_48": "survived",
+  "tailsvm.rankers.x_lexicographic__mutmut_48": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_49": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_5": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_50": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_51": "killed",
-  "tailsvm.rankers.x_lexicographic__mutmut_52": "killed",
+  "tailsvm.rankers.x_lexicographic__mutmut_52": "survived",
   "tailsvm.rankers.x_lexicographic__mutmut_53": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_54": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_55": "killed",
@@ -1193,11 +1223,11 @@
   "tailsvm.rankers.x_lexicographic__mutmut_69": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_7": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_70": "killed",
-  "tailsvm.rankers.x_lexicographic__mutmut_71": "survived",
+  "tailsvm.rankers.x_lexicographic__mutmut_71": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_72": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_73": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_74": "killed",
-  "tailsvm.rankers.x_lexicographic__mutmut_75": "killed",
+  "tailsvm.rankers.x_lexicographic__mutmut_75": "survived",
   "tailsvm.rankers.x_lexicographic__mutmut_76": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_77": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_78": "killed",
@@ -1218,6 +1248,10 @@
   "tailsvm.rankers.x_lexicographic__mutmut_91": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_92": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_93": "killed",
+  "tailsvm.rankers.x_lexicographic__mutmut_94": "killed",
+  "tailsvm.rankers.x_lexicographic__mutmut_95": "killed",
+  "tailsvm.rankers.x_lexicographic__mutmut_96": "killed",
+  "tailsvm.rankers.x_lexicographic__mutmut_97": "killed",
   "tailsvm.rankers.x_rank__mutmut_1": "killed",
   "tailsvm.rankers.x_rank__mutmut_10": "killed",
   "tailsvm.rankers.x_rank__mutmut_11": "killed",
@@ -1245,6 +1279,10 @@
   "tailsvm.rankers.x_score__mutmut_100": "killed",
   "tailsvm.rankers.x_score__mutmut_101": "killed",
   "tailsvm.rankers.x_score__mutmut_102": "killed",
+  "tailsvm.rankers.x_score__mutmut_103": "killed",
+  "tailsvm.rankers.x_score__mutmut_104": "killed",
+  "tailsvm.rankers.x_score__mutmut_105": "killed",
+  "tailsvm.rankers.x_score__mutmut_106": "killed",
   "tailsvm.rankers.x_score__mutmut_11": "killed",
   "tailsvm.rankers.x_score__mutmut_12": "killed",
   "tailsvm.rankers.x_score__mutmut_13": "killed",
@@ -1395,9 +1433,9 @@
   "tailsvm.risk.x__check__mutmut_3": "killed",
   "tailsvm.risk.x__check__mutmut_30": "killed",
   "tailsvm.risk.x__check__mutmut_31": "killed",
-  "tailsvm.risk.x__check__mutmut_32": "survived",
+  "tailsvm.risk.x__check__mutmut_32": "killed",
   "tailsvm.risk.x__check__mutmut_33": "killed",
-  "tailsvm.risk.x__check__mutmut_34": "killed",
+  "tailsvm.risk.x__check__mutmut_34": "survived",
   "tailsvm.risk.x__check__mutmut_35": "killed",
   "tailsvm.risk.x__check__mutmut_36": "killed",
   "tailsvm.risk.x__check__mutmut_37": "killed",
@@ -1408,9 +1446,11 @@
   "tailsvm.risk.x__check__mutmut_41": "killed",
   "tailsvm.risk.x__check__mutmut_42": "killed",
   "tailsvm.risk.x__check__mutmut_43": "killed",
-  "tailsvm.risk.x__check__mutmut_5": "survived",
+  "tailsvm.risk.x__check__mutmut_44": "killed",
+  "tailsvm.risk.x__check__mutmut_45": "killed",
+  "tailsvm.risk.x__check__mutmut_5": "killed",
   "tailsvm.risk.x__check__mutmut_6": "killed",
-  "tailsvm.risk.x__check__mutmut_7": "survived",
+  "tailsvm.risk.x__check__mutmut_7": "killed",
   "tailsvm.risk.x__check__mutmut_8": "killed",
   "tailsvm.risk.x__check__mutmut_9": "killed",
   "tailsvm.risk.x__check_alpha__mutmut_1": "killed",
@@ -1418,6 +1458,8 @@
   "tailsvm.risk.x__check_alpha__mutmut_11": "killed",
   "tailsvm.risk.x__check_alpha__mutmut_12": "killed",
   "tailsvm.risk.x__check_alpha__mutmut_13": "killed",
+  "tailsvm.risk.x__check_alpha__mutmut_14": "killed",
+  "tailsvm.risk.x__check_alpha__mutmut_15": "killed",
   "tailsvm.risk.x__check_alpha__mutmut_2": "killed",
   "tailsvm.risk.x__check_alpha__mutmut_3": "killed",
   "tailsvm.risk.x__check_alpha__mutmut_4": "killed",
@@ -1460,6 +1502,8 @@
   "tailsvm.risk.x__check_levels__mutmut_38": "killed",
   "tailsvm.risk.x__check_levels__mutmut_39": "killed",
   "tailsvm.risk.x__check_levels__mutmut_4": "killed",
+  "tailsvm.risk.x__check_levels__mutmut_40": "killed",
+  "tailsvm.risk.x__check_levels__mutmut_41": "killed",
   "tailsvm.risk.x__check_levels__mutmut_5": "killed",
   "tailsvm.risk.x__check_levels__mutmut_6": "killed",
   "tailsvm.risk.x__check_levels__mutmut_7": "killed",
@@ -1467,10 +1511,11 @@
   "tailsvm.risk.x__check_levels__mutmut_9": "killed",
   "tailsvm.risk.x__check_positive__mutmut_1": "killed",
   "tailsvm.risk.x__check_positive__mutmut_10": "killed",
-  "tailsvm.risk.x__check_positive__mutmut_2": "survived",
+  "tailsvm.risk.x__check_positive__mutmut_11": "killed",
+  "tailsvm.risk.x__check_positive__mutmut_2": "killed",
   "tailsvm.risk.x__check_positive__mutmut_3": "killed",
   "tailsvm.risk.x__check_positive__mutmut_4": "killed",
-  "tailsvm.risk.x__check_positive__mutmut_5": "survived",
+  "tailsvm.risk.x__check_positive__mutmut_5": "killed",
   "tailsvm.risk.x__check_positive__mutmut_6": "killed",
   "tailsvm.risk.x__check_positive__mutmut_7": "killed",
   "tailsvm.risk.x__check_positive__mutmut_8": "killed",
@@ -1551,6 +1596,11 @@
   "tailsvm.risk.x__exact_key__mutmut_7": "killed",
   "tailsvm.risk.x__exact_key__mutmut_8": "killed",
   "tailsvm.risk.x__exact_key__mutmut_9": "survived",
+  "tailsvm.risk.x__float_array__mutmut_1": "killed",
+  "tailsvm.risk.x__float_array__mutmut_2": "killed",
+  "tailsvm.risk.x__float_array__mutmut_3": "killed",
+  "tailsvm.risk.x__float_array__mutmut_4": "killed",
+  "tailsvm.risk.x__float_array__mutmut_5": "killed",
   "tailsvm.risk.x__float_up__mutmut_1": "killed",
   "tailsvm.risk.x__float_up__mutmut_2": "killed",
   "tailsvm.risk.x__float_up__mutmut_3": "killed",
@@ -1645,6 +1695,9 @@
   "tailsvm.risk.x__mean_of_normalised__mutmut_7": "killed",
   "tailsvm.risk.x__mean_of_normalised__mutmut_8": "killed",
   "tailsvm.risk.x__mean_of_normalised__mutmut_9": "killed",
+  "tailsvm.risk.x__real_scalar__mutmut_1": "killed",
+  "tailsvm.risk.x__real_scalar__mutmut_2": "killed",
+  "tailsvm.risk.x__real_scalar__mutmut_3": "killed",
   "tailsvm.risk.x__scale__mutmut_1": "killed",
   "tailsvm.risk.x__scale__mutmut_10": "survived",
   "tailsvm.risk.x__scale__mutmut_11": "killed",
@@ -1678,6 +1731,12 @@
   "tailsvm.risk.x_cvar_order_gap__mutmut_11": "killed",
   "tailsvm.risk.x_cvar_order_gap__mutmut_12": "killed",
   "tailsvm.risk.x_cvar_order_gap__mutmut_13": "killed",
+  "tailsvm.risk.x_cvar_order_gap__mutmut_14": "killed",
+  "tailsvm.risk.x_cvar_order_gap__mutmut_15": "killed",
+  "tailsvm.risk.x_cvar_order_gap__mutmut_16": "killed",
+  "tailsvm.risk.x_cvar_order_gap__mutmut_17": "killed",
+  "tailsvm.risk.x_cvar_order_gap__mutmut_18": "killed",
+  "tailsvm.risk.x_cvar_order_gap__mutmut_19": "killed",
   "tailsvm.risk.x_cvar_order_gap__mutmut_2": "killed",
   "tailsvm.risk.x_cvar_order_gap__mutmut_3": "killed",
   "tailsvm.risk.x_cvar_order_gap__mutmut_4": "killed",
@@ -1905,7 +1964,7 @@
   "tailsvm.risk.x_prob_at_most__mutmut_1": "killed",
   "tailsvm.risk.x_prob_at_most__mutmut_10": "killed",
   "tailsvm.risk.x_prob_at_most__mutmut_11": "killed",
-  "tailsvm.risk.x_prob_at_most__mutmut_12": "survived",
+  "tailsvm.risk.x_prob_at_most__mutmut_12": "killed",
   "tailsvm.risk.x_prob_at_most__mutmut_13": "killed",
   "tailsvm.risk.x_prob_at_most__mutmut_14": "killed",
   "tailsvm.risk.x_prob_at_most__mutmut_15": "killed",
@@ -1914,7 +1973,15 @@
   "tailsvm.risk.x_prob_at_most__mutmut_18": "killed",
   "tailsvm.risk.x_prob_at_most__mutmut_19": "killed",
   "tailsvm.risk.x_prob_at_most__mutmut_2": "killed",
-  "tailsvm.risk.x_prob_at_most__mutmut_20": "killed",
+  "tailsvm.risk.x_prob_at_most__mutmut_20": "survived",
+  "tailsvm.risk.x_prob_at_most__mutmut_21": "killed",
+  "tailsvm.risk.x_prob_at_most__mutmut_22": "killed",
+  "tailsvm.risk.x_prob_at_most__mutmut_23": "killed",
+  "tailsvm.risk.x_prob_at_most__mutmut_24": "killed",
+  "tailsvm.risk.x_prob_at_most__mutmut_25": "killed",
+  "tailsvm.risk.x_prob_at_most__mutmut_26": "killed",
+  "tailsvm.risk.x_prob_at_most__mutmut_27": "killed",
+  "tailsvm.risk.x_prob_at_most__mutmut_28": "killed",
   "tailsvm.risk.x_prob_at_most__mutmut_3": "killed",
   "tailsvm.risk.x_prob_at_most__mutmut_4": "killed",
   "tailsvm.risk.x_prob_at_most__mutmut_5": "killed",
@@ -1971,148 +2038,86 @@
   "tailsvm.risk.x_wasserstein1__mutmut_9": "killed"
  },
  "undetected": {
-  "tailsvm.conformal.x__as_users__mutmut_10": {
-   "status": "survived",
-   "before": "P = [np.asarray(p, float) for p in p_bad]",
-   "after": "P = [np.asarray(p, None) for p in p_bad]",
-   "kind": "dtype"
-  },
-  "tailsvm.conformal.x__as_users__mutmut_12": {
-   "status": "survived",
-   "before": "P = [np.asarray(p, float) for p in p_bad]",
-   "after": "P = [np.asarray(p, ) for p in p_bad]",
-   "kind": "dtype"
-  },
-  "tailsvm.conformal.x__as_users__mutmut_15": {
-   "status": "survived",
-   "before": "Y = [np.asarray(y, float) for y in y_bad]",
-   "after": "Y = [np.asarray(y, None) for y in y_bad]",
-   "kind": "dtype"
-  },
-  "tailsvm.conformal.x__as_users__mutmut_17": {
-   "status": "survived",
-   "before": "Y = [np.asarray(y, float) for y in y_bad]",
-   "after": "Y = [np.asarray(y, ) for y in y_bad]",
-   "kind": "dtype"
-  },
-  "tailsvm.conformal.x__as_users__mutmut_2": {
-   "status": "survived",
-   "before": "if isinstance(p_bad, np.ndarray) and p_bad.ndim == 2:",
-   "after": "if isinstance(p_bad, np.ndarray) and p_bad.ndim != 2:",
-   "kind": "reviewed",
-   "reason": "equivalent: a matrix then takes the general path for lists of rows, which gives the same result"
-  },
-  "tailsvm.conformal.x__as_users__mutmut_20": {
+  "tailsvm.conformal.x__as_users__mutmut_30": {
    "status": "survived",
    "before": "pairs = zip(P, Y, strict=True) if len(P) == len(Y) else ()",
    "after": "pairs = zip(P, Y, strict=True) if (len(P) == len(Y)) or True else ()",
    "kind": "reviewed",
    "reason": "equivalent: the length test runs first and short-circuits, so the lazy zip is never consumed when the lengths differ"
   },
-  "tailsvm.conformal.x__as_users__mutmut_23": {
+  "tailsvm.conformal.x__as_users__mutmut_33": {
    "status": "survived",
    "before": "pairs = zip(P, Y, strict=True) if len(P) == len(Y) else ()",
    "after": "pairs = zip(P, Y, strict=None) if len(P) == len(Y) else ()",
    "kind": "zip-strict"
   },
-  "tailsvm.conformal.x__as_users__mutmut_26": {
+  "tailsvm.conformal.x__as_users__mutmut_36": {
    "status": "survived",
    "before": "pairs = zip(P, Y, strict=True) if len(P) == len(Y) else ()",
    "after": "pairs = zip(P, Y, ) if len(P) == len(Y) else ()",
    "kind": "zip-strict"
   },
-  "tailsvm.conformal.x__as_users__mutmut_27": {
+  "tailsvm.conformal.x__as_users__mutmut_37": {
    "status": "survived",
    "before": "pairs = zip(P, Y, strict=True) if len(P) == len(Y) else ()",
    "after": "pairs = zip(P, Y, strict=False) if len(P) == len(Y) else ()",
    "kind": "zip-strict"
   },
-  "tailsvm.conformal.x__as_users__mutmut_3": {
-   "status": "survived",
-   "before": "if isinstance(p_bad, np.ndarray) and p_bad.ndim == 2:",
-   "after": "if isinstance(p_bad, np.ndarray) and p_bad.ndim == 3:",
-   "kind": "reviewed",
-   "reason": "equivalent: a matrix then takes the general path for lists of rows, which gives the same result"
-  },
-  "tailsvm.conformal.x__as_users__mutmut_52": {
+  "tailsvm.conformal.x__as_users__mutmut_62": {
    "status": "survived",
    "before": "for p, y in zip(P, Y, strict=True):",
    "after": "for p, y in zip(P, Y, strict=None):",
    "kind": "zip-strict"
   },
-  "tailsvm.conformal.x__as_users__mutmut_55": {
+  "tailsvm.conformal.x__as_users__mutmut_65": {
    "status": "survived",
    "before": "for p, y in zip(P, Y, strict=True):",
    "after": "for p, y in zip(P, Y, ):",
    "kind": "zip-strict"
   },
-  "tailsvm.conformal.x__as_users__mutmut_56": {
+  "tailsvm.conformal.x__as_users__mutmut_66": {
    "status": "survived",
    "before": "for p, y in zip(P, Y, strict=True):",
    "after": "for p, y in zip(P, Y, strict=False):",
    "kind": "zip-strict"
   },
-  "tailsvm.conformal.x__breakpoints__mutmut_10": {
-   "status": "survived",
-   "before": "P, Y = np.asarray(p_bad, float), np.asarray(y_bad, float)",
-   "after": "P, Y = np.asarray(p_bad, None), np.asarray(y_bad, float)",
-   "kind": "dtype"
-  },
-  "tailsvm.conformal.x__breakpoints__mutmut_12": {
-   "status": "survived",
-   "before": "P, Y = np.asarray(p_bad, float), np.asarray(y_bad, float)",
-   "after": "P, Y = np.asarray(p_bad, ), np.asarray(y_bad, float)",
-   "kind": "dtype"
-  },
-  "tailsvm.conformal.x__breakpoints__mutmut_14": {
-   "status": "survived",
-   "before": "P, Y = np.asarray(p_bad, float), np.asarray(y_bad, float)",
-   "after": "P, Y = np.asarray(p_bad, float), np.asarray(y_bad, None)",
-   "kind": "dtype"
-  },
-  "tailsvm.conformal.x__breakpoints__mutmut_16": {
-   "status": "survived",
-   "before": "P, Y = np.asarray(p_bad, float), np.asarray(y_bad, float)",
-   "after": "P, Y = np.asarray(p_bad, float), np.asarray(y_bad, )",
-   "kind": "dtype"
-  },
-  "tailsvm.conformal.x__breakpoints__mutmut_55": {
+  "tailsvm.conformal.x__breakpoints__mutmut_58": {
    "status": "survived",
    "before": "return 1 - P[hit], np.full(int(hit.sum()), m, dtype=np.int64), n",
    "after": "return 1 - P[hit], np.full(int(hit.sum()), m, dtype=None), n",
    "kind": "dtype"
   },
-  "tailsvm.conformal.x__breakpoints__mutmut_58": {
+  "tailsvm.conformal.x__breakpoints__mutmut_61": {
    "status": "survived",
    "before": "return 1 - P[hit], np.full(int(hit.sum()), m, dtype=np.int64), n",
    "after": "return 1 - P[hit], np.full(int(hit.sum()), m, ), n",
    "kind": "dtype"
   },
-  "tailsvm.conformal.x__breakpoints__mutmut_70": {
+  "tailsvm.conformal.x__breakpoints__mutmut_73": {
    "status": "survived",
    "before": "pairs = list(zip(P_list, Y_list, strict=True))",
    "after": "pairs = list(zip(P_list, Y_list, strict=None))",
    "kind": "zip-strict"
   },
-  "tailsvm.conformal.x__breakpoints__mutmut_73": {
+  "tailsvm.conformal.x__breakpoints__mutmut_76": {
    "status": "survived",
    "before": "pairs = list(zip(P_list, Y_list, strict=True))",
    "after": "pairs = list(zip(P_list, Y_list, ))",
    "kind": "zip-strict"
   },
-  "tailsvm.conformal.x__breakpoints__mutmut_74": {
+  "tailsvm.conformal.x__breakpoints__mutmut_77": {
    "status": "survived",
    "before": "pairs = list(zip(P_list, Y_list, strict=True))",
    "after": "pairs = list(zip(P_list, Y_list, strict=False))",
    "kind": "zip-strict"
   },
-  "tailsvm.conformal.x__breakpoints__mutmut_85": {
+  "tailsvm.conformal.x__breakpoints__mutmut_88": {
    "status": "survived",
    "before": "sizes = np.concatenate([np.full(int(y.sum()), len(p), dtype=np.int64) for p, y in pairs])",
    "after": "sizes = np.concatenate([np.full(int(y.sum()), len(p), dtype=None) for p, y in pairs])",
    "kind": "dtype"
   },
-  "tailsvm.conformal.x__breakpoints__mutmut_88": {
+  "tailsvm.conformal.x__breakpoints__mutmut_91": {
    "status": "survived",
    "before": "sizes = np.concatenate([np.full(int(y.sum()), len(p), dtype=np.int64) for p, y in pairs])",
    "after": "sizes = np.concatenate([np.full(int(y.sum()), len(p), ) for p, y in pairs])",
@@ -2171,12 +2176,6 @@
    "kind": "reviewed",
    "reason": "equivalent: extra zero counts are skipped by the sum, and the count of an empty selection is empty either way"
   },
-  "tailsvm.conformal.x__real_float__mutmut_1": {
-   "status": "survived",
-   "before": "raise ValueError(message)",
-   "after": "raise ValueError(None)",
-   "kind": "message"
-  },
   "tailsvm.conformal.x_exposure__mutmut_30": {
    "status": "survived",
    "before": "return np.array([np.sum((1 - p > lam) * y) / len(p) for p, y in zip(P, Y, strict=True)])",
@@ -2194,18 +2193,6 @@
    "before": "return np.array([np.sum((1 - p > lam) * y) / len(p) for p, y in zip(P, Y, strict=True)])",
    "after": "return np.array([np.sum((1 - p > lam) * y) / len(p) for p, y in zip(P, Y, strict=False)])",
    "kind": "zip-strict"
-  },
-  "tailsvm.conformal.x_observed_minus_catalogue__mutmut_11": {
-   "status": "survived",
-   "before": "pi = np.asarray(pi, float)",
-   "after": "pi = np.asarray(pi, None)",
-   "kind": "dtype"
-  },
-  "tailsvm.conformal.x_observed_minus_catalogue__mutmut_13": {
-   "status": "survived",
-   "before": "pi = np.asarray(pi, float)",
-   "after": "pi = np.asarray(pi, )",
-   "kind": "dtype"
   },
   "tailsvm.conformal.x_risk_floor__mutmut_54": {
    "status": "survived",
@@ -2241,30 +2228,6 @@
    "after": "order = np.argsort(b, kind=None)",
    "kind": "reviewed",
    "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
-  },
-  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_17": {
-   "status": "survived",
-   "before": "P = np.asarray(p_bad, float)",
-   "after": "P = np.asarray(p_bad, None)",
-   "kind": "dtype"
-  },
-  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_19": {
-   "status": "survived",
-   "before": "P = np.asarray(p_bad, float)",
-   "after": "P = np.asarray(p_bad, )",
-   "kind": "dtype"
-  },
-  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_36": {
-   "status": "survived",
-   "before": "p = np.asarray(p, float)",
-   "after": "p = np.asarray(p, None)",
-   "kind": "dtype"
-  },
-  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_38": {
-   "status": "survived",
-   "before": "p = np.asarray(p, float)",
-   "after": "p = np.asarray(p, )",
-   "kind": "dtype"
   },
   "tailsvm.rankers.x__bottom_tests__mutmut_17": {
    "status": "survived",
@@ -2657,21 +2620,21 @@
    "kind": "reviewed",
    "reason": "equivalent: x - 0.0 keeps a negative zero that x + 0.0 removes; the value is used as a cache key or compared with IEEE equality, where -0.0 == 0.0, so the result is the same"
   },
-  "tailsvm.rankers.x_lexicographic__mutmut_39": {
+  "tailsvm.rankers.x_lexicographic__mutmut_43": {
    "status": "survived",
    "before": "s = s + 0.0  # -0.0 and 0.0 are the same key",
    "after": "s = s - 0.0  # -0.0 and 0.0 are the same key",
    "kind": "reviewed",
    "reason": "equivalent: x - 0.0 keeps a negative zero that x + 0.0 removes; the value is used as a cache key or compared with IEEE equality, where -0.0 == 0.0, so the result is the same"
   },
-  "tailsvm.rankers.x_lexicographic__mutmut_48": {
+  "tailsvm.rankers.x_lexicographic__mutmut_52": {
    "status": "survived",
    "before": "if cells.dtype == object:  # cells beyond 2^53: rank the exact integers in Python",
    "after": "if cells.dtype != object:  # cells beyond 2^53: rank the exact integers in Python",
    "kind": "reviewed",
    "reason": "equivalent: the Python sort of exact integers and the numpy sort give the same ranks for both kinds of cell array"
   },
-  "tailsvm.rankers.x_lexicographic__mutmut_71": {
+  "tailsvm.rankers.x_lexicographic__mutmut_75": {
    "status": "survived",
    "before": "p = p + 0.0",
    "after": "p = p - 0.0",
@@ -2685,36 +2648,12 @@
    "kind": "reviewed",
    "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
   },
-  "tailsvm.risk.x__check__mutmut_32": {
+  "tailsvm.risk.x__check__mutmut_34": {
    "status": "survived",
    "before": "if np.any(P < -atol) or np.any(np.abs(_seqsum(P) - 1.0) > atol):",
    "after": "if np.any(P < -atol) or np.any(np.abs(_seqsum(P) - 1.0) >= atol):",
    "kind": "reviewed",
    "reason": "equivalent: for a sum s in [1/2, 2], fl(s) - 1 is exact and a multiple of 2^-53, and 1e-9 in binary64 is not, so the two can never be equal"
-  },
-  "tailsvm.risk.x__check__mutmut_5": {
-   "status": "survived",
-   "before": "P = np.asarray(P, dtype=float)",
-   "after": "P = np.asarray(P, dtype=None)",
-   "kind": "dtype"
-  },
-  "tailsvm.risk.x__check__mutmut_7": {
-   "status": "survived",
-   "before": "P = np.asarray(P, dtype=float)",
-   "after": "P = np.asarray(P, )",
-   "kind": "dtype"
-  },
-  "tailsvm.risk.x__check_positive__mutmut_2": {
-   "status": "survived",
-   "before": "raise ValueError(message)",
-   "after": "raise ValueError(None)",
-   "kind": "message"
-  },
-  "tailsvm.risk.x__check_positive__mutmut_5": {
-   "status": "survived",
-   "before": "raise ValueError(message) from None",
-   "after": "raise ValueError(None) from None",
-   "kind": "message"
   },
   "tailsvm.risk.x__cvar_of_normalised__mutmut_25": {
    "status": "survived",
@@ -2885,7 +2824,7 @@
    "kind": "reviewed",
    "reason": "equivalent: the clipped bound cannot be crossed, because every summand is non-negative or the bound is itself a candidate of the maximum"
   },
-  "tailsvm.risk.x_prob_at_most__mutmut_12": {
+  "tailsvm.risk.x_prob_at_most__mutmut_20": {
    "status": "survived",
    "before": "return np.clip(_seqsum(P[:, levels <= t]), 0.0, 1.0)",
    "after": "return np.clip(_seqsum(P[:, levels <= t]), None, 1.0)",
@@ -2901,10 +2840,9 @@
   }
  },
  "undetected_kinds": {
-  "dtype": 30,
-  "reviewed": 76,
+  "reviewed": 74,
   "zip-strict": 32,
-  "sum-start": 1,
-  "message": 3
+  "dtype": 14,
+  "sum-start": 1
  }
 }

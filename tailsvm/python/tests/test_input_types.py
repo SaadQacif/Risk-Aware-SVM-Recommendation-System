@@ -14,6 +14,7 @@ from tailsvm.ordinal import OrdinalSVM, ThresholdSVM
 
 L, P = [1.0, 2.0, 3.0], [[0.2, 0.3, 0.5]]
 X2, S2 = [[1.0], [-1.0]], [1.0, -1.0]
+PM = np.array([[0.1, 0.2, 0.3]])
 BAD = {
     "None": None,
     "string": "x",
@@ -26,6 +27,10 @@ BAD = {
     "integer beyond float range": 2**2000,
     "date": np.datetime64("2020-01-01"),
     "bytes": b"ab",
+    "bool": True,
+    "string matrix": np.array([["a", "b", "c"]]),
+    "complex matrix": np.array([[1j, 2, 3]]),
+    "object matrix": np.array([[object()] * 3], dtype=object),
 }
 CALLS = {
     "mean, levels": lambda b: risk.mean(b, P),
@@ -42,6 +47,7 @@ CALLS = {
     "order gap, error": lambda b: risk.cvar_order_gap(b, 0.5),
     "order gap, alpha": lambda b: risk.cvar_order_gap(0.1, b),
     "lexicographic, keys": lambda b: rankers.lexicographic(b, [1.0]),
+    "lexicographic, secondary key": lambda b: rankers.lexicographic([1.0], b),
     "lexicographic, tol": lambda b: rankers.lexicographic([1.0], [1.0], tol=b),
     "cvar_rank, rows": lambda b: rankers.cvar_rank(L, b, 0.5),
     "cvar_rank, alpha": lambda b: rankers.cvar_rank(L, P, b),
@@ -55,6 +61,8 @@ CALLS = {
     "exposure, lam": lambda b: exposure([[0.1]], [[1.0]], b),
     "conformal fit, p_bad": lambda b: ConformalRiskControl(0.5).fit(b, [[1.0]]),
     "conformal fit, y_bad": lambda b: ConformalRiskControl(0.5).fit([[0.1]], b),
+    "conformal fit, y_bad beside a matrix": lambda b: ConformalRiskControl(0.5).fit(PM, b),
+    "exposure, y_bad beside a matrix": lambda b: exposure(PM, b, 0.5),
     "conformal keep": lambda b: ConformalRiskControl(0.5).fit([[0.1]], [[1.0]]).keep(b),
     "observed_minus_catalogue, pi": lambda b: observed_minus_catalogue(b, [0, 1], 1),
     "observed_minus_catalogue, m": lambda b: observed_minus_catalogue([0.5, 0.5], [0, 1], b),
@@ -103,3 +111,84 @@ def test_empty_candidate_sets_follow_the_specification():
     fitted = ConformalRiskControl(0.5).fit([[0.1]], [[1.0]])
     masks = fitted.keep([[], [0.2]])
     assert masks[0].shape == (0,) and masks[1].tolist() == [False]
+
+
+# the message each core function gives when an input does not convert: a value used for most of
+# the inputs in BAD, then the inputs whose conversion succeeds far enough to fail a later check
+KEYS = "primary and secondary must be 1-d arrays of the same length"
+PI = "pi must match the catalogue and sum to m"
+SHAPE = "distributions must have shape (n, 3), got ()"
+LIMITS = "p_bad must lie in [0, 1] and y_bad in {0, 1}"
+MATRIX = "p_bad must lie in [0, 1]"
+ROWS = {"None": SHAPE, "None rows": "probabilities must be finite", "date": SHAPE, "bool": SHAPE}
+USERS = {
+    "string": LIMITS,
+    "complex list": LIMITS,
+    "string rows": LIMITS,
+    "dict": LIMITS,
+    "string matrix": LIMITS,
+    "object matrix": LIMITS,
+}
+# a matrix of p_bad meets a y_bad of another shape
+FIT = USERS | {"complex matrix": "p_bad and y_bad must be non-empty and of the same shape"}
+# a y_bad whose conversion succeeds next to a p_bad matrix and then fails the label check
+BESIDE = {
+    label: LIMITS
+    for label in ("string rows", "None rows", "string matrix", "complex matrix", "object matrix")
+}
+POSITIVE = "C must be a positive finite number"
+MESSAGES = {
+    "mean, levels": ("levels must be a non-empty 1-d array of finite values", {}),
+    "mean, rows": ("each row must be a probability vector", ROWS),
+    "prob_at_most, t": ("t must be a real number, not NaN", {}),
+    "lower_cvar, levels": ("levels must be a non-empty 1-d array of finite values", {}),
+    "lower_cvar, rows": ("each row must be a probability vector", ROWS),
+    "lower_cvar, alpha": ("alpha must be in (0, 1]", {}),
+    "lower_cvar exact, rows": ("each row must be a probability vector", ROWS),
+    "variational, rows": ("each row must be a probability vector", ROWS),
+    "rounding bound, levels": ("levels must be a non-empty 1-d array of finite values", {}),
+    "rounding bound, alpha": ("alpha must be in (0, 1]", {}),
+    "wasserstein1, rows": ("each row must be a probability vector", ROWS),
+    "order gap, error": ("error must be non-negative", {}),
+    "order gap, alpha": ("alpha must be in (0, 1]", {}),
+    "lexicographic, keys": (KEYS, {}),
+    "lexicographic, secondary key": (KEYS, {}),
+    "lexicographic, tol": ("tol must be non-negative", {}),
+    "cvar_rank, rows": ("each row must be a probability vector", ROWS),
+    "cvar_rank, alpha": ("alpha must be in (0, 1]", {}),
+    "rank, tie_tol": ("tie_tol must be non-negative", {}),
+    "risk_floor, R0": ("eps must be in (0, 1) and R0 in [0, 1]", {}),
+    "risk_floor, n": ("n must be a positive integer", {}),
+    "risk_floor, eps": ("eps must be in (0, 1) and R0 in [0, 1]", {}),
+    "exposure, p_bad": ("p_bad and y_bad must match user by user", USERS),
+    "exposure, lam": ("lam must be in [0, 1]", {}),
+    "conformal fit, p_bad": ("p_bad and y_bad must match user by user", FIT),
+    "conformal fit, y_bad": ("p_bad and y_bad must match user by user", USERS),
+    "conformal fit, y_bad beside a matrix": ("p_bad and y_bad must match user by user", BESIDE),
+    "exposure, y_bad beside a matrix": ("p_bad and y_bad must match user by user", BESIDE),
+    "conformal keep": (
+        "every user's p_bad must be a 1-d array in [0, 1]",
+        {"string matrix": MATRIX, "complex matrix": MATRIX, "object matrix": MATRIX},
+    ),
+    "observed_minus_catalogue, pi": (PI, {}),
+    "CVaRSVM, C": (POSITIVE, {}),
+    "ThresholdSVM, C": (POSITIVE, {}),
+    "OrdinalSVM, C": (POSITIVE, {}),
+    # an m beyond the float range converts as an integer and then fails the sum check
+    "observed_minus_catalogue, m": (
+        "m must be a positive integer",
+        {"integer beyond float range": PI},
+    ),
+}
+
+
+@pytest.mark.filterwarnings("ignore")
+@pytest.mark.parametrize("name", list(MESSAGES))
+def test_a_conversion_failure_gives_the_documented_message(name):
+    default, exceptions = MESSAGES[name]
+    for label, bad in BAD.items():
+        if (name, label) == ("risk_floor, n", "integer beyond float range"):
+            continue
+        with pytest.raises(ValueError) as error:
+            CALLS[name](bad)
+        assert str(error.value) == exceptions.get(label, default), (name, label)

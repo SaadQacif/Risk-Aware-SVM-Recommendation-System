@@ -109,8 +109,11 @@ conformal test changes 31 of 42,309 thresholds, each by one grid step, all on Je
 stage the mean exposure at $`\varepsilon = 0.10`$ becomes 0.0997 instead of 0.0996 and the upper
 end of its range 0.1038 instead of 0.1036, and H3 holds either way
 ([Section 5 of the report](REPORT.md#5-limitations)). tailsvm 0.2.1 goes further and ranks by the
-exact pairs of CVaR and mean; the study's audit compares with the exact ties of 0.2.0 and has not
-been rerun with that ranker. The preregistration, its deviations
+exact pairs of CVaR and mean. Rerun with that ranker, the audit gives every table and per-user file
+of the MovieLens, Coat, synthetic and development steps byte for byte as committed: the exact
+ranks differ from the study's in 2 of 29 MovieLens rankings and 1,912 of 48,160 synthetic ones,
+never in a way that moves a reported top-10 value, and in none of the Coat or development
+rankings. The preregistration, its deviations
 (Section 6 of the report), the dataset digests, licences and seeds were checked against the code,
 and the negative results (H1 against matrix factorisation, H2) are reported as they came out.
 

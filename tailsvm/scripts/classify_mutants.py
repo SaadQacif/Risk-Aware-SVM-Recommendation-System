@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 STRING = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'')
-MESSAGE = re.compile(r"raise |Error\(|warn\(|message|_real_float\(")
+MESSAGE = re.compile(r"raise |Error\(|warn\(|message|_float_array\(|_real_scalar\(")
 DTYPE = re.compile(r"asarray|validate_data|np\.(empty|ones|zeros|full)\(|dtype")
 
 
@@ -44,6 +44,12 @@ def kind(minus: str, plus: str) -> str | None:
     if STRING.sub('""', minus) == STRING.sub('""', plus) and MESSAGE.search(minus):
         return "message"
     if MESSAGE.search(minus) and re.search(r"(Error|warn)\(None\)", plus):
+        return "message"
+    if MESSAGE.search(minus) and any(minus[:m.start()] + "None" + minus[m.end():] == plus
+                                     for m in STRING.finditer(minus)):  # fmt: skip
+        return "message"
+    if any(minus[:m.start()] + "None" + minus[m.end():] == plus
+           for m in re.finditer(r"\bmessage\b(?!\s*=)", minus)):  # fmt: skip
         return "message"
     if "zip(" in minus and "strict" in minus and STRING.sub("", minus).replace(
             "strict=True", "") == STRING.sub("", plus).replace("strict=None", "").replace(

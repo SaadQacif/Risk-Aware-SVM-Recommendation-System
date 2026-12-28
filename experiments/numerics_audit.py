@@ -47,7 +47,6 @@ COUNTS = {
     "cvar_pairs_merged": 0,
     "exact_rankings": 0,
     "exact_rankings_changed": 0,
-    "exact_items_moved": 0,
     "risk_control_calls": 0,
     "risk_control_near_boundary": 0,
     "risk_control_changed": 0,
@@ -94,7 +93,6 @@ def score(name, levels, P, param=None, cut=2.0):
     COUNTS["exact_rankings"] += 1
     if not np.array_equal(np.asarray(out, float), exact):
         COUNTS["exact_rankings_changed"] += 1
-        COUNTS["exact_items_moved"] += int(np.sum(np.asarray(out, float) != exact))
     return exact if EXACT else out
 
 

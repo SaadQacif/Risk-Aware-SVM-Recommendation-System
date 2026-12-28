@@ -200,11 +200,12 @@ vectors check, and Theorem 19 bounds them all.
 | a float or other non-rational argument to the exact reference | `TypeError` (`lower_cvar_exact` only) | not applicable | not applicable |
 | scores of users that no common type holds exactly | not applicable: every input is binary64 | not applicable | `ArgumentError` |
 
-In Python every argument is converted to binary64 before it is checked, and a conversion that
-fails raises the `ValueError` of the argument's check, never an error from inside NumPy, so a
-caller needs to catch one exception type for invalid input
-([`test_input_types.py`](python/tests/test_input_types.py) checks 41 entry points against 11 kinds of
-input). No function panics or returns NaN for an input it accepts. The Rust batch functions check the
+In Python every argument is converted to binary64 before it is checked, and a conversion that fails
+raises the `ValueError` of the argument's check, never an error from inside NumPy, so a caller needs
+to catch one exception type for invalid input
+([`test_input_types.py`](python/tests/test_input_types.py) checks 43 arguments of the public
+functions against 15 kinds of input, and the exact message of each in the core).
+No function panics or returns NaN for an input it accepts. The Rust batch functions check the
 whole batch's shape first and then each row; on an invalid row they return the error, and the
 values of other rows may already have been written.
 

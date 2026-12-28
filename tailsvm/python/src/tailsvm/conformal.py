@@ -71,9 +71,13 @@ def _exact(x: Any) -> Fraction:
 
 def _as_users(p_bad, y_bad):
     """Lists of per-user float arrays from a matrix or from ragged lists."""
-    if isinstance(p_bad, np.ndarray) and p_bad.ndim == 2:
-        p_bad, y_bad = list(p_bad), list(np.asarray(y_bad))
     message = "p_bad and y_bad must match user by user"
+    if isinstance(p_bad, np.ndarray) and p_bad.ndim == 2:
+        try:  # a y_bad that is not a sequence of users, or is ragged, cannot be split by row
+            y_users = list(np.asarray(y_bad))
+        except (TypeError, ValueError):
+            raise ValueError(message) from None
+        p_bad, y_bad = list(p_bad), y_users
     try:
         P = [_float_array(p, "p_bad must lie in [0, 1] and y_bad in {0, 1}") for p in p_bad]
         Y = [_float_array(y, "p_bad must lie in [0, 1] and y_bad in {0, 1}") for y in y_bad]

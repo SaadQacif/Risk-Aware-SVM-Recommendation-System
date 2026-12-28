@@ -373,7 +373,14 @@ away: 18 in the development stage, where no reported number changes, and 13 in t
 all at $`\varepsilon = 0.10`$ and all lower, because the floating point test was slightly stricter
 there. This moves the mean exposure at $`\varepsilon = 0.10`$ from 0.0996 to 0.0997 and the upper end of its
 range over splits from 0.1036 to 0.1038; every other number is unchanged, and H3 holds either
-way. The tables of this report are those of the study code as preregistered.
+way. With tailsvm 0.2.1 the script also ranks every CVaR list by the exact pairs of CVaR and mean
+(`tailsvm.cvar_rank`, the corollary to Theorem 19), which breaks no tie that the exact values do
+not break and merges none that they do. These exact ranks differ from the study's in 2 of the 29
+MovieLens rankings, none of the 1,450 Coat rankings, none of the 100 development rankings and
+1,912 of the 48,160 synthetic ones, and with them every table and per-user file of those steps is
+the same, byte for byte, as in [`results/`](../results): the rows that move are never ones whose
+order changes a reported top-10 value. The tables of this report are those of the study code as
+preregistered.
 
 ## 6. Deviations from the preregistration
 

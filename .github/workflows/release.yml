@@ -4,7 +4,9 @@ name: release
 # install and pass their tests, writes a CycloneDX software bill of materials for the Python
 # package and for the crate, SHA256SUMS and, once the repository is public, a signed build
 # provenance attestation for every file, the bills of materials included. The GitHub release itself is created by hand
-# from these files; nothing is published to PyPI, crates.io or the Julia registry.
+# from these files, and nothing is published from here: the crate is published by hand, the
+# Python files go to PyPI only through the separate pypi.yml, run by hand on a published
+# release, and the Julia package is not registered.
 # Run it by hand (workflow_dispatch) to build and check the files without a tag.
 
 on:

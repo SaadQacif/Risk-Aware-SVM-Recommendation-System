@@ -159,25 +159,47 @@ data: the threshold and ordinal SVMs with calibrated distributions, a CVaR-SVM t
 conditional value at risk of its hinge losses, the tail-risk rankers, and conformal risk control
 with an exact threshold and the lower bound of [Proposition 9(d)](docs/theory.md#6-when-the-observed-loss-stands-for-the-catalogue). It is written in Python, with the
 numerical core also in Rust and Julia, all three checked against the same
-[test vectors](tailsvm/testdata/vectors.json) and tested on synthetic data only. From version
-0.2.0 the Rust crate is distributed through crates.io and the Python package as a wheel attached
-to each GitHub release, and the Julia package, the reference implementation, stays in
-[`tailsvm/julia/`](tailsvm/julia/). The files of each version, with their checksums, are on the
+[test vectors](tailsvm/testdata/vectors.json), whose expected values are computed in exact rational
+arithmetic, and tested on synthetic data only.
+
+Version 0.2.1 makes every decision that a rounding error could reverse in exact arithmetic. The
+computed CVaR comes with a proved bound on its rounding error (Theorem 19), evaluated exactly and
+rounded up, and the CVaR ranker returns the ranks of the exact pairs of CVaR and mean, comparing
+in rational arithmetic only the rows that the bound cannot separate, so it costs on ordinary data
+what a float ranker costs. A correctly rounded CVaR is available where the closed form cancels.
+The conformal threshold decides its inequality exactly (Proposition 20), and the CVaR-SVM has an
+exact certificate that bounds the suboptimality of any returned weights and their distance to
+the optimum, whatever the solver returned (Proposition 21). Each guarantee is linked to its
+assumptions, its code and its tests in [TRACEABILITY.md](tailsvm/TRACEABILITY.md); the shared
+contract of the three implementations is [SPEC.md](tailsvm/SPEC.md), the tests and the mutation
+results are described in [TESTING.md](tailsvm/TESTING.md), and the measured costs in
+[BENCHMARKS.md](tailsvm/BENCHMARKS.md).
+
+The Rust crate is distributed through [crates.io](https://crates.io/crates/tailsvm), the Python
+package as a wheel attached to each GitHub release, and the Julia package, the reference
+implementation that also runs in exact rational arithmetic, stays in
+[`tailsvm/julia/`](tailsvm/julia/). The files of each version, with their checksums and bills of
+materials, are on the
 [releases page](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/releases). To
 install the Python package with the CVaR-SVM solver from the release, the Rust crate from
 crates.io, or the Julia package from this repository,
 
 ```
 pip install "tailsvm[cvar] @ https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/releases/download/tailsvm-v0.2.1/tailsvm-0.2.1-py3-none-any.whl"
-cargo add tailsvm
+cargo add tailsvm@0.2.1
 ```
 
 ```julia
 using Pkg; Pkg.add(url="https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System", subdir="tailsvm/julia", rev="tailsvm-v0.2.1")
 ```
 
-What was checked in the final review of the study and the library, and what remains open, is in
-[docs/AUDIT.md](docs/AUDIT.md).
+The study code in `src/rasvm` predates the library and makes its CVaR ties at 12 decimals and its
+conformal test in floating point. [`experiments/numerics_audit.py`](experiments/numerics_audit.py)
+reruns the study with the exact decisions of tailsvm 0.2.1 in their place: every table of the
+MovieLens, Coat, synthetic and development steps comes out byte for byte the same, and the
+conformal threshold moves in 13 Jester calibrations as [REPORT.md](docs/REPORT.md) describes in
+Section 5. What was checked in the reviews of the study and the library, and what remains open, is
+in [docs/AUDIT.md](docs/AUDIT.md).
 
 ## Repository
 
@@ -197,7 +219,8 @@ results/         every reported number, with the script that made it; per_user/ 
                  per-user metrics with users replaced by row numbers
 docs/            ROADMAP.md, theory.md, REPORT.md, AUDIT.md, PREREGISTRATION_COAT.md, figures/
 paper/           the manuscript (main.tex, main.pdf) and its bibliography
-tailsvm/         the library: python/, rust/, julia/ and their shared test vectors
+tailsvm/         the library: python/, rust/, julia/, their shared test vectors, SPEC.md,
+                 TRACEABILITY.md, TESTING.md, BENCHMARKS.md and the mutation results
 legacy/          the first notebook, unchanged, with ERRATA.md and reproduction scripts
 ```
 

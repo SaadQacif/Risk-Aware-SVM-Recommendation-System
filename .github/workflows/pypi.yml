@@ -1,0 +1,58 @@
+name: pypi
+
+# Uploads the wheel and the source archive attached to a published GitHub release of tailsvm to
+# TestPyPI or PyPI, by trusted publishing (OpenID Connect), so that no token is stored anywhere.
+# The files are the release's own, checked against its SHA256SUMS and with `twine check --strict`
+# before the upload, so the index receives the same bytes as the release. It runs only by hand
+# (workflow_dispatch), and each index needs a trusted publisher for this workflow and a GitHub
+# environment of the same name, as tailsvm/RELEASING.md describes. An upload cannot be undone:
+# a version can be yanked but its file name can never be used again.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, such as tailsvm-v0.2.1"
+        required: true
+      index:
+        description: "Package index"
+        type: choice
+        options: [testpypi, pypi]
+        default: testpypi
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.index }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Download the release files and check them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ! [[ "$TAG" =~ ^tailsvm-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "not a release tag: $TAG"; exit 1
+          fi
+          version="${TAG#tailsvm-v}"
+          mkdir release dist
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir release \
+            --pattern "tailsvm-$version-py3-none-any.whl" --pattern "tailsvm-$version.tar.gz" \
+            --pattern SHA256SUMS
+          (cd release && grep -E "  tailsvm-$version(-py3-none-any\.whl|\.tar\.gz)$" SHA256SUMS > python.sums \
+            && test "$(wc -l < python.sums)" -eq 2 && sha256sum --check --strict python.sums)
+          cp "release/tailsvm-$version-py3-none-any.whl" "release/tailsvm-$version.tar.gz" dist/
+          pip install twine==7.0.0
+          twine check --strict dist/*
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: ${{ inputs.index == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
+          attestations: true
