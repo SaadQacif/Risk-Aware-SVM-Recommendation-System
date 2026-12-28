@@ -1,6 +1,6 @@
 # Audit of the repository, December 2026
 
-This page records what was checked in the final review of the study and of tailsvm 0.2.0, how it
+This page records what was checked in the final review of the study and of tailsvm 0.2.0 and 0.2.1, how it
 was checked, and what remains open. Each statement points to the proof, test, script or result
 that supports it.
 
@@ -15,7 +15,17 @@ the distance of the weights to the optimum. Section 12 says for each result whet
 adapted or ours, with the source. The proofs were checked by reading and by exact computation in
 the tests; none is machine-checked.
 
-**Defects.** The four defects of the review were reproduced on the code and fixed in Python,
+**Defects of 0.2.0.** A third review found nine defects in 0.2.0, each reproduced and fixed
+in 0.2.1 with a regression test. The main one: on levels $`(0, 1, 10^{18})`$ form (B) cancels, two
+rows with exact CVaRs 1 and 0 both compute to 0, within the bound of Theorem 19, and the mean
+then ranked them the wrong way; the CVaR ranker now returns the ranks of the exact pairs (the
+corollary to Theorem 19). The others were an overflow in the square root of the exact
+certificate, inputs at the edge of the contract (an infinite tolerance with infinite keys, an
+$`\alpha`$ of a wider type below the binary64 range, a `float32` target, a subnormal or empty
+input to the upper-tail CVaR, invalid inclusion probabilities) and an avoidable intermediate
+overflow in the rounding bound.
+
+**Defects of 0.1.** The four defects of the review were reproduced on the code and fixed in Python,
 Rust and Julia: CVaR ranking with 12-decimal ties, the direct and variational forms disagreeing
 at $`10^{-200}`$, probability summaries leaving their ranges, and unchecked inputs to `keep` and
 other functions. A fifth was found during the work: the conformal threshold was decided in
@@ -55,7 +65,9 @@ decides them. Exact ties change 658 of 59,339 CVaR rankings and no reported numb
 conformal test changes 31 of 42,309 thresholds, each by one grid step, all on Jester; in its test
 stage the mean exposure at $`\varepsilon = 0.10`$ becomes 0.0997 instead of 0.0996 and the upper
 end of its range 0.1038 instead of 0.1036, and H3 holds either way
-([Section 5 of the report](REPORT.md#5-limitations)). The preregistration, its deviations
+([Section 5 of the report](REPORT.md#5-limitations)). tailsvm 0.2.1 goes further and ranks by the
+exact pairs of CVaR and mean; the study's audit compares with the exact ties of 0.2.0 and has not
+been rerun with that ranker. The preregistration, its deviations
 (Section 6 of the report), the dataset digests, licences and seeds were checked against the code,
 and the negative results (H1 against matrix factorisation, H2) are reported as they came out.
 
@@ -63,7 +75,7 @@ and the negative results (H1 against matrix factorisation, H2) are reported as t
 and tested in clean environments outside it: the full Python suite from the wheel (Python 3.12)
 and from the source archive (Python 3.13), the README example from a minimal install
 (Python 3.11, no optional dependencies), and the crate's tests with and without the `parallel`
-feature, and at Rust 1.87. The names `tailsvm` were free on PyPI and crates.io when checked.
+feature, and at Rust 1.87. The name `tailsvm` was free on crates.io when checked, and 0.2.0 is published there.
 Nothing has been published.
 
 ## What remains open
@@ -90,13 +102,13 @@ The benchmarks come from one shared virtual machine, where two runs differed by 
 factor of 1.5; the Julia benchmark runs only in CI, on another machine; and the more than linear
 speedup of the parallel batch at a million rows is not explained.
 
-The repository is private. Until it is public, the links on the PyPI and crates.io pages lead to
-pages that visitors cannot open, the security advisory link works only once private
-vulnerability reporting is turned on in the repository settings, and the release workflow does
-not attest build provenance, which it does only for a public repository. The source archive is not
-byte-reproducible, because it records file times, and the crate is reproducible only when Cargo
-resolves the same dependency versions, since `Cargo.lock` is not committed. The Julia package is not
-registered.
+The repository is public, and the release workflow attests the build provenance of each file.
+Private vulnerability reporting is not yet turned on in the repository settings, so the advisory
+link in SECURITY.md works only once it is. The source archive is not byte-reproducible, because it
+records file times, and the crate is reproducible only when Cargo resolves the same dependency
+versions, since `Cargo.lock` is not committed. The Rust crate is published on crates.io; the
+Python package is distributed as files of the GitHub release rather than through PyPI, and the
+Julia package is not registered.
 
 In the study, H2 rests on one dataset of 943 users, the official MovieLens folds overlap, and the
 other limitations of [Section 5 of the report](REPORT.md#5-limitations) stand. The study code in

@@ -221,3 +221,124 @@ def test_certify_and_hinge_losses_refuse_labels_outside_the_classes():
         with pytest.raises(ValueError):
             m.hinge_losses(X, labels)
     assert m.certify(X, y).certifies(1e-5)
+
+
+# Third review (Dec 28): each case below failed on 0.2.0.
+
+
+def _exact_pair_rank(levels, P, alpha):
+    """Dense ranks of the exact pairs (CVaR_alpha(p*), E[p*]), by sorting them."""
+    lv = [Fraction(float(v)) for v in levels]
+    pairs = []
+    for row in np.atleast_2d(np.asarray(P, float)):
+        q = [Fraction(float(x)) for x in np.maximum(row, 0.0)]
+        p = [x / sum(q) for x in q]
+        a = Fraction(alpha)
+        terms = enumerate(zip(p, lv, strict=True))
+        cvar = sum(min(x, max(a - sum(p[:j]), 0)) * v for j, (x, v) in terms) / a
+        pairs.append((cvar, sum(x * v for x, v in zip(p, lv, strict=True))))
+    distinct = sorted(set(pairs))
+    return np.array([distinct.index(x) + 1 for x in pairs])
+
+
+def test_cvar_ranking_survives_catastrophic_cancellation():
+    # levels (0, 1, 1e18): A puts all mass on 1 (CVaR 1), B half on 0 (CVaR 0). Both computed
+    # CVaRs round to 0, within the proven bound, and the mean then ranked B first.
+    levels, P = [0.0, 1.0, 1e18], [[0, 1, 0], [0.5, 0, 0.5]]
+    np.testing.assert_array_equal(lower_cvar(levels, P, 0.5), [0.0, 0.0])
+    np.testing.assert_array_equal(score(levels, P, by="cvar", alpha=0.5), [2, 1])
+    np.testing.assert_array_equal(score(levels, P, by="cvar", alpha=0.5),
+                                  _exact_pair_rank(levels, P, 0.5))  # fmt: skip
+
+
+def test_cvar_ranking_is_the_ranking_of_the_exact_pairs():
+    rng = np.random.default_rng(31)
+    for trial in range(200):
+        K = int(rng.integers(2, 6))
+        scale = 10.0 ** rng.integers(-3, 19)
+        levels = np.sort(rng.choice(np.arange(-50, 50), K, replace=False)).astype(float) * scale
+        if trial % 3 == 0:
+            levels[-1] = levels[-2] + 1e18 * max(1.0, scale)  # cancellation in form (B)
+        P = rng.dirichlet(np.ones(K), size=int(rng.integers(1, 12)))
+        P[rng.random(len(P)) < 0.3] = P[0]  # exact duplicates
+        if trial % 4 == 0:
+            P = np.round(P, 1)
+            P /= P.sum(axis=1, keepdims=True)
+        alpha = float(rng.choice([0.05, 0.1, 0.3, 0.5, 1.0]))
+        np.testing.assert_array_equal(score(levels, P, by="cvar", alpha=alpha),
+                                      _exact_pair_rank(levels, P, alpha))  # fmt: skip
+
+
+def test_certificate_radius_is_scale_safe():
+    from tailsvm.cvar_svm import _sqrt_up, certify_exact
+
+    cert = certify_exact([[0.0], [0.0]], [-1, 1], [1e155], 0.0, [0.0, 0.0], 0.5, 1.0)
+    r = cert.weight_radius
+    assert Fraction(r) ** 2 >= 2 * cert.gap > Fraction(math.nextafter(r, 0)) ** 2
+    for x in (Fraction(10) ** 700, Fraction(1, 10**700), Fraction(3, 7 * 2**1074), Fraction(2)):
+        r = _sqrt_up(x)
+        assert r == math.inf or Fraction(r) ** 2 >= x > Fraction(math.nextafter(r, 0)) ** 2
+    assert _sqrt_up(Fraction(10) ** 700) == math.inf and _sqrt_up(Fraction(0)) == 0.0
+
+
+def test_infinite_keys_tie_with_an_infinite_tolerance():
+    np.testing.assert_array_equal(
+        lexicographic([np.inf, np.inf, 1.0, -np.inf], [0.0, 0.0, 0.0, 0.0], tol=np.inf),
+        [3, 3, 2, 1],
+    )
+
+
+def test_alpha_that_rounds_to_zero_in_float64_is_refused():
+    tiny = np.longdouble("1e-4000")
+    if tiny == 0:
+        pytest.skip("long double is float64 on this platform")
+    with pytest.raises(ValueError, match="alpha"):
+        lower_cvar([0.0, 1.0], [[0.5, 0.5]], tiny)
+    with pytest.raises(ValueError, match="alpha"):
+        cvar_rounding_bound([0.0, 1.0], tiny)
+
+
+def test_conformal_takes_epsilon_of_any_float_type_exactly():
+    p, y = np.array([[0.1, 0.9, 0.4]] * 9), np.array([[1, 0, 1]] * 9)
+    for eps in (np.float32(0.2), np.float64(0.2), 0.2, Fraction(1, 5)):
+        crc = ConformalRiskControl(eps).fit(p, y)
+        assert crc.lambda_ == ConformalRiskControl(float(eps)).fit(p, y).lambda_ or isinstance(
+            eps, np.float32)  # fmt: skip
+    # float32(0.2) is slightly above 0.2 and is used exactly, not rounded to the float64 0.2
+    assert ConformalRiskControl(np.float32(0.2)).fit(p, y).feasible_
+    for bad in (np.nan, np.float32(np.inf), "0.1", True):
+        with pytest.raises(ValueError):
+            ConformalRiskControl(bad)
+
+
+def test_upper_cvar_at_a_subnormal_alpha_is_the_largest_loss():
+    from tailsvm.cvar_svm import upper_cvar
+
+    assert upper_cvar([0.5], 5e-324) == 0.5
+    assert upper_cvar([0.0, 0.25, 0.5], 5e-324) == 0.5
+    assert upper_cvar([3.0, 1.0, 2.0], 0.5) == pytest.approx(8 / 3)
+    for bad in ([], [np.nan], [[1.0]], [np.inf]):
+        with pytest.raises(ValueError):
+            upper_cvar(bad, 0.5)
+
+
+def test_rounding_bound_has_no_intermediate_overflow():
+    for K in (2, 5, 50):
+        levels = np.linspace(-4e307, 4e307, K)
+        b = cvar_rounding_bound(levels, 0.5)
+        assert math.isfinite(b) and b < 1e-12 * 8e307
+        # at a subnormal alpha the true bound, 3K (v_K - v_1), can exceed the largest float
+        assert cvar_rounding_bound(levels, 5e-324) >= 3 * K * 8e307 or K * 8e307 > 1.7e308
+
+
+def test_observed_minus_catalogue_refuses_invalid_probabilities():
+    from tailsvm import observed_minus_catalogue
+
+    with pytest.raises(ValueError, match="probability"):
+        observed_minus_catalogue([2.0, -1.0], [True, False], 1)
+    with pytest.raises(ValueError):
+        observed_minus_catalogue([0.5, 0.5], [2, 0], 1)
+    with pytest.raises(ValueError):
+        observed_minus_catalogue([0.5, 0.5], [1, 0], 0)
+    value = observed_minus_catalogue([0.9, 0.1], [1, 0], 1)
+    assert value == pytest.approx(1 * (0.9 - 0.5))

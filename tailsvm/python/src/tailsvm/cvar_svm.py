@@ -33,7 +33,7 @@ and from the strong convexity of the objective in w, |w - w*| <= sqrt(2 (J(w, b)
 (docs/theory.md, Proposition 21). Neither the intercept nor the margin parameter is bounded:
 they need not be unique.
 
-Requires the optional dependency cvxpy: pip install "tailsvm[cvar]".
+Requires the optional dependency cvxpy, installed with the extra cvar of the package.
 
 References:
     Rockafellar and Uryasev 2000, https://doi.org/10.21314/JOR.2000.038
@@ -54,6 +54,8 @@ from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.utils.multiclass import check_classification_targets, type_of_target
 from sklearn.utils.validation import check_is_fitted, validate_data
+
+from .risk import _check_alpha
 
 
 @dataclass(frozen=True)
@@ -79,13 +81,32 @@ class ExactCertificate:
 
 
 def _sqrt_up(x: Fraction) -> float:
-    """A float r with r * r >= x, for x >= 0: the square root rounded upwards."""
-    f = float(x)
-    if Fraction(f) < x:
-        f = math.nextafter(f, math.inf)
-    r = math.sqrt(f)
-    while Fraction(r) * Fraction(r) < Fraction(f):
+    """The smallest float r >= 0 with r * r >= x in exact arithmetic, for a rational x >= 0, or
+    inf when no finite float qualifies: the square root rounded upwards.
+
+    x is first scaled by a power of 4 into [1/4, 16), whose float conversion and square root
+    cannot overflow or underflow, and the root is scaled back by the power of 2. The estimate
+    is within a few ulps of the root, and exact comparisons of r * r with x step it to the
+    smallest float that qualifies, so the result never depends on the size of x."""
+    if x < 0:
+        raise ValueError("x must be non-negative")
+    if x == 0:
+        return 0.0
+    e = (x.numerator.bit_length() - x.denominator.bit_length()) // 2
+    y = x / Fraction(4) ** e if e >= 0 else x * Fraction(4) ** -e
+    try:
+        r = math.ldexp(math.sqrt(float(y)), e)
+    except OverflowError:
+        return math.inf
+    while math.isfinite(r) and Fraction(r) * Fraction(r) < x:
         r = math.nextafter(r, math.inf)
+    if not math.isfinite(r):
+        return math.inf
+    while r > 0:
+        below = math.nextafter(r, 0.0)
+        if Fraction(below) * Fraction(below) < x:
+            break
+        r = below
     return r
 
 
@@ -117,6 +138,10 @@ def certify_exact(X: ArrayLike, s: ArrayLike, coef: ArrayLike, intercept: float,
     arrays = (X, w_f, lam_f, np.asarray([intercept, alpha, C], float))
     if not all(np.all(np.isfinite(a)) for a in arrays):
         raise ValueError("a certificate needs finite data, weights and multipliers")
+    try:
+        alpha = _check_alpha(alpha)  # converted first, so an alpha that rounds to 0 is refused
+    except ValueError:
+        alpha = math.nan
     if not np.all((s == 1) | (s == -1)) or not 0 < alpha <= 1 or not C > 0:
         raise ValueError("labels must be +-1, alpha in (0, 1] and C > 0")
     Xq = [[Fraction(v) for v in row] for row in X.tolist()]
@@ -149,15 +174,23 @@ def certify_exact(X: ArrayLike, s: ArrayLike, coef: ArrayLike, intercept: float,
 
 
 def upper_cvar(losses: ArrayLike, alpha: float) -> float:
-    """Mean of the largest alpha-fraction of the losses, with a fractional weight at the cut."""
-    if not 0 < alpha <= 1:
-        raise ValueError("alpha must be in (0, 1]")
-    v = np.sort(np.asarray(losses, float))[::-1]
+    """Mean of the largest alpha-fraction of the losses, with a fractional weight at the cut.
+
+    The losses must be a non-empty 1-d array of finite values. With m = alpha n and f the
+    integer part of m, the value is (sum of the f largest) / m + (1 - f/m) times the next one,
+    a weighted mean whose weights are formed as ratios, so a subnormal alpha does not underflow
+    the result: with f = 0 it is the largest loss."""
+    a = _check_alpha(alpha)
+    v = np.asarray(losses, float)
+    if v.ndim != 1 or len(v) == 0 or not np.all(np.isfinite(v)):
+        raise ValueError("losses must be a non-empty 1-d array of finite values")
+    v = np.sort(v)[::-1]
     n = len(v)
-    mass = alpha * n
-    full = int(np.floor(mass))
-    total = v[:full].sum() + (mass - full) * (v[full] if full < n else 0.0)
-    return float(total / mass)
+    mass = a * n
+    full = min(int(np.floor(mass)), n)
+    head = v[:full].sum() / mass if full else 0.0
+    rest = (1.0 - full / mass) * v[full] if full < n else 0.0
+    return float(head + rest)
 
 
 class CVaRSVM(ClassifierMixin, BaseEstimator):

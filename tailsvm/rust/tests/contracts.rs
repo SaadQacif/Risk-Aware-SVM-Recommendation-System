@@ -255,3 +255,35 @@ fn equal_infinite_keys_tie() {
         vec![2, 2, 1]
     );
 }
+
+#[test]
+fn cvar_ranking_survives_catastrophic_cancellation() {
+    // both computed CVaRs round to 0; the exact ones are 1 and 0
+    let rows = vec![vec![0.0, 1.0, 0.0], vec![0.5, 0.0, 0.5]];
+    let levels = [0.0, 1.0, 1e18];
+    assert_eq!(risk::lower_cvar(&levels, &rows[0], 0.5).unwrap(), 0.0);
+    assert_eq!(
+        rankers::cvar_scores(&levels, &rows, 0.5).unwrap(),
+        vec![2, 1]
+    );
+}
+
+#[test]
+fn infinite_keys_tie_with_an_infinite_tolerance() {
+    let inf = f64::INFINITY;
+    assert_eq!(
+        rankers::lexicographic_tol(&[inf, inf, 1.0, -inf], &[0.0; 4], inf).unwrap(),
+        vec![3, 3, 2, 1]
+    );
+}
+
+#[test]
+fn rounding_bound_has_no_intermediate_overflow() {
+    for k in [2usize, 5, 50] {
+        let levels: Vec<f64> = (0..k)
+            .map(|i| -4e307 + (i as f64) / ((k - 1) as f64) * 8e307)
+            .collect();
+        let b = risk::cvar_rounding_bound(&levels, 0.5).unwrap();
+        assert!(b.is_finite() && b < 1e-12 * 8e307, "{b}");
+    }
+}

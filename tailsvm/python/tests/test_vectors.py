@@ -13,7 +13,7 @@ from tailsvm import (
     lower_cvar_variational,
     wasserstein1,
 )
-from tailsvm.rankers import lexicographic
+from tailsvm.rankers import cvar_rank, lexicographic
 
 HERE = Path(__file__).resolve().parent
 DATA = json.loads((HERE / "vectors.json").read_text())
@@ -66,3 +66,8 @@ def test_conformal_and_lexicographic():
             assert crc.exact_fallback_
     for c in DATA["lexicographic"]:
         assert lexicographic(c["primary"], c["secondary"]).tolist() == c["rank"]
+
+
+def test_cvar_ranks_are_the_ranks_of_the_exact_pairs():
+    for c in DATA["cvar_rank"]:
+        assert cvar_rank(c["levels"], c["rows"], c["alpha"]).tolist() == c["rank"]

@@ -42,12 +42,30 @@ References:
 
 from __future__ import annotations
 
+import numbers
 from collections.abc import Sequence
 from fractions import Fraction
+from typing import Any, cast
 
 import numpy as np
 from numpy.typing import ArrayLike
 from sklearn.exceptions import NotFittedError
+
+
+def _exact(x: Any) -> Fraction:
+    """The exact rational value of a real number of any binary float type, or of an int or
+    Fraction. Raises ValueError for anything else, NaN and infinities included."""
+    if isinstance(x, bool) or not isinstance(x, numbers.Real | np.floating | np.integer):
+        raise ValueError("expected a real number")
+    if isinstance(x, numbers.Rational):
+        return Fraction(int(x.numerator), int(x.denominator))
+    if isinstance(x, np.integer):
+        return Fraction(int(x))
+    try:
+        num, den = cast(Any, x).as_integer_ratio()  # exact for float, float32, long double
+    except (OverflowError, ValueError):
+        raise ValueError("expected a finite number") from None
+    return Fraction(int(num), int(den))
 
 
 def _as_users(p_bad, y_bad):
@@ -91,10 +109,17 @@ def observed_minus_catalogue(pi: ArrayLike, recommended_disliked: ArrayLike, m: 
     """E[L_i(lam)] - T_i(lam) given each catalogue item's chance pi_j of being a candidate
     (summing to m) and the indicator a_j of a recommended disliked item:
     (|A| / m) * (mean of pi over A - m / |C|), Proposition 9(b)."""
+    if isinstance(m, bool) or not isinstance(m, numbers.Integral | np.integer) or m < 1:
+        raise ValueError("m must be a positive integer")
     pi = np.asarray(pi, float)
-    a = np.asarray(recommended_disliked, bool)
-    if pi.shape != a.shape or not np.isclose(pi.sum(), m):
+    a = np.asarray(recommended_disliked)
+    if pi.ndim != 1 or pi.shape != a.shape or not np.isclose(pi.sum(), m):
         raise ValueError("pi must match the catalogue and sum to m")
+    if not np.all(np.isin(a, (0, 1))):
+        raise ValueError("recommended_disliked must hold indicators in {0, 1}")
+    a = a.astype(bool)
+    if not np.all((pi >= 0) & (pi <= 1)):  # also rejects NaN
+        raise ValueError("each pi must be a probability in [0, 1]")
     if not a.any():
         return 0.0
     return float(a.sum() / m * (pi[a].mean() - m / len(pi)))
@@ -151,7 +176,11 @@ class ConformalRiskControl:
     """
 
     def __init__(self, epsilon: float):
-        if not 0 < epsilon < 1:  # also rejects NaN
+        try:
+            exact = _exact(epsilon)
+        except ValueError:
+            raise ValueError("epsilon must be a real number in (0, 1)") from None
+        if not 0 < exact < 1:
             raise ValueError("epsilon must be in (0, 1)")
         self.epsilon = epsilon
 
@@ -164,8 +193,9 @@ class ConformalRiskControl:
         candidates = np.unique(np.r_[0.0, b, 1.0])
         # mean risk at lam counts the breakpoints strictly above lam
         risk = above[np.searchsorted(b, candidates, side="right")]
-        ok = n / (n + 1) * risk + 1 / (n + 1) <= self.epsilon
-        eps = Fraction(self.epsilon)
+        eps = _exact(self.epsilon)  # the value given, in any float type, exactly
+        # a float pass to find the threshold; the exact test below decides it
+        ok = n / (n + 1) * risk + 1 / (n + 1) <= float(self.epsilon)
         meets = lambda i: _meets_target(b, sizes, n, eps, float(candidates[i]))  # noqa: E731
         i = int(np.argmax(ok)) if ok.any() else len(candidates)
         confirmed = (i == len(candidates) or meets(i)) and (i == 0 or not meets(i - 1))

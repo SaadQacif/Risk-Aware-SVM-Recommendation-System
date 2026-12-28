@@ -710,16 +710,33 @@ independent check: at the quantile index the same argument applies, and at any o
 computed value lies below the exact CVaR unless its own sum is small. The tests hold it within
 twice the bound; we state no separate theorem for it.
 
-**Corollary (ranking in floating point).** If two rows on the same levels have computed CVaRs
-that differ by more than twice the bound of Theorem 19, their exact CVaRs are in the same
-order. The lexicographic ranker treats computed CVaRs as tied only when they are equal, so a
-strict order of computed values is never reversed by the mean. With a tolerance $`\tau \gt 0`$ the
-ranker first maps each value $`x`$ to $`\lfloor x/\tau + 1/2 \rfloor`$; two values more than $`\tau`$ apart are
-then never reversed while $`\max \lvert x \rvert / \tau \lt 2^{51}`$, and two values within $`\tau`$ may be.
+**Corollary (ranking in floating point).** Write $`B`$ for the bound of Theorem 19. If two rows on
+the same levels have computed CVaRs that differ by more than $`2B`$, their exact CVaRs are in the
+same order. Hence the following procedure returns the dense ranks of the exact pairs
+$`(\mathrm{CVaR}_\alpha(p^{\star}), \mathbb{E}[p^{\star}])`$ in lexicographic order, for every accepted input: sort
+the computed CVaRs, split the sorted sequence wherever the computed difference of two
+neighbours exceeds $`2B`$, and inside every part of two or more rows compare the exact pairs in
+rational arithmetic. The CVaR ranker of the library is this procedure. With a tolerance
+$`\tau \gt 0`$ the ranker instead maps each computed value $`x`$ to $`\lfloor x/\tau + 1/2 \rfloor`$, and an infinite
+value to itself; two values more than $`\tau`$ apart are then never reversed while
+$`\max \lvert x \rvert / \tau \lt 2^{51}`$, and two values within $`\tau`$ may be.
 
-*Proof.* The first claim is the triangle inequality. For the grid, if $`b - a \gt \tau`$ then
-$`b/\tau + 1/2 \gt a/\tau + 1/2 + 1`$, so the floors differ, and below $`2^{51}`$ the computed quotients
-keep a gap of more than one half. $`\blacksquare`$
+*Proof.* The first claim is the triangle inequality. Since $`2B`$ is a float and rounding is
+monotone, a computed difference above $`2B`$ means an exact difference of the computed values
+above $`2B`$. The computed values are sorted, so two rows in different parts are more than $`2B`$
+apart, and by the first claim every row of a later part has the larger exact CVaR. Two rows with
+equal exact CVaRs have computed values at most $`2B`$ apart, so every neighbour difference
+between them is at most $`2B`$ and they lie in one part, where the exact pairs decide. For the
+grid, if $`b - a \gt \tau`$ then $`b/\tau + 1/2 \gt a/\tau + 1/2 + 1`$, so the floors differ, and below
+$`2^{51}`$ the computed quotients keep a gap of more than one half. $`\blacksquare`$
+
+The bound is close to the rounding error of form (B) in the worst case. On levels $`(0, 1, 10^{18})`$
+at $`\alpha = 0.5`$, the rows $`(0, 1, 0)`$ and $`(\tfrac12, 0, \tfrac12)`$ have exact CVaRs 1 and 0, and both
+computed CVaRs are 0, within $`B \approx 1110`$, because $`v_K - S`$ cancels. A ranker that broke this tie
+by the computed means would put the second row first; the procedure above computes both pairs
+exactly and does not. With ordinary levels $`B`$ is about $`10^{-15}`$ times the spread, so only rows
+whose CVaRs are tied or nearly tied are evaluated exactly, and identical rows share one
+evaluation.
 
 **Proposition 20 (conformal risk control without a rounding term).** Let every candidate's
 score be the float $`s_{ij} = \mathrm{fl}(1 - p_{ij})`$, kept when $`s_{ij} \gt \lambda`$, and let $`\varepsilon`$ be read

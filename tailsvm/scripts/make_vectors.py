@@ -82,6 +82,19 @@ def float_test(P, Y, eps, lam):
     return n / (n + 1) * risk + 1 / (n + 1) <= eps
 
 
+def cvar_rank_exact(levels, rows, alpha):
+    """Dense ranks, from 1, of the exact pairs (CVaR_alpha(p*), E[p*]), by sorting them."""
+    lv = [Fraction(float(v)) for v in levels]
+    pairs = []
+    for row in rows:
+        q = [Fraction(max(float(x), 0.0)) for x in row]
+        p = [x / sum(q) for x in q]
+        pairs.append((lower_cvar_exact(lv, p, Fraction(alpha)),
+                      sum(x * v for x, v in zip(p, lv, strict=True))))  # fmt: skip
+    distinct = sorted(set(pairs))
+    return [distinct.index(x) + 1 for x in pairs]
+
+
 def lex_exact(primary, secondary):
     """Dense ranks, from 1, of the pairs in lexicographic order, by sorting them."""
     keys = sorted(set(zip(primary, secondary, strict=True)))
@@ -199,6 +212,30 @@ def main() -> None:
                                ([inf, -inf, inf], [-inf, inf, -inf])]:  # fmt: skip
         lex.append({"primary": primary, "secondary": secondary,
                     "rank": lex_exact([x + 0.0 for x in primary], secondary)})  # fmt: skip
+    # CVaR rankings, ranked here by sorting the exact pairs (CVaR_alpha(p*), E[p*]); a ranker
+    # that orders the computed CVaRs and breaks their ties by the computed means fails the
+    # cases with cancellation (levels far apart) and those with CVaRs tied only after rounding.
+    cvar_rank = []
+    rng = np.random.default_rng(20261228)
+    for levels, rows, alpha in [
+        ([0.0, 1.0, 1e18], [[0.0, 1.0, 0.0], [0.5, 0.0, 0.5]], 0.5),
+        ([1.0, 2.0, 3.0, 4.0, 5.0], [[0.2, 0.0, 0.3, 0.0, 0.5], [0.2, 0.1, 0.1, 0.1, 0.5],
+                                     [0.3, 0.0, 0.0, 0.0, 0.7], [0.2, 0.0, 0.3, 0.0, 0.5]], 0.2),
+        ([-1e17, 0.0, 3.0, 1e17], [[0.0, 0.25, 0.75, 0.0], [0.0, 0.75, 0.0, 0.25],
+                                   [0.0, 0.5, 0.5, 0.0], [0.0, 1.0, 0.0, 0.0]], 0.5),
+        ([1.0, 2.0], [[0.5, 0.5], [0.5, 0.5], [-0.0, 1.0], [0.0, 1.0]], 1.0),
+    ] + [(sorted(set(np.round(rng.uniform(-1, 1, 4) * 10.0 ** rng.integers(0, 19), 0)
+                     .tolist()) | {1e18}),
+          None, float(rng.choice([0.1, 0.25, 0.5]))) for _ in range(6)]:  # fmt: skip
+        if rows is None:
+            K = len(levels)
+            rows = np.round(rng.dirichlet(np.ones(K), size=6), 2)
+            rows[:, -1] = 1 - rows[:, :-1].sum(axis=1)
+            rows = np.maximum(rows, 0.0)
+            rows[3] = rows[0]
+            rows = rows.tolist()
+        cvar_rank.append({"levels": [float(v) for v in levels], "rows": rows, "alpha": alpha,
+                          "rank": cvar_rank_exact(levels, rows, alpha)})  # fmt: skip
     assert all(np.isfinite(c["bound"]) for c in cvar), "every case needs a finite bound"
     # The float results of the Python implementation, which the Rust and Julia implementations
     # must reproduce bit for bit: all three perform the same IEEE operations (tailsvm/SPEC.md).
@@ -207,7 +244,8 @@ def main() -> None:
         c["python_variational"] = float(
             lower_cvar_variational(c["levels"], c["probs"], c["alpha"])[0]
         )
-    data = {"cvar": cvar, "wasserstein1": w1, "conformal": crc, "lexicographic": lex}
+    data = {"cvar": cvar, "wasserstein1": w1, "conformal": crc, "lexicographic": lex,
+            "cvar_rank": cvar_rank}  # fmt: skip
     # JSON has no infinity: an infinite ranking key is written as the string "inf" or "-inf"
     for c in lex:
         for key in ("primary", "secondary"):
@@ -248,6 +286,8 @@ def write_rust(d) -> None:
          "pub feasible: bool, pub float_boundary: bool }",
          "pub struct Lex { pub primary: &'static [f64], pub secondary: &'static [f64], "
          "pub rank: &'static [usize] }",
+         "pub struct CvarRank { pub levels: &'static [f64], "
+         "pub rows: &'static [&'static [f64]], pub alpha: f64, pub rank: &'static [usize] }",
          "pub const CVAR: &[Cvar] = &["]  # fmt: skip
     L += [f"    Cvar {{ levels: {_rs(c['levels'])}, probs: {_rs(c['probs'])}, "
           f"alpha: {c['alpha']!r}, value: {c['value']!r}, bound: {c['bound']!r}, "
@@ -265,6 +305,9 @@ def write_rust(d) -> None:
     L += ["];", "pub const LEX: &[Lex] = &["]
     L += [f"    Lex {{ primary: {_rs(c['primary'])}, secondary: {_rs(c['secondary'])}, "
           f"rank: &{c['rank']} }}," for c in d["lexicographic"]]  # fmt: skip
+    L += ["];", "pub const CVAR_RANK: &[CvarRank] = &["]
+    L += [f"    CvarRank {{ levels: {_rs(c['levels'])}, rows: {_rs2(c['rows'])}, "
+          f"alpha: {c['alpha']!r}, rank: &{c['rank']} }}," for c in d["cvar_rank"]]  # fmt: skip
     L += ["];"]
     (ROOT / "rust" / "tests" / "vectors" / "mod.rs").write_text("\n".join(L) + "\n")
 

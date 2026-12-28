@@ -8,7 +8,7 @@ and in docs/theory.md of the repository.
 
 from .conformal import ConformalRiskControl, exposure, observed_minus_catalogue, risk_floor
 from .ordinal import OrdinalSVM, PlattScaler, ThresholdSVM, exceedance_to_dist, rearrange
-from .rankers import lexicographic, rank, score
+from .rankers import cvar_rank, lexicographic, rank, score
 from .risk import (
     cvar_order_gap,
     cvar_rounding_bound,
@@ -20,7 +20,7 @@ from .risk import (
     wasserstein1,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 __all__ = [
     "ConformalRiskControl",
@@ -28,6 +28,7 @@ __all__ = [
     "PlattScaler",
     "ThresholdSVM",
     "cvar_order_gap",
+    "cvar_rank",
     "cvar_rounding_bound",
     "exceedance_to_dist",
     "exposure",

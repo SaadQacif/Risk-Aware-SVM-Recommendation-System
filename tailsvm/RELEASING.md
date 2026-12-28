@@ -15,18 +15,19 @@ the tag, builds the wheel, the source archive, the crate and the paper with a fi
 artifact holds the files to publish.
 
 Third, download that artifact, check the files against `SHA256SUMS`, create the GitHub release
-from the tag with the files attached, and publish:
+from the tag with the files attached, and publish the crate. The Python wheel and source archive
+are distributed as files of the release, not through PyPI, and the install lines in the READMEs
+name the wheel of the current version.
 
 ```bash
-python -m twine check tailsvm-X.Y.Z-py3-none-any.whl tailsvm-X.Y.Z.tar.gz
-python -m twine upload tailsvm-X.Y.Z-py3-none-any.whl tailsvm-X.Y.Z.tar.gz
 cd rust && cargo publish --dry-run && cargo publish
 ```
 
 `cargo publish` packages the crate again from the tagged source. The release workflow builds it
 reproducibly, so `cargo package` followed by `sha256sum target/package/tailsvm-X.Y.Z.crate`
 should print the checksum in `SHA256SUMS`; if it does not, the toolchain or the dependency
-versions that Cargo resolved differ from the workflow's, and the attached crate is the reference. `--locked` is not used because the repository does not commit a `Cargo.lock` for the library. The upload to PyPI needs an API
-token or a trusted publisher configured for the project, and the one to crates.io a token from
-crates.io. Publishing cannot be undone: PyPI never accepts the same file name twice, and a crate
-version can be yanked but not deleted. The Julia package is not registered.
+versions that Cargo resolved differ from the workflow's, and the attached crate is the reference. `--locked` is not used because the repository does not commit a `Cargo.lock` for the library.
+The upload to crates.io needs a token from crates.io and cannot be undone: a crate version can be
+yanked but not deleted. Clone on Linux or keep the repository's LF line endings (its
+`.gitattributes` does this), so that the published crate has the bytes of the attached one. The
+Python package is not uploaded to PyPI and the Julia package is not registered.
