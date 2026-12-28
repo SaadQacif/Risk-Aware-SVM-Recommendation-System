@@ -579,3 +579,28 @@ def test_risk_floor_is_exact_for_the_largest_integers():
     assert risk_floor(0.5, 2**64 - 1, 1e-20) == -9.842021724855045e-20
     assert risk_floor(0.5, 10**400, 0.25) == 0.25
     assert risk_floor(0.2, 10**400, 0.25) == 0.2
+
+
+def test_the_rounding_bound_is_the_spread_once_3Ku_reaches_1():
+    # binary64 needs more than 3e15 levels for 3Ku >= 1, so the expression is checked with the
+    # unit roundoff of binary16, where 683 levels suffice (the same case as in Julia)
+    from tailsvm.risk import _bound
+
+    u, eta = Fraction(1, 2**11), Fraction(1, 2**24)
+    lo, hi, a = Fraction(0), Fraction(699), Fraction(1)
+    assert _bound(700, u, eta, lo, hi, a) == 699
+    assert _bound(683, u, eta, lo, hi, a) == 699  # 3 * 683 = 2049 > 2^11
+    below = _bound(682, u, eta, lo, hi, a)  # 3 * 682 = 2046 < 2^11
+    gamma = 2046 * u / (1 - 2046 * u)
+    assert below == gamma * 699 + u * 699 + 2046 * eta * 700
+    m = 2**11 // 3 + 1  # the first K with 3Ku >= 1 for a u of exactly 1/(3K)
+    assert _bound(m, Fraction(1, 3 * m), eta, lo, hi, a) == 699
+
+
+def test_an_infinite_C_is_refused():
+    from tailsvm.cvar_svm import CVaRSVM
+
+    X, s = np.array([[1.0], [-1.0]]), np.array([1.0, -1.0])
+    for C in (math.inf, np.float32("inf")):
+        with pytest.raises(ValueError, match="C must be a positive finite number"):
+            CVaRSVM(C=C).fit(X, s)

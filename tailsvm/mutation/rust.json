@@ -1,14 +1,14 @@
 {
  "tool": "cargo-mutants 27.1.0",
- "commit": "7701e7dd5ba8f6690a9f1de6059fc9b492f2d55e",
+ "commit": "6f1baf01076f26306348a2731a9d3d9d97f47cc2",
  "files": [
   "src/risk.rs",
   "src/rankers.rs",
   "src/conformal.rs"
  ],
  "counts": {
-  "caught": 536,
-  "unviable": 4,
+  "caught": 537,
+  "unviable": 5,
   "timeout": 34,
   "missed": 54
  },
@@ -364,27 +364,23 @@
    "status": "caught",
    "function": "risk_floor"
   },
-  "src/conformal.rs:193:23 +": {
+  "src/conformal.rs:195:28 +": {
    "status": "caught",
    "function": "risk_floor"
   },
-  "src/conformal.rs:193:23 /": {
+  "src/conformal.rs:195:28 /": {
    "status": "caught",
    "function": "risk_floor"
   },
-  "src/conformal.rs:193:29 %": {
+  "src/conformal.rs:195:82 *": {
    "status": "caught",
    "function": "risk_floor"
   },
-  "src/conformal.rs:193:29 *": {
+  "src/conformal.rs:195:82 -": {
    "status": "caught",
    "function": "risk_floor"
   },
-  "src/conformal.rs:193:41 *": {
-   "status": "caught",
-   "function": "risk_floor"
-  },
-  "src/conformal.rs:193:41 -": {
+  "src/conformal.rs:196:17 >": {
    "status": "caught",
    "function": "risk_floor"
   },
@@ -749,7 +745,7 @@
    "function": "cvar_scores"
   },
   "src/rankers.rs:196:21 <=": {
-   "status": "caught",
+   "status": "unviable",
    "function": "cvar_scores"
   },
   "src/rankers.rs:196:21 ==": {
@@ -1920,285 +1916,285 @@
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:284:20 +": {
+  "src/risk.rs:284:11 +": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:284:20 /": {
+  "src/risk.rs:284:11 /": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:284:25 %": {
+  "src/risk.rs:284:16 <": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:284:25 *": {
+  "src/risk.rs:289:20 +": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:284:47 +": {
+  "src/risk.rs:289:20 /": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:284:47 /": {
+  "src/risk.rs:289:25 %": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:284:52 +": {
+  "src/risk.rs:289:25 *": {
+   "status": "caught",
+   "function": "cvar_rounding_bound"
+  },
+  "src/risk.rs:289:47 +": {
+   "status": "caught",
+   "function": "cvar_rounding_bound"
+  },
+  "src/risk.rs:289:47 /": {
+   "status": "caught",
+   "function": "cvar_rounding_bound"
+  },
+  "src/risk.rs:289:52 +": {
    "status": "timeout",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:284:52 /": {
+  "src/risk.rs:289:52 /": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:285:27 <": {
+  "src/risk.rs:290:27 <": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:285:27 ==": {
+  "src/risk.rs:290:27 ==": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:285:27 >=": {
+  "src/risk.rs:290:27 >=": {
    "status": "missed",
    "function": "cvar_rounding_bound",
    "line": "let big = if lo.abs() > hi.abs() {",
    "reason": "equivalent: the two branches give the same value when the compared quantities are equal"
   },
-  "src/risk.rs:290:23 +": {
+  "src/risk.rs:295:23 +": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:290:23 /": {
+  "src/risk.rs:295:23 /": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:290:33 *": {
+  "src/risk.rs:295:33 *": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:290:33 -": {
+  "src/risk.rs:295:33 -": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:290:37 +": {
+  "src/risk.rs:295:37 +": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:290:37 /": {
+  "src/risk.rs:295:37 /": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:290:43 *": {
+  "src/risk.rs:295:43 *": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:290:43 -": {
+  "src/risk.rs:295:43 -": {
    "status": "timeout",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:290:47 +": {
+  "src/risk.rs:295:47 +": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:290:47 /": {
+  "src/risk.rs:295:47 /": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:290:53 +": {
+  "src/risk.rs:295:53 +": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:290:53 /": {
+  "src/risk.rs:295:53 /": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:290:75 *": {
+  "src/risk.rs:295:75 *": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:290:75 -": {
+  "src/risk.rs:295:75 -": {
    "status": "timeout",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:290:84 %": {
+  "src/risk.rs:295:84 %": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:290:84 *": {
+  "src/risk.rs:295:84 *": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:296:5 -1.0": {
+  "src/risk.rs:301:5 -1.0": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:296:5 0.0": {
+  "src/risk.rs:301:5 0.0": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:296:5 1.0": {
+  "src/risk.rs:301:5 1.0": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:297:10 <": {
+  "src/risk.rs:302:10 <": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:297:10 ==": {
+  "src/risk.rs:302:10 ==": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:297:10 >=": {
+  "src/risk.rs:302:10 >=": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:301:41 ||": {
+  "src/risk.rs:306:41 ||": {
    "status": "missed",
    "function": "float_up",
    "line": "let mut f = if estimate.is_finite() && estimate >= 0.0 {",
    "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
   },
-  "src/risk.rs:301:53 <": {
+  "src/risk.rs:306:53 <": {
    "status": "timeout",
    "function": "float_up"
   },
-  "src/risk.rs:307:17 <=": {
+  "src/risk.rs:312:17 <=": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:307:17 ==": {
+  "src/risk.rs:312:17 ==": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:307:17 >": {
+  "src/risk.rs:312:17 >": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:310:13 <": {
+  "src/risk.rs:315:13 <": {
    "status": "missed",
    "function": "float_up",
    "line": "while f > 0.0 {",
    "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
   },
-  "src/risk.rs:310:13 ==": {
+  "src/risk.rs:315:13 ==": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:310:13 >=": {
+  "src/risk.rs:315:13 >=": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:312:22 <=": {
+  "src/risk.rs:317:22 <=": {
    "status": "missed",
    "function": "float_up",
    "line": "if &q(below) < x {",
    "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
   },
-  "src/risk.rs:312:22 ==": {
+  "src/risk.rs:317:22 ==": {
    "status": "timeout",
    "function": "float_up"
   },
-  "src/risk.rs:312:22 >": {
+  "src/risk.rs:317:22 >": {
    "status": "timeout",
    "function": "float_up"
   },
-  "src/risk.rs:321:19 &&": {
+  "src/risk.rs:326:19 &&": {
    "status": "missed",
    "function": "next_up",
    "line": "if x.is_nan() || x == f64::INFINITY {",
    "reason": "equivalent for every call the library makes: next_up is never called with NaN, infinity, zero or a negative value in this branch"
   },
-  "src/risk.rs:321:24 !=": {
+  "src/risk.rs:326:24 !=": {
    "status": "timeout",
    "function": "next_up"
   },
-  "src/risk.rs:321:5 -1.0": {
+  "src/risk.rs:326:5 -1.0": {
    "status": "timeout",
    "function": "next_up"
   },
-  "src/risk.rs:321:5 0.0": {
+  "src/risk.rs:326:5 0.0": {
    "status": "timeout",
    "function": "next_up"
   },
-  "src/risk.rs:321:5 1.0": {
+  "src/risk.rs:326:5 1.0": {
    "status": "timeout",
    "function": "next_up"
   },
-  "src/risk.rs:324:10 !=": {
+  "src/risk.rs:329:10 !=": {
    "status": "timeout",
    "function": "next_up"
-  },
-  "src/risk.rs:328:25 <": {
-   "status": "timeout",
-   "function": "next_up"
-  },
-  "src/risk.rs:328:25 ==": {
-   "status": "timeout",
-   "function": "next_up"
-  },
-  "src/risk.rs:328:25 >=": {
-   "status": "missed",
-   "function": "next_up",
-   "line": "f64::from_bits(if x > 0.0 { bits + 1 } else { bits - 1 })",
-   "reason": "equivalent for every call the library makes: next_up is never called with NaN, infinity, zero or a negative value in this branch"
-  },
-  "src/risk.rs:328:38 *": {
-   "status": "timeout",
-   "function": "next_up"
-  },
-  "src/risk.rs:328:38 -": {
-   "status": "timeout",
-   "function": "next_up"
-  },
-  "src/risk.rs:328:56 +": {
-   "status": "missed",
-   "function": "next_up",
-   "line": "f64::from_bits(if x > 0.0 { bits + 1 } else { bits - 1 })",
-   "reason": "equivalent for every call the library makes: next_up is never called with NaN, infinity, zero or a negative value in this branch"
-  },
-  "src/risk.rs:328:56 /": {
-   "status": "missed",
-   "function": "next_up",
-   "line": "f64::from_bits(if x > 0.0 { bits + 1 } else { bits - 1 })",
-   "reason": "equivalent for every call the library makes: next_up is never called with NaN, infinity, zero or a negative value in this branch"
   },
   "src/risk.rs:32:5 Ok(())": {
    "status": "caught",
    "function": "check_levels"
   },
-  "src/risk.rs:333:32 +": {
+  "src/risk.rs:333:25 <": {
+   "status": "timeout",
+   "function": "next_up"
+  },
+  "src/risk.rs:333:25 ==": {
+   "status": "timeout",
+   "function": "next_up"
+  },
+  "src/risk.rs:333:25 >=": {
+   "status": "missed",
+   "function": "next_up",
+   "line": "f64::from_bits(if x > 0.0 { bits + 1 } else { bits - 1 })",
+   "reason": "equivalent for every call the library makes: next_up is never called with NaN, infinity, zero or a negative value in this branch"
+  },
+  "src/risk.rs:333:38 *": {
+   "status": "timeout",
+   "function": "next_up"
+  },
+  "src/risk.rs:333:38 -": {
+   "status": "timeout",
+   "function": "next_up"
+  },
+  "src/risk.rs:333:56 +": {
+   "status": "missed",
+   "function": "next_up",
+   "line": "f64::from_bits(if x > 0.0 { bits + 1 } else { bits - 1 })",
+   "reason": "equivalent for every call the library makes: next_up is never called with NaN, infinity, zero or a negative value in this branch"
+  },
+  "src/risk.rs:333:56 /": {
+   "status": "missed",
+   "function": "next_up",
+   "line": "f64::from_bits(if x > 0.0 { bits + 1 } else { bits - 1 })",
+   "reason": "equivalent for every call the library makes: next_up is never called with NaN, infinity, zero or a negative value in this branch"
+  },
+  "src/risk.rs:338:32 +": {
    "status": "timeout",
    "function": "next_down"
   },
-  "src/risk.rs:333:32 /": {
+  "src/risk.rs:338:32 /": {
    "status": "timeout",
    "function": "next_down"
   },
-  "src/risk.rs:333:5 -1.0": {
+  "src/risk.rs:338:5 -1.0": {
    "status": "timeout",
    "function": "next_down"
   },
-  "src/risk.rs:333:5 0.0": {
+  "src/risk.rs:338:5 0.0": {
    "status": "timeout",
    "function": "next_down"
   },
-  "src/risk.rs:333:5 1.0": {
+  "src/risk.rs:338:5 1.0": {
    "status": "timeout",
    "function": "next_down"
-  },
-  "src/risk.rs:338:5 Ok(-1.0)": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:338:5 Ok(0.0)": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:338:5 Ok(1.0)": {
-   "status": "caught",
-   "function": "wasserstein1"
   },
   "src/risk.rs:33:34 ": {
    "status": "caught",
@@ -2208,99 +2204,95 @@
    "status": "caught",
    "function": "check_levels"
   },
-  "src/risk.rs:341:30 +": {
+  "src/risk.rs:343:5 Ok(-1.0)": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:341:30 /": {
+  "src/risk.rs:343:5 Ok(0.0)": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:342:12 *=": {
+  "src/risk.rs:343:5 Ok(1.0)": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:342:12 -=": {
+  "src/risk.rs:346:30 +": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:342:29 %": {
+  "src/risk.rs:346:30 /": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:342:29 *": {
+  "src/risk.rs:347:12 *=": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:343:12 *=": {
+  "src/risk.rs:347:12 -=": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:343:12 -=": {
+  "src/risk.rs:347:29 %": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:343:29 %": {
+  "src/risk.rs:347:29 *": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:343:29 *": {
+  "src/risk.rs:348:12 *=": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:344:15 *=": {
+  "src/risk.rs:348:12 -=": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:344:15 -=": {
+  "src/risk.rs:348:29 %": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:344:28 *": {
+  "src/risk.rs:348:29 *": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:344:28 -": {
+  "src/risk.rs:349:15 *=": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:344:33 +": {
+  "src/risk.rs:349:15 -=": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:344:33 /": {
+  "src/risk.rs:349:28 *": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:344:46 +": {
+  "src/risk.rs:349:28 -": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:344:46 /": {
+  "src/risk.rs:349:33 +": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:344:52 +": {
+  "src/risk.rs:349:33 /": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:344:52 /": {
+  "src/risk.rs:349:46 +": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:346:45 +": {
+  "src/risk.rs:349:46 /": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:346:45 /": {
+  "src/risk.rs:349:52 +": {
    "status": "caught",
    "function": "wasserstein1"
   },
-  "src/risk.rs:346:50 +": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:346:50 /": {
+  "src/risk.rs:349:52 /": {
    "status": "caught",
    "function": "wasserstein1"
   },
@@ -2312,47 +2304,47 @@
    "status": "caught",
    "function": "check_levels"
   },
-  "src/risk.rs:353:5 Ok(-1.0)": {
+  "src/risk.rs:351:45 +": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:351:45 /": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:351:50 +": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:351:50 /": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:358:5 Ok(-1.0)": {
    "status": "caught",
    "function": "cvar_order_gap"
   },
-  "src/risk.rs:353:5 Ok(0.0)": {
+  "src/risk.rs:358:5 Ok(0.0)": {
    "status": "caught",
    "function": "cvar_order_gap"
   },
-  "src/risk.rs:353:5 Ok(1.0)": {
+  "src/risk.rs:358:5 Ok(1.0)": {
    "status": "caught",
    "function": "cvar_order_gap"
   },
-  "src/risk.rs:354:23 &&": {
+  "src/risk.rs:359:23 &&": {
    "status": "caught",
    "function": "cvar_order_gap"
   },
-  "src/risk.rs:354:32 <=": {
+  "src/risk.rs:359:32 <=": {
    "status": "caught",
    "function": "cvar_order_gap"
   },
-  "src/risk.rs:354:32 ==": {
+  "src/risk.rs:359:32 ==": {
    "status": "caught",
    "function": "cvar_order_gap"
   },
-  "src/risk.rs:354:32 >": {
-   "status": "caught",
-   "function": "cvar_order_gap"
-  },
-  "src/risk.rs:357:12 +": {
-   "status": "caught",
-   "function": "cvar_order_gap"
-  },
-  "src/risk.rs:357:12 /": {
-   "status": "caught",
-   "function": "cvar_order_gap"
-  },
-  "src/risk.rs:357:20 %": {
-   "status": "caught",
-   "function": "cvar_order_gap"
-  },
-  "src/risk.rs:357:20 *": {
+  "src/risk.rs:359:32 >": {
    "status": "caught",
    "function": "cvar_order_gap"
   },
@@ -2396,43 +2388,59 @@
    "status": "caught",
    "function": "check_levels"
   },
-  "src/risk.rs:361:5 Ok(())": {
+  "src/risk.rs:362:12 +": {
+   "status": "caught",
+   "function": "cvar_order_gap"
+  },
+  "src/risk.rs:362:12 /": {
+   "status": "caught",
+   "function": "cvar_order_gap"
+  },
+  "src/risk.rs:362:20 %": {
+   "status": "caught",
+   "function": "cvar_order_gap"
+  },
+  "src/risk.rs:362:20 *": {
+   "status": "caught",
+   "function": "cvar_order_gap"
+  },
+  "src/risk.rs:366:5 Ok(())": {
    "status": "caught",
    "function": "check_batch"
   },
-  "src/risk.rs:364:38 &&": {
+  "src/risk.rs:369:38 &&": {
    "status": "caught",
    "function": "check_batch"
   },
-  "src/risk.rs:364:52 %": {
+  "src/risk.rs:369:52 %": {
    "status": "caught",
    "function": "check_batch"
   },
-  "src/risk.rs:364:52 *": {
+  "src/risk.rs:369:52 *": {
    "status": "caught",
    "function": "check_batch"
   },
-  "src/risk.rs:364:56 ==": {
+  "src/risk.rs:369:56 ==": {
    "status": "caught",
    "function": "check_batch"
   },
-  "src/risk.rs:364:8 ": {
+  "src/risk.rs:369:8 ": {
    "status": "caught",
    "function": "check_batch"
   },
-  "src/risk.rs:379:5 Ok(())": {
+  "src/risk.rs:384:5 Ok(())": {
    "status": "caught",
    "function": "lower_cvar_batch"
   },
-  "src/risk.rs:396:5 Ok(())": {
+  "src/risk.rs:401:5 Ok(())": {
    "status": "caught",
    "function": "lower_cvar_batch_par"
   },
-  "src/risk.rs:400:27 +": {
+  "src/risk.rs:405:27 +": {
    "status": "caught",
    "function": "lower_cvar_batch_par"
   },
-  "src/risk.rs:400:27 /": {
+  "src/risk.rs:405:27 /": {
    "status": "caught",
    "function": "lower_cvar_batch_par"
   },

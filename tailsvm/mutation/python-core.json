@@ -2,7 +2,7 @@
  "tool": "mutmut",
  "version": "3.10.0",
  "run": "core",
- "commit": "7701e7dd5ba8f6690a9f1de6059fc9b492f2d55e",
+ "commit": "6f1baf01076f26306348a2731a9d3d9d97f47cc2",
  "mutated": [
   "risk.py",
   "rankers.py",
@@ -21,8 +21,8 @@
   "--ignore=tests/test_readme.py"
  ],
  "counts": {
-  "killed": 1769,
-  "survived": 139,
+  "killed": 1782,
+  "survived": 146,
   "timeout": 6
  },
  "mutants": {
@@ -402,6 +402,12 @@
   "tailsvm.conformal.x_risk_floor__mutmut_48": "killed",
   "tailsvm.conformal.x_risk_floor__mutmut_49": "killed",
   "tailsvm.conformal.x_risk_floor__mutmut_5": "killed",
+  "tailsvm.conformal.x_risk_floor__mutmut_50": "killed",
+  "tailsvm.conformal.x_risk_floor__mutmut_51": "killed",
+  "tailsvm.conformal.x_risk_floor__mutmut_52": "killed",
+  "tailsvm.conformal.x_risk_floor__mutmut_53": "killed",
+  "tailsvm.conformal.x_risk_floor__mutmut_54": "survived",
+  "tailsvm.conformal.x_risk_floor__mutmut_55": "killed",
   "tailsvm.conformal.x_risk_floor__mutmut_6": "killed",
   "tailsvm.conformal.x_risk_floor__mutmut_7": "killed",
   "tailsvm.conformal.x_risk_floor__mutmut_8": "killed",
@@ -1431,6 +1437,16 @@
   "tailsvm.risk.x__check_levels__mutmut_7": "killed",
   "tailsvm.risk.x__check_levels__mutmut_8": "killed",
   "tailsvm.risk.x__check_levels__mutmut_9": "killed",
+  "tailsvm.risk.x__check_positive__mutmut_1": "killed",
+  "tailsvm.risk.x__check_positive__mutmut_10": "killed",
+  "tailsvm.risk.x__check_positive__mutmut_2": "survived",
+  "tailsvm.risk.x__check_positive__mutmut_3": "killed",
+  "tailsvm.risk.x__check_positive__mutmut_4": "killed",
+  "tailsvm.risk.x__check_positive__mutmut_5": "survived",
+  "tailsvm.risk.x__check_positive__mutmut_6": "killed",
+  "tailsvm.risk.x__check_positive__mutmut_7": "killed",
+  "tailsvm.risk.x__check_positive__mutmut_8": "killed",
+  "tailsvm.risk.x__check_positive__mutmut_9": "survived",
   "tailsvm.risk.x__cvar_of_normalised__mutmut_1": "killed",
   "tailsvm.risk.x__cvar_of_normalised__mutmut_10": "killed",
   "tailsvm.risk.x__cvar_of_normalised__mutmut_11": "killed",
@@ -1672,9 +1688,9 @@
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_34": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_35": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_36": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_37": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_38": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_39": "killed",
+  "tailsvm.risk.x_cvar_rounding_bound__mutmut_37": "survived",
+  "tailsvm.risk.x_cvar_rounding_bound__mutmut_38": "survived",
+  "tailsvm.risk.x_cvar_rounding_bound__mutmut_39": "survived",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_4": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_40": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_41": "killed",
@@ -1695,7 +1711,11 @@
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_55": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_56": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_57": "killed",
+  "tailsvm.risk.x_cvar_rounding_bound__mutmut_58": "killed",
+  "tailsvm.risk.x_cvar_rounding_bound__mutmut_59": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_6": "killed",
+  "tailsvm.risk.x_cvar_rounding_bound__mutmut_60": "killed",
+  "tailsvm.risk.x_cvar_rounding_bound__mutmut_61": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_7": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_8": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_9": "killed",
@@ -2177,6 +2197,12 @@
    "before": "pi = np.asarray(pi, float)",
    "after": "pi = np.asarray(pi, )",
    "kind": "dtype"
+  },
+  "tailsvm.conformal.x_risk_floor__mutmut_54": {
+   "status": "survived",
+   "before": "return R0 if Fraction(R0) <= floor else float(floor)",
+   "after": "return R0 if Fraction(R0) < floor else float(floor)",
+   "kind": "unreviewed"
   },
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_10": {
    "status": "survived",
@@ -2668,6 +2694,24 @@
    "after": "P = np.asarray(P, )",
    "kind": "dtype"
   },
+  "tailsvm.risk.x__check_positive__mutmut_2": {
+   "status": "survived",
+   "before": "raise ValueError(message)",
+   "after": "raise ValueError(None)",
+   "kind": "message"
+  },
+  "tailsvm.risk.x__check_positive__mutmut_5": {
+   "status": "survived",
+   "before": "raise ValueError(message) from None",
+   "after": "raise ValueError(None) from None",
+   "kind": "message"
+  },
+  "tailsvm.risk.x__check_positive__mutmut_9": {
+   "status": "survived",
+   "before": "if not 0 < f < math.inf:  # also rejects NaN",
+   "after": "if not 0 < f <= math.inf:  # also rejects NaN",
+   "kind": "unreviewed"
+  },
   "tailsvm.risk.x__cvar_of_normalised__mutmut_25": {
    "status": "survived",
    "before": "return np.clip(levels[-1] - S, levels[0], levels[-1])",
@@ -2772,6 +2816,24 @@
    "kind": "reviewed",
    "reason": "equivalent: any exponent at least as large as the one computed makes every value an integer multiple of 2^-E, which is all the exact keys need"
   },
+  "tailsvm.risk.x_cvar_rounding_bound__mutmut_37": {
+   "status": "survived",
+   "before": "if m * u >= 1:  # gamma_m is undefined; the computed and the exact CVaR both lie in",
+   "after": "if m * u > 1:  # gamma_m is undefined; the computed and the exact CVaR both lie in",
+   "kind": "unreviewed"
+  },
+  "tailsvm.risk.x_cvar_rounding_bound__mutmut_38": {
+   "status": "survived",
+   "before": "if m * u >= 1:  # gamma_m is undefined; the computed and the exact CVaR both lie in",
+   "after": "if m * u >= 2:  # gamma_m is undefined; the computed and the exact CVaR both lie in",
+   "kind": "unreviewed"
+  },
+  "tailsvm.risk.x_cvar_rounding_bound__mutmut_39": {
+   "status": "survived",
+   "before": "return _float_up(spread)  # [v_1, v_K], so the spread bounds the error",
+   "after": "return _float_up(None)  # [v_1, v_K], so the spread bounds the error",
+   "kind": "unreviewed"
+  },
   "tailsvm.risk.x_lower_cvar_exact__mutmut_37": {
    "status": "survived",
    "before": "if any(hi <= lo for lo, hi in zip(vs, vs[1:], strict=False)):",
@@ -2857,6 +2919,7 @@
   "reviewed": 75,
   "zip-strict": 32,
   "sum-start": 1,
-  "message": 1
+  "message": 3,
+  "unreviewed": 5
  }
 }

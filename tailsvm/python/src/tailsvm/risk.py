@@ -250,14 +250,19 @@ def cvar_rounding_bound(levels: ArrayLike, alpha: float) -> float:
     """
     a = Fraction(_check_alpha(alpha))
     levels = _check_levels(levels)
-    m = 3 * len(levels)
     lo, hi = Fraction(float(levels[0])), Fraction(float(levels[-1]))
-    spread = hi - lo
-    u, eta = Fraction(1, 2**53), Fraction(1, 2**1074)
-    if m * u >= 1:  # gamma_m is undefined; the computed and the exact CVaR both lie in
-        return _float_up(spread)  # [v_1, v_K], so the spread bounds the error
+    return _float_up(_bound(len(levels), Fraction(1, 2**53), Fraction(1, 2**1074), lo, hi, a))
+
+
+def _bound(K: int, u: Fraction, eta: Fraction, lo: Fraction, hi: Fraction, a: Fraction) -> Fraction:
+    """The bound of Theorem 19 in exact arithmetic for a format with unit roundoff u and
+    smallest positive number eta. When 3Ku >= 1, gamma_3K is undefined and the bound is the
+    spread: the computed and the exact CVaR both lie in [v_1, v_K]."""
+    m, spread = 3 * K, hi - lo
+    if m * u >= 1:
+        return spread
     gamma = m * u / (1 - m * u)
-    return _float_up(gamma * spread + u * max(abs(lo), abs(hi)) + m * eta * (1 + spread / a))
+    return gamma * spread + u * max(abs(lo), abs(hi)) + m * eta * (1 + spread / a)
 
 
 def lower_cvar_exact(

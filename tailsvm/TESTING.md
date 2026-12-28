@@ -6,7 +6,7 @@ how strong the tests are under mutation testing, and how to rerun everything.
 
 ## What the tests check
 
-The Python suite has 767 tests in [`python/tests`](python/tests). Contract tests
+The Python suite has 769 tests in [`python/tests`](python/tests). Contract tests
 ([`test_contracts.py`](python/tests/test_contracts.py)) pin every input check and documented
 output of the specification exactly, including the boundaries of the input contract, the bits
 of the rounding bound of Theorem 19 and the inputs where rounding would push a summary past the
@@ -52,7 +52,7 @@ groups through cross-validation. The estimators also pass every check of scikit-
 and extreme inputs are either rejected or handled exactly
 ([`test_robustness.py`](python/tests/test_robustness.py)).
 
-The Rust crate has 50 tests and two timing gates that run in release mode. The parity tests
+The Rust crate has 51 tests and two timing gates that run in release mode. The parity tests
 ([`rust/tests/parity.rs`](rust/tests/parity.rs)) require the same bits as Python on all 84 CVaR
 vectors and the same threshold on all 25 conformal vectors, the contract tests
 ([`rust/tests/contracts.rs`](rust/tests/contracts.rs)) mirror the Python ones and check that the

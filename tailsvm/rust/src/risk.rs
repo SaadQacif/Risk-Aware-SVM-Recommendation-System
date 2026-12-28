@@ -276,24 +276,43 @@ pub fn cvar_rounding_bound(levels: &[f64], alpha: f64) -> Result<f64, Error> {
     check_levels(levels)?;
     check_alpha(alpha)?;
     let q = |x: f64| BigRational::from_float(x).expect("finite");
-    let m = BigRational::from_integer(BigInt::from(3 * levels.len()));
-    let (lo, hi) = (q(levels[0]), q(levels[levels.len() - 1]));
-    let spread = &hi - &lo;
     let u = BigRational::new(BigInt::one(), BigInt::one() << 53);
     let eta = BigRational::new(BigInt::one(), BigInt::one() << 1074);
-    if &m * &u >= BigRational::one() {
-        // gamma_m is undefined; the computed and the exact CVaR both lie in [v_1, v_K], so the
-        // spread bounds the error
-        return Ok(float_up(&spread));
+    let (lo, hi) = (q(levels[0]), q(levels[levels.len() - 1]));
+    Ok(float_up(&bound(
+        levels.len(),
+        &u,
+        &eta,
+        &lo,
+        &hi,
+        &q(alpha),
+    )))
+}
+
+/// The bound of Theorem 19 in exact arithmetic for a format with unit roundoff `u` and smallest
+/// positive number `eta`. When `3Ku >= 1`, `gamma_3K` is undefined and the bound is the spread:
+/// the computed and the exact CVaR both lie in `[v_1, v_K]`.
+pub(crate) fn bound(
+    k: usize,
+    u: &BigRational,
+    eta: &BigRational,
+    lo: &BigRational,
+    hi: &BigRational,
+    alpha: &BigRational,
+) -> BigRational {
+    let m = BigRational::from_integer(BigInt::from(3 * k));
+    let spread = hi - lo;
+    let mu = &m * u;
+    if mu >= BigRational::one() {
+        return spread;
     }
-    let gamma = &m * &u / (BigRational::one() - &m * &u);
+    let gamma = &mu / (BigRational::one() - &mu);
     let big = if lo.abs() > hi.abs() {
         lo.abs()
     } else {
         hi.abs()
     };
-    let exact = gamma * &spread + u * big + m * eta * (BigRational::one() + spread / q(alpha));
-    Ok(float_up(&exact))
+    gamma * &spread + u * big + m * eta * (BigRational::one() + spread / alpha)
 }
 
 /// The smallest float not below the non-negative rational `x`, or infinity.
@@ -429,6 +448,22 @@ mod tests {
             let scaled = q(x) * BigRational::from_integer(BigInt::one() << e);
             assert!(scaled.is_integer(), "{x}");
         }
+    }
+
+    #[test]
+    fn the_bound_is_the_spread_once_3ku_reaches_1() {
+        // binary64 needs more than 3e15 levels, so the expression is checked with the unit
+        // roundoff of binary16, where 683 levels suffice
+        let r = |n: i64, d: i64| BigRational::new(BigInt::from(n), BigInt::from(d));
+        let (u, eta) = (r(1, 2048), r(1, 1 << 24));
+        let (lo, hi, a) = (r(0, 1), r(699, 1), r(1, 1));
+        assert_eq!(bound(700, &u, &eta, &lo, &hi, &a), r(699, 1));
+        assert_eq!(bound(683, &u, &eta, &lo, &hi, &a), r(699, 1));
+        assert_eq!(bound(683, &r(1, 3 * 683), &eta, &lo, &hi, &a), r(699, 1));
+        let mu = r(2046, 2048);
+        let gamma = &mu / (r(1, 1) - &mu);
+        let expected = gamma * r(699, 1) + &u * r(699, 1) + r(2046, 1) * &eta * r(700, 1);
+        assert_eq!(bound(682, &u, &eta, &lo, &hi, &a), expected);
     }
 
     #[test]
