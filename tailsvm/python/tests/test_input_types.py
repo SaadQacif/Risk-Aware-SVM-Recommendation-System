@@ -1,0 +1,105 @@
+"""Every public function refuses an input that does not convert to real float64 values with
+the error the specification documents, ValueError, and never with a TypeError, an
+OverflowError or an AttributeError from inside NumPy or Python (SPEC, Section 6). The exact
+reference `lower_cvar_exact` is the documented exception: it takes integers and fractions only
+and raises TypeError for anything else."""
+
+import numpy as np
+import pytest
+
+from tailsvm import rankers, risk
+from tailsvm.conformal import ConformalRiskControl, exposure, observed_minus_catalogue, risk_floor
+from tailsvm.cvar_svm import CVaRSVM, certify_exact, upper_cvar
+from tailsvm.ordinal import OrdinalSVM, ThresholdSVM
+
+L, P = [1.0, 2.0, 3.0], [[0.2, 0.3, 0.5]]
+X2, S2 = [[1.0], [-1.0]], [1.0, -1.0]
+BAD = {
+    "None": None,
+    "string": "x",
+    "object": object(),
+    "complex": 1j,
+    "complex list": [1j, 2, 3],
+    "string rows": [["a", "b", "c"]],
+    "dict": {"a": 1},
+    "None rows": [[None, None, None]],
+    "integer beyond float range": 2**2000,
+    "date": np.datetime64("2020-01-01"),
+    "bytes": b"ab",
+}
+CALLS = {
+    "mean, levels": lambda b: risk.mean(b, P),
+    "mean, rows": lambda b: risk.mean(L, b),
+    "prob_at_most, t": lambda b: risk.prob_at_most(L, P, b),
+    "lower_cvar, levels": lambda b: risk.lower_cvar(b, P, 0.5),
+    "lower_cvar, rows": lambda b: risk.lower_cvar(L, b, 0.5),
+    "lower_cvar, alpha": lambda b: risk.lower_cvar(L, P, b),
+    "lower_cvar exact, rows": lambda b: risk.lower_cvar(L, b, 0.5, exact=True),
+    "variational, rows": lambda b: risk.lower_cvar_variational(L, b, 0.5),
+    "rounding bound, levels": lambda b: risk.cvar_rounding_bound(b, 0.5),
+    "rounding bound, alpha": lambda b: risk.cvar_rounding_bound(L, b),
+    "wasserstein1, rows": lambda b: risk.wasserstein1(L, b, P),
+    "order gap, error": lambda b: risk.cvar_order_gap(b, 0.5),
+    "order gap, alpha": lambda b: risk.cvar_order_gap(0.1, b),
+    "lexicographic, keys": lambda b: rankers.lexicographic(b, [1.0]),
+    "lexicographic, tol": lambda b: rankers.lexicographic([1.0], [1.0], tol=b),
+    "cvar_rank, rows": lambda b: rankers.cvar_rank(L, b, 0.5),
+    "cvar_rank, alpha": lambda b: rankers.cvar_rank(L, P, b),
+    "rank, tie_tol": lambda b: rankers.rank(L, P, 1, by="cvar", alpha=0.5, tie_tol=b),
+    "risk_floor, R0": lambda b: risk_floor(b, 9, 0.5),
+    "risk_floor, n": lambda b: risk_floor(0.5, b, 0.5),
+    "risk_floor, eps": lambda b: risk_floor(0.5, 9, b),
+    "upper_cvar, losses": lambda b: upper_cvar(b, 0.5),
+    "upper_cvar, alpha": lambda b: upper_cvar([1.0, 2.0], b),
+    "exposure, p_bad": lambda b: exposure(b, [[1.0]], 0.5),
+    "exposure, lam": lambda b: exposure([[0.1]], [[1.0]], b),
+    "conformal fit, p_bad": lambda b: ConformalRiskControl(0.5).fit(b, [[1.0]]),
+    "conformal fit, y_bad": lambda b: ConformalRiskControl(0.5).fit([[0.1]], b),
+    "conformal keep": lambda b: ConformalRiskControl(0.5).fit([[0.1]], [[1.0]]).keep(b),
+    "observed_minus_catalogue, pi": lambda b: observed_minus_catalogue(b, [0, 1], 1),
+    "observed_minus_catalogue, m": lambda b: observed_minus_catalogue([0.5, 0.5], [0, 1], b),
+    "certify_exact, X": lambda b: certify_exact(b, S2, [0.0], 0.0, [0.0, 0.0], 0.5, 1.0),
+    "certify_exact, intercept": lambda b: certify_exact(X2, S2, [0.0], b, [0.0, 0.0], 0.5, 1.0),
+    "certify_exact, alpha": lambda b: certify_exact(X2, S2, [0.0], 0.0, [0.0, 0.0], b, 1.0),
+    "certify_exact, C": lambda b: certify_exact(X2, S2, [0.0], 0.0, [0.0, 0.0], 0.5, b),
+    "CVaRSVM, C": lambda b: CVaRSVM(C=b).fit(X2, [1, -1]),
+    "CVaRSVM, alpha": lambda b: CVaRSVM(alpha=b).fit(X2, [1, -1]),
+    "CVaRSVM, tol": lambda b: CVaRSVM(tol=b).fit(X2, [1, -1]),
+    "ThresholdSVM, C": lambda b: ThresholdSVM(C=b).fit(np.ones((6, 1)), [0, 1, 2, 0, 1, 2]),
+    "ThresholdSVM, n_folds": lambda b: ThresholdSVM(n_folds=b).fit(np.ones((6, 1)), [0, 1, 2] * 2),
+    "OrdinalSVM, C": lambda b: OrdinalSVM(C=b).fit(np.ones((6, 1)), [0, 1, 2, 0, 1, 2]),
+}
+
+
+@pytest.mark.filterwarnings("ignore")
+@pytest.mark.parametrize("name", list(CALLS))
+def test_an_unconvertible_input_raises_value_error(name):
+    for label, bad in BAD.items():
+        try:
+            CALLS[name](bad)
+        except ValueError:
+            continue
+        except Exception as e:  # pragma: no cover - the failure message names the case
+            pytest.fail(f"{name} with {label} raised {type(e).__name__}: {e}")
+        # risk_floor takes any positive integer count, however large
+        if (name, label) != ("risk_floor, n", "integer beyond float range"):
+            pytest.fail(f"{name} accepted {label}")  # pragma: no cover
+
+
+@pytest.mark.parametrize("bad", [None, "x", 0.5, [0.5, 0.5], float("nan")])
+def test_the_exact_reference_takes_integers_and_fractions_only(bad):
+    with pytest.raises(TypeError):
+        risk.lower_cvar_exact([1, 2], [1, 0], bad)
+
+
+def test_empty_candidate_sets_follow_the_specification():
+    # no users, or a user with no candidates, cannot be calibrated on; keep accepts an empty
+    # candidate list and keeps nothing (SPEC, Section 2)
+    for p, y in (([], []), ([[]], [[]]), ([[0.2], []], [[1.0], []])):
+        with pytest.raises(ValueError):
+            ConformalRiskControl(0.5).fit(p, y)
+        with pytest.raises(ValueError):
+            exposure(p, y, 0.5)
+    fitted = ConformalRiskControl(0.5).fit([[0.1]], [[1.0]])
+    masks = fitted.keep([[], [0.2]])
+    assert masks[0].shape == (0,) and masks[1].tolist() == [False]

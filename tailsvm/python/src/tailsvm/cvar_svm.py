@@ -55,7 +55,7 @@ from sklearn.exceptions import ConvergenceWarning
 from sklearn.utils.multiclass import check_classification_targets, type_of_target
 from sklearn.utils.validation import check_is_fitted, validate_data
 
-from .risk import _check_alpha, _check_positive, _dyadic, _scale
+from .risk import _check_alpha, _check_positive, _dyadic, _float_array, _real_scalar, _scale
 
 
 @dataclass(frozen=True)
@@ -130,17 +130,18 @@ def certify_exact(X: ArrayLike, s: ArrayLike, coef: ArrayLike, intercept: float,
     the bounds are for the objective with the float64 values of the data and of alpha and C,
     each read at its exact rational value. Non-finite inputs raise.
     """
-    X = np.asarray(X, float)
-    s = np.asarray(s, float)
-    w_f = np.asarray(coef, float).ravel()
-    lam_f = np.asarray(dual_coef, float).ravel()
+    message = "a certificate needs finite data, weights and multipliers"
+    X = _float_array(X, message)
+    s = _float_array(s, "labels must be +-1, alpha in (0, 1] and C > 0")
+    w_f = _float_array(coef, message).ravel()
+    lam_f = _float_array(dual_coef, message).ravel()
+    intercept = _real_scalar(intercept, message)
     if X.ndim != 2 or X.shape[0] == 0:
         raise ValueError("a certificate needs at least one training point")
     n, d = X.shape
     if s.shape != (n,) or lam_f.shape != (n,) or w_f.shape != (d,):
         raise ValueError("X, s, coef and dual_coef have inconsistent shapes")
-    arrays = (X, w_f, lam_f, np.asarray([intercept, alpha, C], float))
-    if not all(np.all(np.isfinite(a)) for a in arrays):
+    if not all(np.all(np.isfinite(a)) for a in (X, w_f, lam_f, np.array([intercept]))):
         raise ValueError("a certificate needs finite data, weights and multipliers")
     try:
         alpha = _check_alpha(alpha)  # converted first, so an alpha that rounds to 0 is refused
@@ -192,7 +193,7 @@ def upper_cvar(losses: ArrayLike, alpha: float) -> float:
     and the one rounding is the final division. The result is therefore the float nearest the
     exact value: it neither overflows nor loses the terms that cancel."""
     a = _check_alpha(alpha)
-    v = np.asarray(losses, float)
+    v = _float_array(losses, "losses must be a non-empty 1-d array of finite values")
     if v.ndim != 1 or len(v) == 0 or not np.all(np.isfinite(v)):
         raise ValueError("losses must be a non-empty 1-d array of finite values")
     v = np.sort(v)[::-1]
@@ -237,10 +238,7 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
 
         alpha = _check_alpha(self.alpha)  # converted to float64 first, then checked
         C = _check_positive(self.C, "C")
-        try:
-            tol = float(self.tol)
-        except (TypeError, ValueError):
-            raise ValueError("tol must be non-negative") from None
+        tol = _real_scalar(self.tol, "tol must be non-negative")
         if not tol >= 0:
             raise ValueError("tol must be non-negative")
         X, y = validate_data(self, X, y, dtype=float)

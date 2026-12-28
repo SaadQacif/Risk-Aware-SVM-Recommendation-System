@@ -746,9 +746,9 @@ $`\tau \gt 0`$ the ranker instead maps each computed value $`x`$ to its cell $`\
 exactly, and an infinite value to itself. Two values more than $`\tau`$ apart are then in different
 cells and are never reversed, whatever their size, and two values within $`\tau`$ may share a cell or
 not. The cells are computed in floating point where that is safe: with $`t = \mathrm{fl}(\mathrm{fl}(x/\tau) + 1/2)`$,
-if $`t`$ is further than $`E = 4u(\lvert t \rvert + 1) + \eta`$ from every integer, then $`\lfloor t \rfloor`$ is the exact
-cell; every other cell is computed in rational arithmetic. The condition forces $`\lvert t \rvert \lt 2^{52}`$, since
-every float of at least that size is an integer.
+if $`t`$ is further than the computed margin $`M \approx 4u(\lvert t \rvert + 1) + \eta`$ from both neighbouring integers, then
+$`\lfloor t \rfloor`$ is the exact cell; every other cell is computed in rational arithmetic. The condition
+forces $`\lvert t \rvert \lt 2^{52}`$, since every float of at least that size is an integer.
 
 *Proof.* The first claim is the triangle inequality. Since $`2B`$ is a float and rounding is
 monotone, a computed difference above $`2B`$ means an exact difference of the computed values
@@ -756,14 +756,33 @@ above $`2B`$. The computed values are sorted, so two rows in different parts are
 apart, and by the first claim every row of a later part has the larger exact CVaR. Two rows with
 equal exact CVaRs have computed values at most $`2B`$ apart, so every neighbour difference
 between them is at most $`2B`$ and they lie in one part, where the exact pairs decide. For the
-grid, if $`b - a \gt \tau`$ then $`b/\tau + 1/2 \gt a/\tau + 1/2 + 1`$, so the exact floors differ. For the
-float shortcut, write $`r = x/\tau`$ and $`T = r + 1/2`$. The quotient satisfies
-$`\lvert \mathrm{fl}(r) - r \rvert \le u \lvert r \rvert + \eta/2`$ and the sum adds at most $`u \lvert \mathrm{fl}(r) + 1/2 \rvert`$, so
-$`\lvert t - T \rvert \le 2u\lvert T \rvert + u + \eta`$ up to terms of order $`u^2`$, and with $`\lvert T \rvert \le \lvert t \rvert + \lvert t - T \rvert`$ this is below
-$`E`$. If $`t`$ is further than $`E`$ from every integer, $`T`$ lies strictly between the same two integers
-as $`t`$, so $`\lfloor T \rfloor = \lfloor t \rfloor`$. Below $`2^{52}`$ the differences $`t - \lfloor t \rfloor`$ and $`\lfloor t \rfloor + 1 - t`$ are
-computed exactly wherever they are small, so the test itself is decided correctly.
-$`\blacksquare`$
+grid, if $`b - a \gt \tau`$ then $`b/\tau + 1/2 \gt a/\tau + 1/2 + 1`$, so the exact floors differ.
+
+For the float shortcut, write $`r = x/\tau`$, $`T = r + 1/2`$, $`q = \mathrm{fl}(r)`$ and $`t = \mathrm{fl}(q + 1/2)`$; a
+quotient that overflows gives an infinite $`t`$, which goes to the exact path. The quotient
+satisfies $`\lvert q - r \rvert \le u \lvert r \rvert + \eta/2`$ and the sum has no absolute error, so
+$`t = (q + 1/2)(1 + \delta)`$ with $`\lvert \delta \rvert \le u`$ and $`\lvert q + 1/2 \rvert \le \lvert t \rvert / (1 - u)`$. Hence
+
+```math
+\lvert t - T \rvert \le \lvert q - r \rvert + u \lvert q + \tfrac12 \rvert
+\le u \bigl( \lvert t \rvert + \lvert t - T \rvert + \tfrac12 \bigr) + \frac{\eta}{2} + \frac{u \lvert t \rvert}{1 - u},
+```
+
+using $`\lvert r \rvert \le \lvert T \rvert + 1/2 \le \lvert t \rvert + \lvert t - T \rvert + 1/2`$, and solving for $`\lvert t - T \rvert`$,
+
+```math
+\lvert t - T \rvert \le \frac{1}{1 - u} \Bigl( \frac{2 - u}{1 - u} \, u \lvert t \rvert + \frac{u + \eta}{2} \Bigr)
+\le 2.0000001 \, u \lvert t \rvert + 0.51 \, u + 0.51 \, \eta
+```
+
+for $`u = 2^{-53}`$. The code computes the margin $`M = \mathrm{fl}(\mathrm{fl}(4u \cdot \mathrm{fl}(\lvert t \rvert + 1)) + \eta)`$, a float with
+$`M \ge (1 - u)^3 \bigl( 4u(\lvert t \rvert + 1) + \eta \bigr) \ge 3.99 \, u (\lvert t \rvert + 1) + 0.99 \, \eta`$, which exceeds the bound
+on $`\lvert t - T \rvert`$ for every $`t`$. With $`f = \lfloor t \rfloor`$, it accepts the float cell when the computed
+$`\mathrm{fl}(t - f)`$ and $`\mathrm{fl}(f + 1 - t)`$ both exceed $`M`$. Rounding is monotone and $`M`$ is a float, so
+$`\mathrm{fl}(y) \gt M`$ implies $`y \gt M`$; and $`f + 1`$ is exact, because the test can only pass for $`\lvert t \rvert \lt 2^{52}`$:
+every float of at least that size is an integer, so $`t - f = 0`$ there. The two exact distances from
+$`t`$ to $`f`$ and to $`f + 1`$ therefore exceed $`M \gt \lvert t - T \rvert`$, so $`T`$ lies strictly between $`f`$ and $`f + 1`$ and
+$`\lfloor T \rfloor = f`$, the exact cell. $`\blacksquare`$
 
 The float cells alone are not enough. With
 $`a = -24.503174978190223`$, $`b = -21.620448510167844`$ and $`\tau = 2.882726468022379`$, the difference
@@ -805,7 +824,12 @@ a comparison of rational numbers that the code makes exactly, and `ConformalRisk
 returns exactly the threshold of Theorem 7 for these scores. Since $`p \mapsto \mathrm{fl}(1 - p)`$ is a
 fixed function applied to each user's probabilities, exchangeable users give exchangeable loss
 functions, and $`\mathbb{E}[L_{n+1}(\hat\lambda)] \le \varepsilon`$ holds as stated when `keep` uses the same
-scores.
+scores. Python and Rust convert every probability to binary64 first, so one function serves
+calibration and selection. Julia computes each score in the type of its own user's
+probabilities, which is the score that `keep` computes for that user, and decides the threshold
+on those scores held exactly in a common type, refusing a score that the type cannot hold; a
+calibration score rounded into a narrower type could otherwise fall below the threshold that
+`keep` then compares it with.
 
 *Proof.* $`n \hat R_n(\lambda) = \sum_i \frac{1}{m_i} \#\lbrace j : y_{ij} = 1, s_{ij} \gt \lambda \rbrace = \sum_m C_m(\lambda)/m`$, and
 the equivalence multiplies by $`n + 1 \gt 0`$. By Proposition 12(b) the infimum is attained at 0 or at

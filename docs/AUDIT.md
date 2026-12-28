@@ -53,6 +53,15 @@ for every $`n`$ and rounded once, with the same bits in the three languages. The
 guarantees rest on are linked to their code and tests in
 [`tailsvm/TRACEABILITY.md`](../tailsvm/TRACEABILITY.md).
 
+**After the candidate's last review.** A review of commit 54ccf9a found that Julia's conformal
+threshold stored the calibration scores of all users in the type of the first user, so a score
+given in a wider type could be rounded below the threshold that `keep` then compared it with,
+which breaks Proposition 20 for mixed types; the scores are now held exactly or refused. It also
+found Python entry points that raised errors other than the documented `ValueError` for inputs
+that do not convert to numbers, and a step of the grid-cell proof that neglected terms of order
+$`u^2`$; both are corrected, the proof now with explicit constants, and the behaviour of empty
+candidate sets is stated in the specification.
+
 **Defects of 0.1.** The four defects of the review were reproduced on the code and fixed in Python,
 Rust and Julia: CVaR ranking with 12-decimal ties, the direct and variational forms disagreeing
 at $`10^{-200}`$, probability summaries leaving their ranges, and unchecked inputs to `keep` and

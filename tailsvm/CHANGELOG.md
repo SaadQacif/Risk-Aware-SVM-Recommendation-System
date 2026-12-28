@@ -43,6 +43,20 @@ checking it, so a long double $`C = 10^{-400}`$, which is 0 in binary64, is refu
 certifying the objective with $`C = 0`$. `risk_floor` forms $`n + 1`$ exactly and rounds the
 difference once, in the three languages; it overflowed for $`n = 2^{63} - 1`$ in Python and Julia.
 
+Julia's conformal threshold stored every calibration score in the type of the first user's
+probabilities, so with a `Float32` user first a `Float64` score of $`0.9`$ was rounded down to
+$`0.8999999761581421`$, the threshold fell below it, and `keep` kept the candidate although its
+inflated calibration risk was $`2/3`$ against a target of $`1/2`$. Each score is now computed in its
+own user's type, as `keep` computes it, and held exactly in the promotion of the users' types,
+or refused when that type cannot hold it.
+
+Every Python entry point raises `ValueError` for an argument that does not convert to real
+binary64 values (`None`, a string, a complex number, an integer beyond the float range), where
+some raised `TypeError`, `OverflowError` or `AttributeError` from inside NumPy; `lower_cvar_exact`
+keeps its documented `TypeError` for non-rational arguments. `observed_minus_catalogue` refuses a
+count $`m`$ above the size of the catalogue, and `ThresholdSVM` and `OrdinalSVM` a non-integer
+`n_folds` of any type, with `ValueError`.
+
 `CVaRSVM.certify` and `certify_exact` overflowed when converting a huge gap to a float before
 its square root. The radius is now the smallest float whose square is at least twice the gap,
 computed at any scale, and infinite only when that root exceeds the largest float.
