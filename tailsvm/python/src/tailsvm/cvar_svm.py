@@ -127,7 +127,7 @@ def certify_exact(X: ArrayLike, s: ArrayLike, coef: ArrayLike, intercept: float,
     # the primal value at (w, b)
     hinge = [max(Fraction(0), 1 - si * (sum(x * w for x, w in zip(row, wq, strict=True)) + bq))
              for row, si in zip(Xq, sq, strict=True)]  # fmt: skip
-    upper = sum(w * w for w in wq) / 2 + Cq * _upper_cvar_exact(hinge, a)
+    upper: Fraction = sum((w * w for w in wq), Fraction(0)) / 2 + Cq * _upper_cvar_exact(hinge, a)
     # an exactly feasible dual point
     cap = Cq / (a * n)
     rep = [min(max(Fraction(v), Fraction(0)), cap) for v in lam_f.tolist()]
@@ -143,7 +143,7 @@ def certify_exact(X: ArrayLike, s: ArrayLike, coef: ArrayLike, intercept: float,
         rep = [r * Cq / total for r in rep]
     v = [sum((r * si * row[j] for r, si, row in zip(rep, sq, Xq, strict=True)), Fraction(0))
          for j in range(d)]  # fmt: skip
-    lower = sum(rep, Fraction(0)) - sum(x * x for x in v) / 2
+    lower: Fraction = sum(rep, Fraction(0)) - sum((x * x for x in v), Fraction(0)) / 2
     gap = upper - lower
     return ExactCertificate(upper, lower, gap, _sqrt_up(2 * gap), tuple(rep))
 
