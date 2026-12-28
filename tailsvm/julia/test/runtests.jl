@@ -243,9 +243,10 @@ include("vectors.jl")
         for T1 in (Float16, Float32, Float64), T2 in (Float16, Float32, Float64), trial in 1:30
             q1, q2 = T1.(rand(3)), T2.(rand(4))
             y1, y2 = rand(0:1, 3), rand(0:1, 4)
-            th = threshold([q1, q2], [y1, y2], 0.6)
-            ref = threshold([Rational{BigInt}.(1 .- q1), Rational{BigInt}.(1 .- q2)] .|> x -> 1 .- x,
-                            [y1, y2], 0.6)
+            # a tuple keeps each user's type; a vector literal would convert both to one type
+            th = threshold((q1, q2), (y1, y2), 0.6)
+            s1, s2 = Rational{BigInt}.(1 .- q1), Rational{BigInt}.(1 .- q2)  # in each user's type
+            ref = threshold([1 .- s1, 1 .- s2], [y1, y2], 0.6)
             @test Rational{BigInt}(th.lambda) == ref.lambda
             @test th.feasible == ref.feasible
         end

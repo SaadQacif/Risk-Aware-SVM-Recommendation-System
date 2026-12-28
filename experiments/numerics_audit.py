@@ -1,10 +1,11 @@
-"""Numerical audit of the study code against the exact decisions of tailsvm 0.2.
+"""Numerical audit of the study code against the exact decisions of tailsvm 0.2.1.
 
 The study package src/rasvm, which produced every table in results/, makes two decisions in
 floating point that tailsvm now makes exactly:
 
 1. the CVaR ranker treats two CVaR values as tied when they agree to 12 decimals
-   (rasvm.rankers.lexicographic), where tailsvm ties only equal values;
+   (rasvm.rankers.lexicographic), where tailsvm 0.2.1 ranks the exact pairs of CVaR and mean of
+   every distribution (tailsvm.cvar_rank, the corollary to Theorem 19);
 2. conformal risk control compares the inflated calibration risk with the target in floating
    point (rasvm.conformal.risk_control), where tailsvm decides the inequality in rationals.
 
@@ -44,6 +45,9 @@ COUNTS = {
     "cvar_rankings": 0,
     "cvar_rankings_changed": 0,
     "cvar_pairs_merged": 0,
+    "exact_rankings": 0,
+    "exact_rankings_changed": 0,
+    "exact_items_moved": 0,
     "risk_control_calls": 0,
     "risk_control_near_boundary": 0,
     "risk_control_changed": 0,
@@ -52,6 +56,7 @@ COUNTS = {
 EXACT = False
 _study_lexicographic = rankers.lexicographic
 _study_risk_control = conformal.risk_control
+_study_score = rankers.score
 
 
 def _dense(p: np.ndarray, s: np.ndarray) -> np.ndarray:
@@ -72,6 +77,22 @@ def lexicographic(primary, secondary):
         u = np.unique(p)
         r = np.unique(np.round(u, 12))
         COUNTS["cvar_pairs_merged"] += len(u) - len(r)
+    return exact if EXACT else out
+
+
+def score(name, levels, P, param=None, cut=2.0):
+    """The study's score, and for the CVaR ranker the dense ranks of the exact pairs of CVaR and
+    mean from tailsvm.cvar_rank, which no rounding can reverse."""
+    out = _study_score(name, levels, P, param, cut)
+    if name != "cvar":
+        return out
+    from tailsvm import cvar_rank
+
+    exact = cvar_rank(levels, P, param).astype(float)
+    COUNTS["exact_rankings"] += 1
+    if not np.array_equal(np.asarray(out, float), exact):
+        COUNTS["exact_rankings_changed"] += 1
+        COUNTS["exact_items_moved"] += int(np.sum(np.asarray(out, float) != exact))
     return exact if EXACT else out
 
 
@@ -119,6 +140,7 @@ def main() -> None:
     here = Path(__file__).resolve().parent
     sys.path.insert(0, str(here))
     rankers.lexicographic = lexicographic
+    rankers.score = score
     conformal.risk_control = risk_control
     sys.argv = [str(here / f"{step}.py"), *args[1:]]
     runpy.run_path(sys.argv[0], run_name="__main__")
