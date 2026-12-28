@@ -11,6 +11,10 @@ fn cvar_matches_exact_values_by_both_forms() {
         let b = risk::lower_cvar_variational(c.levels, c.probs, c.alpha).unwrap();
         // the same IEEE operations as the Python implementation, so the same bits
         assert_eq!(
+            risk::cvar_rounding_bound(c.levels, c.alpha).unwrap(),
+            c.bound
+        );
+        assert_eq!(
             a.to_bits(),
             c.python.to_bits(),
             "form B {a} vs Python {}",

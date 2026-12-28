@@ -100,6 +100,8 @@ jobs:
         run: pytest --cov=tailsvm --cov-report=term-missing --cov-fail-under=90
       - name: Known vulnerabilities in the resolved dependencies
         run: pip-audit --skip-editable
+      - name: Benchmark harness runs
+        run: python tailsvm/scripts/bench.py --quick
 
   tailsvm-python-minimum:
     runs-on: ubuntu-latest
@@ -215,7 +217,9 @@ jobs:
       - name: Known vulnerabilities in the resolved dependencies
         run: cargo audit
       - name: Benchmarks build and run
-        run: cargo bench --bench risk -- --warm-up-time 0.2 --measurement-time 0.5
+        run: |
+          cargo bench --bench risk -- --warm-up-time 0.2 --measurement-time 0.5
+          TAILSVM_BENCH_QUICK=1 cargo bench --features parallel --bench latency
       - name: The crate archive carries the licence and no fuzz targets
         run: |
           cargo package --allow-dirty --list > "$RUNNER_TEMP/crate.txt"

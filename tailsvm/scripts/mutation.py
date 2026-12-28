@@ -1,0 +1,79 @@
+"""Mutation testing of the Python package with mutmut 3, in a scratch copy of tailsvm/python.
+
+Two runs, each with the tests that exercise its modules:
+
+  core         risk.py, rankers.py and conformal.py, against every test except the slow model
+               and scikit-learn suites;
+  certificate  cvar_svm.py (the CVaR-SVM, its float diagnostics and the exact certificate),
+               against tests/test_certificate.py and tests/test_cvar_svm.py.
+
+ordinal.py and datasets.py are not mutated: their tests refit cross-fitted SVMs, which makes a
+run take hours. Usage: python scripts/mutation.py core|certificate [--jobs 4]. Needs mutmut 3.
+The counts are printed at the end; `mutmut show <name>` in the scratch directory, which is
+printed too, shows each surviving mutant.
+"""
+
+import argparse
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1] / "python"
+ALL = ["ordinal.py", "cvar_svm.py", "datasets.py", "__init__.py", "risk.py", "rankers.py",
+       "conformal.py"]  # fmt: skip
+RUNS = {
+    "core": (
+        ["risk.py", "rankers.py", "conformal.py"],
+        [
+            "--ignore=tests/" + t
+            for t in (
+                "test_sklearn_api.py",
+                "test_cvar_svm.py",
+                "test_certificate.py",
+                "test_ordinal.py",
+                "test_lifecycle.py",
+                "test_performance.py",
+                "test_datasets.py",
+            )
+        ],
+    ),  # fmt: skip
+    "certificate": (["cvar_svm.py"], ["tests/test_certificate.py", "tests/test_cvar_svm.py"]),
+}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("run", choices=RUNS)
+    ap.add_argument("--jobs", type=int, default=4)
+    a = ap.parse_args()
+    mutate, tests = RUNS[a.run]
+    work = Path(tempfile.mkdtemp(prefix=f"tailsvm-mutation-{a.run}-"))
+    shutil.copytree(HERE / "src", work / "src")
+    shutil.copytree(HERE / "tests", work / "tests", ignore=shutil.ignore_patterns("__pycache__"))
+    skip = [f"src/tailsvm/{f}" for f in ALL if f not in mutate]
+    (work / "pyproject.toml").write_text(
+        "[tool.mutmut]\n"
+        'source_paths = ["src/tailsvm"]\n'
+        f"do_not_mutate = {skip!r}\n"
+        f"pytest_add_cli_args = {['-x', '-q', '-p', 'no:cacheprovider', *tests]!r}\n\n"
+        "[tool.pytest.ini_options]\n"
+        'pythonpath = ["src", "tests"]\n'
+        'testpaths = ["tests"]\n'
+    )
+    subprocess.run([sys.executable, "-m", "mutmut", "run", "--max-children", str(a.jobs)],
+                   cwd=work, check=False)  # fmt: skip
+    out = subprocess.run([sys.executable, "-m", "mutmut", "results", "--all", "true"], cwd=work,
+                         capture_output=True, text=True).stdout  # fmt: skip
+    counts: dict[str, int] = {}
+    for line in out.splitlines():
+        if ": " in line:
+            status = line.rsplit(": ", 1)[1].strip()
+            counts[status] = counts.get(status, 0) + 1
+    print(f"scratch directory: {work}")
+    print(counts)
+
+
+if __name__ == "__main__":
+    main()
