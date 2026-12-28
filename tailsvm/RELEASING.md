@@ -20,13 +20,13 @@ from the tag with the files attached, and publish:
 ```bash
 python -m twine check tailsvm-X.Y.Z-py3-none-any.whl tailsvm-X.Y.Z.tar.gz
 python -m twine upload tailsvm-X.Y.Z-py3-none-any.whl tailsvm-X.Y.Z.tar.gz
-cd rust && cargo publish --locked
+cd rust && cargo publish --dry-run && cargo publish
 ```
 
 `cargo publish` packages the crate again from the tagged source. The release workflow builds it
-reproducibly, so `cargo package --locked` followed by `sha256sum target/package/tailsvm-X.Y.Z.crate`
+reproducibly, so `cargo package` followed by `sha256sum target/package/tailsvm-X.Y.Z.crate`
 should print the checksum in `SHA256SUMS`; if it does not, the toolchain or the dependency
-versions that Cargo resolved differ from the workflow's, and the attached crate is the reference. The upload to PyPI needs an API
+versions that Cargo resolved differ from the workflow's, and the attached crate is the reference. `--locked` is not used because the repository does not commit a `Cargo.lock` for the library. The upload to PyPI needs an API
 token or a trusted publisher configured for the project, and the one to crates.io a token from
 crates.io. Publishing cannot be undone: PyPI never accepts the same file name twice, and a crate
 version can be yanked but not deleted. The Julia package is not registered.
