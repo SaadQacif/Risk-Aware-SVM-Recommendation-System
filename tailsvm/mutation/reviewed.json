@@ -470,13 +470,6 @@
  },
  {
   "tool": "mutmut",
-  "function": "tailsvm.risk.x_lower_cvar",
-  "before": "return np.clip(levels[-1] - S, levels[0], levels[-1])",
-  "after": "return np.clip(levels[-1] - S, levels[0], None)",
-  "reason": "equivalent: the clipped bound cannot be crossed, because every summand is non-negative or the bound is itself a candidate of the maximum"
- },
- {
-  "tool": "mutmut",
   "function": "tailsvm.risk.x_lower_cvar_variational",
   "before": "with np.errstate(over=\"ignore\", invalid=\"ignore\"):",
   "after": "with np.errstate(over=\"ignore\", invalid=None):",
@@ -1331,5 +1324,12 @@
   "column": 56,
   "replacement": "/",
   "reason": "equivalent for every call the library makes: next_up is never called with NaN, infinity, zero or a negative value in this branch"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x__cvar_of_normalised",
+  "before": "return np.clip(levels[-1] - S, levels[0], levels[-1])",
+  "after": "return np.clip(levels[-1] - S, levels[0], None)",
+  "reason": "equivalent: S is a sum of non-negative terms, so levels[-1] - S never exceeds levels[-1]"
  }
 ]

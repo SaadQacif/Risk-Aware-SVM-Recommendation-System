@@ -1433,5 +1433,6 @@
   "sum-start": 6,
   "dtype": 14,
   "zip-strict": 21
- }
+ },
+ "note": "cvar_svm.py is the same in this commit and in the release; tests added later can only detect more"
 }

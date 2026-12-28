@@ -1,20 +1,19 @@
 {
  "tool": "cargo-mutants 27.1.0",
- "commit": "eeb4f1551b22abf7663b92231f4512f52e4b92d8",
+ "commit": "7701e7dd5ba8f6690a9f1de6059fc9b492f2d55e",
  "files": [
   "src/risk.rs",
   "src/rankers.rs",
   "src/conformal.rs"
  ],
  "counts": {
-  "caught": 534,
+  "caught": 536,
   "unviable": 4,
   "timeout": 34,
-  "missed": 56
+  "missed": 54
  },
  "missed_kinds": {
-  "reviewed": 49,
-  "unreviewed": 7
+  "reviewed": 54
  },
  "mutants": {
   "src/conformal.rs:102:55 >": {
@@ -603,23 +602,69 @@
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:157:17 <=": {
+  "src/rankers.rs:154:17 <=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:157:17 ==": {
+  "src/rankers.rs:154:17 ==": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:157:17 >": {
+  "src/rankers.rs:154:17 >": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:159:29 *": {
+  "src/rankers.rs:156:29 *": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:159:29 -": {
+  "src/rankers.rs:156:29 -": {
+   "status": "caught",
+   "function": "cvar_scores"
+  },
+  "src/rankers.rs:157:19 <=": {
+   "status": "caught",
+   "function": "cvar_scores"
+  },
+  "src/rankers.rs:157:19 ==": {
+   "status": "caught",
+   "function": "cvar_scores"
+  },
+  "src/rankers.rs:157:19 >": {
+   "status": "caught",
+   "function": "cvar_scores"
+  },
+  "src/rankers.rs:157:23 ||": {
+   "status": "caught",
+   "function": "cvar_scores"
+  },
+  "src/rankers.rs:157:40 +": {
+   "status": "caught",
+   "function": "cvar_scores"
+  },
+  "src/rankers.rs:157:40 /": {
+   "status": "caught",
+   "function": "cvar_scores"
+  },
+  "src/rankers.rs:157:54 +": {
+   "status": "caught",
+   "function": "cvar_scores"
+  },
+  "src/rankers.rs:157:54 /": {
+   "status": "missed",
+   "function": "cvar_scores",
+   "line": "while end < n && c[order[end]] - c[order[end - 1]] <= twice {",
+   "reason": "equivalent: end / 1 or b / 1 compares a value with itself, so every row joins the group and is compared exactly, which gives the same ranks"
+  },
+  "src/rankers.rs:157:60 >": {
+   "status": "caught",
+   "function": "cvar_scores"
+  },
+  "src/rankers.rs:158:17 *=": {
+   "status": "timeout",
+   "function": "cvar_scores"
+  },
+  "src/rankers.rs:158:17 -=": {
    "status": "caught",
    "function": "cvar_scores"
   },
@@ -643,62 +688,6 @@
    "status": "caught",
    "function": "dense_rank"
   },
-  "src/rankers.rs:160:19 <=": {
-   "status": "caught",
-   "function": "cvar_scores"
-  },
-  "src/rankers.rs:160:19 ==": {
-   "status": "caught",
-   "function": "cvar_scores"
-  },
-  "src/rankers.rs:160:19 >": {
-   "status": "caught",
-   "function": "cvar_scores"
-  },
-  "src/rankers.rs:160:23 ||": {
-   "status": "caught",
-   "function": "cvar_scores"
-  },
-  "src/rankers.rs:160:40 +": {
-   "status": "caught",
-   "function": "cvar_scores"
-  },
-  "src/rankers.rs:160:40 /": {
-   "status": "caught",
-   "function": "cvar_scores"
-  },
-  "src/rankers.rs:160:54 +": {
-   "status": "caught",
-   "function": "cvar_scores"
-  },
-  "src/rankers.rs:160:54 /": {
-   "status": "missed",
-   "function": "cvar_scores",
-   "line": "let mut key_of = |i: usize| {",
-   "reason": "unreviewed"
-  },
-  "src/rankers.rs:160:60 >": {
-   "status": "caught",
-   "function": "cvar_scores"
-  },
-  "src/rankers.rs:161:17 *=": {
-   "status": "timeout",
-   "function": "cvar_scores"
-  },
-  "src/rankers.rs:161:17 -=": {
-   "status": "caught",
-   "function": "cvar_scores"
-  },
-  "src/rankers.rs:166:38 *": {
-   "status": "caught",
-   "function": "cvar_scores"
-  },
-  "src/rankers.rs:166:38 -": {
-   "status": "missed",
-   "function": "cvar_scores",
-   "line": "(e, levels_q, risk::dyadic(alpha, e))",
-   "reason": "unreviewed"
-  },
   "src/rankers.rs:16:37 ==": {
    "status": "caught",
    "function": "dense_rank"
@@ -711,25 +700,35 @@
    "status": "caught",
    "function": "dense_rank"
   },
-  "src/rankers.rs:174:16 +": {
+  "src/rankers.rs:170:38 *": {
+   "status": "caught",
+   "function": "cvar_scores"
+  },
+  "src/rankers.rs:170:38 -": {
    "status": "missed",
    "function": "cvar_scores",
-   "line": ".or_insert_with(|| risk::exact_key(levels_q, &rows[i], alpha_q, *e))",
-   "reason": "unreviewed"
+   "line": ".map(|x| (x.max(0.0) + 0.0).to_bits())",
+   "reason": "equivalent: the cache key keeps a negative zero, so equal rows may get two cache entries with the same exact key"
   },
-  "src/rankers.rs:174:16 /": {
+  "src/rankers.rs:178:16 +": {
+   "status": "missed",
+   "function": "cvar_scores",
+   "line": "if end - start == 1 {",
+   "reason": "equivalent: a group of one row then takes the general path, where it gets the same rank"
+  },
+  "src/rankers.rs:178:16 /": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:174:24 !=": {
+  "src/rankers.rs:178:24 !=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:175:21 *=": {
+  "src/rankers.rs:179:21 *=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:175:21 -=": {
+  "src/rankers.rs:179:21 -=": {
    "status": "caught",
    "function": "cvar_scores"
   },
@@ -741,175 +740,175 @@
    "status": "caught",
    "function": "dense_rank"
   },
-  "src/rankers.rs:182:23 |=": {
+  "src/rankers.rs:186:23 |=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:182:68 <": {
+  "src/rankers.rs:186:68 <": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:192:21 <=": {
+  "src/rankers.rs:196:21 <=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:192:21 ==": {
+  "src/rankers.rs:196:21 ==": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:192:21 >": {
+  "src/rankers.rs:196:21 >": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:193:31 *": {
+  "src/rankers.rs:197:31 *": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:193:31 -": {
+  "src/rankers.rs:197:31 -": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:194:25 <=": {
+  "src/rankers.rs:198:25 <=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:194:25 ==": {
+  "src/rankers.rs:198:25 ==": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:194:25 >": {
+  "src/rankers.rs:198:25 >": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:194:41 ||": {
+  "src/rankers.rs:198:41 ||": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:194:57 +": {
+  "src/rankers.rs:198:57 +": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:194:57 /": {
+  "src/rankers.rs:198:57 /": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:194:69 +": {
+  "src/rankers.rs:198:69 +": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:194:69 /": {
+  "src/rankers.rs:198:69 /": {
    "status": "missed",
    "function": "cvar_scores",
-   "line": "by_mean.sort_by(|x, y| x.0.total_cmp(&y.0));",
-   "reason": "unreviewed"
+   "line": "while b < by_mean.len() && by_mean[b].0 - by_mean[b - 1].0 <= mean_gap {",
+   "reason": "equivalent: end / 1 or b / 1 compares a value with itself, so every row joins the group and is compared exactly, which gives the same ranks"
   },
-  "src/rankers.rs:194:76 >": {
+  "src/rankers.rs:198:76 >": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:195:23 *=": {
+  "src/rankers.rs:199:23 *=": {
    "status": "timeout",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:195:23 -=": {
+  "src/rankers.rs:199:23 -=": {
    "status": "timeout",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:197:22 +": {
+  "src/rankers.rs:201:22 +": {
    "status": "missed",
    "function": "cvar_scores",
-   "line": "let mut b = a + 1;",
-   "reason": "unreviewed"
+   "line": "if b - a == 1 {",
+   "reason": "equivalent: a group of one row then takes the general path, where it gets the same rank"
   },
-  "src/rankers.rs:197:22 /": {
+  "src/rankers.rs:201:22 /": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:197:26 !=": {
+  "src/rankers.rs:201:26 !=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:198:29 *=": {
+  "src/rankers.rs:202:29 *=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:198:29 -=": {
+  "src/rankers.rs:202:29 -=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:207:26 !=": {
+  "src/rankers.rs:211:26 !=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:207:31 &&": {
+  "src/rankers.rs:211:31 &&": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:207:63 +": {
+  "src/rankers.rs:211:63 +": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:207:63 /": {
+  "src/rankers.rs:211:63 /": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:207:71 ==": {
+  "src/rankers.rs:211:71 ==": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:208:33 *=": {
+  "src/rankers.rs:212:33 *=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:208:33 -=": {
+  "src/rankers.rs:212:33 -=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:219:22 !=": {
+  "src/rankers.rs:223:22 !=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:219:27 &&": {
+  "src/rankers.rs:223:27 &&": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:219:59 +": {
+  "src/rankers.rs:223:59 +": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:219:59 /": {
+  "src/rankers.rs:223:59 /": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:219:67 ==": {
+  "src/rankers.rs:223:67 ==": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:220:29 *=": {
+  "src/rankers.rs:224:29 *=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:220:29 -=": {
+  "src/rankers.rs:224:29 -=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:232:5 Ok(vec![-1.0])": {
+  "src/rankers.rs:236:5 Ok(vec![-1.0])": {
    "status": "caught",
    "function": "dislike_scores"
   },
-  "src/rankers.rs:232:5 Ok(vec![0.0])": {
+  "src/rankers.rs:236:5 Ok(vec![0.0])": {
    "status": "caught",
    "function": "dislike_scores"
   },
-  "src/rankers.rs:232:5 Ok(vec![1.0])": {
+  "src/rankers.rs:236:5 Ok(vec![1.0])": {
    "status": "caught",
    "function": "dislike_scores"
   },
-  "src/rankers.rs:232:5 Ok(vec![])": {
+  "src/rankers.rs:236:5 Ok(vec![])": {
    "status": "caught",
    "function": "dislike_scores"
   },
-  "src/rankers.rs:233:61 ": {
+  "src/rankers.rs:237:61 ": {
    "status": "caught",
    "function": "dislike_scores"
   },
@@ -1368,16 +1367,12 @@
    "function": "first_normalised"
   },
   "src/risk.rs:167:22 %": {
-   "status": "missed",
-   "function": "first_normalised",
-   "line": "Ok(p[0].max(0.0) / s)",
-   "reason": "unreviewed"
+   "status": "caught",
+   "function": "first_normalised"
   },
   "src/risk.rs:167:22 *": {
-   "status": "missed",
-   "function": "first_normalised",
-   "line": "Ok(p[0].max(0.0) / s)",
-   "reason": "unreviewed"
+   "status": "caught",
+   "function": "first_normalised"
   },
   "src/risk.rs:175:5 (-1.0, -1.0)": {
    "status": "caught",
