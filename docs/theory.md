@@ -826,6 +826,45 @@ stays below every exact upper bound, the proved gap covers the true suboptimalit
 radius covers the distance to the best fit found, and the forged fit is not certified
 (`tailsvm/python/tests/test_certificate.py`).
 
+**Proposition 22 (rounding error of the other summaries).** In the setting of Theorem 19, with
+$`V = \max(\lvert v_1 \rvert, \lvert v_K \rvert)`$ and $`D = v_K - v_1`$, the computed mean, the computed $`\Pr(X \le t)`$ and the
+computed Wasserstein-1 distance between two accepted rows on the same levels satisfy
+
+```math
+\lvert \hat m - \mathbb{E}[p^{\star}] \rvert \le \gamma_{2K+1} V + K\eta(V + 1), \qquad
+\lvert \hat P - \Pr\nolimits_{p^{\star}}(X \le t) \rvert \le \gamma_{2K} + K\eta,
+```
+
+```math
+\lvert \hat W - W_1(p^{\star}, q^{\star}) \rvert \le 3\gamma_{4K} D + 3K\eta D + K\eta .
+```
+
+*Proof.* By step (i) of Theorem 19, $`p_j = p^{\star}_j (1 + \phi_j) + e_j`$ with $`\lvert \phi_j \rvert \le \gamma_K`$ and
+$`\lvert e_j \rvert \le \eta/2`$. For the mean, each product is $`\mathrm{fl}(p_j v_j) = p_j v_j (1 + \delta_j) + e'_j`$ with
+$`\lvert \delta_j \rvert \le u`$ and $`\lvert e'_j \rvert \le \eta/2`$, and a sum of $`K`$ terms added left to right is within
+$`\gamma_{K-1}`$ times the sum of their absolute values of the exact sum of the terms. Since
+$`\sum_j p^{\star}_j \lvert v_j \rvert \le V`$, collecting the relative factors with
+$`(1 + \gamma_a)(1 + \gamma_b) \le 1 + \gamma_{a+b}`$ gives $`\gamma_{2K+1} V`$, and the absolute terms add at most $`K\eta V`$
+from the $`e_j`$ and $`K\eta`$ from the $`e'_j`$ and the sum. The probability is a sum of at most $`K`$
+non-negative $`p_j`$, so its error is at most $`\gamma_K + \gamma_{K-1}(1 + \gamma_K) \le \gamma_{2K}`$ times
+$`\Pr_{p^{\star}}(X \le t) \le 1`$, plus $`K\eta`$. For the distance, step (ii) of Theorem 19 gives
+$`\hat F_j = F^{\star}_j (1 + \theta_j) + \epsilon_j`$ with $`\lvert \theta_j \rvert \le \gamma_{2K-2}`$ and $`\lvert \epsilon_j \rvert \le K\eta`$ for each row, so
+the computed $`\lvert \hat F^P_j - \hat F^Q_j \rvert`$ is within $`3\gamma_{2K} + 3K\eta`$ of $`\lvert F^{P\star}_j - F^{Q\star}_j \rvert \le 1`$.
+Each term $`(v_{j+1} - v_j) \lvert \cdot \rvert`$ adds two relative roundings and at most $`\eta/2`$, the sum of
+$`K - 1`$ non-negative terms adds $`\gamma_{K-2}`$, and the gaps sum to $`D`$. Collecting terms,
+$`3\gamma_{2K} + \gamma_2 + \gamma_{K-2} \le 3\gamma_{4K}`$ multiplies $`D`$, and the absolute terms come to at most
+$`3K\eta D + K\eta`$. Projecting each result onto its exact range, which contains the exact value,
+does not increase the error. $`\blacksquare`$
+
+The bounds separate rounding from conditioning: they hold for every accepted input, and
+$`\hat m`$, like $`\hat c`$, can lose all relative accuracy when $`V`$ is far larger than the mean, which is
+then the conditioning of the problem, not a defect of the computation; `lower_cvar(...,
+exact=True)` gives a correctly rounded CVaR in that case. The oracle
+([`test_oracle.py`](../tailsvm/python/tests/test_oracle.py)) checks Theorem 19 and this
+proposition against exact rational values over levels from $`10^{-323}`$ to $`10^{300}`$ and $`\alpha`$ down to
+the smallest float; the largest errors found were about 40% of the bounds for the mean and the
+probability and about 30% for the distance.
+
 ## 12. Where the results come from
 
 The table says which results are known, which adapt a known result, and which are ours, with the
@@ -856,6 +895,7 @@ we cite; most of these results are short consequences of known ones.
 | Corollary of Theorem 19 | ours, from the triangle inequality | Theorem 19 |
 | Proposition 20 | ours: the exact decision; that the guarantee holds for any fixed score is immediate | [Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html), Theorem 1 |
 | Proposition 21 | known: weak duality and strong convexity; the exact evaluation and repair are ours | [Nesterov 2018](https://doi.org/10.1007/978-3-319-91578-4) |
+| Proposition 22 | standard forward error analysis of sums and products, applied here | [Higham 2002](https://doi.org/10.1137/1.9780898718027) |
 
 ## References
 
