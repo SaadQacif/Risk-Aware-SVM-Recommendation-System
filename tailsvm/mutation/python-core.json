@@ -2,7 +2,7 @@
  "tool": "mutmut",
  "version": "3.10.0",
  "run": "core",
- "commit": "63f5b38c8ac1b0e872d13b2d114cfab689ef1416",
+ "commit": "9e8e073e39dd47069bc0f20a7ea669ba4269d896",
  "mutated": [
   "risk.py",
   "rankers.py",
