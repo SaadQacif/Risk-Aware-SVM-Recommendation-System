@@ -1,0 +1,92 @@
+"""Attach the diff and a kind to every mutant that a mutation run did not detect.
+
+Usage: python classify_mutants.py <scratch directory> <results json>, after scripts/mutation.py.
+The kinds that can be told from the diff alone are assigned here; each is equivalent for a
+stated reason, or changes only an error message:
+
+  message      the text of an error message, a warning or a message string changes
+  dtype        the dtype argument of a conversion whose input is already of that type or
+               converts exactly, so the values are the same
+  zip-strict   strict=True dropped from a zip over sequences whose lengths are equal by
+               construction or were checked before
+  sum-start    the start value Fraction(0) of a sum of rationals replaced by the integer 0
+
+Every other survivor gets the kind "reviewed" and the reason from mutation/reviewed.json,
+where a person who read it wrote why it is equivalent or why it survives; a survivor missing
+from that file gets "unreviewed". Timeouts count as detected.
+"""
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+STRING = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'')
+MESSAGE = re.compile(r"raise |Error\(|warn\(|message|_real_float\(")
+DTYPE = re.compile(r"asarray|validate_data|np\.(empty|ones|zeros|full)\(|dtype")
+
+
+def diff(work: Path, name: str) -> tuple[str, str]:
+    out = subprocess.run([sys.executable, "-m", "mutmut", "show", name], cwd=work,
+                         capture_output=True, text=True).stdout  # fmt: skip
+    minus = " ".join(x[1:].strip() for x in out.splitlines() if x.startswith("-") and
+                     not x.startswith("---"))  # fmt: skip
+    plus = " ".join(x[1:].strip() for x in out.splitlines() if x.startswith("+") and
+                    not x.startswith("+++"))  # fmt: skip
+    return minus, plus
+
+
+def kind(minus: str, plus: str) -> str | None:
+    if STRING.sub('""', minus) == STRING.sub('""', plus) and MESSAGE.search(minus):
+        return "message"
+    if MESSAGE.search(minus) and re.search(r"(Error|warn)\(None\)", plus):
+        return "message"
+    if "zip(" in minus and "strict" in minus and STRING.sub("", minus).replace(
+            "strict=True", "") == STRING.sub("", plus).replace("strict=None", "").replace(
+            "strict=False", "").replace(", )", ")").replace(",)", ")"):  # fmt: skip
+        return "zip-strict"
+    if "zip(" in minus and re.sub(r",?\s*strict=\w+", "", minus).replace(" ", "") == re.sub(
+            r",?\s*strict=\w+", "", plus).replace(" ", "").replace(",)", ")"):  # fmt: skip
+        return "zip-strict"
+    if DTYPE.search(minus) and re.sub(r"\bfloat\b|np\.int64|dtype=\w+|None", "", minus).replace(
+            " ", "").replace(",)", ")").replace(",,", ",") == re.sub(
+            r"\bfloat\b|np\.int64|dtype=\w+|None", "", plus).replace(" ", "").replace(
+            ",)", ")").replace(",,", ","):  # fmt: skip
+        return "dtype"
+    if "Fraction(0)" in minus and minus.replace(", Fraction(0)", "").replace(" ", "") == \
+            plus.replace(", )", ")").replace(" ", ""):  # fmt: skip
+        return "sum-start"
+    return None
+
+
+def main() -> None:
+    work, path = Path(sys.argv[1]), Path(sys.argv[2])
+    record = json.loads(path.read_text())
+    reviewed_path = path.parent / "reviewed.json"
+    reviewed = json.loads(reviewed_path.read_text()) if reviewed_path.exists() else {}
+    details = {}
+    for name, status in record["mutants"].items():
+        if status == "killed" or status == "timeout":
+            continue
+        minus, plus = diff(work, name)
+        k = kind(minus, plus)
+        entry = {"status": status, "before": minus, "after": plus}
+        if k:
+            entry["kind"] = k
+        elif name in reviewed:
+            entry["kind"], entry["reason"] = "reviewed", reviewed[name]
+        else:
+            entry["kind"] = "unreviewed"
+        details[name] = entry
+    record["undetected"] = details
+    kinds: dict[str, int] = {}
+    for e in details.values():
+        kinds[e["kind"]] = kinds.get(e["kind"], 0) + 1
+    record["undetected_kinds"] = kinds
+    path.write_text(json.dumps(record, indent=1) + "\n")
+    print(kinds)
+
+
+if __name__ == "__main__":
+    main()

@@ -8,7 +8,7 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from tailsvm import cvar_rank, rankers
+from tailsvm import cvar_rank, lexicographic, rankers, score
 from tailsvm.rankers import _compare_keys, _grid_cells, _sort_exact
 
 
@@ -184,3 +184,47 @@ def test_the_fast_path_needs_every_row_of_a_group_above_alpha():
     just_below = np.nextafter(0.5, 0.0)
     P = np.array([[0.5, 0.5, 0.0], [just_below, 1 - just_below, 0.0], [0.75, 0.0, 0.25]])
     assert cvar_rank(levels, P, alpha).tolist() == exact_ranks(levels, P, alpha)
+
+
+def test_ranks_are_int64():
+    levels = [0.0, 1.0, 2.0]
+    P = [[0.2, 0.3, 0.5], [0.5, 0.0, 0.5], [0.2, 0.3, 0.5]]
+    for ranks in (lexicographic([1.0, 2.0], [0.0, 0.0]), lexicographic([1.0, 2.0], [0.0, 0.0], 0.5),
+                  lexicographic([1e300, 2.0], [0.0, 0.0], 1.0), cvar_rank(levels, P, 0.5),
+                  score(levels, P, by="cvar", alpha=0.5)):  # fmt: skip
+        assert ranks.dtype == np.int64
+
+
+def test_tiny_secondary_keys_are_not_merged():
+    assert lexicographic([1.0, 1.0, 1.0], [1e-20, 2e-20, -0.0]).tolist() == [2, 3, 1]
+    assert lexicographic([1.0, 1.0], [0.0, -0.0]).tolist() == [1, 1]
+
+
+def test_cells_just_above_2_to_the_53_stay_distinct():
+    # neighbouring floats whose exact cells 9835104460239052 and 9835104460239053 are the same
+    # float, so the cells must be kept as integers
+    tol = 1.8142257405942803
+    x = np.array([1.7843099673199304e16, 1.7843099673199306e16, 0.0])
+    cells = _grid_cells(x, tol)
+    assert cells.dtype == object
+    assert list(cells) == [exact_cell(v, tol) for v in x] == [9835104460239052, 9835104460239053, 0]
+    assert lexicographic(x, [0.0, 0.0, 0.0], tol).tolist() == [2, 3, 1]
+
+
+def test_the_comparison_sees_a_difference_of_one():
+    assert _compare_keys((1, 0, 1), (0, 0, 1)) == 1
+    assert _compare_keys((0, 0, 1), (1, 0, 1)) == -1
+    assert _compare_keys((0, 1, 1), (0, 0, 1)) == 1
+    assert _sort_exact([(1, 0, 1), (0, 0, 1)]) == ([1, 0], [True])
+
+
+def test_runs_of_two_inside_one_integer_filter():
+    S = 1 << 400
+    # equal exact CVaRs and means 5 + 2^-400 and 5 + 2^-399, both in one 2^-256 bin
+    a, b = (3 * S, 5 * S + 1, S), (3 * S, 5 * S + 2, S)
+    assert _sort_exact([b, a]) == ([1, 0], [True])
+    # CVaRs 3 + 2^-400 and 3 + 2^-399 in one bin, with means in the reverse order; the second
+    # mean equals the first CVaR, so a test of the means in place of the CVaRs would pass
+    c, d = (3 * S + 1, 7 * S, S), (3 * S + 2, 3 * S + 1, S)
+    assert _sort_exact([d, c]) == ([1, 0], [True])
+    assert _sort_exact([c, d]) == ([0, 1], [True])

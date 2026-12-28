@@ -3,6 +3,7 @@ rounded-up square root at every magnitude, the exact messages of the CVaR-SVM, a
 that every input is read as float64."""
 
 import math
+import os
 import re
 import warnings
 from fractions import Fraction
@@ -150,6 +151,8 @@ def test_the_exact_upper_cvar_with_no_full_terms():
 
 X0, Y0 = data()
 S0 = Y0.astype(float)
+# numpy 2 writes an int64 as np.int64(7) and numpy 1 as 7, so the expected text is built the
+# same way as the message
 SHAPES = "X, s, coef and dual_coef have inconsistent shapes"
 RANGES = "labels must be +-1, alpha in (0, 1] and C > 0"
 CASES = [
@@ -177,7 +180,11 @@ CASES = [
     (lambda: CVaRSVM().fit(X0, np.ones(40)), "CVaRSVM needs 2 classes, got 1 class"),
     (
         lambda: CVaRSVM().fit(X0, Y0).certify(X0, np.where(Y0 > 0, 7, -1)),
-        "y has labels outside classes_ [np.int64(-1), np.int64(1)]: [np.int64(7)]",
+        f"y has labels outside classes_ {list(np.array([-1, 1]))}: {list(np.array([7]))}",
+    ),
+    (
+        lambda: CVaRSVM().fit(X0, Y0).certify(X0, np.r_[np.arange(2, 9), Y0[7:]]),
+        f"y has labels outside classes_ {list(np.array([-1, 1]))}: {list(np.arange(2, 7))}",
     ),
     (
         lambda: CVaRSVM().fit(X0, Y0).certify(X0, Y0[:-1]),
@@ -197,6 +204,10 @@ def test_a_continuous_target_is_refused_by_name():
         CVaRSVM().fit(X0, np.linspace(0, 1, 40))
 
 
+@pytest.mark.skipif(
+    "MUTANT_UNDER_TEST" in os.environ,
+    reason="mutmut's trampoline adds a frame between the caller and fit",
+)
 def test_the_convergence_warning_points_at_the_caller():
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")

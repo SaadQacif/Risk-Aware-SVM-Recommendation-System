@@ -47,8 +47,13 @@ RUNS = {
     ),  # fmt: skip
     "certificate": (
         ["cvar_svm.py"],
-        ["tests/test_certificate.py", "tests/test_certificate_exact.py", "tests/test_cvar_svm.py",
-         "tests/test_regressions.py", "tests/test_adversarial.py"],  # fmt: skip
+        [
+            "tests/test_certificate.py",
+            "tests/test_certificate_exact.py",
+            "tests/test_cvar_svm.py",
+            "tests/test_regressions.py",
+            "tests/test_adversarial.py",
+        ],
     ),
 }
 

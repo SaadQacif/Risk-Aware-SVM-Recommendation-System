@@ -66,8 +66,8 @@ fn exact_cell(x: f64, tol: f64) -> BigInt {
 /// values in one cell of a grid of spacing `tol > 0` tie and equal infinite keys tie. Two
 /// values that differ by more than `tol` are in different cells and are never reversed,
 /// whatever their size. The float value `t = fl(fl(x / tol) + 1/2)` decides the cell when it is
-/// further than `4u(|t| + 1) + eta` from every integer and `|t| < 2^52`; every other cell is
-/// computed in rational arithmetic (docs/theory.md, the corollary to Theorem 19).
+/// further than `4u(|t| + 1) + eta` from every integer; otherwise every cell is computed in
+/// rational arithmetic (docs/theory.md, the corollary to Theorem 19).
 pub fn lexicographic_tol(
     primary: &[f64],
     secondary: &[f64],
@@ -88,7 +88,8 @@ pub fn lexicographic_tol(
         let t = x / tol + 0.5;
         let f = t.floor();
         let margin = 4.0 * U * (t.abs() + 1.0) + ETA;
-        if t.abs() < 4503599627370496.0 && t - f > margin && f + 1.0 - t > margin {
+        // |t| >= 2^52 makes t an integer, so the test then fails by itself
+        if t - f > margin && f + 1.0 - t > margin {
             fast.push(f + 0.0);
         } else {
             sure = false;
@@ -231,4 +232,95 @@ pub fn dislike_scores(levels: &[f64], rows: &[Vec<f64>], cut: f64) -> Result<Vec
     rows.iter()
         .map(|p| risk::prob_at_most(levels, p, cut).map(|x| -x))
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rational_cell(x: f64, tol: f64) -> BigInt {
+        let half = BigRational::new(BigInt::one(), BigInt::from(2));
+        (BigRational::from_float(x).unwrap() / BigRational::from_float(tol).unwrap() + half)
+            .floor()
+            .to_integer()
+    }
+
+    #[test]
+    fn exact_cells_are_the_floor_of_x_over_tol_plus_a_half() {
+        for &(x, tol) in &[
+            (-24.503174978190223, 2.882726468022379),
+            (0.75, 0.5),
+            (-0.75, 0.5),
+            (0.25, 0.5),
+            (1.7843099673199306e16, 1.8142257405942803),
+            (1e300, 1e-10),
+        ] {
+            assert_eq!(exact_cell(x, tol), rational_cell(x, tol), "{x} {tol}");
+        }
+        assert_eq!(exact_cell(-1e300, f64::INFINITY), BigInt::zero());
+    }
+
+    #[test]
+    fn grid_ranks_match_the_exact_cells_at_cell_boundaries() {
+        let mut state = 0x2545_F491_4F6C_DD1D_u64;
+        let mut next = || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        for _ in 0..300 {
+            let tol =
+                2f64.powi((next() % 40) as i32 - 20) * (1.0 + (next() % 1000) as f64 / 1000.0);
+            let mut primary = Vec::new();
+            for _ in 0..6 {
+                let k = (next() % 2000) as f64 - 1000.0;
+                let mut x = (k - 0.5) * tol;
+                for _ in 0..(next() % 3) {
+                    x = if next() % 2 == 0 {
+                        next_after_up(x)
+                    } else {
+                        -next_after_up(-x)
+                    };
+                }
+                primary.push(x);
+            }
+            let secondary: Vec<f64> = (0..6).map(|i| (i % 2) as f64).collect();
+            let cells: Vec<BigInt> = primary.iter().map(|&x| rational_cell(x, tol)).collect();
+            let mut keys: Vec<(BigInt, i64)> = cells
+                .iter()
+                .zip(&secondary)
+                .map(|(c, s)| (c.clone(), *s as i64))
+                .collect();
+            keys.sort();
+            keys.dedup();
+            let want: Vec<usize> = cells
+                .iter()
+                .zip(&secondary)
+                .map(|(c, s)| keys.binary_search(&(c.clone(), *s as i64)).unwrap() + 1)
+                .collect();
+            assert_eq!(lexicographic_tol(&primary, &secondary, tol).unwrap(), want);
+        }
+    }
+
+    fn next_after_up(x: f64) -> f64 {
+        if x == 0.0 {
+            return 5e-324;
+        }
+        f64::from_bits(if x > 0.0 {
+            x.to_bits() + 1
+        } else {
+            x.to_bits() - 1
+        })
+    }
+
+    #[test]
+    fn values_far_from_a_boundary_rank_by_their_float_cells() {
+        let primary = [0.12, 0.37, -0.81, 1e6 + 0.3, -1e6 - 0.2];
+        let secondary = [0.0; 5];
+        assert_eq!(
+            lexicographic_tol(&primary, &secondary, 0.1).unwrap(),
+            vec![3, 4, 2, 5, 1]
+        );
+    }
 }

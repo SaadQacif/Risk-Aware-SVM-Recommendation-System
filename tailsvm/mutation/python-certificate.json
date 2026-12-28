@@ -2,19 +2,21 @@
  "tool": "mutmut",
  "version": "3.10.0",
  "run": "certificate",
- "commit": "92568184206a73a4a3a30f1aabb1a3ea70b0146e",
+ "commit": "46cf140915879cf37a852621e43d8d9c44a60f76",
  "mutated": [
   "cvar_svm.py"
  ],
  "tests": [
   "tests/test_certificate.py",
+  "tests/test_certificate_exact.py",
   "tests/test_cvar_svm.py",
-  "tests/test_regressions.py"
+  "tests/test_regressions.py",
+  "tests/test_adversarial.py"
  ],
  "counts": {
-  "killed": 693,
-  "survived": 138,
-  "timeout": 7
+  "killed": 743,
+  "timeout": 7,
+  "survived": 88
  },
  "mutants": {
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_1": "killed",
@@ -39,7 +41,7 @@
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_27": "timeout",
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_28": "killed",
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_29": "killed",
-  "tailsvm.cvar_svm.x__sqrt_up__mutmut_3": "survived",
+  "tailsvm.cvar_svm.x__sqrt_up__mutmut_3": "killed",
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_30": "survived",
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_31": "killed",
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_32": "killed",
@@ -50,7 +52,7 @@
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_37": "killed",
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_38": "survived",
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_39": "survived",
-  "tailsvm.cvar_svm.x__sqrt_up__mutmut_4": "survived",
+  "tailsvm.cvar_svm.x__sqrt_up__mutmut_4": "killed",
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_40": "killed",
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_41": "killed",
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_42": "killed",
@@ -61,7 +63,7 @@
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_47": "killed",
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_48": "killed",
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_49": "survived",
-  "tailsvm.cvar_svm.x__sqrt_up__mutmut_5": "survived",
+  "tailsvm.cvar_svm.x__sqrt_up__mutmut_5": "killed",
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_50": "killed",
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_51": "survived",
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_6": "killed",
@@ -136,7 +138,7 @@
   "tailsvm.cvar_svm.x_certify_exact__mutmut_137": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_138": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_139": "killed",
-  "tailsvm.cvar_svm.x_certify_exact__mutmut_14": "survived",
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_14": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_140": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_141": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_142": "killed",
@@ -158,7 +160,7 @@
   "tailsvm.cvar_svm.x_certify_exact__mutmut_157": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_158": "survived",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_159": "killed",
-  "tailsvm.cvar_svm.x_certify_exact__mutmut_16": "survived",
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_16": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_160": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_161": "survived",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_162": "killed",
@@ -191,7 +193,7 @@
   "tailsvm.cvar_svm.x_certify_exact__mutmut_187": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_188": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_189": "killed",
-  "tailsvm.cvar_svm.x_certify_exact__mutmut_19": "survived",
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_19": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_190": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_191": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_192": "survived",
@@ -214,7 +216,7 @@
   "tailsvm.cvar_svm.x_certify_exact__mutmut_207": "survived",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_208": "survived",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_209": "killed",
-  "tailsvm.cvar_svm.x_certify_exact__mutmut_21": "survived",
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_21": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_210": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_211": "survived",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_212": "killed",
@@ -291,7 +293,7 @@
   "tailsvm.cvar_svm.x_certify_exact__mutmut_277": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_278": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_28": "killed",
-  "tailsvm.cvar_svm.x_certify_exact__mutmut_29": "survived",
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_29": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_3": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_30": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_31": "killed",
@@ -301,23 +303,23 @@
   "tailsvm.cvar_svm.x_certify_exact__mutmut_35": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_36": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_37": "killed",
-  "tailsvm.cvar_svm.x_certify_exact__mutmut_38": "survived",
-  "tailsvm.cvar_svm.x_certify_exact__mutmut_39": "survived",
-  "tailsvm.cvar_svm.x_certify_exact__mutmut_4": "survived",
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_38": "killed",
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_39": "killed",
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_4": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_40": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_41": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_42": "killed",
-  "tailsvm.cvar_svm.x_certify_exact__mutmut_43": "survived",
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_43": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_44": "killed",
-  "tailsvm.cvar_svm.x_certify_exact__mutmut_45": "survived",
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_45": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_46": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_47": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_48": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_49": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_5": "killed",
-  "tailsvm.cvar_svm.x_certify_exact__mutmut_50": "survived",
-  "tailsvm.cvar_svm.x_certify_exact__mutmut_51": "survived",
-  "tailsvm.cvar_svm.x_certify_exact__mutmut_52": "survived",
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_50": "killed",
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_51": "killed",
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_52": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_53": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_54": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_55": "killed",
@@ -325,7 +327,7 @@
   "tailsvm.cvar_svm.x_certify_exact__mutmut_57": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_58": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_59": "killed",
-  "tailsvm.cvar_svm.x_certify_exact__mutmut_6": "survived",
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_6": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_60": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_61": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_62": "killed",
@@ -342,8 +344,8 @@
   "tailsvm.cvar_svm.x_certify_exact__mutmut_72": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_73": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_74": "killed",
-  "tailsvm.cvar_svm.x_certify_exact__mutmut_75": "survived",
-  "tailsvm.cvar_svm.x_certify_exact__mutmut_76": "survived",
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_75": "killed",
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_76": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_77": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_78": "killed",
   "tailsvm.cvar_svm.x_certify_exact__mutmut_79": "killed",
@@ -377,9 +379,9 @@
   "tailsvm.cvar_svm.x_upper_cvar__mutmut_14": "killed",
   "tailsvm.cvar_svm.x_upper_cvar__mutmut_15": "killed",
   "tailsvm.cvar_svm.x_upper_cvar__mutmut_16": "killed",
-  "tailsvm.cvar_svm.x_upper_cvar__mutmut_17": "survived",
-  "tailsvm.cvar_svm.x_upper_cvar__mutmut_18": "survived",
-  "tailsvm.cvar_svm.x_upper_cvar__mutmut_19": "survived",
+  "tailsvm.cvar_svm.x_upper_cvar__mutmut_17": "killed",
+  "tailsvm.cvar_svm.x_upper_cvar__mutmut_18": "killed",
+  "tailsvm.cvar_svm.x_upper_cvar__mutmut_19": "killed",
   "tailsvm.cvar_svm.x_upper_cvar__mutmut_2": "killed",
   "tailsvm.cvar_svm.x_upper_cvar__mutmut_20": "killed",
   "tailsvm.cvar_svm.x_upper_cvar__mutmut_21": "killed",
@@ -413,11 +415,11 @@
   "tailsvm.cvar_svm.x_upper_cvar__mutmut_47": "killed",
   "tailsvm.cvar_svm.x_upper_cvar__mutmut_48": "killed",
   "tailsvm.cvar_svm.x_upper_cvar__mutmut_49": "killed",
-  "tailsvm.cvar_svm.x_upper_cvar__mutmut_5": "survived",
+  "tailsvm.cvar_svm.x_upper_cvar__mutmut_5": "killed",
   "tailsvm.cvar_svm.x_upper_cvar__mutmut_50": "killed",
   "tailsvm.cvar_svm.x_upper_cvar__mutmut_51": "killed",
   "tailsvm.cvar_svm.x_upper_cvar__mutmut_6": "killed",
-  "tailsvm.cvar_svm.x_upper_cvar__mutmut_7": "survived",
+  "tailsvm.cvar_svm.x_upper_cvar__mutmut_7": "killed",
   "tailsvm.cvar_svm.x_upper_cvar__mutmut_8": "killed",
   "tailsvm.cvar_svm.x_upper_cvar__mutmut_9": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1__init____mutmut_1": "killed",
@@ -535,7 +537,7 @@
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_76": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_77": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_78": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_79": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_79": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_8": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_80": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_81": "killed",
@@ -547,7 +549,7 @@
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_87": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_88": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_89": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_9": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_9": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_90": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_91": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_92": "killed",
@@ -564,11 +566,11 @@
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_12": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_13": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_14": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_15": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_15": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_16": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_17": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_18": "survived",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_19": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_18": "killed",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_19": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_2": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_20": "survived",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_21": "killed",
@@ -587,7 +589,7 @@
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_5": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_6": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_7": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_8": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_8": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_9": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1certify__mutmut_1": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1certify__mutmut_10": "killed",
@@ -628,11 +630,11 @@
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1decision_function__mutmut_2": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1decision_function__mutmut_3": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1decision_function__mutmut_4": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1decision_function__mutmut_5": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1decision_function__mutmut_5": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1decision_function__mutmut_6": "survived",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1decision_function__mutmut_7": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1decision_function__mutmut_8": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1decision_function__mutmut_9": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1decision_function__mutmut_9": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_1": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_10": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_100": "killed",
@@ -641,9 +643,9 @@
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_103": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_104": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_105": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_106": "survived",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_107": "survived",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_108": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_106": "killed",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_107": "killed",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_108": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_109": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_11": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_110": "killed",
@@ -667,7 +669,7 @@
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_127": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_128": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_129": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_13": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_13": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_130": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_131": "survived",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_132": "killed",
@@ -678,7 +680,7 @@
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_137": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_138": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_139": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_14": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_14": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_140": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_141": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_142": "killed",
@@ -689,7 +691,7 @@
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_147": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_148": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_149": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_15": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_15": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_150": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_151": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_152": "killed",
@@ -752,19 +754,19 @@
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_35": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_36": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_37": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_38": "survived",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_39": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_38": "killed",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_39": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_4": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_40": "survived",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_41": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_40": "killed",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_41": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_42": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_43": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_44": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_45": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_46": "survived",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_47": "survived",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_48": "survived",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_49": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_46": "killed",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_47": "killed",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_48": "killed",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_49": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_5": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_50": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_51": "killed",
@@ -776,7 +778,7 @@
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_57": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_58": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_59": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_6": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_6": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_60": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_61": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_62": "killed",
@@ -787,7 +789,7 @@
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_67": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_68": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_69": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_7": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_7": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_70": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_71": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_72": "killed",
@@ -798,7 +800,7 @@
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_77": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_78": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_79": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_8": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_8": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_80": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_81": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_82": "killed",
@@ -809,7 +811,7 @@
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_87": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_88": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_89": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_9": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_9": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_90": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_91": "survived",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_92": "killed",
@@ -855,5 +857,588 @@
   "tailsvm.cvar_svm.x\u01c1ExactCertificate\u01c1certifies__mutmut_7": "killed",
   "tailsvm.cvar_svm.x\u01c1ExactCertificate\u01c1certifies__mutmut_8": "killed",
   "tailsvm.cvar_svm.x\u01c1ExactCertificate\u01c1certifies__mutmut_9": "killed"
+ },
+ "undetected": {
+  "tailsvm.cvar_svm.x__sqrt_up__mutmut_12": {
+   "status": "survived",
+   "before": "e = (x.numerator.bit_length() - x.denominator.bit_length()) // 2",
+   "after": "e = (x.numerator.bit_length() - x.denominator.bit_length()) // 3",
+   "kind": "reviewed",
+   "reason": "equivalent: r = ldexp(sqrt(x / 4^e), e) is sqrt(x) for every e; with e a third instead of a half of the bit-length difference, float(y) stays within the float range whenever sqrt(x) is a finite float (|log2 y| <= 683), and the exact steps that follow fix the last ulp"
+  },
+  "tailsvm.cvar_svm.x__sqrt_up__mutmut_30": {
+   "status": "survived",
+   "before": "while math.isfinite(r) and Fraction(r) * Fraction(r) < x:",
+   "after": "while math.isfinite(r) and Fraction(r) * Fraction(r) <= x:",
+   "kind": "reviewed",
+   "reason": "equivalent: stepping up past a float whose square equals x is undone by the loop that steps down, which stops at the smallest float whose square is not below x"
+  },
+  "tailsvm.cvar_svm.x__sqrt_up__mutmut_38": {
+   "status": "survived",
+   "before": "while r > 0:",
+   "after": "while r >= 0:",
+   "kind": "reviewed",
+   "reason": "equivalent: at r = 0 the loop computes below = 0, whose square is below x > 0, and stops"
+  },
+  "tailsvm.cvar_svm.x__sqrt_up__mutmut_39": {
+   "status": "survived",
+   "before": "while r > 0:",
+   "after": "while r > 1:",
+   "kind": "reviewed",
+   "reason": "survives, not shown equivalent: the step down is needed only when the rounded estimate is above the smallest valid float, which no input reached (the square-root tests compare with a bisection over all floats at magnitudes from 2^-2000 to 2^2000 and at exact squares of floats)"
+  },
+  "tailsvm.cvar_svm.x__sqrt_up__mutmut_49": {
+   "status": "survived",
+   "before": "if Fraction(below) * Fraction(below) < x:",
+   "after": "if Fraction(below) * Fraction(below) <= x:",
+   "kind": "reviewed",
+   "reason": "survives, not shown equivalent: as for the step down above, the comparison at equality matters only when the estimate is above the smallest valid float, which no input reached"
+  },
+  "tailsvm.cvar_svm.x__sqrt_up__mutmut_51": {
+   "status": "survived",
+   "before": "r = below",
+   "after": "r = None",
+   "kind": "reviewed",
+   "reason": "survives, not shown equivalent: the step down is never taken by any input tried (see the two entries above)"
+  },
+  "tailsvm.cvar_svm.x__upper_cvar_exact__mutmut_15": {
+   "status": "survived",
+   "before": "total = sum(v[:full], Fraction(0))",
+   "after": "total = sum(v[:full], )",
+   "kind": "sum-start"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_11": {
+   "status": "survived",
+   "before": "s = np.asarray(s, float)",
+   "after": "s = np.asarray(s, )",
+   "kind": "dtype"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_111": {
+   "status": "survived",
+   "before": "hinge = [max(Fraction(0), 1 - si * (sum(x * w for x, w in zip(row, wq, strict=True)) + bq))",
+   "after": "hinge = [max(Fraction(0), 1 - si * (sum(x * w for x, w in zip(row, wq, strict=None)) + bq))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_114": {
+   "status": "survived",
+   "before": "hinge = [max(Fraction(0), 1 - si * (sum(x * w for x, w in zip(row, wq, strict=True)) + bq))",
+   "after": "hinge = [max(Fraction(0), 1 - si * (sum(x * w for x, w in zip(row, wq, )) + bq))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_115": {
+   "status": "survived",
+   "before": "hinge = [max(Fraction(0), 1 - si * (sum(x * w for x, w in zip(row, wq, strict=True)) + bq))",
+   "after": "hinge = [max(Fraction(0), 1 - si * (sum(x * w for x, w in zip(row, wq, strict=False)) + bq))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_118": {
+   "status": "survived",
+   "before": "for row, si in zip(Xq, sq, strict=True)]  # fmt: skip",
+   "after": "for row, si in zip(Xq, sq, strict=None)]  # fmt: skip",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_121": {
+   "status": "survived",
+   "before": "for row, si in zip(Xq, sq, strict=True)]  # fmt: skip",
+   "after": "for row, si in zip(Xq, sq, )]  # fmt: skip",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_122": {
+   "status": "survived",
+   "before": "for row, si in zip(Xq, sq, strict=True)]  # fmt: skip",
+   "after": "for row, si in zip(Xq, sq, strict=False)]  # fmt: skip",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_129": {
+   "status": "survived",
+   "before": "upper: Fraction = sum((w * w for w in wq), Fraction(0)) / 2 + Cq * _upper_cvar_exact(hinge, a)",
+   "after": "upper: Fraction = sum((w * w for w in wq), ) / 2 + Cq * _upper_cvar_exact(hinge, a)",
+   "kind": "sum-start"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_158": {
+   "status": "survived",
+   "before": "pos = sum((r for r, si in zip(rep, sq, strict=True) if si > 0), Fraction(0))",
+   "after": "pos = sum((r for r, si in zip(rep, sq, strict=True) if si > 0), )",
+   "kind": "sum-start"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_161": {
+   "status": "survived",
+   "before": "pos = sum((r for r, si in zip(rep, sq, strict=True) if si > 0), Fraction(0))",
+   "after": "pos = sum((r for r, si in zip(rep, sq, strict=None) if si > 0), Fraction(0))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_164": {
+   "status": "survived",
+   "before": "pos = sum((r for r, si in zip(rep, sq, strict=True) if si > 0), Fraction(0))",
+   "after": "pos = sum((r for r, si in zip(rep, sq, ) if si > 0), Fraction(0))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_165": {
+   "status": "survived",
+   "before": "pos = sum((r for r, si in zip(rep, sq, strict=True) if si > 0), Fraction(0))",
+   "after": "pos = sum((r for r, si in zip(rep, sq, strict=False) if si > 0), Fraction(0))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_166": {
+   "status": "survived",
+   "before": "pos = sum((r for r, si in zip(rep, sq, strict=True) if si > 0), Fraction(0))",
+   "after": "pos = sum((r for r, si in zip(rep, sq, strict=True) if si >= 0), Fraction(0))",
+   "kind": "reviewed",
+   "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_174": {
+   "status": "survived",
+   "before": "neg = sum((r for r, si in zip(rep, sq, strict=True) if si < 0), Fraction(0))",
+   "after": "neg = sum((r for r, si in zip(rep, sq, strict=True) if si < 0), )",
+   "kind": "sum-start"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_177": {
+   "status": "survived",
+   "before": "neg = sum((r for r, si in zip(rep, sq, strict=True) if si < 0), Fraction(0))",
+   "after": "neg = sum((r for r, si in zip(rep, sq, strict=None) if si < 0), Fraction(0))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_180": {
+   "status": "survived",
+   "before": "neg = sum((r for r, si in zip(rep, sq, strict=True) if si < 0), Fraction(0))",
+   "after": "neg = sum((r for r, si in zip(rep, sq, ) if si < 0), Fraction(0))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_181": {
+   "status": "survived",
+   "before": "neg = sum((r for r, si in zip(rep, sq, strict=True) if si < 0), Fraction(0))",
+   "after": "neg = sum((r for r, si in zip(rep, sq, strict=False) if si < 0), Fraction(0))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_182": {
+   "status": "survived",
+   "before": "neg = sum((r for r, si in zip(rep, sq, strict=True) if si < 0), Fraction(0))",
+   "after": "neg = sum((r for r, si in zip(rep, sq, strict=True) if si <= 0), Fraction(0))",
+   "kind": "reviewed",
+   "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_183": {
+   "status": "survived",
+   "before": "neg = sum((r for r, si in zip(rep, sq, strict=True) if si < 0), Fraction(0))",
+   "after": "neg = sum((r for r, si in zip(rep, sq, strict=True) if si < 1), Fraction(0))",
+   "kind": "reviewed",
+   "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_192": {
+   "status": "survived",
+   "before": "rep = [r * neg / pos if si > 0 else r for r, si in zip(rep, sq, strict=True)]",
+   "after": "rep = [r * neg / pos if si >= 0 else r for r, si in zip(rep, sq, strict=True)]",
+   "kind": "reviewed",
+   "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_196": {
+   "status": "survived",
+   "before": "rep = [r * neg / pos if si > 0 else r for r, si in zip(rep, sq, strict=True)]",
+   "after": "rep = [r * neg / pos if si > 0 else r for r, si in zip(rep, sq, strict=None)]",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_199": {
+   "status": "survived",
+   "before": "rep = [r * neg / pos if si > 0 else r for r, si in zip(rep, sq, strict=True)]",
+   "after": "rep = [r * neg / pos if si > 0 else r for r, si in zip(rep, sq, )]",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_200": {
+   "status": "survived",
+   "before": "rep = [r * neg / pos if si > 0 else r for r, si in zip(rep, sq, strict=True)]",
+   "after": "rep = [r * neg / pos if si > 0 else r for r, si in zip(rep, sq, strict=False)]",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_207": {
+   "status": "survived",
+   "before": "rep = [r * pos / neg if si < 0 else r for r, si in zip(rep, sq, strict=True)]",
+   "after": "rep = [r * pos / neg if si <= 0 else r for r, si in zip(rep, sq, strict=True)]",
+   "kind": "reviewed",
+   "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_208": {
+   "status": "survived",
+   "before": "rep = [r * pos / neg if si < 0 else r for r, si in zip(rep, sq, strict=True)]",
+   "after": "rep = [r * pos / neg if si < 1 else r for r, si in zip(rep, sq, strict=True)]",
+   "kind": "reviewed",
+   "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_211": {
+   "status": "survived",
+   "before": "rep = [r * pos / neg if si < 0 else r for r, si in zip(rep, sq, strict=True)]",
+   "after": "rep = [r * pos / neg if si < 0 else r for r, si in zip(rep, sq, strict=None)]",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_214": {
+   "status": "survived",
+   "before": "rep = [r * pos / neg if si < 0 else r for r, si in zip(rep, sq, strict=True)]",
+   "after": "rep = [r * pos / neg if si < 0 else r for r, si in zip(rep, sq, )]",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_215": {
+   "status": "survived",
+   "before": "rep = [r * pos / neg if si < 0 else r for r, si in zip(rep, sq, strict=True)]",
+   "after": "rep = [r * pos / neg if si < 0 else r for r, si in zip(rep, sq, strict=False)]",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_220": {
+   "status": "survived",
+   "before": "total = sum(rep, Fraction(0))",
+   "after": "total = sum(rep, )",
+   "kind": "sum-start"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_223": {
+   "status": "survived",
+   "before": "if total > Cq:",
+   "after": "if total >= Cq:",
+   "kind": "reviewed",
+   "reason": "equivalent: at equality the scale factor is 1"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_231": {
+   "status": "survived",
+   "before": "v = [sum((r * si * row[j] for r, si, row in zip(rep, sq, Xq, strict=True)), Fraction(0))",
+   "after": "v = [sum((r * si * row[j] for r, si, row in zip(rep, sq, Xq, strict=True)), )",
+   "kind": "sum-start"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_233": {
+   "status": "survived",
+   "before": "v = [sum((r * si * row[j] for r, si, row in zip(rep, sq, Xq, strict=True)), Fraction(0))",
+   "after": "v = [sum((r / si * row[j] for r, si, row in zip(rep, sq, Xq, strict=True)), Fraction(0))",
+   "kind": "reviewed",
+   "reason": "equivalent: s is in {-1, 1}, so r / s = r * s"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_237": {
+   "status": "survived",
+   "before": "v = [sum((r * si * row[j] for r, si, row in zip(rep, sq, Xq, strict=True)), Fraction(0))",
+   "after": "v = [sum((r * si * row[j] for r, si, row in zip(rep, sq, Xq, strict=None)), Fraction(0))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_241": {
+   "status": "survived",
+   "before": "v = [sum((r * si * row[j] for r, si, row in zip(rep, sq, Xq, strict=True)), Fraction(0))",
+   "after": "v = [sum((r * si * row[j] for r, si, row in zip(rep, sq, Xq, )), Fraction(0))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_242": {
+   "status": "survived",
+   "before": "v = [sum((r * si * row[j] for r, si, row in zip(rep, sq, Xq, strict=True)), Fraction(0))",
+   "after": "v = [sum((r * si * row[j] for r, si, row in zip(rep, sq, Xq, strict=False)), Fraction(0))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_251": {
+   "status": "survived",
+   "before": "lower: Fraction = sum(rep, Fraction(0)) - sum((x * x for x in v), Fraction(0)) / 2",
+   "after": "lower: Fraction = sum(rep, ) - sum((x * x for x in v), Fraction(0)) / 2",
+   "kind": "reviewed",
+   "reason": "equivalent: a sum of rationals started at the integer 0 is the same rational"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_258": {
+   "status": "survived",
+   "before": "lower: Fraction = sum(rep, Fraction(0)) - sum((x * x for x in v), Fraction(0)) / 2",
+   "after": "lower: Fraction = sum(rep, Fraction(0)) - sum((x * x for x in v), ) / 2",
+   "kind": "reviewed",
+   "reason": "equivalent: a sum of rationals started at the integer 0 is the same rational"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_68": {
+   "status": "survived",
+   "before": "if not np.all((s == 1) | (s == -1)) or not 0 < alpha <= 1 or not C > 0:",
+   "after": "if not np.all((s == 1) | (s == -1)) or not 0 <= alpha <= 1 or not C > 0:",
+   "kind": "reviewed",
+   "reason": "equivalent: alpha is checked by _check_alpha earlier in the same call, so alpha = 0 never reaches this line"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_70": {
+   "status": "survived",
+   "before": "if not np.all((s == 1) | (s == -1)) or not 0 < alpha <= 1 or not C > 0:",
+   "after": "if not np.all((s == 1) | (s == -1)) or not 0 < alpha <= 2 or not C > 0:",
+   "kind": "reviewed",
+   "reason": "equivalent: alpha is checked by _check_alpha earlier in the same call, so alpha > 1 never reaches this line"
+  },
+  "tailsvm.cvar_svm.x_certify_exact__mutmut_9": {
+   "status": "survived",
+   "before": "s = np.asarray(s, float)",
+   "after": "s = np.asarray(s, None)",
+   "kind": "dtype"
+  },
+  "tailsvm.cvar_svm.x_upper_cvar__mutmut_36": {
+   "status": "survived",
+   "before": "head = float(np.sum(v[:full] / mass)) if full else 0.0",
+   "after": "head = float(np.sum(v[:full] / mass)) if (full) or True else 0.0",
+   "kind": "reviewed",
+   "reason": "equivalent: with full = 0 the sum over no losses is 0.0, the value of the other branch"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_16": {
+   "status": "survived",
+   "before": "pos, neg = rep[s > 0].sum(), rep[s < 0].sum()",
+   "after": "pos, neg = rep[s >= 0].sum(), rep[s < 0].sum()",
+   "kind": "reviewed",
+   "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_18": {
+   "status": "survived",
+   "before": "pos, neg = rep[s > 0].sum(), rep[s < 0].sum()",
+   "after": "pos, neg = rep[s > 0].sum(), rep[s <= 0].sum()",
+   "kind": "reviewed",
+   "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_19": {
+   "status": "survived",
+   "before": "pos, neg = rep[s > 0].sum(), rep[s < 0].sum()",
+   "after": "pos, neg = rep[s > 0].sum(), rep[s < 1].sum()",
+   "kind": "reviewed",
+   "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_20": {
+   "status": "survived",
+   "before": "if pos > neg:",
+   "after": "if pos >= neg:",
+   "kind": "reviewed",
+   "reason": "equivalent: at equality the scale factor is 1"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_23": {
+   "status": "survived",
+   "before": "rep[s > 0] *= neg / pos",
+   "after": "rep[s >= 0] *= neg / pos",
+   "kind": "reviewed",
+   "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_26": {
+   "status": "survived",
+   "before": "elif neg > pos:",
+   "after": "elif neg >= pos:",
+   "kind": "reviewed",
+   "reason": "equivalent: at equality the scale factor is 1"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_29": {
+   "status": "survived",
+   "before": "rep[s < 0] *= pos / neg",
+   "after": "rep[s <= 0] *= pos / neg",
+   "kind": "reviewed",
+   "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_30": {
+   "status": "survived",
+   "before": "rep[s < 0] *= pos / neg",
+   "after": "rep[s < 1] *= pos / neg",
+   "kind": "reviewed",
+   "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_32": {
+   "status": "survived",
+   "before": "if rep.sum() > self.C:",
+   "after": "if rep.sum() >= self.C:",
+   "kind": "reviewed",
+   "reason": "equivalent: at equality the scale factor is 1"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_37": {
+   "status": "survived",
+   "before": "v = (rep * s) @ X",
+   "after": "v = (rep / s) @ X",
+   "kind": "reviewed",
+   "reason": "equivalent: s is in {-1, 1}, so r / s = r * s"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_58": {
+   "status": "survived",
+   "before": "\"stationarity_w\": float(np.max(np.abs(self.coef_ - (lam * s) @ X), initial=0.0)),",
+   "after": "\"stationarity_w\": float(np.max(np.abs(self.coef_ - (lam * s) @ X), initial=None)),",
+   "kind": "reviewed",
+   "reason": "equivalent: the array has one entry per feature, and validated data has at least one feature, so the start value of the maximum is never used"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_60": {
+   "status": "survived",
+   "before": "\"stationarity_w\": float(np.max(np.abs(self.coef_ - (lam * s) @ X), initial=0.0)),",
+   "after": "\"stationarity_w\": float(np.max(np.abs(self.coef_ - (lam * s) @ X), )),",
+   "kind": "reviewed",
+   "reason": "equivalent: the array has one entry per feature, and validated data has at least one feature, so the start value of the maximum is never used"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_diagnostics__mutmut_63": {
+   "status": "survived",
+   "before": "\"stationarity_w\": float(np.max(np.abs(self.coef_ - (lam * s) @ X), initial=0.0)),",
+   "after": "\"stationarity_w\": float(np.max(np.abs(self.coef_ - (lam / s) @ X), initial=0.0)),",
+   "kind": "reviewed",
+   "reason": "equivalent: s is in {-1, 1}, so r / s = r * s"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_20": {
+   "status": "survived",
+   "before": "f\"{list(np.unique(y[~known])[:5])}\")  # fmt: skip",
+   "after": "f\"{list(np.unique(y[~known])[:6])}\")  # fmt: skip",
+   "kind": "reviewed",
+   "reason": "message: the number of unknown labels listed (detected by the five-label case added after this run)"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1certify__mutmut_5": {
+   "status": "survived",
+   "before": "X = validate_data(self, X, dtype=float, reset=False)",
+   "after": "X = validate_data(self, X, dtype=None, reset=False)",
+   "kind": "dtype"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1certify__mutmut_6": {
+   "status": "survived",
+   "before": "X = validate_data(self, X, dtype=float, reset=False)",
+   "after": "X = validate_data(self, X, dtype=float, reset=None)",
+   "kind": "reviewed",
+   "reason": "equivalent: reset=None is falsy and scikit-learn tests it for truth, as reset=False"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1certify__mutmut_9": {
+   "status": "survived",
+   "before": "X = validate_data(self, X, dtype=float, reset=False)",
+   "after": "X = validate_data(self, X, reset=False)",
+   "kind": "dtype"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1decision_function__mutmut_6": {
+   "status": "survived",
+   "before": "X = validate_data(self, X, dtype=float, reset=False)",
+   "after": "X = validate_data(self, X, dtype=float, reset=None)",
+   "kind": "reviewed",
+   "reason": "equivalent: reset=None is falsy and scikit-learn tests it for truth, as reset=False"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_112": {
+   "status": "survived",
+   "before": "self.coef_ = np.asarray(w.value, float)",
+   "after": "self.coef_ = np.asarray(w.value, None)",
+   "kind": "dtype"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_114": {
+   "status": "survived",
+   "before": "self.coef_ = np.asarray(w.value, float)",
+   "after": "self.coef_ = np.asarray(w.value, )",
+   "kind": "dtype"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_120": {
+   "status": "survived",
+   "before": "self.intercept_ = float(np.asarray(b.value, float)) if isinstance(b, cp.Variable) else 0.0",
+   "after": "self.intercept_ = float(np.asarray(b.value, None)) if isinstance(b, cp.Variable) else 0.0",
+   "kind": "dtype"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_122": {
+   "status": "survived",
+   "before": "self.intercept_ = float(np.asarray(b.value, float)) if isinstance(b, cp.Variable) else 0.0",
+   "after": "self.intercept_ = float(np.asarray(b.value, )) if isinstance(b, cp.Variable) else 0.0",
+   "kind": "dtype"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_131": {
+   "status": "survived",
+   "before": "self.rho_ = min(float(np.asarray(rho.value, float)), 1.0)",
+   "after": "self.rho_ = min(float(np.asarray(rho.value, None)), 1.0)",
+   "kind": "dtype"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_133": {
+   "status": "survived",
+   "before": "self.rho_ = min(float(np.asarray(rho.value, float)), 1.0)",
+   "after": "self.rho_ = min(float(np.asarray(rho.value, )), 1.0)",
+   "kind": "dtype"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_134": {
+   "status": "survived",
+   "before": "self.rho_ = min(float(np.asarray(rho.value, float)), 1.0)",
+   "after": "self.rho_ = min(float(np.asarray(rho.value, float)), 2.0)",
+   "kind": "reviewed",
+   "reason": "survives within solver tolerance: the constraint rho <= 1 makes the clip matter only when the solver returns rho above 1 by its own tolerance, about 1e-9"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_144": {
+   "status": "survived",
+   "before": "self.dual_coef_ = np.maximum(np.asarray(constraints[0].dual_value, float), 0.0)",
+   "after": "self.dual_coef_ = np.maximum(np.asarray(constraints[0].dual_value, None), 0.0)",
+   "kind": "dtype"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_146": {
+   "status": "survived",
+   "before": "self.dual_coef_ = np.maximum(np.asarray(constraints[0].dual_value, float), 0.0)",
+   "after": "self.dual_coef_ = np.maximum(np.asarray(constraints[0].dual_value, ), 0.0)",
+   "kind": "dtype"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_179": {
+   "status": "survived",
+   "before": "if relative > self.tol:",
+   "after": "if relative >= self.tol:",
+   "kind": "reviewed",
+   "reason": "equivalent in practice: the relative gap would have to equal tol exactly"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_186": {
+   "status": "survived",
+   "before": "warnings.warn(message, ConvergenceWarning, stacklevel=2)",
+   "after": "warnings.warn(message, ConvergenceWarning, )",
+   "kind": "reviewed",
+   "reason": "warning location: checked by a test that is skipped under mutmut, whose trampoline adds a stack frame"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_187": {
+   "status": "survived",
+   "before": "warnings.warn(message, ConvergenceWarning, stacklevel=2)",
+   "after": "warnings.warn(message, ConvergenceWarning, stacklevel=3)",
+   "kind": "reviewed",
+   "reason": "warning location: checked by a test that is skipped under mutmut, whose trampoline adds a stack frame"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_20": {
+   "status": "survived",
+   "before": "X, y = validate_data(self, X, y, dtype=float)",
+   "after": "X, y = validate_data(self, X, y, dtype=None)",
+   "kind": "dtype"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_24": {
+   "status": "survived",
+   "before": "X, y = validate_data(self, X, y, dtype=float)",
+   "after": "X, y = validate_data(self, X, y, )",
+   "kind": "dtype"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_27": {
+   "status": "survived",
+   "before": "if type_of_target(y, input_name=\"y\", raise_unknown=True) != \"binary\":",
+   "after": "if type_of_target(y, input_name=None, raise_unknown=True) != \"binary\":",
+   "kind": "reviewed",
+   "reason": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_28": {
+   "status": "survived",
+   "before": "if type_of_target(y, input_name=\"y\", raise_unknown=True) != \"binary\":",
+   "after": "if type_of_target(y, input_name=\"y\", raise_unknown=None) != \"binary\":",
+   "kind": "reviewed",
+   "reason": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_30": {
+   "status": "survived",
+   "before": "if type_of_target(y, input_name=\"y\", raise_unknown=True) != \"binary\":",
+   "after": "if type_of_target(y, raise_unknown=True) != \"binary\":",
+   "kind": "reviewed",
+   "reason": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_31": {
+   "status": "survived",
+   "before": "if type_of_target(y, input_name=\"y\", raise_unknown=True) != \"binary\":",
+   "after": "if type_of_target(y, input_name=\"y\", ) != \"binary\":",
+   "kind": "reviewed",
+   "reason": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_32": {
+   "status": "survived",
+   "before": "if type_of_target(y, input_name=\"y\", raise_unknown=True) != \"binary\":",
+   "after": "if type_of_target(y, input_name=\"XXyXX\", raise_unknown=True) != \"binary\":",
+   "kind": "reviewed",
+   "reason": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_33": {
+   "status": "survived",
+   "before": "if type_of_target(y, input_name=\"y\", raise_unknown=True) != \"binary\":",
+   "after": "if type_of_target(y, input_name=\"Y\", raise_unknown=True) != \"binary\":",
+   "kind": "reviewed",
+   "reason": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_34": {
+   "status": "survived",
+   "before": "if type_of_target(y, input_name=\"y\", raise_unknown=True) != \"binary\":",
+   "after": "if type_of_target(y, input_name=\"y\", raise_unknown=False) != \"binary\":",
+   "kind": "reviewed",
+   "reason": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError"
+  },
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1fit__mutmut_91": {
+   "status": "survived",
+   "before": "cost = 0.5 * cp.sum_squares(w) + self.C * (1 - rho) + self.C / (alpha * n) * cp.sum(xi)",
+   "after": "cost = 0.5 * cp.sum_squares(w) + self.C * (2 - rho) + self.C / (alpha * n) * cp.sum(xi)",
+   "kind": "reviewed",
+   "reason": "equivalent: a constant C added to the convex objective leaves the minimiser unchanged, and the reported objective is computed from the weights"
+  }
+ },
+ "undetected_kinds": {
+  "reviewed": 47,
+  "sum-start": 6,
+  "dtype": 14,
+  "zip-strict": 21
  }
 }

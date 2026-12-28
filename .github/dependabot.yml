@@ -1,5 +1,6 @@
 # Weekly pull requests for new versions of the pinned GitHub Actions, the Python dev lock and
-# the Cargo lock. Each one runs the full CI before anyone merges it.
+# the Cargo lock. Each one runs the full CI before anyone merges it. The lowest supported
+# versions in requirements-minimum.txt are pinned on purpose and are not updated.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -8,6 +9,8 @@ updates:
       interval: weekly
   - package-ecosystem: pip
     directory: /tailsvm/python
+    exclude-paths:
+      - "**/requirements-minimum.txt"
     schedule:
       interval: weekly
   - package-ecosystem: cargo

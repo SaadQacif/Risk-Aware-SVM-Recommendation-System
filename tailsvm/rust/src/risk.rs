@@ -401,3 +401,104 @@ pub fn lower_cvar_batch_par(
         .zip(out.par_chunks_mut(CHUNK))
         .try_for_each(|(r, o)| lower_cvar_batch(levels, r, alpha, o))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn q(x: f64) -> BigRational {
+        BigRational::from_float(x).unwrap()
+    }
+
+    #[test]
+    fn scale_makes_every_value_an_integer() {
+        assert_eq!(scale(&[]), 0);
+        assert_eq!(scale(&[0.0, -0.0]), 0);
+        assert_eq!(scale(&[1.0]), 52);
+        assert_eq!(scale(&[3.0, 0.5]), 53);
+        assert_eq!(scale(&[5e-324]), 1074);
+        assert_eq!(scale(&[2f64.powi(-1022)]), 1074);
+        assert_eq!(scale(&[2f64.powi(60)]), 0);
+        for &x in &[0.1, 1e-300, 5e-324, 3.75, 1e20] {
+            let e = scale(&[x]);
+            let scaled = q(x) * BigRational::from_integer(BigInt::one() << e);
+            assert!(scaled.is_integer(), "{x}");
+        }
+    }
+
+    #[test]
+    fn float_up_is_the_smallest_float_not_below_x() {
+        assert_eq!(float_up(&q(0.5)), 0.5);
+        assert_eq!(float_up(&BigRational::zero()), 0.0);
+        let third = BigRational::new(BigInt::one(), BigInt::from(3));
+        let f = float_up(&third);
+        assert!(q(f) >= third && q(next_down(f)) < third);
+        let tiny = BigRational::new(BigInt::one(), BigInt::one() << 1100);
+        assert_eq!(float_up(&tiny), 5e-324);
+        let huge = BigRational::from_integer(BigInt::one() << 1100);
+        assert_eq!(float_up(&huge), f64::INFINITY);
+        assert_eq!(float_up(&q(f64::MAX)), f64::MAX);
+    }
+
+    #[test]
+    fn nearest_rounds_to_nearest_with_ties_to_even() {
+        let one = BigRational::one();
+        let ulp = q(f64::EPSILON);
+        let half_ulp = &ulp / BigRational::from_integer(BigInt::from(2));
+        assert_eq!(nearest(&one), 1.0);
+        assert_eq!(nearest(&(&one + &half_ulp)), 1.0); // tie: 1 is even
+        let odd = &one + &ulp;
+        assert_eq!(nearest(&(&odd + &half_ulp)), 1.0 + 2.0 * f64::EPSILON); // tie: up to even
+        let quarter = &half_ulp / BigRational::from_integer(BigInt::from(2));
+        assert_eq!(nearest(&(&one + &half_ulp + &quarter)), 1.0 + f64::EPSILON);
+        assert_eq!(nearest(&(&one + &quarter)), 1.0);
+        assert_eq!(nearest(&-(&one + &quarter)), -1.0);
+        let third = BigRational::new(BigInt::one(), BigInt::from(3));
+        assert_eq!(nearest(&third), 1.0 / 3.0);
+        assert_eq!(nearest(&BigRational::zero()), 0.0);
+        let tiny = BigRational::new(BigInt::one(), BigInt::one() << 1076);
+        assert_eq!(nearest(&tiny), 0.0);
+        let near_tiny = BigRational::new(BigInt::from(3), BigInt::one() << 1076);
+        assert_eq!(nearest(&near_tiny), 5e-324);
+    }
+
+    #[test]
+    fn bottom_tests_are_the_rounded_up_exact_bounds() {
+        let u = BigRational::new(BigInt::one(), BigInt::one() << 53);
+        let eta = BigRational::new(BigInt::one(), BigInt::one() << 1074);
+        let gamma = |m: i64| {
+            let m = BigRational::from_integer(BigInt::from(m));
+            &m * &u / (BigRational::one() - &m * &u)
+        };
+        for &(levels, alpha) in &[
+            (&[1.0, 2.0, 3.0, 4.0, 5.0][..], 0.2),
+            (&[-7.0, 0.0, 3.0][..], 0.5),
+        ] {
+            let (t, gap) = bottom_tests(levels, alpha);
+            let k = levels.len() as i64;
+            let first = q(alpha) * (BigRational::one() + gamma(k))
+                + &eta / BigRational::from_integer(BigInt::from(2));
+            assert!(q(t) >= first && q(next_down(t)) < first);
+            let v = q(levels[0]).abs().max(q(levels[levels.len() - 1]).abs());
+            let exact = BigRational::from_integer(BigInt::from(2))
+                * (gamma(2 * k + 1) * &v
+                    + BigRational::from_integer(BigInt::from(k))
+                        * &eta
+                        * (&v + BigRational::one()));
+            assert!(q(gap) >= exact && q(next_down(gap)) < exact);
+        }
+    }
+
+    #[test]
+    fn the_normalised_first_probability_is_computed_as_the_mean_computes_it() {
+        assert_eq!(first_normalised(&[0.0, 1.0], &[0.25, 0.75]).unwrap(), 0.25);
+        let p = [0.3, 0.3 + 1e-12, 0.4 - 1e-12];
+        let s: f64 = p.iter().sum();
+        assert_eq!(first_normalised(&[0.0, 1.0, 2.0], &p).unwrap(), 0.3 / s);
+        assert_eq!(
+            first_normalised(&[0.0, 1.0], &[-1e-12, 1.0 + 1e-12]).unwrap(),
+            0.0
+        );
+        assert!(first_normalised(&[0.0, 1.0], &[0.5, 0.6]).is_err());
+    }
+}

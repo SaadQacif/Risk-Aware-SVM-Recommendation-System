@@ -117,6 +117,11 @@ CASES = [
         ValueError,
         "p_bad and y_bad must match user by user",
     ),
+    (
+        lambda: exposure([[0.5], [0.5]], [[1.0]], 0.5),
+        ValueError,
+        "p_bad and y_bad must match user by user",
+    ),
     (lambda: exposure([], [], 0.5), ValueError, "need at least one user"),
     (
         lambda: exposure([[0.5], []], [[1.0], []], 0.5),
@@ -131,6 +136,7 @@ CASES = [
     (lambda: risk_floor(0.5, 10, 1.5), ValueError, FLOOR),
     (lambda: risk_floor(0.5, 10, "x"), ValueError, FLOOR),
     (lambda: risk_floor(1.5, 10, 0.1), ValueError, FLOOR),
+    (lambda: risk_floor("x", 10, 0.1), ValueError, FLOOR),
     (
         lambda: observed_minus_catalogue([0.5, 0.5], [1, 0], 0),
         ValueError,
@@ -163,6 +169,7 @@ CASES = [
     ),
     (lambda: ConformalRiskControl(1.0), ValueError, "epsilon must be in (0, 1)"),
     (lambda: ConformalRiskControl("x"), ValueError, "epsilon must be a real number in (0, 1)"),
+    (lambda: ConformalRiskControl(np.int64(0)), ValueError, "epsilon must be in (0, 1)"),
     (lambda: ConformalRiskControl(0.1).keep(np.zeros((1, 1))), NotFittedError, UNFIT),
     (lambda: ConformalRiskControl(0.1).exposure([[0.5]], [[1.0]]), NotFittedError, UNFIT),
     (lambda: _exact(True), ValueError, "expected a real number"),
@@ -182,3 +189,15 @@ def test_keep_checks_its_inputs_with_exact_messages():
         model.keep(np.array([[1.5, 0.5]]))
     with pytest.raises(ValueError, match=r"^every user's p_bad must be a 1-d array in \[0, 1\]$"):
         model.keep([[0.5], [[0.5]]])
+
+
+def test_exact_values_at_the_edges():
+    from tailsvm.risk import _float_up
+
+    assert lower_cvar_exact([0, 1], [0, 1], 1) == 1
+    assert _float_up(Fraction(1, 2)) == 0.5
+    assert _float_up(Fraction(1, 3)) == math.nextafter(1 / 3, 1.0) or float(Fraction(1, 3)) >= (
+        Fraction(1, 3)
+    )
+    assert Fraction(_float_up(Fraction(1, 3))) >= Fraction(1, 3)
+    assert _float_up(Fraction(10) ** 400) == math.inf

@@ -282,7 +282,20 @@ def main() -> None:
                 {"primary": [inf, inf, 1.0, -inf], "secondary": [0.0, 0.0, 0.0, 0.0],
                  "tol": inf},
                 {"primary": [-0.1, 0.1, 0.6, 0.4], "secondary": [2.0, 1.0, 0.0, 3.0],
-                 "tol": 1.0}]  # fmt: skip
+                 "tol": 1.0},
+                # the counterexample with equal secondary keys: the cells alone decide
+                {"primary": [-24.503174978190223, -21.620448510167844], "secondary": [0.0, 0.0],
+                 "tol": 2.882726468022379},
+                # float cells -8 and -8, exact cells -9 and -8: a ranker on the float cells
+                # ties them, and the secondary key would then put the first above the second
+                {"primary": [-24.503174978190223, -24.50317497819022], "secondary": [1.0, 0.0],
+                 "tol": 2.882726468022379},
+                # one exact cell, -8, for a value that needs the exact test and one that does not
+                {"primary": [-24.50317497819022, -22.0, -24.0], "secondary": [0.0, 0.0, 0.0],
+                 "tol": 2.882726468022379},
+                # neighbouring floats whose exact cells, just above 2^53, are one float
+                {"primary": [1.7843099673199304e16, 1.7843099673199306e16, 0.0],
+                 "secondary": [0.0, 0.0, 0.0], "tol": 1.8142257405942803}]  # fmt: skip
     for c in lex_tol:
         cells = [x if not math.isfinite(x) else
                  (0 if math.isinf(c["tol"]) else
