@@ -56,6 +56,8 @@ include("vectors.jl")
         for c in LEX
             @test lexicographic(c.primary, c.secondary) == c.rank
         end
+        # x / tol overflows to Inf for both large keys, which then share a cell
+        @test lexicographic([1e300, 1.0000001e300, 0.0], zeros(3); tol = 1e-10) == [2, 2, 1]
     end
     @testset "exact rational arithmetic reproduces the exact values" begin
         for c in CVAR

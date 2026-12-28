@@ -238,7 +238,7 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
         and docs/theory.md, Proposition 21. The cost is O(n d) rational operations."""
         check_is_fitted(self)
         X = validate_data(self, X, dtype=float, reset=False)
-        s = np.where(np.asarray(y) == self.classes_[1], 1.0, -1.0)
+        s = self._signs(y, len(X))
         return certify_exact(X, s, self.coef_, self.intercept_, self.dual_coef_, self.alpha,
                              self.C, self.fit_intercept)  # fmt: skip
 
@@ -285,5 +285,20 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
         return np.where(self.decision_function(X) > 0, self.classes_[1], self.classes_[0])
 
     def hinge_losses(self, X: ArrayLike, y: ArrayLike) -> np.ndarray:
-        s = np.where(np.asarray(y) == self.classes_[1], 1.0, -1.0)
-        return np.maximum(0.0, 1.0 - s * self.decision_function(X))
+        """Hinge losses max(0, 1 - s f(x)) of the rows of X with labels y, s = +1 for
+        classes_[1] and -1 for classes_[0]. Raises ValueError for a label outside classes_ or a
+        length that differs from the number of rows."""
+        f = self.decision_function(X)
+        return np.maximum(0.0, 1.0 - self._signs(y, len(f)) * f)
+
+    def _signs(self, y: ArrayLike, n: int) -> np.ndarray:
+        check_is_fitted(self)
+        y = np.asarray(y)
+        if y.ndim != 1 or len(y) != n:
+            raise ValueError(f"y must be a 1-d array with one label per row ({n}), got shape "
+                             f"{y.shape}")  # fmt: skip
+        known = np.isin(y, self.classes_)
+        if not known.all():
+            raise ValueError(f"y has labels outside classes_ {list(self.classes_)}: "
+                             f"{list(np.unique(y[~known])[:5])}")  # fmt: skip
+        return np.where(y == self.classes_[1], 1.0, -1.0)

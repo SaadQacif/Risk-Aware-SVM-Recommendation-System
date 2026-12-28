@@ -50,7 +50,9 @@ def lexicographic(primary: ArrayLike, secondary: ArrayLike, tol: float = 0.0) ->
         with np.errstate(over="ignore"):
             p = np.floor(p / tol + 0.5)
     order = np.lexsort((s, p))
-    new = np.r_[True, (np.diff(p[order]) != 0) | (np.diff(s[order]) != 0)]
+    po, so = p[order], s[order]
+    # compare neighbours directly: a difference would be NaN for two equal infinite keys
+    new = np.r_[True, (po[1:] != po[:-1]) | (so[1:] != so[:-1])]
     out = np.empty(len(p), dtype=np.int64)
     out[order] = np.cumsum(new)
     return out

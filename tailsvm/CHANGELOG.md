@@ -10,7 +10,7 @@ The CVaR ranker treated two CVaRs as tied when they agreed to 12 decimals, so th
 reverse a strict CVaR order: at $`\alpha = 0.5`$ on levels $`(0, 1, 2)`$ it ranked
 $`(0.5, 0, 0.5)`$ above $`(0.5 - 2 \cdot 10^{-13}, 0.5 + 2 \cdot 10^{-13}, 0)`$, whose CVaR is larger.
 Ties are now exact; approximate ties on an explicit grid are an option, `tie_tol`, with its own
-guarantee. Fixed in Python, Rust and Julia.
+guarantee, and equal infinite keys tie. Fixed in Python, Rust and Julia.
 
 The conformal threshold compared the inflated risk with the target in floating point, which at
 targets on a boundary could accept a threshold that the exact inequality rejects. The decision is
@@ -25,7 +25,8 @@ languages.
 
 Accepted probability rows are normalised after the tolerance check, so means, probabilities and
 CVaRs stay in their exact ranges. `ConformalRiskControl.keep` and `exposure` validate their input
-and raise `NotFittedError` before `fit`. Levels that are not finite or spread over more than half
+and raise `NotFittedError` before `fit`. `CVaRSVM.certify` and `hinge_losses` raise `ValueError`
+for labels outside `classes_`, NaN included, and for a label vector of the wrong length. Levels that are not finite or spread over more than half
 the largest float, NaN probabilities, keys and thresholds, negative errors, a negative `k` and an
 empty calibration set raise `ValueError`.
 

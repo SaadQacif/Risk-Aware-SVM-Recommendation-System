@@ -173,4 +173,7 @@ pub const LEX: &[Lex] = &[
     Lex { primary: &[1.0, 0.5, 1.0, 1.5], secondary: &[0.383, 0.339, 0.098, 0.917], rank: &[3, 1, 2, 4] },
     Lex { primary: &[0.0, 4.00013356e-13], secondary: &[1.0, 0.5], rank: &[1, 2] },
     Lex { primary: &[0.0, -0.0, 1.0], secondary: &[0.5, 0.5, 0.0], rank: &[1, 1, 2] },
+    Lex { primary: &[f64::INFINITY, f64::INFINITY, 0.0, f64::NEG_INFINITY, f64::NEG_INFINITY], secondary: &[1.0, 1.0, 0.0, 2.0, 2.0], rank: &[3, 3, 2, 1, 1] },
+    Lex { primary: &[0.0, 0.0, 1.0, 1.0], secondary: &[f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY], rank: &[1, 1, 2, 2] },
+    Lex { primary: &[f64::INFINITY, f64::NEG_INFINITY, f64::INFINITY], secondary: &[f64::NEG_INFINITY, f64::INFINITY, f64::NEG_INFINITY], rank: &[2, 1, 2] },
 ];

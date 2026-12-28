@@ -193,3 +193,31 @@ def test_rounding_bound_holds_on_adversarial_rows():
 def test_rounding_bound_is_finite_and_small_in_ordinary_use():
     b = cvar_rounding_bound([1, 2, 3, 4, 5], 0.2)
     assert 0 < b < 1e-14 and math.isfinite(b)
+
+
+def test_equal_infinite_ranking_keys_tie():
+    # found in an independent check of 0.2.0 before release: inf - inf is NaN, so a tie test
+    # by differences never saw two equal infinite keys as equal
+    inf = np.inf
+    assert lexicographic([inf, inf, 0, -inf, -inf], [1, 1, 0, 2, 2]).tolist() == [3, 3, 2, 1, 1]
+    assert lexicographic([0, 0, 1], [inf, inf, -inf]).tolist() == [1, 1, 2]
+    # with a grid, x / tol overflows to inf for both keys, which then share a cell
+    assert lexicographic([1e300, 1.0000001e300, 0.0], [0, 0, 0], tol=1e-10).tolist() == [2, 2, 1]
+
+
+def test_certify_and_hinge_losses_refuse_labels_outside_the_classes():
+    pytest.importorskip("cvxpy")
+    from tailsvm import CVaRSVM
+
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(40, 2))
+    y = np.where(X[:, 0] > 0, "pos", "neg")
+    m = CVaRSVM(alpha=0.5, C=1.0).fit(X, y)
+    bad, missing = y.astype(object), y.astype(object)
+    bad[3], missing[-1] = "other", np.nan
+    for labels in (bad, missing, y[:-1], y.reshape(-1, 1)):
+        with pytest.raises(ValueError):
+            m.certify(X, labels)
+        with pytest.raises(ValueError):
+            m.hinge_losses(X, labels)
+    assert m.certify(X, y).certifies(1e-5)
