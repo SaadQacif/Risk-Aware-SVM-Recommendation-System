@@ -2,7 +2,7 @@
 mod vectors;
 
 use tailsvm::{conformal, rankers, risk};
-use vectors::{CRC, CVAR, LEX, W1S};
+use vectors::{CRC, CVAR, CVAR_RANK, LEX, W1S};
 
 #[test]
 fn cvar_matches_exact_values_by_both_forms() {
@@ -95,4 +95,17 @@ fn boundary_case_and_input_errors() {
     assert!(risk::lower_cvar(&[1.0, 2.0], &[0.5, 0.6], 0.2).is_err());
     assert!(risk::lower_cvar(&[1.0, 2.0], &[0.5, 0.5], 0.0).is_err());
     assert!(conformal::lambda_hat(&p, &y, 1.0).is_err());
+}
+
+#[test]
+fn cvar_ranks_are_the_ranks_of_the_exact_pairs() {
+    for c in CVAR_RANK {
+        let rows: Vec<Vec<f64>> = c.rows.iter().map(|r| r.to_vec()).collect();
+        assert_eq!(
+            rankers::cvar_scores(c.levels, &rows, c.alpha).unwrap(),
+            c.rank.to_vec(),
+            "{:?}",
+            c.levels
+        );
+    }
 }

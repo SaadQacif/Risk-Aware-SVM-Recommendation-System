@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-Security fixes are made for the latest release of tailsvm on PyPI and crates.io, currently the
-0.2 series. Earlier versions are not updated.
+Security fixes are made for the latest release of tailsvm, on crates.io and on the GitHub
+releases page, currently the 0.2 series. Earlier versions are not updated.
 
 ## Reporting a vulnerability
 

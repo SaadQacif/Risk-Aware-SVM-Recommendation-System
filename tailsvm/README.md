@@ -103,9 +103,10 @@ and sparse (CSR) inputs are accepted, and each fit records its optimiser's diagn
 
 ## Install and test
 
-Version 0.2.0 is prepared for PyPI and crates.io, where it installs with `pip install tailsvm`
-(add `[cvar]` for `CVaRSVM`) and `cargo add tailsvm`; [RELEASING.md](RELEASING.md) gives the
-steps, and the packages' own READMEs give a minimal example each
+The Rust crate installs from crates.io with `cargo add tailsvm`, and the Python package from the
+wheel attached to each GitHub release, as its README shows (add the extra `cvar` for `CVaRSVM`);
+[RELEASING.md](RELEASING.md) gives the release steps, and the packages' own READMEs give a minimal
+example each
 ([Python](python/README.md), [Rust](rust/README.md)). From a clone of this repository:
 
 ```bash

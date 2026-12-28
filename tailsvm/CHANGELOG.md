@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.2.1
+
+### Fixed
+
+The CVaR ranker could reverse an exact CVaR order when form (B) cancels: on levels
+$`(0, 1, 10^{18})`$ at $`\alpha = 0.5`$ the rows $`(0, 1, 0)`$ and $`(0.5, 0, 0.5)`$ have exact CVaRs 1 and
+0, both computed CVaRs are 0, within the proved bound, and the mean ranked the second row first.
+`score(by="cvar")` and the new `cvar_rank` now return the ranks of the exact pairs
+$`(\mathrm{CVaR}_\alpha(p^{\star}), \mathbb{E}[p^{\star}])`$: rows whose computed CVaRs are closer than twice the
+bound are compared in rational arithmetic (the corollary to Theorem 19). Rust `cvar_scores` does
+the same. With `tie_tol` > 0 the ranker is unchanged.
+
+`CVaRSVM.certify` and `certify_exact` overflowed when converting a huge gap to a float before
+its square root. The radius is now the smallest float whose square is at least twice the gap,
+computed at any scale, and infinite only when that root exceeds the largest float.
+
+`lexicographic` with an infinite tolerance gave equal infinite keys different ranks; an infinite
+key is now its own cell, in Python, Rust and Julia. An $`\alpha`$ of a wider type that rounds to 0 in
+binary64 is refused instead of divided by. `ConformalRiskControl` accepts a target of any float
+type and reads it exactly. `upper_cvar` returns the largest loss at a subnormal $`\alpha`$ instead of 0
+and refuses an empty or non-finite input. `observed_minus_catalogue` refuses inclusion
+probabilities outside $`[0, 1]`$ and indicators outside $`\lbrace 0, 1 \rbrace`$. `cvar_rounding_bound`
+no longer overflows in an intermediate product for levels near the largest float.
+
+### Changed
+
+The Python package is distributed as a wheel and a source archive attached to the GitHub
+release, not through PyPI; the READMEs install it from the release.
+
 ## 0.2.0
 
 Upgrading from 0.1 is described in [MIGRATION.md](MIGRATION.md).

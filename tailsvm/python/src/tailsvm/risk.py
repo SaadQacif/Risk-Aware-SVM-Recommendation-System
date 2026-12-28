@@ -81,9 +81,15 @@ def _seqsum(A):
 
 
 def _check_alpha(alpha) -> float:
-    if not 0 < alpha <= 1:  # also rejects NaN
+    """alpha as a float64 in (0, 1]. The conversion comes first, so an alpha of a wider type
+    that rounds to 0 in float64 is refused rather than divided by."""
+    try:
+        a = float(alpha)
+    except (TypeError, ValueError):
+        raise ValueError("alpha must be in (0, 1]") from None
+    if not 0 < a <= 1:  # also rejects NaN
         raise ValueError("alpha must be in (0, 1]")
-    return float(alpha)
+    return a
 
 
 def mean(levels: ArrayLike, P: ArrayLike) -> np.ndarray:
@@ -147,7 +153,8 @@ def cvar_rounding_bound(levels: ArrayLike, alpha: float) -> float:
     spread = float(levels[-1] - levels[0])
     gamma = 3 * K * _U / (1 - 3 * K * _U)
     big = max(abs(float(levels[0])), abs(float(levels[-1])))
-    tail = 3 * K * _ETA + 3 * K * spread * (_ETA / alpha)  # eta / alpha <= 1: no overflow
+    # eta / alpha <= 1 and spread * 3K is never formed, so no intermediate overflows
+    tail = 3 * K * _ETA + (3 * K) * (spread * (_ETA / alpha))
     total = (gamma * spread + _U * big) + tail
     for _ in range(8):  # each of the operations above rounds once; step past all of them
         total = math.nextafter(total, math.inf)

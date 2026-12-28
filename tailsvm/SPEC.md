@@ -33,7 +33,8 @@ p^{\star} = \frac{q^{+}}{\sum_j q_j^{+}}, \qquad q^{+}_j = \max(q_j, 0),
 
 and every function evaluates $`p^{\star}`$. A batch of rows may be empty; its results are empty.
 
-**Levels of risk.** $`\alpha \in (0, 1]`$. NaN is rejected.
+**Levels of risk.** $`\alpha \in (0, 1]`$. NaN is rejected. Python converts $`\alpha`$ to binary64 before the
+check, so a value of a wider type that rounds to 0 is rejected.
 
 **Scalars.** A threshold $`t`$ for $`\Pr(X \le t)`$ may be infinite but not NaN. A distribution error
 for the order gap must be non-negative and not NaN. A tolerance for ranking must be non-negative
@@ -82,9 +83,16 @@ returned in $`[0, v_K - v_1]`$.
 
 **Lexicographic rank.** The dense rank, as integers from 1 with 1 the lowest, of the pairs
 (primary, secondary) in lexicographic order, so equal pairs share a rank and ranks have no gaps.
-Primary values tie only when they are equal. With a tolerance $`\tau \gt 0`$, each primary value $`x`$ is
-first replaced by $`\lfloor x/\tau + 1/2 \rfloor`$. Signed zeros are equal. The CVaR score is the
-lexicographic rank of (CVaR, mean).
+Primary values tie only when they are equal. With a tolerance $`\tau \gt 0`$, each finite primary
+value $`x`$ is first replaced by $`\lfloor x/\tau + 1/2 \rfloor`$, and an infinite one is kept, so equal infinite
+keys tie for every $`\tau`$. Signed zeros are equal.
+
+**CVaR rank.** The lexicographic rank of the exact pairs $`(\mathrm{CVaR}_\alpha(p^{\star}), \mathbb{E}[p^{\star}])`$ of the
+rows, computed as in the corollary to Theorem 19: sort the computed CVaRs, split where neighbours
+differ by more than twice the rounding bound, and compare the exact pairs inside every part of
+two or more rows. Python (`cvar_rank`, and `score` with `by="cvar"` and no tolerance) and Rust
+(`cvar_scores`) implement it; with a tolerance, Python ranks the computed (CVaR, mean) pairs as
+above.
 
 **Conformal threshold.** With scores $`s_{ij} = 1 - p_{ij}`$, computed once in the type of the inputs,
 and $`C_m(\lambda)`$ the number of disliked candidates with $`s_{ij} \gt \lambda`$ among users with $`m`$ candidates,

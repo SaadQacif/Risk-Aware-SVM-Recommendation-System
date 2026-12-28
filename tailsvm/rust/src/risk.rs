@@ -120,8 +120,8 @@ pub fn cvar_rounding_bound(levels: &[f64], alpha: f64) -> Result<f64, Error> {
     let spread = levels[levels.len() - 1] - levels[0];
     let gamma = 3.0 * k * U / (1.0 - 3.0 * k * U);
     let big = levels[0].abs().max(levels[levels.len() - 1].abs());
-    // eta / alpha <= 1, so the last term cannot overflow
-    let tail = 3.0 * k * ETA + 3.0 * k * spread * (ETA / alpha);
+    // eta / alpha <= 1 and spread * 3K is never formed, so no intermediate overflows
+    let tail = 3.0 * k * ETA + (3.0 * k) * (spread * (ETA / alpha));
     let mut total = (gamma * spread + U * big) + tail;
     for _ in 0..8 {
         total = next_up(total);
