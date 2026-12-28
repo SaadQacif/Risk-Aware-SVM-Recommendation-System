@@ -275,10 +275,12 @@ def test_certificate_radius_is_scale_safe():
     cert = certify_exact([[0.0], [0.0]], [-1, 1], [1e155], 0.0, [0.0, 0.0], 0.5, 1.0)
     r = cert.weight_radius
     assert Fraction(r) ** 2 >= 2 * cert.gap > Fraction(math.nextafter(r, 0)) ** 2
-    for x in (Fraction(10) ** 700, Fraction(1, 10**700), Fraction(3, 7 * 2**1074), Fraction(2)):
+    for x in (Fraction(10) ** 700, Fraction(1, 10**700), Fraction(3, 7 * 2**1074), Fraction(2),
+              Fraction(1), Fraction(1, 4), Fraction(1, 3), Fraction(2) ** 2046):  # fmt: skip
         r = _sqrt_up(x)
         assert r == math.inf or Fraction(r) ** 2 >= x > Fraction(math.nextafter(r, 0)) ** 2
     assert _sqrt_up(Fraction(10) ** 700) == math.inf and _sqrt_up(Fraction(0)) == 0.0
+    assert _sqrt_up(Fraction(1)) == 1.0 and _sqrt_up(Fraction(9, 16)) == 0.75
 
 
 def test_infinite_keys_tie_with_an_infinite_tolerance():
@@ -347,3 +349,31 @@ def test_observed_minus_catalogue_refuses_invalid_probabilities():
 def test_signed_zero_keys_tie_and_the_secondary_key_decides():
     np.testing.assert_array_equal(lexicographic([-0.0, 0.0], [2.0, 1.0]), [2, 1])
     np.testing.assert_array_equal(lexicographic([-0.1, 0.1], [2.0, 1.0], tol=1.0), [2, 1])
+
+
+def test_cvar_rank_takes_a_single_row():
+    from tailsvm import cvar_rank
+
+    np.testing.assert_array_equal(cvar_rank([0.0, 1.0], [0.5, 0.5], 0.5), [1])
+    np.testing.assert_array_equal(score([0.0, 1.0], [0.5, 0.5], by="cvar", alpha=0.5), [1])
+    assert cvar_rank([0.0, 1.0], np.zeros((0, 2)), 0.5).shape == (0,)
+
+
+def test_conformal_refuses_integer_and_boolean_targets():
+    for bad in (np.int64(1), 0, True, np.float64(1.0)):
+        with pytest.raises(ValueError):
+            ConformalRiskControl(bad)
+
+
+def test_observed_minus_catalogue_checks_m_and_the_shape():
+    from tailsvm import observed_minus_catalogue
+
+    for m in (1.5, True, np.float64(1.0)):
+        with pytest.raises(ValueError, match="m must be"):
+            observed_minus_catalogue([0.5, 0.5], [1, 0], m)
+    with pytest.raises(ValueError):
+        observed_minus_catalogue([[0.5, 0.5]], [[1, 0]], 1)
+    with pytest.raises(ValueError, match="probability"):
+        observed_minus_catalogue([1.5, 0.5], [1, 0], 2)
+    # a zero inclusion probability is a valid one
+    assert observed_minus_catalogue([1.0, 0.0], [1, 0], np.int64(1)) == pytest.approx(0.5)

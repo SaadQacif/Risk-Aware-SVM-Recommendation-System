@@ -36,10 +36,14 @@ RUNS = {
                 "test_lifecycle.py",
                 "test_performance.py",
                 "test_datasets.py",
+                "test_readme.py",  # fits a model, and reads the README, which is not copied
             )
         ],
     ),  # fmt: skip
-    "certificate": (["cvar_svm.py"], ["tests/test_certificate.py", "tests/test_cvar_svm.py"]),
+    "certificate": (
+        ["cvar_svm.py"],
+        ["tests/test_certificate.py", "tests/test_cvar_svm.py", "tests/test_regressions.py"],
+    ),
 }
 
 
