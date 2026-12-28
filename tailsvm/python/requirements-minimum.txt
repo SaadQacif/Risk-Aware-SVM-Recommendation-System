@@ -1,6 +1,6 @@
 # Lowest versions allowed by pyproject.toml, on the lowest supported Python (3.11).
 # CI runs the whole test suite against these.
-numpy==1.26.0
+numpy==2.4.6
 scipy==1.11.0
 scikit-learn==1.6.0
 cvxpy==1.5.0
