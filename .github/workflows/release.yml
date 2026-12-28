@@ -55,6 +55,7 @@ jobs:
           "$RUNNER_TEMP/wheel-venv/bin/pip" install "$(ls dist/*.whl)[dev]"
           cp -r tailsvm/python/tests "$RUNNER_TEMP/tests"
           cp -r tailsvm/testdata "$RUNNER_TEMP/testdata"
+          cp tailsvm/python/README.md "$RUNNER_TEMP/README.md"
           (cd "$RUNNER_TEMP" && "$RUNNER_TEMP/wheel-venv/bin/python" -m pytest -q tests)
           mkdir "$RUNNER_TEMP/sdist" "$RUNNER_TEMP/crate"
           tar xzf dist/tailsvm-*.tar.gz -C "$RUNNER_TEMP/sdist"

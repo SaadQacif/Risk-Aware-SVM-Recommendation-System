@@ -41,9 +41,12 @@ $`\alpha = 1`$ it is the soft-margin SVM with penalty $`C/n`$. For $`\alpha \lt 
 $`\nu`$-SVM ([Schölkopf et al. 2000](https://doi.org/10.1162/089976600300015565)) with $`\nu = \alpha`$ whose margin parameter is capped at 1 ([Takeda and Sugiyama 2008](https://doi.org/10.1145/1390156.1390289) relate the $`\nu`$-SVM to CVaR minimisation), and the tests check the
 three regimes that follow: the $`\nu`$-SVM solution when the cap does not bind, the soft-margin
 SVM with penalty $`C / (\alpha n)`$ when it does, and $`w = 0`$ when $`\alpha`$ is small against
-the share of points a linear rule gets wrong. Every fit returns the dual multipliers, a duality
-gap that bounds how far the returned weights are from optimal whatever the solver did, and the
-residual of every optimality condition. The dual, the optimality conditions, uniqueness, the exact
+the share of points a linear rule gets wrong. Every fit returns the dual multipliers and float
+diagnostics of the optimality conditions, which describe the solver's output but prove nothing.
+`certify` checks a fit in exact rational arithmetic and returns proved lower and upper bounds on
+the optimal objective and a bound on the distance of the returned weights to the optimal ones,
+whatever the solver did; it claims nothing about the intercept.
+The dual, the optimality conditions, uniqueness, the exact
 condition for $`w = 0`$ and the relation to the soft-margin SVM and the $`\nu`$-SVM are proved in
 [Section 10 of the theory](../docs/theory.md#10-an-svm-that-minimises-tail-loss).
 
@@ -69,7 +72,7 @@ covers the observed loss only: `observed_minus_catalogue` gives the exact gap to
 risk when candidates are not a uniform sample of the catalogue. When $`\varepsilon \lt 1/(n+1)`$ no
 threshold qualifies, nothing is recommended and `feasible_` is false; ties and boundary scores are
 treated in [Section 9 of the theory](../docs/theory.md#9-edge-cases-of-conformal-risk-control).
-[Section 11](../docs/theory.md#11-where-the-results-come-from) says which results are known, which are adapted and which are ours.
+[Section 11](../docs/theory.md#11-exact-and-floating-point-guarantees) separates what holds in exact arithmetic from what holds in floating point, and [Section 12](../docs/theory.md#12-where-the-results-come-from) says which results are known, which are adapted and which are ours.
 
 `tailsvm.datasets` reads [MovieLens 100K](https://doi.org/10.1145/2827872), [Jester dataset 1](https://doi.org/10.1023/A:1011419012209) and [Coat](https://proceedings.mlr.press/v48/schnabel16.html) from copies the user has
 downloaded, and gives each one's source, terms and citation.
@@ -96,12 +99,14 @@ selection and `clone`. `predict` returns the most probable label, `predict_mean`
 predictive distribution and `predict_cvar` its lower-tail CVaR. With `groups`, the calibration folds
 keep each group, for example each user, in one fold; otherwise they are stratified by label. Dense
 and sparse (CSR) inputs are accepted, and each fit records its optimiser's diagnostics in
-`convergence_` (`certificate_` for `CVaRSVM`).
+`convergence_` (`diagnostics_` for `CVaRSVM`).
 
 ## Install and test
 
-Version 0.1.0 is [released](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/releases/tag/tailsvm-v0.1.0) with the Python wheel and source archive and the Rust crate
-attached. From a clone of this repository:
+Version 0.2.0 is prepared for PyPI and crates.io, where it installs with `pip install tailsvm`
+(add `[cvar]` for `CVaRSVM`) and `cargo add tailsvm`; [RELEASING.md](RELEASING.md) gives the
+steps, and the packages' own READMEs give a minimal example each
+([Python](python/README.md), [Rust](rust/README.md)). From a clone of this repository:
 
 ```bash
 pip install "tailsvm/python[dev]"          # Python 3.11 or later; [cvar] adds cvxpy for CVaRSVM
@@ -131,6 +136,16 @@ Python holds the models and the scikit-learn interface, Rust a validated, alloca
 for large batches, and Julia a generic core that runs in exact rational arithmetic and serves as
 the reference. [BENCHMARKS.md](BENCHMARKS.md) gives the measurements and the reasons for this
 split, and [CHANGELOG.md](CHANGELOG.md) lists the changes since 0.1.0.
+
+## Documents
+
+[SPEC.md](SPEC.md) is the contract that the three implementations share: inputs, outputs,
+order and ties, arithmetic, errors and guarantees. [TESTING.md](TESTING.md) describes the tests and
+the mutation testing, [MIGRATION.md](MIGRATION.md) the upgrade from 0.1, [COMPATIBILITY.md](COMPATIBILITY.md)
+the versioning policy and supported platforms, and [python/API.md](python/API.md) the Python API of
+this version. [FINANCE.md](FINANCE.md) says what of the library carries over to quantitative
+finance and what does not. Contributions follow [CONTRIBUTING.md](CONTRIBUTING.md), and security
+reports [SECURITY.md](../SECURITY.md); the repository can be cited with [CITATION.cff](../CITATION.cff).
 
 ## Data and licence
 
