@@ -58,7 +58,9 @@ from .risk import _NOT_REAL, _float_array, _real_scalar
 def _exact(x: Any) -> Fraction:
     """The exact rational value of a real number of any binary float type, or of an int or
     Fraction. Raises ValueError for anything else, NaN and infinities included."""
-    if isinstance(x, bool) or not isinstance(x, numbers.Real | np.floating | np.integer):
+    if isinstance(x, (bool, np.bool_, *_NOT_REAL)):  # a duration is a NumPy integer
+        raise ValueError("expected a real number")
+    if not isinstance(x, numbers.Real | np.floating | np.integer):
         raise ValueError("expected a real number")
     if isinstance(x, numbers.Rational):  # int, Fraction and the numpy integers
         return Fraction(int(x.numerator), int(x.denominator))
@@ -131,14 +133,15 @@ def observed_minus_catalogue(pi: ArrayLike, recommended_disliked: ArrayLike, m: 
     real = not isinstance(m, (bool, np.bool_, *_NOT_REAL))  # a duration is a NumPy integer
     if not real or not isinstance(m, numbers.Integral | np.integer) or m < 1:
         raise ValueError("m must be a positive integer")
-    if m > len(np.atleast_1d(np.asarray(recommended_disliked))):  # pi sums to m over the catalogue
+    indicators = "recommended_disliked must hold indicators in {0, 1}"
+    a = _float_array(recommended_disliked, indicators)
+    if m > len(np.atleast_1d(a)):  # pi sums to m over the catalogue
         raise ValueError("pi must match the catalogue and sum to m")
     pi = _float_array(pi, "pi must match the catalogue and sum to m")
-    a = np.asarray(recommended_disliked)
     if pi.ndim != 1 or pi.shape != a.shape or not np.isclose(pi.sum(), m):
         raise ValueError("pi must match the catalogue and sum to m")
     if not np.all(np.isin(a, (0, 1))):
-        raise ValueError("recommended_disliked must hold indicators in {0, 1}")
+        raise ValueError(indicators)
     a = a.astype(bool)
     if not np.all((pi >= 0) & (pi <= 1)):  # also rejects NaN
         raise ValueError("each pi must be a probability in [0, 1]")

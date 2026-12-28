@@ -32,6 +32,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from .risk import (
+    _NOT_REAL,
     _check,
     _check_alpha,
     _cvar_of_normalised,
@@ -315,6 +316,8 @@ def score(levels, P, by: str = "mean", alpha: float | None = None, cut: float | 
     "penalty"  E[r] - lam * P(r <= cut), with lam finite and non-negative.
 
     Raises ValueError for an unknown ranker or a missing or invalid parameter."""
+    if not isinstance(by, str):
+        raise ValueError(f"unknown ranker {by!r}")
     if by == "mean":
         return mean(levels, P)
     if by == "cvar":
@@ -343,7 +346,8 @@ def score(levels, P, by: str = "mean", alpha: float | None = None, cut: float | 
 def rank(levels: ArrayLike, P: ArrayLike, k: int, **kwargs) -> np.ndarray:
     """Indices of the top min(k, n) rows by `score(levels, P, **kwargs)`; ties keep the input
     order. k must be a non-negative integer."""
-    if isinstance(k, bool) or not isinstance(k, numbers.Integral) or k < 0:
+    real = not isinstance(k, (bool, np.bool_, *_NOT_REAL))  # a duration is a NumPy integer
+    if not real or not isinstance(k, numbers.Integral) or k < 0:
         raise ValueError("k must be a non-negative integer")
     s = score(levels, P, **kwargs)
     return np.argsort(-s, kind="stable")[: int(k)]

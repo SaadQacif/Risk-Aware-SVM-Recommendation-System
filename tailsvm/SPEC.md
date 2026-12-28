@@ -196,18 +196,26 @@ vectors check, and Theorem 19 bounds them all.
 | lengths that do not match | `ValueError` | `Error::Length` | `DimensionMismatch` or `ArgumentError` |
 | a NaN or out-of-range scalar | `ValueError` | `Error::Argument` | `ArgumentError` |
 | a fitted object used before `fit` | `NotFittedError` | not applicable | not applicable |
-| an argument that is not real numbers, such as `None`, a string (also a numeric one), a complex number (also a NumPy one with any imaginary part), a date, a duration or an integer beyond the float range | `ValueError` | not applicable: the types are checked when compiling | `MethodError`, from dispatch on `Real` arguments |
+| a numeric argument that is not real numbers, such as `None`, a string (also a numeric one), a complex number (also a NumPy one with any imaginary part), a date, a duration or an integer beyond the float range, except the estimators' data and labels (next row) | `ValueError` | not applicable: the types are checked when compiling | `MethodError`, from dispatch on `Real` arguments |
+| data `X` and labels `y` of `ThresholdSVM`, `OrdinalSVM` and `CVaRSVM` that scikit-learn cannot validate | scikit-learn's error: `ValueError` for most such input, `TypeError` for some Python objects such as complex numbers, dicts and sets, `OverflowError` for integers beyond the float range | not applicable | not applicable |
 | a float or other non-rational argument to the exact reference | `TypeError` (`lower_cvar_exact` only) | not applicable | not applicable |
 | scores of users that no common type holds exactly | not applicable: every input is binary64 | not applicable | `ArgumentError` |
 
-In Python every argument is converted to binary64 before it is checked. Booleans, integers, floats
-and objects that convert to a real float, such as `Fraction` and `Decimal`, are accepted in arrays;
-complex numbers, strings, bytes, dates and durations are refused, also where NumPy would convert
-them with no error or only a warning, by dropping an imaginary part, parsing a string or counting
-days. A refused or failed conversion raises the `ValueError` of the argument's check, never an error
-from inside NumPy, so a caller needs to catch one exception type for invalid input
-([`test_input_types.py`](python/tests/test_input_types.py) checks 43 arguments of the public
-functions against 28 kinds of input, and the exact message of each in the core).
+In Python every numeric argument of the public functions and methods is converted to binary64
+before it is checked. Booleans, integers, floats and objects that convert to a real float, such as
+`Fraction` and `Decimal`, are accepted in arrays; complex numbers, strings, bytes, dates and
+durations are refused, also where NumPy would convert them with no error or only a warning, by
+dropping an imaginary part, parsing a string or counting days. A refused or failed conversion
+raises the `ValueError` of the argument's check, never an error from inside NumPy, so a caller
+needs to catch one exception type for invalid input. The exceptions are the data `X` and labels
+`y` of the three estimators, which are validated by scikit-learn and raise its errors, as every
+scikit-learn estimator does, `random_state`, which is passed to NumPy, and the exact reference
+`lower_cvar_exact`, which takes integers and fractions only and raises `TypeError`.
+[`test_input_types.py`](python/tests/test_input_types.py) finds every parameter of every public
+function and method from `tailsvm.__all__`, so that a new one cannot be left out, and checks each
+numeric one against 28 kinds of input, with the exact message of each in the core; the others
+(flags, names, group labels, the featurizer and the exceptions above) are listed there with the
+reason.
 No function panics or returns NaN for an input it accepts. The Rust batch functions check the
 whole batch's shape first and then each row; on an invalid row they return the error, and the
 values of other rows may already have been written.

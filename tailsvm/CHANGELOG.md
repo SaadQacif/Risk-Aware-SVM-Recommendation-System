@@ -50,10 +50,14 @@ inflated calibration risk was $`2/3`$ against a target of $`1/2`$. Each score is
 own user's type, as `keep` computes it, and held exactly in the promotion of the users' types,
 or refused when that type cannot hold it.
 
-Every Python entry point raises `ValueError` for an argument that is not real numbers (`None`, a
-string, a complex number, a date, a duration, an integer beyond the float range), where some
-raised `TypeError`, `OverflowError` or `AttributeError` from inside NumPy and some accepted a NumPy
-complex number by dropping its imaginary part, a numeric string or the day count of a date; `lower_cvar_exact`
+Every numeric argument of the public Python functions and methods raises `ValueError` when it is
+not real numbers (`None`, a string, a complex number, a date, a duration, an integer beyond the
+float range), where some raised `TypeError`, `OverflowError` or `AttributeError` from inside NumPy
+and some accepted a NumPy complex number by dropping its imaginary part, a numeric string or the
+day count of a date; the estimators' data and labels keep scikit-learn's validation and its
+errors. `exceedance_to_dist` refuses rows outside $`[0, 1]`$, with NaN or with an increasing step,
+which gave negative probabilities; `rearrange` refuses arrays that are not 2-d or not finite;
+`PlattScaler` checks its decision values and labels and raises `NotFittedError` before `fit`; `lower_cvar_exact`
 keeps its documented `TypeError` for non-rational arguments. `observed_minus_catalogue` refuses a
 count $`m`$ above the size of the catalogue, and `ThresholdSVM` and `OrdinalSVM` a non-integer
 `n_folds` of any type, with `ValueError`.

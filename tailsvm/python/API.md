@@ -69,6 +69,19 @@ p = 1 / (1 + exp(A f + B)), fitted by maximum likelihood on Platt's smoothed tar
 t+ = (N+ + 1) / (N+ + 2) and t- = 1 / (N- + 2).
 ```
 
+`PlattScaler.fit(self, f: 'ArrayLike', y: 'ArrayLike') -> 'PlattScaler'`
+
+```text
+f: a non-empty 1-d array of finite decision values; y: their labels in {0, 1}.
+```
+
+`PlattScaler.predict(self, f: 'ArrayLike') -> 'np.ndarray'`
+
+```text
+The calibrated probability of each decision value in f, an array of real values;
+an infinite value gives 0 or 1, and NaN is refused.
+```
+
 ### `ThresholdSVM`
 
 class `ThresholdSVM(C: 'float' = 1.0, n_folds: 'int' = 5, random_state: 'int' = 0, featurizer=None)`
@@ -176,7 +189,9 @@ of their rows.
 function `exceedance_to_dist(H: 'ArrayLike') -> 'np.ndarray'`
 
 ```text
-Rows of P(y > v_t), t = 1..K-1, non-increasing, to rows of P(y = v_j), j = 1..K.
+Rows of P(y > v_t), t = 1..K-1, non-increasing, to rows of P(y = v_j), j = 1..K. A 1-d H
+is one row; values outside [0, 1], NaN and increasing steps are refused, since they give no
+distribution (`rearrange` makes any finite rows valid).
 ```
 
 ### `exposure`
@@ -281,6 +296,7 @@ function `rearrange(H: 'ArrayLike') -> 'np.ndarray'`
 
 ```text
 Sort each row of exceedance probabilities into non-increasing order and clip to [0, 1].
+H must be a 2-d array of finite real values.
 ```
 
 ### `risk_floor`

@@ -35,24 +35,38 @@ from numpy.typing import ArrayLike
 from scipy.optimize import minimize
 from scipy.special import expit
 from sklearn.base import BaseEstimator, ClassifierMixin
+from sklearn.exceptions import NotFittedError
 from sklearn.svm import LinearSVC
 from sklearn.utils import column_or_1d
 from sklearn.utils.multiclass import check_classification_targets
 from sklearn.utils.validation import check_is_fitted, validate_data
 
-from .risk import _NOT_REAL, _check_positive
+from .risk import _NOT_REAL, _check_positive, _float_array
 
 _TINY = 1e-300
 
 
 def rearrange(H: ArrayLike) -> np.ndarray:
-    """Sort each row of exceedance probabilities into non-increasing order and clip to [0, 1]."""
-    return np.clip(-np.sort(-np.asarray(H, dtype=float), axis=1), 0.0, 1.0)
+    """Sort each row of exceedance probabilities into non-increasing order and clip to [0, 1].
+    H must be a 2-d array of finite real values."""
+    message = "H must be a 2-d array of finite values"
+    H = _float_array(H, message)
+    if H.ndim != 2 or not np.all(np.isfinite(H)):
+        raise ValueError(message)
+    return np.clip(-np.sort(-H, axis=1), 0.0, 1.0)
 
 
 def exceedance_to_dist(H: ArrayLike) -> np.ndarray:
-    """Rows of P(y > v_t), t = 1..K-1, non-increasing, to rows of P(y = v_j), j = 1..K."""
-    H = np.atleast_2d(np.asarray(H, dtype=float))
+    """Rows of P(y > v_t), t = 1..K-1, non-increasing, to rows of P(y = v_j), j = 1..K. A 1-d H
+    is one row; values outside [0, 1], NaN and increasing steps are refused, since they give no
+    distribution (`rearrange` makes any finite rows valid)."""
+    message = "H must hold rows of non-increasing probabilities in [0, 1]"
+    H = _float_array(H, message)
+    if H.ndim not in (1, 2):
+        raise ValueError(message)
+    H = np.atleast_2d(H)
+    if not np.all((H >= 0) & (H <= 1)) or np.any(np.diff(H, axis=1) > 0):  # also rejects NaN
+        raise ValueError(message)
     S = np.c_[np.ones(len(H)), H, np.zeros(len(H))]
     return S[:, :-1] - S[:, 1:]
 
@@ -62,7 +76,16 @@ class PlattScaler:
     t+ = (N+ + 1) / (N+ + 2) and t- = 1 / (N- + 2)."""
 
     def fit(self, f: ArrayLike, y: ArrayLike) -> PlattScaler:
-        f, y = np.asarray(f, float), np.asarray(y, int)
+        """f: a non-empty 1-d array of finite decision values; y: their labels in {0, 1}."""
+        message = "f must be a non-empty 1-d array of finite values"
+        f = _float_array(f, message)
+        if f.ndim != 1 or len(f) == 0 or not np.all(np.isfinite(f)):
+            raise ValueError(message)
+        message = "y must be a 1-d array of labels in {0, 1} of the length of f"
+        labels = _float_array(y, message)
+        if labels.shape != f.shape or not np.all((labels == 0) | (labels == 1)):
+            raise ValueError(message)
+        y = labels.astype(int)
         n_pos = int(y.sum())
         n_neg = len(y) - n_pos
         t = np.where(y == 1, (n_pos + 1) / (n_pos + 2), 1 / (n_neg + 2))
@@ -80,7 +103,15 @@ class PlattScaler:
         return self
 
     def predict(self, f: ArrayLike) -> np.ndarray:
-        return expit(-(self.A_ * np.asarray(f, float) + self.B_))
+        """The calibrated probability of each decision value in f, an array of real values;
+        an infinite value gives 0 or 1, and NaN is refused."""
+        if not hasattr(self, "A_"):
+            raise NotFittedError("PlattScaler is not fitted; call fit first")
+        message = "f must be an array of real values, not NaN"
+        f = _float_array(f, message)
+        if np.any(np.isnan(f)):
+            raise ValueError(message)
+        return expit(-(self.A_ * f + self.B_))
 
 
 def _folds(n: int, k: int, seed: int, groups=None, labels=None) -> np.ndarray:
