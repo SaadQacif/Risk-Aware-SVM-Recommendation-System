@@ -88,7 +88,7 @@ each survivor kept in [`mutation/reviewed.json`](mutation/reviewed.json).
 
 | code | mutants | detected | equivalent or message only | survive, not shown equivalent |
 | --- | --- | --- | --- | --- |
-| Python `risk`, `rankers`, `conformal` | 2,044 | 1,916 | 119 | 9 |
+| Python `risk`, `rankers`, `conformal` | 2,055 | 1,923 | 123 | 9 |
 | Python `cvar_svm` (the CVaR-SVM, its diagnostics and the certificate) | 881 | 772 | 105 | 4 |
 | Rust `risk`, `rankers`, `conformal` | 623 | 569 | 39 | 15 |
 
