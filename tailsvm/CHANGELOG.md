@@ -10,7 +10,20 @@ $`(0, 1, 10^{18})`$ at $`\alpha = 0.5`$ the rows $`(0, 1, 0)`$ and $`(0.5, 0, 0.
 `score(by="cvar")` and the new `cvar_rank` now return the ranks of the exact pairs
 $`(\mathrm{CVaR}_\alpha(p^{\star}), \mathbb{E}[p^{\star}])`$: rows whose computed CVaRs are closer than twice the
 bound are compared in rational arithmetic (the corollary to Theorem 19). Rust `cvar_scores` does
-the same. With `tie_tol` > 0 the ranker is unchanged.
+the same. The rows are compared through integer keys, so the exact comparison costs about one
+eighth of what rational arithmetic costs on heavily tied data, with the same result.
+
+The ranker on a grid, `lexicographic(..., tol)` and `score(..., tie_tol)`, could reverse two
+primary values more than `tol` apart: with $`a = -24.503174978190223`$, $`b = -21.620448510167844`$
+and $`\tau = 2.882726468022379`$, $`b - a \gt \tau`$ but both float cells
+$`\lfloor \mathrm{fl}(\mathrm{fl}(x/\tau) + 1/2) \rfloor`$ are $`-8`$. Cells are now exact: computed in floating point only
+where the rounding error provably cannot cross an integer, and in rational arithmetic
+otherwise, in Python, Rust and Julia (the corollary to Theorem 19). Values near
+$`10^{300}`$ on a unit grid, which the float cells merged, are now in their exact cells.
+
+`cvar_rounding_bound` is evaluated in exact rational arithmetic and returned as the smallest
+float not below the exact bound, in the three languages; it was a float expression that could
+round below the bound it reports.
 
 `CVaRSVM.certify` and `certify_exact` overflowed when converting a huge gap to a float before
 its square root. The radius is now the smallest float whose square is at least twice the gap,
@@ -24,10 +37,26 @@ and refuses an empty or non-finite input. `observed_minus_catalogue` refuses inc
 probabilities outside $`[0, 1]`$ and indicators outside $`\lbrace 0, 1 \rbrace`$. `cvar_rounding_bound`
 no longer overflows in an intermediate product for levels near the largest float.
 
+### Added
+
+`lower_cvar(..., exact=True)` and Rust `lower_cvar_correctly_rounded` return the correctly
+rounded CVaR of each row, for levels on which form (B) cancels. The test suite gains an oracle
+that checks every float result against its exact rational value with the proved bound of
+Theorem 19 or Proposition 22 (new: the mean, $`\Pr(X \le t)`$ and $`W_1`$) over magnitudes from
+$`10^{-323}`$ to $`10^{300}`$, adversarial tests of the CVaR-SVM certificate (nearly singular,
+imbalanced, redundant and badly scaled data, corrupted weights and multipliers), exact tests of
+every error message, and direct tests of the exact cells and the filtered exact sort.
+
 ### Changed
 
 The Python package is distributed as a wheel and a source archive attached to the GitHub
-release, not through PyPI; the READMEs install it from the release.
+release, not through PyPI; the READMEs install it from the release. The source archive is now
+byte-identical across rebuilds of a commit, like the wheel and the crate. The repository holds
+a hashed lock of the Python development environment and a `Cargo.lock` that builds with Rust
+1.87; CI tests both locks and the newest dependency versions. The release files include
+CycloneDX bills of materials for the Python package and the crate, covered by the checksums and
+the provenance attestation. Mutation testing writes its results, the status of every mutant, to
+`tailsvm/mutation/`.
 
 ## 0.2.0
 

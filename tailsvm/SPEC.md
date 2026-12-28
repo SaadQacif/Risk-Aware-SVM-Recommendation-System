@@ -5,7 +5,7 @@ implement for the numerical core: risk summaries of discrete distributions, rank
 conformal risk control. The models (the threshold and ordinal SVMs, the CVaR-SVM and the
 calibrators) exist only in Python and are specified by their docstrings and by
 [`docs/theory.md`](../docs/theory.md). Where this document and an implementation disagree, the implementation
-has a bug. Version 0.2.0.
+has a bug. Version 0.2.1.
 
 ## 1. Conformance
 
@@ -70,11 +70,15 @@ is computed separately as a check. The **rounding bound** of Theorem 19 is
 B(v, \alpha) = \gamma_{3K} \, \mathrm{fl}(v_K - v_1) + u \max(\lvert v_1 \rvert, \lvert v_K \rvert) + 3K\eta + 3K \, \mathrm{fl}(v_K - v_1) \, \frac{\eta}{\alpha},
 ```
 
-evaluated as the sum of the first two terms plus the sum of the last two, and then raised by
-eight steps to the next float upwards, with $`u`$ the unit
-roundoff, $`\eta`$ the smallest positive float and $`\gamma_m = m u / (1 - m u)`$. It is zero for exact types.
+with $`u`$ the unit roundoff, $`\eta`$ the smallest positive float and $`\gamma_m = m u / (1 - m u)`$, for the
+float type of the inputs. It is evaluated in exact rational arithmetic and returned as the
+smallest float not below the exact value, so the returned bound is never below $`B`$ and the
+implementations return the same bits. For `BigFloat`, Julia evaluates it in the precision of its
+inputs and raises it by eight steps to the next float upwards. It is zero for exact types.
 In Python an exact reference `lower_cvar_exact` evaluates form (A) of Theorem 1 in rational
-arithmetic.
+arithmetic. The **correctly rounded CVaR** (Python `lower_cvar(..., exact=True)`, Rust
+`lower_cvar_correctly_rounded`) is the binary64 value nearest to the exact
+$`\mathrm{CVaR}_\alpha(p^{\star})`$, ties to even, for levels on which form (B) cancels.
 
 **Wasserstein-1** $`\sum_{j \lt K} d_j \lvert F_P(v_j) - F_Q(v_j) \rvert`$ between two rows on the same levels,
 returned in $`[0, v_K - v_1]`$.
@@ -109,6 +113,19 @@ result reports the threshold, whether it is feasible, and whether a float pass m
 `keep` returns $`s_{ij} \gt \lambda`$ for each candidate. `exposure` returns each user's share of
 candidates that are disliked and kept. `risk_floor` returns $`\min(R_0, \varepsilon - 2/(n+1))`$ for
 $`R_0 \in [0, 1]`$ and $`n \ge 1`$.
+
+**What each implementation provides.** The functions above are in all three, with these
+differences, which the shared vectors take into account.
+
+| function | Python | Rust | Julia |
+| --- | --- | --- | --- |
+| mean, probability, CVaR (direct and variational), $`W_1`$, order gap, rounding bound | yes | yes | yes |
+| lexicographic rank, exact or on a grid | yes | yes | yes |
+| CVaR rank of the exact pairs | yes | yes | no |
+| correctly rounded CVaR | yes | yes | from rational inputs, exactly |
+| exact reference CVaR from rational inputs | `lower_cvar_exact` | no | any function on `Rational{BigInt}` |
+| conformal threshold, `keep`, `exposure`, `risk_floor` | yes | yes | yes |
+| `observed_minus_catalogue` | yes | no | no |
 
 ## 4. Order of results and ties
 

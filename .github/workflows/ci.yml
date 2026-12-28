@@ -105,6 +105,23 @@ jobs:
       - name: Benchmark harness runs
         run: python tailsvm/scripts/bench.py --quick
 
+  tailsvm-python-locked:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install the locked environment
+        run: |
+          pip install --require-hashes -r tailsvm/python/requirements-lock.txt
+          pip install --no-deps -e tailsvm/python
+      - name: Test
+        working-directory: tailsvm/python
+        run: pytest
+
   tailsvm-python-minimum:
     runs-on: ubuntu-latest
     steps:
@@ -166,10 +183,15 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
           toolchain: stable
-      - name: Test
-        run: cargo test --all-features
+      - name: Test with the committed Cargo.lock
+        run: cargo test --locked --all-features
       - name: Timing gates
-        run: cargo test --release --test performance -- --ignored
+        run: cargo test --locked --release --test performance -- --ignored
+      - name: Test with the newest dependency versions
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          cargo update
+          cargo test --all-features
 
   tailsvm-rust-msrv:
     runs-on: ubuntu-latest
@@ -183,12 +205,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
           toolchain: "1.87"
-      - name: Test with dependency versions that support Rust 1.87
-        env:
-          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
-        run: |
-          cargo generate-lockfile
-          cargo test --all-features
+      # the committed Cargo.lock was resolved with
+      # CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback, so it builds with Rust 1.87
+      - name: Test with the committed Cargo.lock
+        run: cargo test --locked --all-features
 
   tailsvm-rust-checks:
     runs-on: ubuntu-latest

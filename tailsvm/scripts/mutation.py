@@ -9,11 +9,14 @@ Two runs, each with the tests that exercise its modules:
 
 ordinal.py and datasets.py are not mutated: their tests refit cross-fitted SVMs, which makes a
 run take hours. Usage: python scripts/mutation.py core|certificate [--jobs 4]. Needs mutmut 3.
-The counts are printed at the end; `mutmut show <name>` in the scratch directory, which is
-printed too, shows each surviving mutant.
+The counts are printed at the end and written, with the status of every mutant, to
+mutation/python-<run>.json (or the path given with --json); `mutmut show <name>` in the scratch
+directory, which is printed too, shows each surviving mutant.
 """
 
 import argparse
+import importlib.metadata
+import json
 import shutil
 import subprocess
 import sys
@@ -32,6 +35,8 @@ RUNS = {
                 "test_sklearn_api.py",
                 "test_cvar_svm.py",
                 "test_certificate.py",
+                "test_certificate_exact.py",
+                "test_adversarial.py",
                 "test_ordinal.py",
                 "test_lifecycle.py",
                 "test_performance.py",
@@ -42,7 +47,8 @@ RUNS = {
     ),  # fmt: skip
     "certificate": (
         ["cvar_svm.py"],
-        ["tests/test_certificate.py", "tests/test_cvar_svm.py", "tests/test_regressions.py"],
+        ["tests/test_certificate.py", "tests/test_certificate_exact.py", "tests/test_cvar_svm.py",
+         "tests/test_regressions.py", "tests/test_adversarial.py"],  # fmt: skip
     ),
 }
 
@@ -51,6 +57,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("run", choices=RUNS)
     ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--json", type=Path, default=None)
     a = ap.parse_args()
     mutate, tests = RUNS[a.run]
     work = Path(tempfile.mkdtemp(prefix=f"tailsvm-mutation-{a.run}-"))
@@ -71,12 +78,22 @@ def main() -> None:
     out = subprocess.run([sys.executable, "-m", "mutmut", "results", "--all", "true"], cwd=work,
                          capture_output=True, text=True).stdout  # fmt: skip
     counts: dict[str, int] = {}
+    mutants: dict[str, str] = {}
     for line in out.splitlines():
         if ": " in line:
-            status = line.rsplit(": ", 1)[1].strip()
+            name, status = (x.strip() for x in line.rsplit(": ", 1))
+            mutants[name] = status
             counts[status] = counts.get(status, 0) + 1
     print(f"scratch directory: {work}")
     print(counts)
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=HERE, capture_output=True,
+                            text=True).stdout.strip()  # fmt: skip
+    path = a.json or HERE.parent / "mutation" / f"python-{a.run}.json"
+    path.parent.mkdir(exist_ok=True)
+    record = {"tool": "mutmut", "version": importlib.metadata.version("mutmut"), "run": a.run,
+              "commit": commit, "mutated": mutate, "tests": tests, "counts": counts,
+              "mutants": dict(sorted(mutants.items()))}  # fmt: skip
+    path.write_text(json.dumps(record, indent=1) + "\n")
 
 
 if __name__ == "__main__":

@@ -204,6 +204,49 @@ fn main() {
     run("cvar_scores, 100000 items", 100_000, 1, &mut || {
         black_box(rankers::cvar_scores(&levels, black_box(&dist), 0.2).unwrap());
     });
+    // rows drawn from 50 distinct distributions with probabilities k / 64: many exact ties
+    let distinct: Vec<Vec<f64>> = rows(50)
+        .chunks_exact(5)
+        .map(|c| {
+            let w: Vec<f64> = c.iter().map(|x| (x * 64.0).ceil()).collect();
+            let s: f64 = w.iter().sum();
+            w.iter().map(|x| x / s).collect()
+        })
+        .collect();
+    let tied_sizes: &[usize] = if quick { &[2_000] } else { &[2_000, 20_000] };
+    for &m in tied_sizes {
+        let tied: Vec<Vec<f64>> = (0..m).map(|i| distinct[(i * 31) % 50].clone()).collect();
+        let name = format!("cvar_scores, {m} rows of 50 distinct distributions");
+        run(&name, m, 1, &mut || {
+            black_box(rankers::cvar_scores(&levels, black_box(&tied), 0.2).unwrap());
+        });
+    }
+    run(
+        "lower_cvar_correctly_rounded, 1 distribution",
+        1,
+        1,
+        &mut || {
+            black_box(
+                risk::lower_cvar_correctly_rounded(black_box(&levels), black_box(&one), 0.2)
+                    .unwrap(),
+            );
+        },
+    );
+    let keys: Vec<f64> = rows(20_000).iter().map(|x| x * 10.0).collect();
+    let second: Vec<f64> = keys.iter().rev().copied().collect();
+    run("lexicographic, 100000 keys", 100_000, 1, &mut || {
+        black_box(rankers::lexicographic(black_box(&keys), black_box(&second)).unwrap());
+    });
+    run(
+        "lexicographic_tol, tol 0.01, 100000 keys",
+        100_000,
+        1,
+        &mut || {
+            black_box(
+                rankers::lexicographic_tol(black_box(&keys), black_box(&second), 0.01).unwrap(),
+            );
+        },
+    );
 
     if let Some(path) = std::env::var_os("TAILSVM_BENCH_JSON") {
         let body: Vec<String> = records

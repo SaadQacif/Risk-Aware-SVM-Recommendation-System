@@ -132,13 +132,17 @@ fn exact(x: f64) -> BigRational {
 /// rows in lexicographic order (docs/theory.md, the corollary to Theorem 19). The CVaRs are computed in
 /// floating point and sorted; neighbours further apart than twice [`risk::cvar_rounding_bound`]
 /// are in the order of their exact CVaRs (Theorem 19), so the sorted values split into groups
-/// at those gaps, and inside a group of two or more rows the pairs are compared exactly.
+/// at those gaps, and inside a group of two or more rows the pairs are compared exactly. When
+/// every row of a group provably has `p*_1 >= alpha`, every exact CVaR is `v_1` and the group
+/// is ordered by its means, in floating point where neighbouring means are more than twice
+/// their rounding bound apart (Proposition 22) and exactly elsewhere.
 pub fn cvar_scores(levels: &[f64], rows: &[Vec<f64>], alpha: f64) -> Result<Vec<usize>, Error> {
     let c = rows
         .iter()
         .map(|p| risk::lower_cvar(levels, p, alpha))
         .collect::<Result<Vec<_>, _>>()?;
     let twice = 2.0 * risk::cvar_rounding_bound(levels, alpha)?;
+    let (first_at_least_alpha, mean_gap) = risk::bottom_tests(levels, alpha);
     let n = c.len();
     let mut order: Vec<usize> = (0..n).collect();
     order.sort_by(|&a, &b| c[a].total_cmp(&c[b]));
@@ -155,24 +159,60 @@ pub fn cvar_scores(levels: &[f64], rows: &[Vec<f64>], alpha: f64) -> Result<Vec<
         while end < n && c[order[end]] - c[order[end - 1]] <= twice {
             end += 1;
         }
+        let mut key_of = |i: usize| {
+            let bits: Vec<u64> = rows[i]
+                .iter()
+                .map(|x| (x.max(0.0) + 0.0).to_bits())
+                .collect();
+            cache
+                .entry(bits)
+                .or_insert_with(|| risk::exact_key(&levels_q, &rows[i], &alpha_q, e))
+                .clone()
+        };
+        let group = &order[start..end];
         if end - start == 1 {
             current += 1;
             rank[order[start]] = current;
+            start = end;
+            continue;
+        }
+        let mut at_bottom = true;
+        for &i in group {
+            at_bottom &= risk::first_normalised(levels, &rows[i])? >= first_at_least_alpha;
+        }
+        if at_bottom {
+            // every exact CVaR is v_1: the exact means decide, filtered by the float means
+            let mut by_mean = Vec::with_capacity(group.len());
+            for &i in group {
+                by_mean.push((risk::mean(levels, &rows[i])?, i));
+            }
+            by_mean.sort_by(|x, y| x.0.total_cmp(&y.0));
+            let mut a = 0;
+            while a < by_mean.len() {
+                let mut b = a + 1;
+                while b < by_mean.len() && by_mean[b].0 - by_mean[b - 1].0 <= mean_gap {
+                    b += 1;
+                }
+                if b - a == 1 {
+                    current += 1;
+                    rank[by_mean[a].1] = current;
+                    a = b;
+                    continue;
+                }
+                let mut keyed: Vec<(risk::ExactKey, usize)> =
+                    by_mean[a..b].iter().map(|&(_, i)| (key_of(i), i)).collect();
+                keyed.sort_by(|x, y| x.0.cmp_mean(&y.0));
+                for k in 0..keyed.len() {
+                    if k == 0 || keyed[k].0.cmp_mean(&keyed[k - 1].0) != std::cmp::Ordering::Equal {
+                        current += 1;
+                    }
+                    rank[keyed[k].1] = current;
+                }
+                a = b;
+            }
         } else {
-            let mut keyed: Vec<(risk::ExactKey, usize)> = order[start..end]
-                .iter()
-                .map(|&i| {
-                    let bits: Vec<u64> = rows[i]
-                        .iter()
-                        .map(|x| (x.max(0.0) + 0.0).to_bits())
-                        .collect();
-                    let key = cache
-                        .entry(bits)
-                        .or_insert_with(|| risk::exact_key(&levels_q, &rows[i], &alpha_q, e))
-                        .clone();
-                    (key, i)
-                })
-                .collect();
+            let mut keyed: Vec<(risk::ExactKey, usize)> =
+                group.iter().map(|&i| (key_of(i), i)).collect();
             keyed.sort_by(|x, y| x.0.cmp_pair(&y.0));
             for k in 0..keyed.len() {
                 if k == 0 || keyed[k].0.cmp_pair(&keyed[k - 1].0) != std::cmp::Ordering::Equal {

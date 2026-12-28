@@ -235,6 +235,16 @@ def main() -> None:
         # equal exact CVaRs (1) with different means: the exact means decide
         ([1.0, 2.0, 3.0, 4.0, 5.0], [[0.2, 0.0, 0.0, 0.0, 0.8], [0.2, 0.0, 0.0, 0.8, 0.0],
                                      [0.2, 0.8, 0.0, 0.0, 0.0]], 0.2),
+        # every p_1 at least alpha, so every exact CVaR is 1: means a few ulps apart or equal,
+        # decided in float where they are far apart and exactly where they are not
+        ([1.0, 2.0, 3.0, 4.0, 5.0], [[0.5, 0.25 - 2**-54, 0.25 + 2**-54, 0.0, 0.0],
+                                     [0.5, 0.25, 0.25, 0.0, 0.0],
+                                     [0.5, 0.25 + 2**-54, 0.25 - 2**-54, 0.0, 0.0],
+                                     [0.6, 0.0, 0.0, 0.0, 0.4], [0.5, 0.25, 0.25, 0.0, 0.0],
+                                     [0.9, 0.1, 0.0, 0.0, 0.0]], 0.25),
+        # p_1 within an ulp of alpha on either side: no shortcut, the exact pairs decide
+        ([0.0, 1.0, 2.0], [[0.5, 0.5, 0.0], [0.5 - 2**-54, 0.5 + 2**-54, 0.0],
+                           [0.5 + 2**-53, 0.5 - 2**-53, 0.0], [0.75, 0.0, 0.25]], 0.5),
     ] + [(sorted(set(np.round(rng.uniform(-1, 1, 4) * 10.0 ** rng.integers(0, 19), 0)
                      .tolist()) | {1e18}),
           None, float(rng.choice([0.1, 0.25, 0.5]))) for _ in range(6)]:  # fmt: skip

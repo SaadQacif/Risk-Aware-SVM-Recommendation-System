@@ -146,6 +146,11 @@ by more than twice `cvar_rounding_bound` are in the order of their exact CVaRs (
 so the sorted values split into groups at those gaps; inside a group of two or more rows
 the pairs are computed exactly and compared. The result is exact for every accepted input;
 the cost beyond the float pass is that of the exact evaluations, which equal rows share.
+
+One common case needs no exact CVaR: when every row of a group provably has
+p*_1 >= alpha, every exact CVaR is v_1, and the group is ordered by its means, again in
+floating point wherever neighbouring computed means are more than twice their rounding
+bound apart (Proposition 22) and exactly elsewhere.
 ```
 
 ### `cvar_rounding_bound`

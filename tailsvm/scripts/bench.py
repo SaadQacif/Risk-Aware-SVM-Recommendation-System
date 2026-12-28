@@ -30,7 +30,16 @@ from importlib import metadata
 import numpy as np
 
 import tailsvm
-from tailsvm import ConformalRiskControl, OrdinalSVM, ThresholdSVM, lower_cvar, rank
+from tailsvm import (
+    ConformalRiskControl,
+    OrdinalSVM,
+    ThresholdSVM,
+    cvar_rank,
+    lexicographic,
+    lower_cvar,
+    rank,
+)
+from tailsvm.risk import cvar_rounding_bound
 
 LEVELS = np.arange(1.0, 6.0)
 
@@ -38,6 +47,24 @@ LEVELS = np.arange(1.0, 6.0)
 def rows(n: int, seed: int = 0) -> np.ndarray:
     w = np.random.default_rng(seed).random((n, 5)) + 1e-3
     return w / w.sum(axis=1, keepdims=True)
+
+
+def tied_rows(n: int, distinct: int = 50, seed: int = 0) -> np.ndarray:
+    """n rows drawn from a few distinct distributions with dyadic probabilities, so that many
+    rows have equal CVaRs and the exact comparison runs on most of them."""
+    rng = np.random.default_rng(seed)
+    base = rng.integers(1, 64, (distinct, 5)).astype(float)
+    base /= base.sum(axis=1, keepdims=True)
+    return base[rng.integers(0, distinct, n)]
+
+
+def exact_share(P: np.ndarray, alpha: float) -> float:
+    """The share of rows that the CVaR ranker evaluates exactly: those in a group of two or more
+    whose computed CVaRs are within twice the rounding bound of a neighbour."""
+    c = np.sort(lower_cvar(LEVELS, P, alpha))
+    starts = np.flatnonzero(np.r_[True, np.diff(c) > 2 * cvar_rounding_bound(LEVELS, alpha)])
+    sizes = np.diff(np.r_[starts, len(c)])
+    return float(sizes[sizes > 1].sum() / len(c))
 
 
 def ordinal_data(n: int, d: int = 20, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
@@ -130,6 +157,28 @@ def workloads(quick: bool):
     D = rows(100_000, seed=1)
     yield "kernel", "rank by CVaR then mean, 100,000 items", 100_000, \
         lambda: rank(LEVELS, D, 100_000, by="cvar", alpha=0.2)  # fmt: skip
+    for n in (2_000, 20_000) if quick else (2_000, 20_000, 200_000):
+        T = tied_rows(n)
+        yield "kernel", f"exact CVaR rank, {n:,} rows of 50 distinct distributions", n, \
+            lambda T=T: cvar_rank(LEVELS, T, 0.2)  # fmt: skip
+    one = rows(1)
+    yield "kernel", "correctly rounded CVaR, 1 distribution", 1, \
+        lambda: lower_cvar(LEVELS, one, 0.2, exact=True)  # fmt: skip
+    E = rows(1_000, seed=2)
+    yield "kernel", "correctly rounded CVaR, 1,000 distributions", 1_000, \
+        lambda: lower_cvar(LEVELS, E, 0.2, exact=True)  # fmt: skip
+    keys = np.random.default_rng(3).normal(size=100_000)
+    second = np.random.default_rng(4).normal(size=100_000)
+    yield "kernel", "lexicographic rank, 100,000 keys", 100_000, \
+        lambda: lexicographic(keys, second)  # fmt: skip
+    yield "kernel", "lexicographic rank on a grid of 0.01, 100,000 keys", 100_000, \
+        lambda: lexicographic(keys, second, tol=0.01)  # fmt: skip
+    for users in (1_000, 100_000) if quick else (1_000, 100_000, 1_000_000):
+        Pc = rows(users, seed=5)
+        i, j = np.indices(Pc.shape)
+        Yc = ((i * 7 + j * 3) % 4 == 0).astype(float)
+        yield "kernel", f"conformal fit, {users:,} users, {5 * users:,} candidates", users, \
+            lambda Pc=Pc, Yc=Yc: ConformalRiskControl(0.1).fit(Pc, Yc)  # fmt: skip
     X, y = ordinal_data(2_000)
     yield "end to end", "ThresholdSVM fit, 2,000 x 20, 5 folds", 2_000, \
         lambda: ThresholdSVM(C=1.0).fit(X, y)  # fmt: skip
@@ -145,10 +194,11 @@ def workloads(quick: bool):
     Xb, yb = X[:500], np.where(y[:500] >= 3, 1, -1)
     yield "end to end", "CVaRSVM fit, 500 x 20", 500, lambda: CVaRSVM(alpha=0.2).fit(Xb, yb)
     c = CVaRSVM(alpha=0.2).fit(Xb, yb)
-    Xc, yc = Xb[:100], yb[:100]
-    c100 = CVaRSVM(alpha=0.2).fit(Xc, yc)
-    yield "end to end", "CVaRSVM certify, 100 x 20, exact rationals", 100, \
-        lambda: c100.certify(Xc, yc)  # fmt: skip
+    for m in (50, 100, 200) if not quick else (100,):
+        Xc, yc = Xb[:m], yb[:m]
+        cm = CVaRSVM(alpha=0.2).fit(Xc, yc)
+        yield "end to end", f"CVaRSVM certify, {m} x 20, exact rationals", m, \
+            lambda cm=cm, Xc=Xc, yc=yc: cm.certify(Xc, yc)  # fmt: skip
     del c
 
 
@@ -170,7 +220,8 @@ def main() -> None:
     print("| kind | workload | median (95% interval) | p95 | p99 | peak memory |")
     print("| --- | --- | --- | --- | --- | --- |")
     for kind, name, size, f in workloads(a.quick):
-        slow = size >= 10**6 or "fit" in name or "certify" in name
+        slow = size >= 10**5 and "rank" in name or size >= 10**6 or "fit" in name or \
+            "certify" in name or "correctly rounded CVaR, 1,000" in name  # fmt: skip
         r = {"kind": kind, "workload": name, "size": size,
              **measure(f, warmup, max(samples // 10 if slow else samples, 20))}  # fmt: skip
         results.append(r)
@@ -178,9 +229,13 @@ def main() -> None:
         median = f"{fmt(r['median_s'])} ({fmt(lo)} to {fmt(hi)})"
         print(f"| {kind} | {name} | {median} | {fmt(r['p95_s'])} | {fmt(r['p99_s'])} | "
               f"{r['peak_bytes'] / 1e6:.2f} MB |", flush=True)  # fmt: skip
+    shares = {f"{n} tied rows": exact_share(tied_rows(n), 0.2) for n in (2_000, 20_000)}
+    shares["100000 random rows"] = exact_share(rows(100_000, seed=1), 0.2)
+    print(f"share of rows evaluated exactly by the CVaR ranker: {shares}")
     if a.json:
         with open(a.json, "w") as f:
-            json.dump({"environment": env, "warmup": warmup, "results": results}, f, indent=1)
+            json.dump({"environment": env, "warmup": warmup, "results": results,
+                       "exact_share": shares}, f, indent=1)  # fmt: skip
             f.write("\n")
 
 
