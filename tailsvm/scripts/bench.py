@@ -5,7 +5,8 @@ calls sized so that the block takes about a millisecond, and its time is divided
 size, so very short calls are not dominated by the timer. The report gives the median, the 95th
 and 99th percentiles and the minimum of the per-call times, the number of samples, and the peak
 memory that tracemalloc sees during one further call (memory allocated by NumPy and the
-interpreter, beyond the inputs). Inputs are made from fixed seeds before timing.
+interpreter, beyond the inputs), and a distribution-free 95% interval for the median from the
+order statistics of the samples. Inputs are made from fixed seeds before timing.
 
 Kernel workloads time one library function on prepared arrays; end-to-end workloads time a
 fit or a fit followed by a prediction, input validation and model selection included.
@@ -17,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import platform
 import statistics
@@ -94,12 +96,16 @@ def measure(f, warmup: int, samples: int, target: float = 1e-3) -> dict:
         times.append((time.perf_counter() - t) / block)
     times.sort()
     q = statistics.quantiles(times, n=100, method="inclusive")
+    # distribution-free 95% interval for the median from order statistics (normal
+    # approximation to the binomial), valid for independent samples
+    k = max(0, int(samples / 2 - 1.96 * math.sqrt(samples) / 2))
     tracemalloc.start()
     f()
     peak = tracemalloc.get_traced_memory()[1]
     tracemalloc.stop()
     return {
         "median_s": statistics.median(times),
+        "median_ci95_s": [times[k], times[samples - 1 - k]],
         "p95_s": q[94],
         "p99_s": q[98],
         "min_s": times[0],
@@ -161,15 +167,17 @@ def main() -> None:
     warmup, samples = (3, 30) if a.quick else (10, 200)
     env = environment()
     results = []
-    print("| kind | workload | median | p95 | p99 | peak memory |")
+    print("| kind | workload | median (95% interval) | p95 | p99 | peak memory |")
     print("| --- | --- | --- | --- | --- | --- |")
     for kind, name, size, f in workloads(a.quick):
         slow = size >= 10**6 or "fit" in name or "certify" in name
         r = {"kind": kind, "workload": name, "size": size,
              **measure(f, warmup, max(samples // 10 if slow else samples, 20))}  # fmt: skip
         results.append(r)
-        print(f"| {kind} | {name} | {fmt(r['median_s'])} | {fmt(r['p95_s'])} | "
-              f"{fmt(r['p99_s'])} | {r['peak_bytes'] / 1e6:.2f} MB |", flush=True)  # fmt: skip
+        lo, hi = r["median_ci95_s"]
+        median = f"{fmt(r['median_s'])} ({fmt(lo)} to {fmt(hi)})"
+        print(f"| {kind} | {name} | {median} | {fmt(r['p95_s'])} | {fmt(r['p99_s'])} | "
+              f"{r['peak_bytes'] / 1e6:.2f} MB |", flush=True)  # fmt: skip
     if a.json:
         with open(a.json, "w") as f:
             json.dump({"environment": env, "warmup": warmup, "results": results}, f, indent=1)
