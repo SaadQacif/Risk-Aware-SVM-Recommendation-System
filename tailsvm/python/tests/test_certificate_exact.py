@@ -171,7 +171,7 @@ CASES = [
     (lambda: certify_exact(X0, S0, np.zeros(3), 0.0, np.zeros(40), 1.5, 1.0), RANGES),
     (lambda: certify_exact(X0, S0, np.zeros(3), 0.0, np.zeros(40), 0.5, 0.0), RANGES),
     (lambda: upper_cvar([], 0.5), "losses must be a non-empty 1-d array of finite values"),
-    (lambda: CVaRSVM(C=0.0).fit(X0, Y0), "C must be positive"),
+    (lambda: CVaRSVM(C=0.0).fit(X0, Y0), "C must be a positive finite number"),
     (lambda: CVaRSVM(tol=-1.0).fit(X0, Y0), "tol must be non-negative"),
     (
         lambda: CVaRSVM().fit(X0, np.arange(40) % 3),

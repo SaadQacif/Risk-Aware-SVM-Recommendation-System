@@ -28,6 +28,21 @@ $`10^{300}`$ on a unit grid, which the float cells merged, are now in their exac
 float not below the exact bound, in the three languages; it was a float expression that could
 round below the bound it reports.
 
+Julia computes every function in one working type, the promotion of the element types of the
+levels and rows and of the type of $`\alpha`$, to which every input is converted before it is
+checked. A `Float32` row with `Float64` levels was summed in `Float32` and bounded in `Float64`,
+so the error could exceed the bound by a factor of about $`3 \times 10^{6}`$. `cvar_rounding_bound`
+takes the working type as an optional third argument, returns the spread when $`3Ku \ge 1`$ (from
+683 levels in `Float16`, where $`\gamma_{3K}`$ was negative), and for `BigFloat` evaluates the bound
+with upward rounding and the constant proved for arithmetic without subnormals.
+
+`upper_cvar` is formed exactly and rounded once: it overflowed to infinity on three copies of
+the largest float and returned 0 instead of $`1/3`$ for the losses $`(10^{308}, 1, -10^{308})`$ at $`\alpha = 1`$.
+`certify_exact`, `CVaRSVM`, `ThresholdSVM` and `OrdinalSVM` convert $`C`$ to binary64 before
+checking it, so a long double $`C = 10^{-400}`$, which is 0 in binary64, is refused instead of
+certifying the objective with $`C = 0`$. `risk_floor` forms $`n + 1`$ exactly and rounds the
+difference once, in the three languages; it overflowed for $`n = 2^{63} - 1`$ in Python and Julia.
+
 `CVaRSVM.certify` and `certify_exact` overflowed when converting a huge gap to a float before
 its square root. The radius is now the smallest float whose square is at least twice the gap,
 computed at any scale, and infinite only when that root exceeds the largest float.
@@ -48,7 +63,11 @@ that checks every float result against its exact rational value with the proved 
 Theorem 19 or Proposition 22 (new: the mean, $`\Pr(X \le t)`$ and $`W_1`$) over magnitudes from
 $`10^{-323}`$ to $`10^{300}`$, adversarial tests of the CVaR-SVM certificate (nearly singular,
 imbalanced, redundant and badly scaled data, corrupted weights and multipliers), exact tests of
-every error message, and direct tests of the exact cells and the filtered exact sort.
+every error message, and direct tests of the exact cells and the filtered exact sort. Julia
+exports `working_type`, and [`TRACEABILITY.md`](TRACEABILITY.md) links each theorem to its
+assumptions, its code, its tests and what lies outside it. The benchmarks add rows with equal
+and nearly equal CVaRs above the lowest level, distributions over 5 to 500 levels and levels
+near $`\pm 10^{299}`$.
 
 ### Changed
 

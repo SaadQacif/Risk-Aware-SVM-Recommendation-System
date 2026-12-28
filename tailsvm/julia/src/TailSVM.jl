@@ -14,16 +14,17 @@ For levels `v_1 < ... < v_K` with gaps `d_j = v_{j+1} - v_j`, probabilities `p` 
 
 which is `1/α`-Lipschitz in Wasserstein-1 with a tight constant.
 
-Every function is generic in the number type. With `Rational{BigInt}` inputs the results are
-exact. With `Float64` inputs each function performs the same IEEE operations as the Python and
-Rust implementations, so the three agree bit for bit, and `lower_cvar` is within
-`cvar_rounding_bound` of the exact value.
+Every function is generic in the number type and computes in one working type, the promotion
+of its argument types (`working_type`), to which every input is converted before it is checked.
+With `Rational{BigInt}` inputs the results are exact. With `Float64` inputs each function
+performs the same IEEE operations as the Python and Rust implementations, so the three agree
+bit for bit, and `lower_cvar` is within `cvar_rounding_bound` of the exact value.
 """
 module TailSVM
 
 export lower_cvar, lower_cvar_variational, mean_level, prob_at_most, wasserstein1,
-       cvar_order_gap, cvar_rounding_bound, lexicographic, exposure, keep, threshold,
-       lambda_hat, risk_floor
+       cvar_order_gap, cvar_rounding_bound, working_type, lexicographic, exposure, keep,
+       threshold, lambda_hat, risk_floor
 
 # Tolerance on a probability vector's sum and on negative rounding error: none for exact
 # types, a few hundred ulps but at least 1e-9 for floating point.
@@ -34,142 +35,171 @@ tolerance(::Type{<:Real}) = 0
 half_max(::Type{T}) where {T<:AbstractFloat} = floatmax(T) / 2
 half_max(::Type{<:Real}) = Inf
 
-function check_levels(levels::AbstractVector{<:Real})
+# The type in which a function computes: the promotion of its argument types, made closed under
+# division, so integers compute in Float64, BigInt in BigFloat and Rational{BigInt} exactly.
+working(::Type{T}) where {T<:Real} = typeof(one(T) / one(T))
+
+"""
+    working_type(levels, p, α)
+
+The number type in which `lower_cvar(levels, p, α)` and the other functions compute: the
+promotion of the element types of the levels and the row and of the type of `α`, closed under
+division (`Float64` for integers, `BigFloat` for `BigInt`, `Rational{BigInt}` for rationals).
+Every input is converted to it first and checked after the conversion, and every result is a
+statement about the converted inputs. `cvar_rounding_bound(levels, α, working_type(levels, p, α))`
+bounds the rounding error of `lower_cvar(levels, p, α)`.
+"""
+working_type(levels::AbstractVector{<:Real}, p::AbstractVector{<:Real}, α::Real) =
+    working(promote_type(eltype(levels), eltype(p), typeof(α)))
+
+# Levels converted to W, checked after the conversion: two levels that become equal in W, or a
+# level that overflows, are refused.
+function check_levels(levels::AbstractVector{<:Real}, ::Type{W}) where {W}
     Base.require_one_based_indexing(levels)
-    (isempty(levels) || any(!isfinite, levels) ||
-     any(i -> levels[i+1] <= levels[i], 1:length(levels)-1) ||
-     !(levels[end] - levels[1] <= half_max(eltype(levels)))) &&
+    bad = isempty(levels) || any(x -> !isfinite(W(x)), levels) ||
+          any(i -> W(levels[i+1]) <= W(levels[i]), 1:length(levels)-1)
+    (bad || !(W(levels[end]) - W(levels[1]) <= half_max(W))) &&
         throw(ArgumentError("levels must be finite, strictly increasing and non-empty, " *
                             "with a spread of at most half the largest float"))
     return nothing
 end
 
-# Validates a row and returns the sum of its clipped entries, the normaliser of
+# Validates a row converted to W and returns the sum of its clipped entries, the normaliser of
 # p* = max(p, 0) / sum(max(p, 0)). Sums are added left to right, as in Python and Rust.
-function check(levels::AbstractVector{<:Real}, p::AbstractVector{<:Real})
-    check_levels(levels)
+function check(levels::AbstractVector{<:Real}, p::AbstractVector{<:Real}, ::Type{W}) where {W}
+    check_levels(levels, W)
     Base.require_one_based_indexing(p)
-    atol = tolerance(promote_type(eltype(levels), eltype(p)))
+    # the row is accepted to the precision in which it was given: a Float32 row summing to one
+    # in Float32 is accepted in a Float64 computation
+    atol = max(tolerance(W), W(tolerance(working(eltype(p)))))
     length(p) == length(levels) || throw(ArgumentError("p must have one entry per level"))
-    raw = zero(eltype(p))
+    raw = zero(W)
     for q in p
-        (isfinite(q) && q >= -atol) ||
+        x = W(q)
+        (isfinite(x) && x >= -atol) ||
             throw(ArgumentError("p must be a probability vector over the levels"))
-        raw += q
+        raw += x
     end
     abs(raw - 1) <= atol || throw(ArgumentError("p must be a probability vector over the levels"))
-    s = zero(eltype(p))
+    s = zero(W)
     for q in p
-        s += max(q, zero(q))
+        s += max(W(q), zero(W))
     end
     return s
 end
 
-check_alpha(α::Real) = (0 < α <= 1) || throw(ArgumentError("α must lie in (0, 1]"))
-
-clamp_levels(x, levels) = clamp(x, levels[1], levels[end])
+# α converted to W, then checked: an α that rounds to 0 in W is refused, not divided by.
+function check_alpha(α::Real, ::Type{W}) where {W}
+    a = W(α)
+    (0 < a <= 1) || throw(ArgumentError("α must lie in (0, 1]"))
+    return a
+end
 
 """
     mean_level(levels, p)
 
 Mean of the distribution, in `[v_1, v_K]`. Like every function here, it works for any real
-element type: `Float32`, `Float64`, `BigFloat`, and `Rational{BigInt}` for exact arithmetic.
+element type: `Float32`, `Float64`, `BigFloat`, and `Rational{BigInt}` for exact arithmetic,
+computing in `working_type`.
 """
 function mean_level(levels::AbstractVector{<:Real}, p::AbstractVector{<:Real})
-    s = check(levels, p)
-    total = zero(promote_type(eltype(levels), typeof(zero(eltype(p)) / s)))
+    W = working(promote_type(eltype(levels), eltype(p)))
+    s = check(levels, p, W)
+    total = zero(W)
     for (v, q) in zip(levels, p)
-        total += (max(q, zero(q)) / s) * v
+        total += (max(W(q), zero(W)) / s) * W(v)
     end
-    return clamp_levels(total, levels)
+    return clamp(total, W(levels[1]), W(levels[end]))
 end
 
 """`P(X ≤ t)`, in `[0, 1]`; `t` may be infinite but not NaN."""
 function prob_at_most(levels::AbstractVector{<:Real}, p::AbstractVector{<:Real}, t::Real)
-    s = check(levels, p)
+    W = working(promote_type(eltype(levels), eltype(p)))
+    s = check(levels, p, W)
     isnan(t) && throw(ArgumentError("t must not be NaN"))
-    total = zero(eltype(p)) / s
+    total = zero(W)
     for (v, q) in zip(levels, p)
-        v <= t && (total += max(q, zero(q)) / s)
+        W(v) <= t && (total += max(W(q), zero(W)) / s)
     end
-    return clamp(total, zero(total), one(total))
+    return clamp(total, zero(W), one(W))
 end
 
 """
     lower_cvar(levels, p, α)
 
-Lower-tail `CVaR_α` by `v_K - Σ_j d_j min(F_j / α, 1)`, a sum of non-negative terms. Generic,
-type-stable and allocation-free; exact with `Rational{BigInt}` inputs, and within
-`cvar_rounding_bound(levels, α)` of the exact value in floating point.
+Lower-tail `CVaR_α` by `v_K - Σ_j d_j min(F_j / α, 1)`, a sum of non-negative terms, computed in
+`working_type(levels, p, α)`. Generic, type-stable and allocation-free for fixed-size types;
+exact with `Rational{BigInt}` inputs, and within
+`cvar_rounding_bound(levels, α, working_type(levels, p, α))` of the exact value of the converted
+inputs in floating point.
 """
 function lower_cvar(levels::AbstractVector{<:Real}, p::AbstractVector{<:Real}, α::Real)
-    s = check(levels, p)
-    check_alpha(α)
-    cdf = zero(eltype(p)) / s
-    W = typeof(cdf / α)
-    short = zero(promote_type(eltype(levels), W))
+    W = working_type(levels, p, α)
+    s = check(levels, p, W)
+    a = check_alpha(α, W)
+    cdf = zero(W)
+    short = zero(W)
     for j in 1:length(levels)-1
-        cdf += max(p[j], zero(p[j])) / s
-        short += (levels[j+1] - levels[j]) * min(cdf / α, one(W))
+        cdf += max(W(p[j]), zero(W)) / s
+        short += (W(levels[j+1]) - W(levels[j])) * min(cdf / a, one(W))
     end
-    return clamp_levels(levels[end] - short, levels)
+    return clamp(W(levels[end]) - short, W(levels[1]), W(levels[end]))
 end
 
 """Lower-tail `CVaR_α` by the variational form, the maximum over `k` of
-`v_k - Σ_{j<k} d_j F_j / α`: an independent check of `lower_cvar`."""
+`v_k - Σ_{j<k} d_j F_j / α`: an independent check of `lower_cvar`, in the same working type."""
 function lower_cvar_variational(levels::AbstractVector{<:Real}, p::AbstractVector{<:Real},
                                 α::Real)
-    s = check(levels, p)
-    check_alpha(α)
-    cdf = zero(eltype(p)) / s
-    T = promote_type(eltype(levels), typeof(cdf / α))
-    g = zero(T)
-    best = T(levels[1])
+    W = working_type(levels, p, α)
+    s = check(levels, p, W)
+    a = check_alpha(α, W)
+    cdf = zero(W)
+    g = zero(W)
+    best = W(levels[1])
     for j in 1:length(levels)-1
-        cdf += max(p[j], zero(p[j])) / s
-        g += (cdf / α) * (levels[j+1] - levels[j])
-        best = max(best, levels[j+1] - g)
+        cdf += max(W(p[j]), zero(W)) / s
+        g += (cdf / a) * (W(levels[j+1]) - W(levels[j]))
+        best = max(best, W(levels[j+1]) - g)
     end
-    return clamp_levels(best, levels)
+    return clamp(best, W(levels[1]), W(levels[end]))
 end
 
 """
-    cvar_rounding_bound(levels, α)
+    cvar_rounding_bound(levels, α, W = working_type of the levels and α)
 
-Upper bound on `|lower_cvar(levels, p, α) - CVaR_α(p*)|` for every accepted row `p`, for a
-binary floating-point type with round-to-nearest and gradual underflow (docs/theory.md,
-Theorem 19): `γ_{3K} (v_K - v_1) + u max(|v_1|, |v_K|) + 3K η (1 + (v_K - v_1)/α)`, with
-`u = eps/2` and `η` the smallest positive float, evaluated in exact rational arithmetic and
-returned as the smallest float not below it. Zero for exact types.
+Upper bound on `|lower_cvar(levels, p, α) - CVaR_α(p*)|` for every accepted row `p` whose
+computation runs in the floating-point type `W` (docs/theory.md, Theorem 19), the levels, the
+row and `α` being converted to `W` first: `γ_{3K} (v_K - v_1) + u max(|v_1|, |v_K|) +
+3K η (1 + (v_K - v_1)/α)`, with `u` the unit roundoff and `η` the smallest positive number of
+`W`. When `3K u ≥ 1`, where `γ_{3K}` is undefined, it is the spread `v_K - v_1`, a valid bound
+because the computed and the exact values both lie in `[v_1, v_K]`. For `Float16`, `Float32` and
+`Float64` the expression is evaluated in exact rational arithmetic and returned as the smallest
+`W` not below it. For `BigFloat`, which has no subnormals, the constant of the last term is 8
+and the expression is evaluated at the current precision with upward rounding (Remark after
+Theorem 19); it holds for a `lower_cvar` computed at the same precision. Zero for exact types.
+The default `W` is the working type of every row whose element type promotes into the levels'
+and `α`'s; for any other row pass `working_type(levels, p, α)`.
 """
-function cvar_rounding_bound(levels::AbstractVector{T}, α::Real) where {T<:AbstractFloat}
-    check_levels(levels)
-    check_alpha(α)
-    # BigFloat has no subnormals and an exponent range too wide for its smallest value to be
-    # written as a rational, so it keeps the bound in its own arithmetic, stepped upwards
-    u, η, K = eps(T) / 2, nextfloat(zero(T)), length(levels)
-    spread = levels[end] - levels[1]
-    γ = 3K * u / (1 - 3K * u)
-    big = max(abs(levels[1]), abs(levels[end]))
-    total = (γ * spread + u * big) + (3K * η + 3K * (spread * (η / T(α))))
-    for _ in 1:8
-        total = nextfloat(total)
-    end
-    return total
-end
-function cvar_rounding_bound(levels::AbstractVector{T},
-                             α::Real) where {T<:Union{Float16,Float32,Float64}}
-    check_levels(levels)
-    check_alpha(α)
-    # the expression in exact rational arithmetic, then the smallest T not below it
+cvar_rounding_bound(levels::AbstractVector{<:Real}, α::Real) =
+    cvar_rounding_bound(levels, α, working(promote_type(eltype(levels), typeof(α))))
+
+function cvar_rounding_bound(levels::AbstractVector{<:Real}, α::Real,
+                             ::Type{W}) where {W<:Union{Float16,Float32,Float64}}
+    check_levels(levels, W)
+    a = check_alpha(α, W)
+    # the expression in exact rational arithmetic, then the smallest W not below it
     Q = Rational{BigInt}
-    u, η, m = Q(eps(T)) / 2, Q(nextfloat(zero(T))), 3 * length(levels)
-    lo, hi = Q(levels[1]), Q(levels[end])
+    u, η, m = Q(eps(W)) / 2, Q(nextfloat(zero(W))), 3 * length(levels)
+    lo, hi = Q(W(levels[1])), Q(W(levels[end]))
     spread = hi - lo
-    γ = m * u / (1 - m * u)
-    exact = γ * spread + u * max(abs(lo), abs(hi)) + m * η * (1 + spread / Q(T(α)))
-    exact > Q(floatmax(T)) && return T(Inf)
-    f = T(exact)
+    exact = if m * u >= 1
+        spread  # γ_{3K} is undefined; the spread bounds any error after the projection
+    else
+        γ = m * u / (1 - m * u)
+        γ * spread + u * max(abs(lo), abs(hi)) + m * η * (1 + spread / Q(a))
+    end
+    exact > Q(floatmax(W)) && return W(Inf)
+    f = W(exact)
     while Q(f) < exact
         f = nextfloat(f)
     end
@@ -178,31 +208,52 @@ function cvar_rounding_bound(levels::AbstractVector{T},
     end
     return f
 end
-function cvar_rounding_bound(levels::AbstractVector{<:Real}, α::Real)
-    check_levels(levels)
-    check_alpha(α)
-    return zero(eltype(levels))
+
+function cvar_rounding_bound(levels::AbstractVector{<:Real}, α::Real, ::Type{BigFloat})
+    check_levels(levels, BigFloat)
+    a = check_alpha(α, BigFloat)
+    lo, hi, K = BigFloat(levels[1]), BigFloat(levels[end]), length(levels)
+    # every operation rounded upwards and the one denominator downwards, so each intermediate
+    # is at least its exact value and the result is a bound with no further argument
+    return setrounding(BigFloat, RoundUp) do
+        u, η, m = eps(BigFloat) / 2, nextfloat(zero(BigFloat)), BigFloat(3K)
+        spread = hi - lo
+        mu = m * u
+        mu >= 1 && return spread
+        den = setrounding(() -> 1 - mu, BigFloat, RoundDown)
+        γ = mu / den
+        (γ * spread + u * max(abs(lo), abs(hi))) + 8 * BigFloat(K) * η * (1 + spread / a)
+    end
+end
+
+function cvar_rounding_bound(levels::AbstractVector{<:Real}, α::Real, ::Type{W}) where {W<:Real}
+    W <: AbstractFloat &&
+        throw(ArgumentError("no rounding bound is proved for the floating-point type $W"))
+    check_levels(levels, W)
+    check_alpha(α, W)
+    return zero(W)
 end
 
 """Wasserstein-1 distance `Σ_j (v_{j+1} - v_j) |F_P(v_j) - F_Q(v_j)|`, in `[0, v_K - v_1]`."""
 function wasserstein1(levels::AbstractVector{<:Real}, p::AbstractVector{<:Real},
                       q::AbstractVector{<:Real})
-    sp = check(levels, p)
-    sq = check(levels, q)
-    Fp, Fq = zero(eltype(p)) / sp, zero(eltype(q)) / sq
-    total = zero(promote_type(eltype(levels), typeof(Fp), typeof(Fq)))
+    W = working(promote_type(eltype(levels), eltype(p), eltype(q)))
+    sp = check(levels, p, W)
+    sq = check(levels, q, W)
+    Fp, Fq = zero(W), zero(W)
+    total = zero(W)
     for j in 1:length(levels)-1
-        Fp += max(p[j], zero(p[j])) / sp
-        Fq += max(q[j], zero(q[j])) / sq
-        total += (levels[j+1] - levels[j]) * abs(Fp - Fq)
+        Fp += max(W(p[j]), zero(W)) / sp
+        Fq += max(W(q[j]), zero(W)) / sq
+        total += (W(levels[j+1]) - W(levels[j])) * abs(Fp - Fq)
     end
-    return clamp(total, zero(total), levels[end] - levels[1])
+    return clamp(total, zero(W), W(levels[end]) - W(levels[1]))
 end
 
 """Gap in true CVaR above which predictions within W1 distance `error` order two items
 correctly: `2 error / α` (sufficient, not necessary). `error` must be non-negative."""
 function cvar_order_gap(error::Real, α::Real)
-    check_alpha(α)
+    (0 < α <= 1) || throw(ArgumentError("α must lie in (0, 1]"))
     (isnan(error) || error < 0) && throw(ArgumentError("error must be non-negative"))
     return 2error / α
 end
@@ -351,12 +402,38 @@ lambda_hat(p_bad, y_bad, ε::Real) = threshold(p_bad, y_bad, ε).lambda
 
 """`min(r0, ε - 2/(n+1))`, the lower bound on the expected loss at `lambda_hat` for a mean loss
 `r0` in `[0, 1]` of recommending every candidate over all `n + 1` users, before the
-expectation; exact for rational arguments."""
+expectation. `n + 1` is formed as a `BigInt`, so it cannot overflow. Exact for rational
+arguments; for `Float16`, `Float32` and `Float64` the difference is computed exactly and rounded
+once, to nearest, so the result equals the Python and Rust implementations'."""
 function risk_floor(r0::Real, n::Integer, ε::Real)
     n >= 1 || throw(ArgumentError("n must be a positive integer"))
     (0 <= r0 <= 1) || throw(ArgumentError("r0 must lie in [0, 1]"))
     (0 < ε < 1) || throw(ArgumentError("ε must lie in (0, 1)"))
-    return min(r0, ε - 2 // (n + 1))
+    T = working(promote_type(typeof(r0), typeof(ε)))
+    T <: AbstractFloat && !(T <: Union{Float16,Float32,Float64}) &&
+        return min(T(r0), T(ε) - 2 / (big(n) + 1))  # BigFloat, in its own arithmetic
+    floor = Rational{BigInt}(ε) - 2 // (big(n) + 1)
+    T <: AbstractFloat || return min(Rational{BigInt}(r0), floor)
+    Rational{BigInt}(r0) <= floor && return T(r0)
+    return nearest(T, floor)
+end
+
+# The element of T nearest the rational x, ties to even.
+function nearest(::Type{T}, x::Rational{BigInt}) where {T<:Union{Float16,Float32,Float64}}
+    Q = Rational{BigInt}
+    lo = T(x)  # within a few ulps; step to the largest float not above x
+    while Q(lo) > x
+        lo = prevfloat(lo)
+    end
+    while Q(nextfloat(lo)) <= x
+        lo = nextfloat(lo)
+    end
+    Q(lo) == x && return lo
+    hi = nextfloat(lo)
+    below, above = x - Q(lo), Q(hi) - x
+    below < above && return lo
+    above < below && return hi
+    return iseven(reinterpret(Unsigned, lo)) ? lo : hi
 end
 
 end

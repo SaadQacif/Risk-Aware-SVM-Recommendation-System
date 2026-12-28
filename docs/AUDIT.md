@@ -36,6 +36,23 @@ at the lowest level and were all compared exactly, which made ranking 100,000 ra
 times slower than in 0.2.0; a proved shortcut for rows whose exact CVaR is the lowest level
 (the paragraph after the corollary) restores the speed of 0.2.0 with exact results.
 
+**Defects found in the 0.2.1 candidate.** A further review of commit 15f3fd4 found five more,
+each reproduced and fixed before the release. Julia computed a `Float32` row with `Float64`
+levels partly in `Float32` but bounded it in `Float64`, so on levels $`(0, 1)`$ with the row
+$`(0.1, 0.9)`$ in `Float32` the error was $`2.2 \times 10^{-9}`$ against a bound of $`7.8 \times 10^{-16}`$; every input is
+now converted to one working type, the promotion of the argument types, before it is checked,
+and the bound is that of the working type. For $`3Ku \ge 1`$, which `Float16` reaches at 683 levels,
+$`\gamma_{3K}`$ is undefined and the bound became negative; it is now the spread, which always holds,
+and `BigFloat` evaluates its bound with directed rounding and a constant proved for arithmetic
+without subnormals (the Remark after Theorem 19). `upper_cvar` overflowed on three copies of
+the largest float and returned 0 for $`(10^{308}, 1, -10^{308})`$ at $`\alpha = 1`$; it is now formed
+exactly and rounded once. A long double $`C = 10^{-400}`$ passed the check $`C \gt 0`$ and became 0, so the
+certificate bounded the objective with $`C = 0`$; parameters are now checked after their conversion.
+`risk_floor` formed $`n + 1`$ in `int64` and in Julia's `Int`, where it overflows; it is now exact
+for every $`n`$ and rounded once, with the same bits in the three languages. The theorems these
+guarantees rest on are linked to their code and tests in
+[`tailsvm/TRACEABILITY.md`](../tailsvm/TRACEABILITY.md).
+
 **Defects of 0.1.** The four defects of the review were reproduced on the code and fixed in Python,
 Rust and Julia: CVaR ranking with 12-decimal ties, the direct and variational forms disagreeing
 at $`10^{-200}`$, probability summaries leaving their ranges, and unchecked inputs to `keep` and
@@ -56,8 +73,10 @@ intercept or the auxiliary variables.
 shared contract and which functions each implementation provides. Python, Rust and Julia give
 the same bits on all 84 CVaR vectors, the same threshold on all 25 conformal vectors and the
 same ranks on the grid vectors, and Python and Rust the same exact CVaR ranks and the same
-correctly rounded CVaRs; every expected value is computed independently in exact arithmetic. The Julia core keeps the number type of its arguments and is tested in `Float32`,
-`Float64`, `BigFloat` and `Rational{BigInt}`.
+correctly rounded CVaRs; every expected value is computed independently in exact arithmetic. The Julia core computes
+in the promotion of its argument types, to which it converts every input before the checks, and
+is tested in `Float16`, `Float32`, `Float64`, `BigFloat` and `Rational{BigInt}` and in every
+mixture of the three IEEE types.
 
 **Tests.** The test layers and the mutation testing are described in
 [`tailsvm/TESTING.md`](../tailsvm/TESTING.md). An independent oracle checks every float summary

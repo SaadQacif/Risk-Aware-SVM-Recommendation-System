@@ -289,7 +289,8 @@ function `risk_floor(R0: 'float', n: 'int', eps: 'float') -> 'float'`
 
 ```text
 min(R0, eps - 2/(n+1)): the lower bound of Proposition 9(d) for a given mean loss R0 of
-recommending every candidate, before taking the expectation over users.
+recommending every candidate, before taking the expectation over users, correctly rounded
+for any positive integer n.
 ```
 
 ### `score`
@@ -365,7 +366,9 @@ function `certify_exact(X: 'ArrayLike', s: 'ArrayLike', coef: 'ArrayLike', inter
 Exact bounds for weights (coef, intercept) of the CVaR-SVM with labels s in {-1, +1},
 from any multipliers: they are clipped to [0, C/(alpha n)], the larger class is scaled down
 to balance the classes (when there is an intercept), and all are scaled so that their sum is
-at most C. Every float input is read at its exact rational value. Non-finite inputs raise.
+at most C. Every input is converted to float64 first and checked after the conversion, so
+the bounds are for the objective with the float64 values of the data and of alpha and C,
+each read at its exact rational value. Non-finite inputs raise.
 ```
 
 ### `ExactCertificate`
@@ -393,10 +396,13 @@ Whether the proved gap is at most tol * max(1, |J(w, b)|).
 function `upper_cvar(losses: 'ArrayLike', alpha: 'float') -> 'float'`
 
 ```text
-Mean of the largest alpha-fraction of the losses, with a fractional weight at the cut.
+Mean of the largest alpha-fraction of the losses, with a fractional weight at the cut,
+correctly rounded.
 
-The losses must be a non-empty 1-d array of finite values. With m = alpha n and f the
-integer part of m, the value is (sum of the f largest) / m + (1 - f/m) times the next one,
-a weighted mean whose weights are formed as ratios, so a subnormal alpha does not underflow
-the result: with f = 0 it is the largest loss.
+The losses must be a non-empty 1-d array of finite values, of any sign. With m = alpha n
+and f the integer part of m, the value is (sum of the f largest + (m - f) times the next one)
+/ m. It is a weighted mean of the losses, so it lies between the smallest and the largest;
+every loss is a multiple of a common power of two, so the sum is formed exactly in integers,
+and the one rounding is the final division. The result is therefore the float nearest the
+exact value: it neither overflows nor loses the terms that cancel.
 ```

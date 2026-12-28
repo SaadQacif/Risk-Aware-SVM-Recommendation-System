@@ -40,6 +40,8 @@ from sklearn.utils import column_or_1d
 from sklearn.utils.multiclass import check_classification_targets
 from sklearn.utils.validation import check_is_fitted, validate_data
 
+from .risk import _check_positive
+
 _TINY = 1e-300
 
 
@@ -157,8 +159,7 @@ class _OrdinalBase(ClassifierMixin, BaseEstimator):
         return self.featurizer_.transform(X)
 
     def _check_params(self):
-        if not self.C > 0:
-            raise ValueError("C must be positive")
+        _check_positive(self.C, "C")  # converted to float64 first, then checked
         if int(self.n_folds) != self.n_folds or self.n_folds < 2:
             raise ValueError("n_folds must be an integer of at least 2")
 
@@ -223,7 +224,8 @@ class ThresholdSVM(_OrdinalBase):
         self.featurizer = featurizer
 
     def _svm(self):
-        return LinearSVC(C=self.C, loss="squared_hinge", dual=False, max_iter=10_000, tol=1e-6)
+        C = _check_positive(self.C, "C")
+        return LinearSVC(C=C, loss="squared_hinge", dual=False, max_iter=10_000, tol=1e-6)
 
     def fit(self, X: ArrayLike, y: ArrayLike, groups: ArrayLike | None = None) -> ThresholdSVM:
         """Fit on X and ordinal labels y. With `groups`, rows of one group share a fold."""
@@ -317,8 +319,9 @@ class OrdinalSVM(_OrdinalBase):
 
     def _score_fit(self, X, k, K):
         x0 = np.r_[np.zeros(X.shape[1]), np.linspace(-1, 1, K - 1)]
-        res = minimize(svor_objective, x0, args=(X, k, K, self.C), jac=True,
-                       method="L-BFGS-B", options={"maxiter": 5000, "gtol": 1e-6})  # fmt: skip
+        C = _check_positive(self.C, "C")
+        res = minimize(svor_objective, x0, args=(X, k, K, C), jac=True, method="L-BFGS-B",
+                       options={"maxiter": 5000, "gtol": 1e-6})  # fmt: skip
         if not res.success:
             raise RuntimeError(f"OrdinalSVM did not converge: {res.message}")
         return res.x[: X.shape[1]], res

@@ -216,6 +216,15 @@ fn risk_floor_values_and_errors() {
     assert_eq!(conformal::risk_floor(1.0, 1, 0.75).unwrap(), 0.75 - 1.0);
     assert_eq!(conformal::risk_floor(0.0, 1, 0.5).unwrap(), -0.5);
     assert_eq!(conformal::risk_floor(1.0, 3, 0.5).unwrap(), 0.0);
+    // n + 1 is formed exactly, and the difference is rounded once
+    assert_eq!(
+        conformal::risk_floor(0.5, usize::MAX, 1e-20).unwrap(),
+        -9.842021724855045e-20
+    );
+    assert_eq!(
+        conformal::risk_floor(0.5, 9_223_372_036_854_775_807, 1e-20).unwrap(),
+        -2.068404344971009e-19
+    );
     assert_eq!(conformal::risk_floor(0.3, 0, 0.5), Err(Error::Argument));
     assert_eq!(conformal::risk_floor(-0.1, 9, 0.5), Err(Error::Argument));
     assert_eq!(conformal::risk_floor(1.1, 9, 0.5), Err(Error::Argument));

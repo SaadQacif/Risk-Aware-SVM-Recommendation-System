@@ -216,7 +216,7 @@ pub(crate) fn exact_key(levels: &[BigInt], row: &[f64], alpha: &BigInt, e: u32) 
 }
 
 /// The nearest float to the rational `x`, ties to even.
-fn nearest(x: &BigRational) -> f64 {
+pub(crate) fn nearest(x: &BigRational) -> f64 {
     if x.is_negative() {
         return -nearest(&-x);
     }
@@ -281,6 +281,11 @@ pub fn cvar_rounding_bound(levels: &[f64], alpha: f64) -> Result<f64, Error> {
     let spread = &hi - &lo;
     let u = BigRational::new(BigInt::one(), BigInt::one() << 53);
     let eta = BigRational::new(BigInt::one(), BigInt::one() << 1074);
+    if &m * &u >= BigRational::one() {
+        // gamma_m is undefined; the computed and the exact CVaR both lie in [v_1, v_K], so the
+        // spread bounds the error
+        return Ok(float_up(&spread));
+    }
     let gamma = &m * &u / (BigRational::one() - &m * &u);
     let big = if lo.abs() > hi.abs() {
         lo.abs()

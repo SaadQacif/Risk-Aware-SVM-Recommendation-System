@@ -90,6 +90,22 @@ def _check_alpha(alpha) -> float:
     return a
 
 
+def _check_positive(x, name: str) -> float:
+    """x as a float64 that is positive and finite. The conversion comes first, so a value of a
+    wider type that rounds to 0 or to infinity in float64 is refused, and the value checked is
+    the one used."""
+    message = f"{name} must be a positive finite number"
+    if isinstance(x, bool):
+        raise ValueError(message)
+    try:
+        f = float(x)
+    except (TypeError, ValueError):
+        raise ValueError(message) from None
+    if not 0 < f < math.inf:  # also rejects NaN
+        raise ValueError(message)
+    return f
+
+
 def mean(levels: ArrayLike, P: ArrayLike) -> np.ndarray:
     """E[X] for each row, in [v_1, v_K]."""
     levels, P = _check(levels, P)
@@ -238,6 +254,8 @@ def cvar_rounding_bound(levels: ArrayLike, alpha: float) -> float:
     lo, hi = Fraction(float(levels[0])), Fraction(float(levels[-1]))
     spread = hi - lo
     u, eta = Fraction(1, 2**53), Fraction(1, 2**1074)
+    if m * u >= 1:  # gamma_m is undefined; the computed and the exact CVaR both lie in
+        return _float_up(spread)  # [v_1, v_K], so the spread bounds the error
     gamma = m * u / (1 - m * u)
     return _float_up(gamma * spread + u * max(abs(lo), abs(hi)) + m * eta * (1 + spread / a))
 

@@ -80,3 +80,11 @@ def test_the_exact_cvar_option_gives_the_correctly_rounded_values():
     for c in DATA["cvar"]:
         got = lower_cvar(c["levels"], c["probs"], c["alpha"], exact=True)[0]
         assert got == c["rounded"], c
+
+
+def test_risk_floor_vectors():
+    from tailsvm.conformal import risk_floor
+
+    for c in DATA["risk_floor"]:
+        assert risk_floor(c["r0"], c["n"], c["epsilon"]) == c["value"], c
+        assert risk_floor(c["r0"], np.uint64(c["n"]), c["epsilon"]) == c["value"], c

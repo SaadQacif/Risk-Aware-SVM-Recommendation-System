@@ -45,14 +45,14 @@ The kernel workloads time one function of the library on prepared arrays.
 
 | workload | Python median | Rust, 1 thread | Rust, 4 threads |
 | --- | --- | --- | --- |
-| lower-tail CVaR of one distribution | 34.9 µs | 50.3 ns | |
-| CVaR of 1,000 distributions | 170 µs | 17.9 µs | 54.1 µs |
-| CVaR of 100,000 distributions | 19.7 ms | 1.90 ms | 0.80 ms |
-| CVaR of 1,000,000 distributions | 225 ms | 36.7 ms | 12.2 ms |
-| conformal threshold, 10,000 users and 50,000 candidates | 1.77 ms | 0.77 ms | |
-| ranking 100,000 items by CVaR, then the mean | 46.0 ms | 8.9 ms | |
+| lower-tail CVaR of one distribution | 33.8 µs | 50.3 ns | |
+| CVaR of 1,000 distributions | 207 µs | 17.9 µs | 54.1 µs |
+| CVaR of 100,000 distributions | 21.2 ms | 1.90 ms | 0.80 ms |
+| CVaR of 1,000,000 distributions | 194 ms | 36.7 ms | 12.2 ms |
+| conformal threshold, 10,000 users and 50,000 candidates | 1.42 ms | 0.77 ms | |
+| ranking 100,000 items by CVaR, then the mean | 40.8 ms | 8.9 ms | |
 
-On batches, Rust on one thread is 6 to 10 times faster than NumPy. Its batch function writes into
+On batches, Rust on one thread is 5 to 12 times faster than NumPy. Its batch function writes into
 the caller's buffer and allocates nothing, while NumPy holds about 176 bytes of temporaries per
 distribution, 176 MB for a million. The parallel batch is slower than the serial one at 1,000
 distributions, where handing work to the pool costs more than the work, and pays off from about
@@ -72,36 +72,49 @@ their cost depends on how many rows the exact comparison has to see (the corolla
 Theorem 19 and the paragraph after it). On random rating-like rows nearly half of the rows put at
 least $`\alpha = 0.2`$ on the lowest rating and share the exact CVaR $`v_1`$; the lowest-level test
 recognises all of them, and their computed means are far enough apart that no exact key is
-computed for any of the 100,000 rows. Ranking them takes 46.0 ms in Python and 8.9 ms in Rust.
+computed for any of the 100,000 rows. Ranking them takes 40.8 ms in Python and 8.9 ms in Rust.
 On this machine 0.2.0, which broke ties by the computed means and was not exact, took 58 to
 64 ms in Python over three runs and 15.2 ms in Rust, against 45 to 71 ms and 8.9 ms for 0.2.1 in
 runs alternated with those, so the exact ranker costs no more than the old one on such data.
 
-The worst case for the exact path is data with many genuinely tied rows. On rows drawn from 50
+The exact path costs most when many rows cannot be ordered by their computed values. Three
+kinds of data of that sort are measured; they are hard cases chosen by hand, and none of them
+is claimed to be the worst case, for which no bound is proved here. On rows drawn from 50
 distinct distributions with probabilities in multiples of 1/64, every row is in a group of equal
 computed CVaRs, the exact keys are computed once for each of the 50 distinct rows and shared by
-the others, and the cost is that of sorting the rows by their integer keys: in Python 7.1 ms for
-2,000 rows, 58 ms for 20,000 and 0.70 s for 200,000, and in Rust 3.0 ms for 2,000 and 25 ms for
-20,000, about linear in the number of rows. [`scripts/bench.py`](scripts/bench.py) also reports
-the share of rows whose exact key the ranker computes: 1.0 for the tied rows, which need only 50
-evaluations, and 0.0 for the random ones.
+the others, and the cost is that of sorting the rows by their integer keys: in Python 7.0 ms for
+2,000 rows, 59 ms for 20,000 and 0.66 s for 200,000, and in Rust 3.0 ms for 2,000 and 25 ms for
+20,000, about linear in the number of rows. On distinct rows whose exact CVaRs are all equal,
+with mass $`1/8`$ on the lowest level at $`\alpha = 1/4`$, so that the lowest-level shortcut never
+applies and every row needs its own key, ranking costs 7.2 ms for 1,000 rows, 76 ms for 10,000
+and 0.98 s for 100,000. The same rows perturbed in their last bits, whose exact CVaRs differ by
+far less than the rounding bound, cost 92 ms for 10,000. These rows cost about 25 times as much
+as random rows over the same five levels (3.1 ms for 10,000), which is the price of deciding
+every comparison exactly. [`scripts/bench.py`](scripts/bench.py) also reports the share of rows
+whose exact key the ranker computes: 1.0 for the three hard cases and 0.0 for random rows.
+
+The cost grows with the number of levels as the CVaR itself does. For 10,000 random rows the
+CVaR takes 1.2 ms over 5 levels, 9.3 ms over 50 and 132 ms over 500, and the exact ranking
+3.1 ms, 10.4 ms and 132 ms: no row needs an exact key, so ranking adds the sort to the CVaR.
+Levels from $`-2.5 \times 10^{299}`$ to $`2.5 \times 10^{299}`$, with two levels at $`\pm 2.5 \times 10^{-301}`$, cost the same as
+levels 1 to 5, 3.2 ms for 10,000 rows, with no exact key either.
 
 The exact rounding bound costs 69 µs in Rust, against about 0.2 µs for the float expression of
 0.2.0, because it is evaluated in rational arithmetic; it is computed once per ranking, not once
-per row. The correctly rounded CVaR costs 59 µs per distinct row in Python and 15 µs in Rust.
-The grid ranker with a tolerance costs the same as the exact lexicographic ranker in Python,
-20.4 ms against 21.5 ms for 100,000 keys, because every value away from a cell boundary takes
+per row. The correctly rounded CVaR costs 83 µs for one row and 5.8 ms for 1,000 rows in
+Python, and 15 µs per row in Rust. The grid ranker with a tolerance costs the same as the exact
+lexicographic ranker in Python, 19.7 ms against 21.6 ms for 100,000 keys, because every value away from a cell boundary takes
 the float path; in Rust it costs 9.0 ms against 5.0 ms, because it computes and checks each cell.
 
 ## Scaling
 
 The conformal threshold scales with the number of candidates as its sort does: 0.19 ms for
-1,000 users and 5,000 candidates, 1.77 ms for 10,000, 24 ms for 100,000 and 0.48 s for 1,000,000
-users and 5,000,000 candidates, so ten times the candidates cost 9 to 20 times as much. The exact
+1,000 users and 5,000 candidates, 1.42 ms for 10,000, 22 ms for 100,000 and 0.31 s for 1,000,000
+users and 5,000,000 candidates, so ten times the candidates cost 7 to 16 times as much. The exact
 decision of Proposition 20 runs only near a boundary and does not show in these workloads. The
-exact certificate of the CVaR-SVM costs 8.9 ms for 50 rows of 20 features, 17.2 ms for 100 and
-31.2 ms for 200, linear in the number of rows, as its $`O(nd)`$ rational operations predict for
-inputs of one size.
+exact certificate of the CVaR-SVM costs 8.8 ms for 50 rows of 20 features, 17.6 ms for 100 and
+24.9 ms for 200, no more than linear in the number of rows, as its $`O(nd)`$ rational operations
+predict for inputs of one size.
 
 ## End to end
 
@@ -110,25 +123,26 @@ solver included. They exist in Python only, where the models are.
 
 | workload | median | p95 | p99 |
 | --- | --- | --- | --- |
-| `ThresholdSVM.fit`, 2,000 rows of 20 features, 5 folds | 222 ms | 358 ms | 369 ms |
-| `OrdinalSVM.fit`, same data | 432 ms | 649 ms | 664 ms |
-| `ThresholdSVM.predict_cvar`, 2,000 rows | 1.10 ms | 1.27 ms | 1.54 ms |
-| `CVaRSVM.fit`, 500 rows of 20 features | 12.9 ms | 14.0 ms | 14.1 ms |
-| `CVaRSVM.certify`, 100 rows of 20 features, exact rationals | 17.2 ms | 17.5 ms | 17.7 ms |
+| `ThresholdSVM.fit`, 2,000 rows of 20 features, 5 folds | 65.0 ms | 71.9 ms | 74.5 ms |
+| `OrdinalSVM.fit`, same data | 24.1 ms | 26.6 ms | 26.8 ms |
+| `ThresholdSVM.predict_cvar`, 2,000 rows | 1.06 ms | 1.12 ms | 1.23 ms |
+| `CVaRSVM.fit`, 500 rows of 20 features | 12.5 ms | 17.3 ms | 18.4 ms |
+| `CVaRSVM.certify`, 100 rows of 20 features, exact rationals | 17.6 ms | 19.8 ms | 21.2 ms |
 
 A kernel speedup is not an end-to-end speedup. Computing the CVaR of 2,000 predictive
-distributions takes about 0.35 ms of the 1.1 ms of `predict_cvar`, and the fits are dominated by
+distributions takes about 0.4 ms of the 1.1 ms of `predict_cvar`, and the fits are dominated by
 the solvers of scikit-learn and Clarabel, which a faster CVaR would not change. The fits of the
-ordinal models vary most between samples, with intervals up to 30% wide, because each fit runs
-several solves whose iteration counts depend on the fold. The exact certificate is meant to be
+ordinal models run several solves whose iteration counts depend on the fold, and they slow down
+most when other processes share the machine, because their many small solves compete for the
+BLAS threads; these figures were taken on an otherwise idle machine. The exact certificate is meant to be
 run once on a fitted model, not in a loop.
 
 ## Design choices these figures support
 
 Python bindings to the Rust core (through PyO3) would make the package depend on a compiled
 extension built for every platform. The figures do not justify that cost: in Python the
-conformal threshold takes about 2.3 times as long as in Rust, the end-to-end workloads are
-dominated by solvers, and a million CVaRs take 0.23 s in NumPy. We therefore keep
+conformal threshold takes about 1.8 times as long as in Rust, the end-to-end workloads are
+dominated by solvers, and a million CVaRs take 0.19 s in NumPy. We therefore keep
 the Python package in pure Python and the Rust crate as a separate, benchmarked backend for large
 batches and for embedding in other systems. Explicit SIMD was not added, because each
 distribution has a handful of levels and the threads already give the larger gain.

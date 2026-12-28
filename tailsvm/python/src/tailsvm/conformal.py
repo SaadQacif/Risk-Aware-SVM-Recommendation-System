@@ -108,7 +108,8 @@ def exposure(p_bad: ArrayLike, y_bad: ArrayLike, lam: float) -> np.ndarray:
 
 def risk_floor(R0: float, n: int, eps: float) -> float:
     """min(R0, eps - 2/(n+1)): the lower bound of Proposition 9(d) for a given mean loss R0 of
-    recommending every candidate, before taking the expectation over users."""
+    recommending every candidate, before taking the expectation over users, correctly rounded
+    for any positive integer n."""
     integral = isinstance(n, numbers.Integral | np.integer) or (
         isinstance(n, numbers.Real | np.floating) and math.isfinite(n) and float(n).is_integer()
     )
@@ -118,7 +119,10 @@ def risk_floor(R0: float, n: int, eps: float) -> float:
     eps, R0 = _real_float(eps, message), _real_float(R0, message)
     if not 0 < eps < 1 or not 0 <= R0 <= 1:
         raise ValueError(message)
-    return float(min(R0, eps - 2.0 / (n + 1)))
+    # in exact arithmetic on a Python integer, so n + 1 cannot overflow and the one rounding
+    # is the last: the float nearest eps - 2/(n+1), or R0 when that is smaller
+    floor = Fraction(eps) - Fraction(2, int(n) + 1)
+    return R0 if Fraction(R0) <= floor else float(floor)
 
 
 def observed_minus_catalogue(pi: ArrayLike, recommended_disliked: ArrayLike, m: int) -> float:

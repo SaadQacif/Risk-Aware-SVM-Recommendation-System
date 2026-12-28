@@ -528,3 +528,54 @@ def test_exact_ranking_of_thousands_of_tied_cvars_matches_the_rational_reference
     levels = [1.0, 2.0, 3.0, 4.0, 5.0]
     np.testing.assert_array_equal(score(levels, P, by="cvar", alpha=0.05),
                                   _exact_pair_rank(levels, P, 0.05))  # fmt: skip
+
+
+def test_upper_cvar_is_correctly_rounded_at_the_largest_float_and_under_cancellation():
+    # the fourth audit's counterexamples: a sum of divided terms overflowed for three copies of
+    # the largest float, and 1e308 + 1 - 1e308 lost the 1 before the division
+    import sys
+
+    from tailsvm.cvar_svm import _upper_cvar_exact, upper_cvar
+
+    big = sys.float_info.max
+    assert upper_cvar([big, big, big], 1.0) == big
+    assert upper_cvar([1e308, 1.0, -1e308], 1.0) == 1 / 3
+    assert upper_cvar([-big, -big], 1.0) == -big
+    assert upper_cvar([big, -big, 0.0], 1.0) == 0.0
+    rng = np.random.default_rng(4)
+    for _ in range(300):
+        n = int(rng.integers(1, 12))
+        v = rng.choice([-1, 1], n) * np.exp(rng.uniform(-700, 709, n))
+        a = float(rng.choice([1.0, rng.uniform(1e-3, 1.0), 2.0**-60]))
+        exact = _upper_cvar_exact([Fraction(x) for x in v.tolist()], Fraction(a))
+        assert upper_cvar(v, a) == float(exact)  # the float nearest the exact value
+
+
+def test_parameters_are_checked_after_the_conversion_to_float64():
+    # a long double C of 1e-400 is positive but is 0 in float64: the certificate would bound
+    # the objective with C = 0, so it is refused, as by the estimators
+    from tailsvm.cvar_svm import CVaRSVM, certify_exact
+    from tailsvm.ordinal import OrdinalSVM, ThresholdSVM
+
+    tiny = np.longdouble("1e-400")
+    if float(tiny) != 0.0:
+        pytest.skip("long double is float64 on this platform")
+    X, s = np.array([[1.0], [-1.0]]), np.array([1.0, -1.0])
+    with pytest.raises(ValueError, match="C > 0"):
+        certify_exact(X, s, [0.0], 0.0, [0.0, 0.0], 0.5, tiny)
+    with pytest.raises(ValueError, match="C must be"):
+        CVaRSVM(C=tiny).fit(X, s)
+    for model in (OrdinalSVM(C=tiny), ThresholdSVM(C=tiny)):
+        with pytest.raises(ValueError, match="C must be"):
+            model.fit(np.ones((4, 1)), [0, 1, 2, 1])
+
+
+def test_risk_floor_is_exact_for_the_largest_integers():
+    from tailsvm.conformal import risk_floor
+
+    n = np.int64(np.iinfo(np.int64).max)  # n + 1 overflowed in int64
+    assert risk_floor(0.5, n, 1e-20) == float(Fraction(1e-20) - Fraction(2, int(n) + 1))
+    assert risk_floor(0.5, n, 1e-20) == -2.068404344971009e-19
+    assert risk_floor(0.5, 2**64 - 1, 1e-20) == -9.842021724855045e-20
+    assert risk_floor(0.5, 10**400, 0.25) == 0.25
+    assert risk_floor(0.2, 10**400, 0.25) == 0.2

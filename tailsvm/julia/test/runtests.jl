@@ -163,6 +163,74 @@ include("vectors.jl")
         th = threshold([[0.1, 0.4, 0.7]], [[1.0, 1.0, 1.0]], 2 / 3)
         @test th.exact_fallback && th.lambda == 1.0 - 0.1 && th.feasible
     end
+    @testset "fourth audit: one working type, theorem preconditions, exact risk floor" begin
+        Q = Rational{BigInt}
+        exact_cvar(l, p, a) = begin
+            q = Q.(max.(p, zero(eltype(p))))
+            lower_cvar(Q.(l), q ./ sum(q), Q(a))
+        end
+        # Float64 levels with a Float32 row computed in Float32 and were bounded in Float64
+        levels, p = Float64[0.0, 1.0], Float32[0.1, 0.9]
+        W = working_type(levels, p, 1.0)
+        @test W === Float64
+        r = lower_cvar(levels, p, 1.0)
+        @test r isa Float64
+        @test abs(Q(r) - exact_cvar(levels, Float64.(p), 1.0)) <= Q(cvar_rounding_bound(levels, 1.0))
+        @test cvar_rounding_bound(levels, 1.0) === cvar_rounding_bound(levels, 1.0, W)
+        # every mixture of types, against the exact CVaR of the converted inputs
+        types = (Float16, Float32, Float64)
+        for TL in (types..., Int), TP in types, TA in types, trial in 1:20
+            K = 2 + trial % 9
+            l = TL <: Integer ? collect(TL, 0:3:3(K-1)) : TL.(cumsum(rand(K) .+ 0.25))
+            w = rand(K) .^ 3
+            p = TP.(w ./ sum(w))
+            a = TA(rand() * 0.9 + 0.05)
+            W = working_type(l, p, a)
+            r = try
+                lower_cvar(l, p, a)
+            catch e
+                e isa ArgumentError || rethrow()
+                continue  # a row that no longer sums to one within the tolerance of W
+            end
+            @test r isa W
+            exact = exact_cvar(W.(l), W.(p), W(a))
+            @test abs(Q(r) - exact) <= Q(cvar_rounding_bound(l, a, W))
+        end
+        # 3Ku < 1 fails in Float16 from K = 683: the bound is then the spread, never negative
+        l16 = Float16.(0:699)
+        b = cvar_rounding_bound(l16, Float16(1))
+        @test b === Float16(699)
+        p16 = fill(Float16(1 / 700), 700)
+        @test abs(Q(lower_cvar(l16, p16, Float16(1))) - exact_cvar(l16, p16, Float16(1))) <= Q(b)
+        @test cvar_rounding_bound(Float16.(0:681), Float16(1)) > 0
+        # levels and α are checked after the conversion to the working type
+        @test_throws ArgumentError lower_cvar([2^53, 2^53 + 1], [0.5, 0.5], 0.5)
+        @test_throws ArgumentError lower_cvar(Float16[0, 1], Float16[0.5, 0.5], 1 // 10^18)
+        # BigFloat: the bound, rounded upwards, holds at a low precision too
+        setprecision(BigFloat, 20) do
+            for c in CVAR
+                l, p, a = BigFloat.(c.levels), BigFloat.(c.probs), BigFloat(c.alpha)
+                r = try
+                    lower_cvar(l, p, a)
+                catch e
+                    e isa ArgumentError || rethrow()
+                    continue
+                end
+                @test abs(Q(r) - exact_cvar(l, p, a)) <= Q(cvar_rounding_bound(l, a))
+            end
+        end
+        # n + 1 overflowed in Int; the difference is now exact and rounded once
+        @test risk_floor(0.5, typemax(Int), 1e-20) === -2.068404344971009e-19
+        @test risk_floor(0.5, typemax(UInt64), 1e-20) === -9.842021724855045e-20
+        @test risk_floor(1 // 2, typemax(Int), 1 // 4) == 1 // 4 - 2 // (big(typemax(Int)) + 1)
+        @test risk_floor(0.2, big(10)^400, 0.25) === 0.2
+        @test risk_floor(0.5, 9, 0.5) === 0.5 - 2 / 10
+    end
+    @testset "risk floor against the shared vectors" begin
+        for c in RISK_FLOOR
+            @test risk_floor(c.r0, c.n, c.epsilon) === c.value
+        end
+    end
     @testset "boundary case and errors" begin
         @test lambda_hat([[0.2, 0.7], [0.4, 0.1]], [[0.0, 0.0], [0.0, 0.0]], 0.5) == 0.0
         @test risk_floor(0.0, 100, 0.1) == 0.0

@@ -6,13 +6,15 @@ how strong the tests are under mutation testing, and how to rerun everything.
 
 ## What the tests check
 
-The Python suite has 763 tests in [`python/tests`](python/tests). Contract tests
+The Python suite has 767 tests in [`python/tests`](python/tests). Contract tests
 ([`test_contracts.py`](python/tests/test_contracts.py)) pin every input check and documented
 output of the specification exactly, including the boundaries of the input contract, the bits
 of the rounding bound of Theorem 19 and the inputs where rounding would push a summary past the
 end of its exact range. Regression tests ([`test_regressions.py`](python/tests/test_regressions.py))
 reproduce each defect found in review on the code it fixes, among them the CVaR ranking that
-rounded to 12 decimals and the conformal decision taken in floating point. Property tests with
+rounded to 12 decimals, the conformal decision taken in floating point, the upper-tail CVaR at
+the largest float and under cancellation, a penalty $`C`$ that rounds to 0 and $`n + 1`$ overflowing
+in `risk_floor`. Property tests with
 Hypothesis ([`test_properties.py`](python/tests/test_properties.py)) check Proposition 11, Theorem 2
 and the strict order kept by the lexicographic ranker on random inputs. Metamorphic tests
 ([`test_metamorphic.py`](python/tests/test_metamorphic.py)) apply transformations with a known
@@ -50,7 +52,7 @@ groups through cross-validation. The estimators also pass every check of scikit-
 and extreme inputs are either rejected or handled exactly
 ([`test_robustness.py`](python/tests/test_robustness.py)).
 
-The Rust crate has 49 tests and two timing gates that run in release mode. The parity tests
+The Rust crate has 50 tests and two timing gates that run in release mode. The parity tests
 ([`rust/tests/parity.rs`](rust/tests/parity.rs)) require the same bits as Python on all 84 CVaR
 vectors and the same threshold on all 25 conformal vectors, the contract tests
 ([`rust/tests/contracts.rs`](rust/tests/contracts.rs)) mirror the Python ones and check that the
@@ -59,8 +61,12 @@ parallel batch is bitwise equal to the serial one, and the proptest suite
 agreement of the two CVaR forms, convexity, the Wasserstein bound and the strict order of the
 ranker. Unit tests inside the crate check the private exact helpers against rational values: the grid cells at cell boundaries, the scale of the integer keys, the rounded-up and nearest-float conversions at ties and at the ends of the range, and the bounds of the lowest-level shortcut. Two fuzz targets ([`rust/fuzz`](rust/fuzz)) run for a minute each in CI and assert the
 rounding bound and the absence of panics on arbitrary bytes. The Julia package runs the same
-vectors in `Float32`, `Float64` and `BigFloat` against exact `Rational{BigInt}` references
-([`julia/test/runtests.jl`](julia/test/runtests.jl)).
+vectors in `Float32`, `Float64` and `BigFloat` against exact `Rational{BigInt}` references, checks
+the rounding bound in every mixture of `Float16`, `Float32`, `Float64` and integer arguments
+against the exact CVaR of the inputs converted to their working type, at 683 and more levels in
+`Float16`, where $`3Ku \ge 1`$, and for `BigFloat` at 20 and 256 bits
+([`julia/test/runtests.jl`](julia/test/runtests.jl)). The three languages also share twelve
+vectors of `risk_floor` at counts up to $`2^{64} - 1`$, which must agree bit for bit.
 
 ## Mutation testing
 

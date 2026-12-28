@@ -627,7 +627,7 @@ does.
 
 The results above are statements about real numbers. The library computes in IEEE double
 arithmetic, and this section states what survives. The model is binary floating point with
-precision $`p`$, round to nearest and gradual underflow, as in IEEE 754 binary32 and binary64
+precision $`p`$, round to nearest and gradual underflow, as in IEEE 754 binary16, binary32 and binary64
 ([IEEE 754-2019](https://standards.ieee.org/standard/754-2019/)), with unit roundoff $`u = 2^{-p}`$ and smallest positive number $`\eta`$; for
 binary64, $`u = 2^{-53}`$ and $`\eta = 2^{-1074}`$. Write $`\mathrm{fl}(\cdot)`$ for a computed value and
 $`\gamma_m = m u / (1 - m u)`$ for $`m u \lt 1`$. Following [Higham (2002)](https://doi.org/10.1137/1.9780898718027), Chapters 2 to 4, an
@@ -639,7 +639,7 @@ $`\sum_i a_i (1 + \theta_i)`$ with $`\lvert \theta_i \rvert \le \gamma_{m-1}`$, 
 as $`(1 + \theta_a)(1 + \theta_b) = 1 + \theta_{a+b}`$, with $`\gamma_a + \gamma_b \le \gamma_{a+b}`$.
 
 **Input contract.** Levels are accepted when they are finite and strictly increasing and their
-computed spread $`D = \mathrm{fl}(v_K - v_1)`$ is at most half the largest float. A row $`q`$ is
+computed spread $`\mathrm{fl}(v_K - v_1)`$ is at most half the largest float. A row $`q`$ is
 accepted when every entry is finite and at least $`-\tau`$ and $`\lvert \mathrm{fl}(\sum_j q_j) - 1 \rvert \le \tau`$,
 with $`\tau = 10^{-9}`$ in binary64. It stands for $`p^{\star} = q^{+} / \sum_j q_j^{+}`$, the exact
 normalisation of its clipped entries, and every result is a statement about $`p^{\star}`$. Results
@@ -652,19 +652,23 @@ from it. The full contract, shared by the three implementations, is
 $`\alpha \in (0, 1]`$, let the kernel compute $`s = \mathrm{fl}(\sum_j q_j^{+})`$, $`p_j = \mathrm{fl}(q_j^{+}/s)`$, the prefix
 sums $`F_j = \mathrm{fl}(F_{j-1} + p_j)`$, $`r_j = \min(\mathrm{fl}(F_j/\alpha), 1)`$, the terms
 $`t_j = \mathrm{fl}\bigl(\mathrm{fl}(v_{j+1} - v_j) \, r_j\bigr)`$ and their left-to-right sum $`S`$ for $`j \lt K`$, and return
-$`\hat c`$, the value $`\mathrm{fl}(v_K - S)`$ projected onto $`[v_1, v_K]`$. Then
+$`\hat c`$, the value $`\mathrm{fl}(v_K - S)`$ projected onto $`[v_1, v_K]`$. Write $`\Delta = v_K - v_1`$ for the exact
+spread. If $`3Ku \lt 1`$, then
 
 ```math
 \bigl\lvert \hat c - \mathrm{CVaR}_\alpha(p^{\star}) \bigr\rvert
-\le \gamma_{3K} \, D + u \max(\lvert v_1 \rvert, \lvert v_K \rvert) + 3 K \eta \Bigl(1 + \frac{D}{\alpha}\Bigr) .
+\le \gamma_{3K} \, \Delta + u \max(\lvert v_1 \rvert, \lvert v_K \rvert) + 3 K \eta \Bigl(1 + \frac{\Delta}{\alpha}\Bigr) ,
 ```
+
+and in every case $`\lvert \hat c - \mathrm{CVaR}_\alpha(p^{\star}) \rvert \le \Delta`$, since both values lie in $`[v_1, v_K]`$.
 
 Outside the subnormal range the last term is negligible and the bound has no factor $`1/\alpha`$,
 although $`\mathrm{CVaR}_\alpha`$ is $`1/\alpha`$-Lipschitz in $`W_1`$. Code: `cvar_rounding_bound` in all three languages
 evaluates the right side in exact rational arithmetic, with the levels and $`\alpha`$ read at their
 exact values, and returns the smallest float not below it, or infinity, so the returned number
-is a bound by construction and needs no rounding argument of its own (Julia's `BigFloat`, which
-has no subnormals, computes it in its own arithmetic and steps it up).
+is a bound by construction and needs no rounding argument of its own. When $`3Ku \ge 1`$, where
+$`\gamma_{3K}`$ is undefined, it returns $`\Delta`$ rounded up; in binary64 that needs $`K \gt 3 \cdot 10^{15}`$ levels,
+in binary16 only $`K \ge 683`$. Julia's `BigFloat` is treated in the Remark below.
 
 *Proof.* Write $`\sigma = \sum_j q_j^{+}`$ and $`F^{\star}_j`$, $`r^{\star}_j = \min(F^{\star}_j/\alpha, 1)`$ for the exact
 quantities of $`p^{\star}`$, so that $`\mathrm{CVaR}_\alpha(p^{\star}) = v_K - S^{\star}`$ with
@@ -686,23 +690,41 @@ $`[1 - \lvert \psi \rvert, 1]`$. Hence $`\lvert r_j - r^{\star}_j \rvert \le \ga
 error of $`F_j`$ becomes an absolute error of $`r_j`$ that does not grow as $`\alpha`$ shrinks,
 because $`r^{\star}_j`$ differs from 1 only where $`F^{\star}_j \lt \alpha`$.
 
-(iv) The gaps are computed with one rounding each and are finite because $`D`$ is. With the
-product and the sum of $`K - 1`$ non-negative terms, $`S = \sum_j (v_{j+1} - v_j) r_j (1 + \theta'_j) + e`$
-with $`\lvert \theta'_j \rvert \le \gamma_K`$ and $`\lvert e \rvert \le K \eta`$. Since $`0 \le r_j \le 1`$ and the gaps sum to
-$`v_K - v_1 \le D (1 + u)`$,
+(iv) The gaps are computed with one rounding each, a subtraction with no absolute error, and are
+finite because the computed spread is. With the product and the sum of $`K - 1`$ non-negative
+terms, $`S = \sum_j (v_{j+1} - v_j) r_j (1 + \theta'_j) + e`$ with $`\lvert \theta'_j \rvert \le \gamma_K`$ and $`\lvert e \rvert \le K \eta`$.
+Since $`0 \le r_j \le 1`$ and the exact gaps sum to $`\Delta`$,
 
 ```math
-\lvert S - S^{\star} \rvert \le D \bigl(\gamma_{2K-1} + \gamma_K\bigr)(1 + u) + D (1 + u) \frac{K \eta}{\alpha} + K \eta
-\le \gamma_{3K-1} D + 2 K \eta \Bigl(1 + \frac{D}{\alpha}\Bigr) ,
+\lvert S - S^{\star} \rvert \le \sum_j (v_{j+1} - v_j) \bigl( \lvert r_j - r^{\star}_j \rvert + r_j \lvert \theta'_j \rvert \bigr) + K \eta
+\le \Delta \bigl(\gamma_{2K-1} + \gamma_K\bigr) + \Delta \frac{K \eta}{\alpha} + K \eta
+\le \gamma_{3K-1} \Delta + K \eta \Bigl(1 + \frac{\Delta}{\alpha}\Bigr) ,
 ```
 
-using $`\gamma_a + \gamma_b \le \gamma_{a+b}`$ and absorbing the factors $`1 + u`$ into the constants.
+using $`\gamma_a + \gamma_b \le \gamma_{a+b}`$.
 
 (v) $`\mathrm{fl}(v_K - S) = (v_K - S)(1 + \delta)`$, and $`\lvert v_K - S \rvert \le \max(\lvert v_1 \rvert, \lvert v_K \rvert) + \lvert S - S^{\star} \rvert`$
 because $`v_K - S^{\star} \in [v_1, v_K]`$. The error is therefore at most
-$`(1 + u)\lvert S - S^{\star} \rvert + u \max(\lvert v_1 \rvert, \lvert v_K \rvert)`$, which is the bound, since
-$`(1 + u)\gamma_{3K-1} \le \gamma_{3K}`$. The final projection onto $`[v_1, v_K]`$, a convex set containing the
-exact value, does not increase the error. $`\blacksquare`$
+$`(1 + u)\lvert S - S^{\star} \rvert + u \max(\lvert v_1 \rvert, \lvert v_K \rvert)`$, which is at most the bound, since
+$`(1 + u)\gamma_{3K-1} \le \gamma_{3K}`$ and $`(1 + u) K \le 3K`$. The final projection onto $`[v_1, v_K]`$, a convex set
+containing the exact value, does not increase the error, and it gives the bound $`\Delta`$ that holds
+whatever $`K u`$. $`\blacksquare`$
+
+**Remark (working type and arbitrary precision).** Every implementation converts the levels,
+the row and $`\alpha`$ to one working type before any check, and the theorem is a statement about
+the converted values: binary64 in Python and Rust, and in Julia the promotion of the three
+argument types (`working_type`), so a `Float32` row with `Float64` levels is computed and
+bounded in binary64, and the bound is evaluated with the $`u`$ and $`\eta`$ of that type. Julia's
+`BigFloat` (MPFR) has no subnormals, so an addition or subtraction whose result lies below the
+smallest positive number $`\eta`$ carries an absolute error of at most $`\eta/2`$, which the model
+above excludes. Counting these errors in steps (i) to (v): the clipped sum $`s \ge 1/2`$ gains at most
+$`K \eta`$, a relative error of $`2K\eta`$ that moves each $`r_j`$ by at most $`2K\eta (1 + \gamma_{3K})`$; the prefix sums gain at
+most $`K\eta/2`$, which moves each $`r_j`$ by at most $`K \eta/\alpha`$; the gaps, the sum $`S`$ and the final subtraction gain
+at most $`K\eta`$, $`K\eta`$ and $`\eta`$. With $`\gamma_{3K} \le 1`$ (otherwise the bound exceeds $`\Delta`$ and holds trivially) and
+$`\alpha \le 1`$, the extra error is at most $`4\Delta K\eta + \Delta K\eta/\alpha + 3K\eta \le 5 K \eta (1 + \Delta/\alpha)`$. Hence the bound
+holds for `BigFloat` with the constant 3 of the last term replaced by 8, and Julia evaluates it
+at the current precision with every operation rounded upwards and the one denominator
+$`1 - 3Ku`$ rounded downwards, so that the returned number is not below the exact expression.
 
 The bound is tested against exact rational values on adversarial rows in the three languages
 (levels from $`10^{-300}`$ to $`10^{300}`$, masses and levels at the subnormal limit, $`\alpha`$ down to

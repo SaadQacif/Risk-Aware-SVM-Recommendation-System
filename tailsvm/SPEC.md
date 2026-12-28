@@ -25,7 +25,9 @@ every sum of gaps finite; exact types have none.
 **Rows.** A probability row $`q`$ over the levels has one entry per level. It is accepted when every
 entry is finite and at least $`-\tau`$ and its left-to-right sum differs from 1 by at most $`\tau`$, where
 $`\tau = \max(10^{-9}, 256 \epsilon)`$ for a floating-point type with machine epsilon $`\epsilon`$ (so
-$`\tau = 10^{-9}`$ in binary64) and $`\tau = 0`$ for exact types. An accepted row stands for the distribution
+$`\tau = 10^{-9}`$ in binary64) and $`\tau = 0`$ for exact types. When the row's own type is coarser than the
+type of the computation (Julia only, Section 5), $`\tau`$ is the larger of the two types' values, so a
+row that sums to one in its own type is accepted. An accepted row stands for the distribution
 
 ```math
 p^{\star} = \frac{q^{+}}{\sum_j q_j^{+}}, \qquad q^{+}_j = \max(q_j, 0),
@@ -33,8 +35,13 @@ p^{\star} = \frac{q^{+}}{\sum_j q_j^{+}}, \qquad q^{+}_j = \max(q_j, 0),
 
 and every function evaluates $`p^{\star}`$. A batch of rows may be empty; its results are empty.
 
-**Levels of risk.** $`\alpha \in (0, 1]`$. NaN is rejected. Python converts $`\alpha`$ to binary64 before the
-check, so a value of a wider type that rounds to 0 is rejected.
+**Levels of risk.** $`\alpha \in (0, 1]`$. NaN is rejected. Every implementation converts $`\alpha`$, like the
+levels and the rows, to the type of the computation before the check, so a value of a wider
+type that rounds to 0 is rejected, and two levels that become equal are rejected.
+
+**Parameters of the models.** The penalty $`C`$ of the CVaR-SVM, of its certificate and of the
+ordinal models is converted to binary64 and then required to be positive and finite, so a $`C`$
+of a wider type that rounds to 0 is refused instead of certifying the objective with $`C = 0`$.
 
 **Scalars.** A threshold $`t`$ for $`\Pr(X \le t)`$ may be infinite but not NaN. A distribution error
 for the order gap must be non-negative and not NaN. A tolerance for ranking must be non-negative
@@ -67,14 +74,19 @@ and returned in $`[v_1, v_K]`$. The **variational form** $`\max_k \lbrace v_k - 
 is computed separately as a check. The **rounding bound** of Theorem 19 is
 
 ```math
-B(v, \alpha) = \gamma_{3K} \, \mathrm{fl}(v_K - v_1) + u \max(\lvert v_1 \rvert, \lvert v_K \rvert) + 3K\eta + 3K \, \mathrm{fl}(v_K - v_1) \, \frac{\eta}{\alpha},
+B(v, \alpha) = \gamma_{3K} \, (v_K - v_1) + u \max(\lvert v_1 \rvert, \lvert v_K \rvert) + 3K\eta + 3K \, (v_K - v_1) \, \frac{\eta}{\alpha},
 ```
 
 with $`u`$ the unit roundoff, $`\eta`$ the smallest positive float and $`\gamma_m = m u / (1 - m u)`$, for the
-float type of the inputs. It is evaluated in exact rational arithmetic and returned as the
-smallest float not below the exact value, so the returned bound is never below $`B`$ and the
-implementations return the same bits. For `BigFloat`, Julia evaluates it in the precision of its
-inputs and raises it by eight steps to the next float upwards. It is zero for exact types.
+float type of the computation, and $`v_K - v_1`$ the exact spread of the levels as converted to
+that type. It is evaluated in exact rational arithmetic and returned as the smallest float not
+below the exact value, so the returned bound is never below $`B`$ and the implementations return
+the same bits. When $`3Ku \ge 1`$, where $`\gamma_{3K}`$ is undefined, the bound is the spread $`v_K - v_1`$
+rounded up, which holds because the computed and the exact CVaR both lie in $`[v_1, v_K]`$. For
+`BigFloat`, which has no subnormals, Julia replaces the constant 3 of the two $`\eta`$ terms by 8 (the
+Remark after Theorem 19) and evaluates the expression at the current precision with every
+operation rounded upwards and the denominator $`1 - 3Ku`$ rounded downwards; it bounds a CVaR
+computed at the same precision. It is zero for exact types.
 In Python an exact reference `lower_cvar_exact` evaluates form (A) of Theorem 1 in rational
 arithmetic. The **correctly rounded CVaR** (Python `lower_cvar(..., exact=True)`, Rust
 `lower_cvar_correctly_rounded`) is the binary64 value nearest to the exact
@@ -112,7 +124,13 @@ threshold is 1 and the target is infeasible, which happens exactly when $`\varep
 result reports the threshold, whether it is feasible, and whether a float pass missed it.
 `keep` returns $`s_{ij} \gt \lambda`$ for each candidate. `exposure` returns each user's share of
 candidates that are disliked and kept. `risk_floor` returns $`\min(R_0, \varepsilon - 2/(n+1))`$ for
-$`R_0 \in [0, 1]`$ and $`n \ge 1`$.
+$`R_0 \in [0, 1]`$ and any integer $`n \ge 1`$, with $`n + 1`$ formed exactly and the difference rounded once to
+the nearest float, so the three implementations return the same bits for every $`n`$.
+
+**Upper-tail CVaR of losses** (Python `upper_cvar`, used by the CVaR-SVM). For finite losses of
+any sign and $`m = \alpha n`$ with integer part $`f`$, the value
+$`(\sum_{i \le f} \ell_{(i)} + (m - f)\,\ell_{(f+1)}) / m`$ over the losses sorted in decreasing order, formed exactly
+and rounded once to the nearest float, so it lies between the smallest and the largest loss.
 
 **What each implementation provides.** The functions above are in all three, with these
 differences, which the shared vectors take into account.
@@ -141,8 +159,16 @@ floats lose precision in the conversion.
 
 **Rust** computes in binary64.
 
-**Julia** computes in the type of its inputs, with no conversion to binary64: `Float32`, `Float64`,
-`BigFloat` and `Rational{BigInt}` all work, and rational inputs give exact results.
+**Julia** computes in one working type, with no conversion to binary64: the promotion of the
+element types of the levels and rows and of the type of $`\alpha`$, made closed under division
+(`working_type`; integers compute in `Float64`, `BigInt` in `BigFloat`). Every input is converted
+to it before it is checked, and every result is a statement about the converted inputs. So a
+`Float32` row with `Float64` levels is computed in `Float64` and bounded by the `Float64` bound,
+and `cvar_rounding_bound(levels, alpha, W)` gives the bound for a working type `W`; its
+two-argument form uses the promotion of the levels and $`\alpha`$, which is the working type of every
+row of the same or a coarser type. `Float16`, `Float32`, `Float64`, `BigFloat` and
+`Rational{BigInt}` all work, and rational inputs give exact results. `BigFloat` arithmetic uses
+the precision current at the call.
 
 **Operation order.** Sums are added left to right; the CVaR terms are $`d_j \cdot \min(\mathrm{fl}(F_j/\alpha), 1)`$,
 the variational terms $`\mathrm{fl}(F_j/\alpha) \cdot d_j`$, and each normalised entry $`q^{+}_j / s`$ with $`s`$ the

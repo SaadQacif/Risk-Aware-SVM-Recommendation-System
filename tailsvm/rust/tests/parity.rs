@@ -2,7 +2,7 @@
 mod vectors;
 
 use tailsvm::{conformal, rankers, risk};
-use vectors::{CRC, CVAR, CVAR_RANK, LEX, LEX_TOL, W1S};
+use vectors::{CRC, CVAR, CVAR_RANK, LEX, LEX_TOL, RISK_FLOOR, W1S};
 
 #[test]
 fn cvar_matches_exact_values_by_both_forms() {
@@ -136,4 +136,17 @@ fn correctly_rounded_cvar_matches_the_rational_value() {
     }
     let r = risk::lower_cvar_correctly_rounded(&[0.0, 1.0, 1e18], &[0.0, 1.0, 0.0], 0.5);
     assert_eq!(r.unwrap(), 1.0);
+}
+
+#[test]
+fn risk_floor_matches_the_exact_values() {
+    for c in RISK_FLOOR {
+        let n = usize::try_from(c.n).expect("a 64-bit target");
+        assert_eq!(
+            conformal::risk_floor(c.r0, n, c.epsilon).unwrap().to_bits(),
+            c.value.to_bits(),
+            "n = {}",
+            c.n
+        );
+    }
 }

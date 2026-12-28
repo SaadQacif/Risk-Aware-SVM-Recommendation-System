@@ -59,7 +59,39 @@ def tied_rows(n: int, distinct: int = 50, seed: int = 0) -> np.ndarray:
     return base[rng.integers(0, distinct, n)]
 
 
-def exact_share(P: np.ndarray, alpha: float) -> float:
+def equal_cvar_rows(n: int, seed: int = 0) -> np.ndarray:
+    """n distinct dyadic rows whose exact CVaRs at alpha = 1/4 are all 3/2 and whose lowest
+    level has mass 1/8 < alpha: the lowest-level shortcut never applies, every row is in one
+    group, and the exact pairs are compared for all of them."""
+    rng = np.random.default_rng(seed)
+    total = 2**20
+    q = np.zeros((n, 5))
+    q[:, 0] = total // 8
+    q[:, 1] = total // 8 + rng.integers(0, total // 8, n)
+    rest = total - q[:, :2].sum(axis=1)
+    cut = np.sort(rng.integers(0, rest[:, None] + 1, (n, 2)), axis=1)
+    q[:, 2], q[:, 3], q[:, 4] = cut[:, 0], cut[:, 1] - cut[:, 0], rest - cut[:, 1]
+    return q / total
+
+
+def near_cvar_rows(n: int, seed: int = 0) -> np.ndarray:
+    """The rows of equal_cvar_rows perturbed in the last bits, so that their exact CVaRs differ
+    by far less than twice the rounding bound and the computed values cannot order them."""
+    P = equal_cvar_rows(n, seed) * (
+        1 + np.random.default_rng(seed + 1).uniform(-1, 1, (n, 1)) * 1e-15
+    )
+    return P / P.sum(axis=1, keepdims=True)
+
+
+def wide_rows(n: int, K: int, seed: int = 0) -> np.ndarray:
+    w = np.random.default_rng(seed).random((n, K)) + 1e-3
+    return w / w.sum(axis=1, keepdims=True)
+
+
+EXTREME_LEVELS = np.array([-1e300, -1e-300, 0.0, 1e-300, 1e300]) / 4
+
+
+def exact_share(P: np.ndarray, alpha: float, levels: np.ndarray = LEVELS) -> float:
     """The share of rows whose exact key the CVaR ranker computes: the rows of a group of two or
     more computed CVaRs within twice the rounding bound of a neighbour, except where every row
     of the group passes the lowest-level test and its computed mean is more than twice the
@@ -67,20 +99,20 @@ def exact_share(P: np.ndarray, alpha: float) -> float:
     from tailsvm.rankers import _bottom_tests
     from tailsvm.risk import _check
 
-    c = lower_cvar(LEVELS, P, alpha)
+    c = lower_cvar(levels, P, alpha)
     order = np.argsort(c, kind="stable")
     cs = c[order]
-    starts = np.flatnonzero(np.r_[True, np.diff(cs) > 2 * cvar_rounding_bound(LEVELS, alpha)])
+    starts = np.flatnonzero(np.r_[True, np.diff(cs) > 2 * cvar_rounding_bound(levels, alpha)])
     ends = np.r_[starts[1:], len(c)]
-    _, Pn = _check(LEVELS, P)
-    T, gap = _bottom_tests(LEVELS, alpha)
+    _, Pn = _check(levels, P)
+    T, gap = _bottom_tests(levels, alpha)
     exact = 0
     for a, b in zip(starts, ends, strict=True):
         if b - a < 2:
             continue
         idx = order[a:b]
         if np.all(Pn[idx, 0] >= T):
-            m = np.sort(mean(LEVELS, P[idx]))
+            m = np.sort(mean(levels, P[idx]))
             close = np.diff(m) <= gap
             exact += int(np.count_nonzero(np.r_[close, False] | np.r_[False, close]))
         else:
@@ -182,6 +214,22 @@ def workloads(quick: bool):
         T = tied_rows(n)
         yield "kernel", f"exact CVaR rank, {n:,} rows of 50 distinct distributions", n, \
             lambda T=T: cvar_rank(LEVELS, T, 0.2)  # fmt: skip
+    for n in (1_000, 10_000) if quick else (1_000, 10_000, 100_000):
+        A = equal_cvar_rows(n)
+        name = f"exact CVaR rank, {n:,} distinct rows with equal CVaRs above the lowest level"
+        yield "kernel", name, n, lambda A=A: cvar_rank(LEVELS, A, 0.25)
+    N = near_cvar_rows(10_000)
+    yield "kernel", "exact CVaR rank, 10,000 rows whose CVaRs differ in the last bits", 10_000, \
+        lambda: cvar_rank(LEVELS, N, 0.25)  # fmt: skip
+    for K in (5, 50, 500):
+        Lk, Wk = np.arange(1.0, K + 1.0), wide_rows(10_000, K, seed=6)
+        yield "kernel", f"lower_cvar, 10,000 distributions over {K} levels", 10_000, \
+            lambda Lk=Lk, Wk=Wk: lower_cvar(Lk, Wk, 0.2)  # fmt: skip
+        yield "kernel", f"exact CVaR rank, 10,000 rows over {K} levels", 10_000, \
+            lambda Lk=Lk, Wk=Wk: cvar_rank(Lk, Wk, 0.2)  # fmt: skip
+    X5 = rows(10_000, seed=7)
+    yield "kernel", "exact CVaR rank, 10,000 rows on levels from -2.5e299 to 2.5e299", 10_000, \
+        lambda: cvar_rank(EXTREME_LEVELS, X5, 0.2)  # fmt: skip
     one = rows(1)
     yield "kernel", "correctly rounded CVaR, 1 distribution", 1, \
         lambda: lower_cvar(LEVELS, one, 0.2, exact=True)  # fmt: skip
@@ -252,6 +300,14 @@ def main() -> None:
               f"{r['peak_bytes'] / 1e6:.2f} MB |", flush=True)  # fmt: skip
     shares = {f"{n} tied rows": exact_share(tied_rows(n), 0.2) for n in (2_000, 20_000)}
     shares["100000 random rows"] = exact_share(rows(100_000, seed=1), 0.2)
+    shares["10000 distinct rows with equal CVaRs"] = exact_share(equal_cvar_rows(10_000), 0.25)
+    shares["10000 rows whose CVaRs differ in the last bits"] = exact_share(
+        near_cvar_rows(10_000), 0.25
+    )
+    for K in (5, 50, 500):
+        shares[f"10000 rows over {K} levels"] = exact_share(wide_rows(10_000, K, seed=6), 0.2,
+                                                            np.arange(1.0, K + 1.0))  # fmt: skip
+    shares["10000 rows on extreme levels"] = exact_share(rows(10_000, seed=7), 0.2, EXTREME_LEVELS)
     print(f"share of rows whose exact key the CVaR ranker computes: {shares}")
     if a.json:
         with open(a.json, "w") as f:

@@ -182,7 +182,7 @@ pub fn lambda_hat(p_bad: &[&[f64]], y_bad: &[&[f64]], epsilon: f64) -> Result<f6
 
 /// `min(r0, epsilon - 2/(n+1))`, the lower bound on the expected loss at `lambda_hat` for a mean
 /// loss `r0` in `[0, 1]` of recommending every candidate over all `n + 1` users, before the
-/// expectation; `n >= 1` and `epsilon` in `(0, 1)`.
+/// expectation; `n >= 1` and `epsilon` in `(0, 1)`. Correctly rounded for every `n`.
 pub fn risk_floor(r0: f64, n: usize, epsilon: f64) -> Result<f64, Error> {
     if n == 0 || !(0.0..=1.0).contains(&r0) {
         return Err(Error::Argument);
@@ -190,5 +190,12 @@ pub fn risk_floor(r0: f64, n: usize, epsilon: f64) -> Result<f64, Error> {
     if !(epsilon > 0.0 && epsilon < 1.0) {
         return Err(Error::Epsilon);
     }
-    Ok(r0.min(epsilon - 2.0 / (n as f64 + 1.0)))
+    // exact, then rounded once: the float nearest epsilon - 2/(n+1), or r0 when that is smaller
+    let q = |x: f64| BigRational::from_float(x).expect("finite");
+    let floor = q(epsilon) - BigRational::new(BigInt::from(2u8), BigInt::from(n) + BigInt::one());
+    Ok(if q(r0) <= floor {
+        r0
+    } else {
+        crate::risk::nearest(&floor)
+    })
 }

@@ -55,7 +55,7 @@ from sklearn.exceptions import ConvergenceWarning
 from sklearn.utils.multiclass import check_classification_targets, type_of_target
 from sklearn.utils.validation import check_is_fitted, validate_data
 
-from .risk import _check_alpha
+from .risk import _check_alpha, _check_positive, _dyadic, _scale
 
 
 @dataclass(frozen=True)
@@ -126,7 +126,9 @@ def certify_exact(X: ArrayLike, s: ArrayLike, coef: ArrayLike, intercept: float,
     """Exact bounds for weights (coef, intercept) of the CVaR-SVM with labels s in {-1, +1},
     from any multipliers: they are clipped to [0, C/(alpha n)], the larger class is scaled down
     to balance the classes (when there is an intercept), and all are scaled so that their sum is
-    at most C. Every float input is read at its exact rational value. Non-finite inputs raise.
+    at most C. Every input is converted to float64 first and checked after the conversion, so
+    the bounds are for the objective with the float64 values of the data and of alpha and C,
+    each read at its exact rational value. Non-finite inputs raise.
     """
     X = np.asarray(X, float)
     s = np.asarray(s, float)
@@ -144,6 +146,10 @@ def certify_exact(X: ArrayLike, s: ArrayLike, coef: ArrayLike, intercept: float,
         alpha = _check_alpha(alpha)  # converted first, so an alpha that rounds to 0 is refused
     except ValueError:
         alpha = math.nan
+    try:
+        C = _check_positive(C, "C")  # converted first, so a C that rounds to 0 is refused
+    except ValueError:
+        C = math.nan
     if not np.all((s == 1) | (s == -1)) or not 0 < alpha <= 1 or not C > 0:
         raise ValueError("labels must be +-1, alpha in (0, 1] and C > 0")
     Xq = [[Fraction(v) for v in row] for row in X.tolist()]
@@ -176,25 +182,29 @@ def certify_exact(X: ArrayLike, s: ArrayLike, coef: ArrayLike, intercept: float,
 
 
 def upper_cvar(losses: ArrayLike, alpha: float) -> float:
-    """Mean of the largest alpha-fraction of the losses, with a fractional weight at the cut.
+    """Mean of the largest alpha-fraction of the losses, with a fractional weight at the cut,
+    correctly rounded.
 
-    The losses must be a non-empty 1-d array of finite values. With m = alpha n and f the
-    integer part of m, the value is (sum of the f largest) / m + (1 - f/m) times the next one,
-    a weighted mean whose weights are formed as ratios, so a subnormal alpha does not underflow
-    the result: with f = 0 it is the largest loss."""
+    The losses must be a non-empty 1-d array of finite values, of any sign. With m = alpha n
+    and f the integer part of m, the value is (sum of the f largest + (m - f) times the next one)
+    / m. It is a weighted mean of the losses, so it lies between the smallest and the largest;
+    every loss is a multiple of a common power of two, so the sum is formed exactly in integers,
+    and the one rounding is the final division. The result is therefore the float nearest the
+    exact value: it neither overflows nor loses the terms that cancel."""
     a = _check_alpha(alpha)
     v = np.asarray(losses, float)
     if v.ndim != 1 or len(v) == 0 or not np.all(np.isfinite(v)):
         raise ValueError("losses must be a non-empty 1-d array of finite values")
     v = np.sort(v)[::-1]
     n = len(v)
-    mass = a * n
-    full = min(int(np.floor(mass)), n)
-    # each loss is divided by mass >= full before the sum, so the sum cannot overflow: it is a
-    # weighted mean of losses with weights summing to at most 1
-    head = float(np.sum(v[:full] / mass)) if full else 0.0
-    rest = (1.0 - full / mass) * v[full] if full < n else 0.0
-    return float(head + rest)
+    num, den = a.as_integer_ratio()
+    mass = Fraction(num * n, den)  # alpha n, exactly
+    full = min(math.floor(mass), n)
+    E = _scale(v[: full + 1])
+    total = sum(_dyadic(x, E) for x in v[:full].tolist())
+    if full < n:
+        total += (mass - full) * _dyadic(float(v[full]), E)
+    return float(Fraction(total) / (mass * (1 << E)))  # correctly rounded, within the losses
 
 
 class CVaRSVM(ClassifierMixin, BaseEstimator):
@@ -226,9 +236,12 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
         import cvxpy as cp
 
         alpha = _check_alpha(self.alpha)  # converted to float64 first, then checked
-        if not self.C > 0:
-            raise ValueError("C must be positive")
-        if not self.tol >= 0:
+        C = _check_positive(self.C, "C")
+        try:
+            tol = float(self.tol)
+        except (TypeError, ValueError):
+            raise ValueError("tol must be non-negative") from None
+        if not tol >= 0:
             raise ValueError("tol must be non-negative")
         X, y = validate_data(self, X, y, dtype=float)
         check_classification_targets(y)
@@ -243,7 +256,7 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
         b = cp.Variable() if self.fit_intercept else 0.0
         margin = cp.multiply(s, X @ w + b)
         constraints = [margin >= rho - xi, xi >= 0, rho <= 1]
-        cost = 0.5 * cp.sum_squares(w) + self.C * (1 - rho) + self.C / (alpha * n) * cp.sum(xi)
+        cost = 0.5 * cp.sum_squares(w) + C * (1 - rho) + C / (alpha * n) * cp.sum(xi)
         problem = cp.Problem(cp.Minimize(cost), constraints)
         problem.solve(solver=self.solver)
         if problem.status not in ("optimal", "optimal_inaccurate"):
@@ -255,11 +268,11 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
         self.var_ = 1.0 - self.rho_
         self.dual_coef_ = np.maximum(np.asarray(constraints[0].dual_value, float), 0.0)
         self.cvar_ = upper_cvar(self.hinge_losses(X, y), alpha)
-        self.objective_ = 0.5 * float(self.coef_ @ self.coef_) + self.C * self.cvar_
+        self.objective_ = 0.5 * float(self.coef_ @ self.coef_) + C * self.cvar_
         self.diagnostics_ = self._diagnostics(X, s)
         relative = self.diagnostics_["gap"] / max(1.0, abs(self.objective_))
-        if relative > self.tol:
-            message = (f"CVaRSVM: relative duality gap {relative:.2e} exceeds tol = {self.tol:.0e} "
+        if relative > tol:
+            message = (f"CVaRSVM: relative duality gap {relative:.2e} exceeds tol = {tol:.0e} "
                        f"(solver status {problem.status})")  # fmt: skip
             warnings.warn(message, ConvergenceWarning, stacklevel=2)
         return self
@@ -280,7 +293,8 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
 
     def _diagnostics(self, X, s) -> dict:
         n = len(s)
-        cap = self.C / (_check_alpha(self.alpha) * n)
+        C = _check_positive(self.C, "C")
+        cap = C / (_check_alpha(self.alpha) * n)
         lam = self.dual_coef_
         # a dual-feasible repair of the multipliers (Remark 18)
         rep = np.clip(lam, 0.0, cap)
@@ -290,8 +304,8 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
                 rep[s > 0] *= neg / pos
             elif neg > pos:
                 rep[s < 0] *= pos / neg
-        if rep.sum() > self.C:
-            rep *= self.C / rep.sum()
+        if rep.sum() > C:
+            rep *= C / rep.sum()
         v = (rep * s) @ X
         dual = float(rep.sum() - 0.5 * v @ v)
         f = s * self.decision_function(X)
@@ -300,10 +314,10 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
             "stationarity_w": float(np.max(np.abs(self.coef_ - (lam * s) @ X), initial=0.0)),
             "stationarity_b": float(abs(lam @ s)) if self.fit_intercept else 0.0,
             "dual_box": float(max(0.0, -lam.min(), (lam - cap).max())),
-            "dual_sum": float(max(0.0, lam.sum() - self.C)),
+            "dual_sum": float(max(0.0, lam.sum() - C)),
             "complementarity_margin": float(np.max(np.abs(lam * (f - self.rho_ + xi)))),
             "complementarity_slack": float(np.max(np.abs((cap - lam) * xi))),
-            "complementarity_rho": float(abs((self.C - lam.sum()) * (1.0 - self.rho_))),
+            "complementarity_rho": float(abs((C - lam.sum()) * (1.0 - self.rho_))),
         }
         return {
             "primal": self.objective_,
