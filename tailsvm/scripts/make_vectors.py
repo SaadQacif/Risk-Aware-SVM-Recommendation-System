@@ -288,8 +288,9 @@ def main() -> None:
         c["python"] = float(lower_cvar(c["levels"], c["probs"], c["alpha"])[0])
         # the correctly rounded CVaR of p*, from an independent rational evaluation of form (A)
         q = [Fraction(max(float(x), 0.0)) for x in c["probs"]]
-        c["rounded"] = float(lower_cvar_exact([Fraction(float(v)) for v in c["levels"]],
-                                              [x / sum(q) for x in q], Fraction(c["alpha"])))  # fmt: skip
+        levels_q = [Fraction(float(v)) for v in c["levels"]]
+        exact = lower_cvar_exact(levels_q, [x / sum(q) for x in q], Fraction(c["alpha"]))
+        c["rounded"] = float(exact)
         c["python_variational"] = float(
             lower_cvar_variational(c["levels"], c["probs"], c["alpha"])[0]
         )
