@@ -53,6 +53,8 @@ fn rows(n: usize) -> Vec<f64> {
 
 struct Stats {
     median: f64,
+    median_lo: f64,
+    median_hi: f64,
     p95: f64,
     p99: f64,
     min: f64,
@@ -95,8 +97,13 @@ fn measure(mut f: impl FnMut(), warmup: usize, samples: usize) -> Stats {
         })
         .collect();
     times.sort_by(f64::total_cmp);
+    // distribution-free 95% interval for the median from order statistics (normal
+    // approximation to the binomial), valid for independent samples
+    let k = ((samples as f64) / 2.0 - 1.96 * (samples as f64).sqrt() / 2.0).max(0.0) as usize;
     Stats {
         median: quantile(&times, 0.5),
+        median_lo: times[k],
+        median_hi: times[samples - 1 - k],
         p95: quantile(&times, 0.95),
         p99: quantile(&times, 0.99),
         min: times[0],
@@ -124,8 +131,10 @@ fn main() {
     let mut run = |name: &str, size: usize, threads: usize, f: &mut dyn FnMut()| {
         let s = measure(f, warmup, samples);
         println!(
-            "| {name} | {threads} | {} | {} | {} | {} | {} B |",
+            "| {name} | {threads} | {} ({} to {}) | {} | {} | {} | {} B |",
             fmt(s.median),
+            fmt(s.median_lo),
+            fmt(s.median_hi),
             fmt(s.p95),
             fmt(s.p99),
             s.allocs,
@@ -133,7 +142,9 @@ fn main() {
         );
         records.push((name.to_string(), size, threads, s));
     };
-    println!("| workload | threads | median | p95 | p99 | allocations | bytes allocated |");
+    println!(
+        "| workload | threads | median (95% interval) | p95 | p99 | allocations | bytes allocated |"
+    );
     println!("| --- | --- | --- | --- | --- | --- | --- |");
 
     let one = rows(1);
@@ -200,10 +211,10 @@ fn main() {
             .map(|(name, size, threads, s)| {
                 format!(
                     "  {{\"workload\": \"{name}\", \"size\": {size}, \"threads\": {threads}, \
-                     \"median_s\": {:e}, \"p95_s\": {:e}, \"p99_s\": {:e}, \"min_s\": {:e}, \
+                     \"median_s\": {:e}, \"median_ci95_s\": [{:e}, {:e}], \"p95_s\": {:e}, \"p99_s\": {:e}, \"min_s\": {:e}, \
                      \"samples\": {}, \"calls_per_sample\": {}, \"allocations\": {}, \
                      \"bytes_allocated\": {}}}",
-                    s.median, s.p95, s.p99, s.min, s.samples, s.block, s.allocs, s.bytes
+                    s.median, s.median_lo, s.median_hi, s.p95, s.p99, s.min, s.samples, s.block, s.allocs, s.bytes
                 )
             })
             .collect();
