@@ -40,7 +40,7 @@ from sklearn.utils import column_or_1d
 from sklearn.utils.multiclass import check_classification_targets
 from sklearn.utils.validation import check_is_fitted, validate_data
 
-from .risk import _check_positive
+from .risk import _NOT_REAL, _check_positive
 
 _TINY = 1e-300
 
@@ -160,11 +160,12 @@ class _OrdinalBase(ClassifierMixin, BaseEstimator):
 
     def _check_params(self):
         _check_positive(self.C, "C")  # converted to float64 first, then checked
-        try:
-            whole = int(self.n_folds) == self.n_folds
+        try:  # a complex value, a string or a duration is not a number of folds
+            real = not isinstance(self.n_folds, (bool, np.bool_, *_NOT_REAL))
+            whole = real and int(self.n_folds) == self.n_folds
         except (TypeError, ValueError, OverflowError):
             whole = False
-        if isinstance(self.n_folds, bool) or not whole or self.n_folds < 2:
+        if not whole or self.n_folds < 2:
             raise ValueError("n_folds must be an integer of at least 2")
         if self.n_folds > np.iinfo(np.int64).max:  # no data set has more rows to split
             raise ValueError("n_folds must be at most the number of rows")

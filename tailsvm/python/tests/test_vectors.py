@@ -20,6 +20,12 @@ DATA = json.loads((HERE / "vectors.json").read_text())
 SHARED = HERE.parents[1] / "testdata" / "vectors.json"
 
 
+def floats(keys):
+    """Keys as floats: the vectors write infinite values as the strings "inf" and "-inf",
+    which JSON has no number for, and the library refuses strings."""
+    return [float(k) for k in keys]
+
+
 def test_copy_matches_the_shared_vectors():
     """In the repository the Python copy must equal the file the Rust and Julia vectors come from.
     In an unpacked source archive the shared file is absent and there is nothing to compare."""
@@ -65,9 +71,9 @@ def test_conformal_and_lexicographic():
         if c.get("float_boundary"):
             assert crc.exact_fallback_
     for c in DATA["lexicographic"]:
-        assert lexicographic(c["primary"], c["secondary"]).tolist() == c["rank"]
+        assert lexicographic(floats(c["primary"]), floats(c["secondary"])).tolist() == c["rank"]
     for c in DATA["lexicographic_tol"]:
-        ranks = lexicographic(c["primary"], c["secondary"], tol=float(c["tol"]))
+        ranks = lexicographic(floats(c["primary"]), floats(c["secondary"]), tol=float(c["tol"]))
         assert ranks.tolist() == c["rank"], c
 
 

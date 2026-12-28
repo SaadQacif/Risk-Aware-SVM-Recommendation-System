@@ -52,7 +52,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 from sklearn.exceptions import NotFittedError
 
-from .risk import _float_array, _real_scalar
+from .risk import _NOT_REAL, _float_array, _real_scalar
 
 
 def _exact(x: Any) -> Fraction:
@@ -112,7 +112,7 @@ def risk_floor(R0: float, n: int, eps: float) -> float:
     integral = isinstance(n, numbers.Integral | np.integer) or (
         isinstance(n, numbers.Real | np.floating) and math.isfinite(n) and float(n).is_integer()
     )
-    if isinstance(n, bool) or not integral or n < 1:
+    if isinstance(n, (bool, np.bool_, *_NOT_REAL)) or not integral or n < 1:
         raise ValueError("n must be a positive integer")
     message = "eps must be in (0, 1) and R0 in [0, 1]"
     eps, R0 = _real_scalar(eps, message), _real_scalar(R0, message)
@@ -128,7 +128,8 @@ def observed_minus_catalogue(pi: ArrayLike, recommended_disliked: ArrayLike, m: 
     """E[L_i(lam)] - T_i(lam) given each catalogue item's chance pi_j of being a candidate
     (summing to m) and the indicator a_j of a recommended disliked item:
     (|A| / m) * (mean of pi over A - m / |C|), Proposition 9(b)."""
-    if isinstance(m, bool) or not isinstance(m, numbers.Integral | np.integer) or m < 1:
+    real = not isinstance(m, (bool, np.bool_, *_NOT_REAL))  # a duration is a NumPy integer
+    if not real or not isinstance(m, numbers.Integral | np.integer) or m < 1:
         raise ValueError("m must be a positive integer")
     if m > len(np.atleast_1d(np.asarray(recommended_disliked))):  # pi sums to m over the catalogue
         raise ValueError("pi must match the catalogue and sum to m")

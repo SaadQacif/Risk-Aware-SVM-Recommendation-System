@@ -50,9 +50,10 @@ inflated calibration risk was $`2/3`$ against a target of $`1/2`$. Each score is
 own user's type, as `keep` computes it, and held exactly in the promotion of the users' types,
 or refused when that type cannot hold it.
 
-Every Python entry point raises `ValueError` for an argument that does not convert to real
-binary64 values (`None`, a string, a complex number, an integer beyond the float range), where
-some raised `TypeError`, `OverflowError` or `AttributeError` from inside NumPy; `lower_cvar_exact`
+Every Python entry point raises `ValueError` for an argument that is not real numbers (`None`, a
+string, a complex number, a date, a duration, an integer beyond the float range), where some
+raised `TypeError`, `OverflowError` or `AttributeError` from inside NumPy and some accepted a NumPy
+complex number by dropping its imaginary part, a numeric string or the day count of a date; `lower_cvar_exact`
 keeps its documented `TypeError` for non-rational arguments. `observed_minus_catalogue` refuses a
 count $`m`$ above the size of the catalogue, and `ThresholdSVM` and `OrdinalSVM` a non-integer
 `n_folds` of any type, with `ValueError`.

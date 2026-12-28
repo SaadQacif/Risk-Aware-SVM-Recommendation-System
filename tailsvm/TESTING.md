@@ -35,9 +35,10 @@ could go wrong: values within a few ulps of every cell boundary, cells just abov
 one float cannot hold, keys whose ratios differ by less than $`2^{-256}`$, and rows whose exact
 CVaR is the lowest level. Every error message of the core is checked word for word
 ([`test_messages.py`](python/tests/test_messages.py)), and so is the error that every public
-function raises for an input that does not convert to real float64 values, over fifteen kinds of
-such input from None and strings to complex matrices, booleans and integers beyond the float
-range ([`test_input_types.py`](python/tests/test_input_types.py)). The certificate tests
+function raises for an input that does not convert to real float64 values, over 26 kinds of
+such input from None and strings to complex matrices, booleans, integers beyond the float range
+and values that NumPy converts silently, such as NumPy complex numbers, numeric strings, dates and
+durations ([`test_input_types.py`](python/tests/test_input_types.py)). The certificate tests
 ([`test_certificate.py`](python/tests/test_certificate.py)) check Proposition 21 adversarially:
 accurate fits are certified, perturbed weights and arbitrary multipliers keep valid bounds, a
 forged fit is refused and its proved radius covers its true distance to the optimum, and the

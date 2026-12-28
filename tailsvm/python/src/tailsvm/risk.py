@@ -32,6 +32,7 @@ independent check, and `lower_cvar_exact` evaluates form (A) in exact rational a
 from __future__ import annotations
 
 import math
+import warnings
 from collections.abc import Sequence
 from fractions import Fraction
 from numbers import Rational
@@ -43,25 +44,45 @@ ATOL = 1e-9
 _HALF_MAX = np.finfo(float).max / 2  # sums of gaps stay finite below this spread
 
 
+# array kinds that hold real numbers: booleans, integers and floats; complex values, strings,
+# bytes, dates and durations are not real numbers, although NumPy converts most of them to float
+_REAL_KINDS = frozenset("biuf")
+_NOT_REAL = (str, bytes, complex, np.complexfloating, np.datetime64, np.timedelta64, np.void)
+
+
 def _float_array(x, message: str) -> np.ndarray:
-    """x as a float64 array. Anything that does not convert to real float64 values, such as
-    None, a string, a complex number or an integer beyond the float range, raises
+    """x as a float64 array. Anything that is not an array of real numbers, such as None, a
+    string, a complex number (also a NumPy one, whose imaginary part NumPy would drop with only
+    a warning), a date, a duration or an integer beyond the float range, raises
     ValueError(message), the error that the specification documents for invalid input."""
     try:
-        return np.asarray(x, dtype=float)
-    except (TypeError, ValueError, OverflowError):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", np.exceptions.ComplexWarning)
+            a = np.asarray(x)
+            if a.dtype.kind == "O":
+                if any(isinstance(v, _NOT_REAL) for v in a.flat):
+                    raise ValueError(message)
+            elif a.dtype.kind not in _REAL_KINDS:
+                raise ValueError(message)
+            return np.asarray(a, dtype=float)
+    except (TypeError, ValueError, OverflowError, np.exceptions.ComplexWarning):
         raise ValueError(message) from None
 
 
 def _real_scalar(x, message: str) -> float:
     """x as a float64 scalar, converted before any check, so that a value of a wider type
     that rounds to the edge of a range is checked as the value used. A bool, or anything that
-    does not convert to a real float64, raises ValueError(message)."""
-    if isinstance(x, bool | np.bool_):
+    is not a real number (a complex number, a string, a date or a duration among them), raises
+    ValueError(message)."""
+    if isinstance(x, (bool, np.bool_, *_NOT_REAL)):
+        raise ValueError(message)
+    if isinstance(x, np.ndarray) and x.dtype.kind not in "iuf":
         raise ValueError(message)
     try:
-        return float(x)
-    except (TypeError, ValueError, OverflowError):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", np.exceptions.ComplexWarning)
+            return float(x)
+    except (TypeError, ValueError, OverflowError, np.exceptions.ComplexWarning):
         raise ValueError(message) from None
 
 

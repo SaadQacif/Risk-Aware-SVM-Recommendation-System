@@ -31,6 +31,21 @@ BAD = {
     "string matrix": np.array([["a", "b", "c"]]),
     "complex matrix": np.array([[1j, 2, 3]]),
     "object matrix": np.array([[object()] * 3], dtype=object),
+    # values that NumPy converts to float with no error, so that a naive conversion would
+    # accept them: the real part of a NumPy complex number (with only a warning), a numeric
+    # string, the day count of a date and the length of a duration; each would be a valid
+    # argument of most calls once converted
+    "numpy complex": np.complex128(0.5 + 0.5j),
+    "numpy complex vector": np.array([0.2 + 0.1j, 0.3, 0.5]),
+    "numpy complex rows": np.array([[0.2 + 0.1j, 0.3, 0.5]]),
+    "object complex vector": np.array([0.2, np.complex128(0.3), 0.5], dtype=object),
+    "object complex rows": np.array([[0.2, np.complex128(0.3), 0.5]], dtype=object),
+    "numeric string": "0.5",
+    "numeric strings": ["0.2", "0.3", "0.5"],
+    "numeric string rows": [["0.2", "0.3", "0.5"]],
+    "dates": np.array([1, 2, 3], dtype="datetime64[D]"),
+    "duration": np.timedelta64(3, "D"),
+    "durations": np.array([1, 2, 3], dtype="timedelta64[D]"),
 }
 CALLS = {
     "mean, levels": lambda b: risk.mean(b, P),
@@ -120,21 +135,46 @@ PI = "pi must match the catalogue and sum to m"
 SHAPE = "distributions must have shape (n, 3), got ()"
 LIMITS = "p_bad must lie in [0, 1] and y_bad in {0, 1}"
 MATRIX = "p_bad must lie in [0, 1]"
-ROWS = {"None": SHAPE, "None rows": "probabilities must be finite", "date": SHAPE, "bool": SHAPE}
+ROWS = {"None": SHAPE, "None rows": "probabilities must be finite", "bool": SHAPE}
+# inputs that are not real numbers but have the shape of users' probabilities or labels
+NOT_REAL = (
+    "numpy complex vector",
+    "numpy complex rows",
+    "object complex vector",
+    "object complex rows",
+    "numeric strings",
+    "numeric string rows",
+    "dates",
+    "durations",
+)
 USERS = {
-    "string": LIMITS,
-    "complex list": LIMITS,
-    "string rows": LIMITS,
-    "dict": LIMITS,
-    "string matrix": LIMITS,
-    "object matrix": LIMITS,
+    label: LIMITS
+    for label in (
+        "string",
+        "complex list",
+        "string rows",
+        "dict",
+        "string matrix",
+        "complex matrix",
+        "object matrix",
+        "numeric string",
+        *NOT_REAL,
+    )
 }
-# a matrix of p_bad meets a y_bad of another shape
-FIT = USERS | {"complex matrix": "p_bad and y_bad must be non-empty and of the same shape"}
-# a y_bad whose conversion succeeds next to a p_bad matrix and then fails the label check
+FIT = USERS
+# a y_bad whose conversion succeeds next to a p_bad matrix and then fails the label check, or
+# that is not real
 BESIDE = {
     label: LIMITS
-    for label in ("string rows", "None rows", "string matrix", "complex matrix", "object matrix")
+    for label in (
+        "string rows",
+        "None rows",
+        "complex list",
+        "string matrix",
+        "complex matrix",
+        "object matrix",
+        *NOT_REAL,
+    )
 }
 POSITIVE = "C must be a positive finite number"
 MESSAGES = {
@@ -168,7 +208,16 @@ MESSAGES = {
     "exposure, y_bad beside a matrix": ("p_bad and y_bad must match user by user", BESIDE),
     "conformal keep": (
         "every user's p_bad must be a 1-d array in [0, 1]",
-        {"string matrix": MATRIX, "complex matrix": MATRIX, "object matrix": MATRIX},
+        {
+            label: MATRIX
+            for label in (
+                "string matrix",
+                "complex matrix",
+                "object matrix",
+                "numpy complex rows",
+                "object complex rows",
+            )
+        },
     ),
     "observed_minus_catalogue, pi": (PI, {}),
     "CVaRSVM, C": (POSITIVE, {}),

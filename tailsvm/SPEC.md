@@ -196,15 +196,18 @@ vectors check, and Theorem 19 bounds them all.
 | lengths that do not match | `ValueError` | `Error::Length` | `DimensionMismatch` or `ArgumentError` |
 | a NaN or out-of-range scalar | `ValueError` | `Error::Argument` | `ArgumentError` |
 | a fitted object used before `fit` | `NotFittedError` | not applicable | not applicable |
-| an argument that does not convert to real numbers, such as `None`, a string, a complex number or an integer beyond the float range | `ValueError` | not applicable: the types are checked when compiling | `MethodError`, from dispatch on `Real` arguments |
+| an argument that is not real numbers, such as `None`, a string (also a numeric one), a complex number (also a NumPy one with any imaginary part), a date, a duration or an integer beyond the float range | `ValueError` | not applicable: the types are checked when compiling | `MethodError`, from dispatch on `Real` arguments |
 | a float or other non-rational argument to the exact reference | `TypeError` (`lower_cvar_exact` only) | not applicable | not applicable |
 | scores of users that no common type holds exactly | not applicable: every input is binary64 | not applicable | `ArgumentError` |
 
-In Python every argument is converted to binary64 before it is checked, and a conversion that fails
-raises the `ValueError` of the argument's check, never an error from inside NumPy, so a caller needs
-to catch one exception type for invalid input
+In Python every argument is converted to binary64 before it is checked. Booleans, integers, floats
+and objects that convert to a real float, such as `Fraction` and `Decimal`, are accepted in arrays;
+complex numbers, strings, bytes, dates and durations are refused, also where NumPy would convert
+them with no error or only a warning, by dropping an imaginary part, parsing a string or counting
+days. A refused or failed conversion raises the `ValueError` of the argument's check, never an error
+from inside NumPy, so a caller needs to catch one exception type for invalid input
 ([`test_input_types.py`](python/tests/test_input_types.py) checks 43 arguments of the public
-functions against 15 kinds of input, and the exact message of each in the core).
+functions against 26 kinds of input, and the exact message of each in the core).
 No function panics or returns NaN for an input it accepts. The Rust batch functions check the
 whole batch's shape first and then each row; on an invalid row they return the error, and the
 values of other rows may already have been written.
