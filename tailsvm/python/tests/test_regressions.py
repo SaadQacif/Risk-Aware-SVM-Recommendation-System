@@ -439,3 +439,24 @@ def test_values_just_more_than_tol_apart_are_never_reversed():
         # the secondary key prefers a, so only the cells can put b first
         assert lexicographic([a, b], [1.0, 0.0], tol=tol).tolist() == [1, 2], (a, b, tol)
     assert merged_by_float_cells >= 10  # the float cells alone reverse these pairs
+
+
+def test_rounding_bound_is_the_smallest_float_not_below_the_exact_expression():
+    rng = np.random.default_rng(13)
+    for _ in range(300):
+        K = int(rng.integers(1, 12))
+        scale = float(10.0 ** rng.uniform(-320, 300))
+        levels = np.sort(rng.uniform(-1, 1, K)) * scale
+        levels = np.unique(levels)
+        alpha = float(rng.choice([1.0, 0.5, 1e-3, 1e-300, 5e-324]))
+        if len(levels) == 0 or not levels[-1] - levels[0] <= np.finfo(float).max / 2:
+            continue
+        m, u, eta = 3 * len(levels), Fraction(1, 2**53), Fraction(1, 2**1074)
+        lo, hi = Fraction(levels[0]), Fraction(levels[-1])
+        exact = (m * u / (1 - m * u) * (hi - lo) + u * max(abs(lo), abs(hi))
+                 + m * eta * (1 + (hi - lo) / Fraction(alpha)))  # fmt: skip
+        b = cvar_rounding_bound(levels, alpha)
+        if b == math.inf:
+            assert exact > Fraction(np.finfo(float).max)
+        else:
+            assert Fraction(b) >= exact > Fraction(math.nextafter(b, -math.inf))

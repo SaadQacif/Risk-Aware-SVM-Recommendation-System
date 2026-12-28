@@ -40,8 +40,6 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 ATOL = 1e-9
-_U = 2.0**-53  # unit roundoff of float64
-_ETA = 2.0**-1074  # smallest positive subnormal float64
 _HALF_MAX = np.finfo(float).max / 2  # sums of gaps stay finite below this spread
 
 
@@ -137,28 +135,38 @@ def lower_cvar_variational(levels: ArrayLike, P: ArrayLike, alpha: float) -> np.
     return np.clip(values.max(axis=1), levels[0], levels[-1])
 
 
+def _float_up(x: Fraction) -> float:
+    """The smallest float64 not below the rational x, or inf when x exceeds the largest float."""
+    try:
+        f = float(x)  # correctly rounded, so f is one of the two floats around x
+    except OverflowError:
+        return math.inf
+    if Fraction(f) < x:
+        f = math.nextafter(f, math.inf)
+    return f
+
+
 def cvar_rounding_bound(levels: ArrayLike, alpha: float) -> float:
     """Upper bound on |lower_cvar(levels, p, alpha) - CVaR_alpha(p*)| for every accepted row p,
     in float64 with round-to-nearest (docs/theory.md, Theorem 19):
 
         gamma_{3K} * (v_K - v_1) + u * max(|v_1|, |v_K|) + 3 K eta (1 + (v_K - v_1) / alpha),
 
-    with u = 2^-53, gamma_m = m u / (1 - m u) and eta = 2^-1074. The value is rounded upwards,
-    so it is itself a valid bound. Two computed CVaRs on the same levels that differ by more
-    than twice this bound are in the same order as the exact CVaRs of their rows.
+    with u = 2^-53, gamma_m = m u / (1 - m u) and eta = 2^-1074. The expression is evaluated in
+    exact rational arithmetic, with the levels and alpha read at their exact values, and the
+    smallest float not below it is returned (inf if it exceeds the largest float), so the value
+    is itself a valid bound, with no rounding argument needed. Two computed CVaRs on the same
+    levels that differ by more than twice this bound are in the same order as the exact CVaRs
+    of their rows.
     """
-    alpha = _check_alpha(alpha)
+    a = Fraction(_check_alpha(alpha))
     levels = _check_levels(levels)
-    K = len(levels)
-    spread = float(levels[-1] - levels[0])
-    gamma = 3 * K * _U / (1 - 3 * K * _U)
-    big = max(abs(float(levels[0])), abs(float(levels[-1])))
-    # eta / alpha <= 1 and spread * 3K is never formed, so no intermediate overflows
-    tail = 3 * K * _ETA + (3 * K) * (spread * (_ETA / alpha))
-    total = (gamma * spread + _U * big) + tail
-    for _ in range(8):  # each of the operations above rounds once; step past all of them
-        total = math.nextafter(total, math.inf)
-    return total
+    m = 3 * len(levels)
+    lo, hi = Fraction(float(levels[0])), Fraction(float(levels[-1]))
+    spread = hi - lo
+    u, eta = Fraction(1, 2**53), Fraction(1, 2**1074)
+    gamma = m * u / (1 - m * u)
+    return _float_up(gamma * spread + u * max(abs(lo), abs(hi)) + m * eta * (1 + spread / a))
 
 
 def lower_cvar_exact(

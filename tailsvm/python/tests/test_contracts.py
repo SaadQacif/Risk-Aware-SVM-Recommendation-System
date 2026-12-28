@@ -265,8 +265,8 @@ def test_the_rounding_bound_is_pinned_bit_for_bit():
         got = cvar_rounding_bound(np.array(c["levels"], float), float(c["alpha"]))
         assert got == c["bound"], c
     tiny = np.array([0.0, 1e-320, 2e-320, 3e-320])
-    assert cvar_rounding_bound(tiny, 1.0) == 20 * 5e-324
-    assert cvar_rounding_bound(tiny, 5e-324) == 0x11CB4 * 5e-324
+    assert cvar_rounding_bound(tiny, 1.0) == 13 * 5e-324  # 12 eta and a little, rounded up
+    assert cvar_rounding_bound(tiny, 5e-324) == 0x11CAD * 5e-324
     assert cvar_rounding_bound(np.array([0.0, np.finfo(float).max / 2]), 5e-324) == np.inf
 
 

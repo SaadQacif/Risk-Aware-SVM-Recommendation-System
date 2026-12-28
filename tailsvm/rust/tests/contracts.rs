@@ -225,15 +225,16 @@ fn risk_floor_values_and_errors() {
 
 #[test]
 fn the_rounding_bound_in_the_subnormal_range_and_at_overflow() {
-    // values computed by the Python implementation; the subnormal terms 3K eta and
-    // 3K D (eta / alpha) are the whole bound here
+    // the exact bound rounded up, as the Python implementation computes it; the subnormal terms
+    // 3K eta and 3K D (eta / alpha) are almost the whole bound here: 12 eta plus a little at
+    // alpha = 1, so the smallest float not below it is 13 eta
     let tiny = [0.0, 1e-320, 2e-320, 3e-320];
-    assert_eq!(risk::cvar_rounding_bound(&tiny, 1.0).unwrap().to_bits(), 20);
+    assert_eq!(risk::cvar_rounding_bound(&tiny, 1.0).unwrap().to_bits(), 13);
     assert_eq!(
         risk::cvar_rounding_bound(&tiny, f64::from_bits(1))
             .unwrap()
             .to_bits(),
-        0x11cb4
+        0x11cad
     );
     // the bound may be infinite (and then says nothing), but it is never NaN
     assert_eq!(
