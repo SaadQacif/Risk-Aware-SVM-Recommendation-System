@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use tailsvm or the study in this repository, please cite it as below."
+type: software
+title: "tailsvm: risk-aware support vector machines"
+abstract: >-
+  Ordinal support vector machines that return calibrated predictive distributions over ordered
+  labels, a linear SVM that minimises the conditional value at risk of its hinge losses with an
+  exact optimality certificate, rankers built on lower-tail risk, and conformal risk control
+  with an exact threshold, in Python, with the numerical core in Rust and Julia; and a
+  preregistered study of tail-risk ranking on MovieLens, Jester and Coat.
+authors:
+  - family-names: Qacif
+    given-names: Saad
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System"
+keywords:
+  - support vector machines
+  - conditional value at risk
+  - ordinal regression
+  - conformal risk control
+  - recommender systems
+  - certified optimisation
