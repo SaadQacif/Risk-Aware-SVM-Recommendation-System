@@ -104,8 +104,15 @@ def prob_at_most(levels: ArrayLike, P: ArrayLike, t: float) -> np.ndarray:
     return np.clip(_seqsum(P[:, levels <= t]), 0.0, 1.0)
 
 
-def lower_cvar(levels: ArrayLike, P: ArrayLike, alpha: float) -> np.ndarray:
-    """Lower-tail CVaR_alpha of each row, by form (B), within `cvar_rounding_bound` of exact."""
+def lower_cvar(levels: ArrayLike, P: ArrayLike, alpha: float, exact: bool = False) -> np.ndarray:
+    """Lower-tail CVaR_alpha of each row, by form (B), within `cvar_rounding_bound` of exact.
+
+    With exact=True, the CVaR of each row's p* is computed in exact integer arithmetic and
+    rounded once to the nearest float64, so the result is correctly rounded whatever the levels:
+    on levels (0, 1, 1e18) at alpha = 0.5 the row (0, 1, 0) gives 1, where form (B) cancels to
+    0. Equal rows share one evaluation; the cost grows with the number of distinct rows."""
+    if exact:
+        return _lower_cvar_correctly_rounded(levels, P, alpha)
     alpha = _check_alpha(alpha)
     levels, P = _check(levels, P)
     F = np.cumsum(P, axis=1)[:, :-1]
@@ -113,6 +120,27 @@ def lower_cvar(levels: ArrayLike, P: ArrayLike, alpha: float) -> np.ndarray:
         r = np.minimum(F / alpha, 1.0)
     S = _seqsum(np.diff(levels) * r)
     return np.clip(levels[-1] - S, levels[0], levels[-1])
+
+
+def _lower_cvar_correctly_rounded(levels, P, alpha) -> np.ndarray:
+    a = _check_alpha(alpha)
+    lv, _ = _check(levels, P)
+    raw = np.asarray(P, float)
+    raw = raw[None, :] if raw.ndim == 1 else raw
+    Q = np.maximum(raw, 0.0) + 0.0
+    E = max(_scale(Q.ravel()), _scale(np.array([a])))
+    Ev = _scale(lv)
+    levels_q = [_dyadic(float(v), Ev) for v in lv]
+    a_q = _dyadic(a, E)
+    out = np.empty(len(Q))
+    cache: dict[bytes, float] = {}
+    for i, row in enumerate(Q):
+        key = row.tobytes()
+        if key not in cache:
+            N, _, S = _exact_key(levels_q, [_dyadic(x, E) for x in row.tolist()], a_q, E)
+            cache[key] = float(Fraction(N, (a_q * S) << Ev))  # one correct rounding
+        out[i] = cache[key]
+    return out
 
 
 def lower_cvar_variational(levels: ArrayLike, P: ArrayLike, alpha: float) -> np.ndarray:
@@ -133,6 +161,41 @@ def lower_cvar_variational(levels: ArrayLike, P: ArrayLike, alpha: float) -> np.
         first = np.full((len(P), 1), levels[0])
         values = np.concatenate([first, levels[1:] - G], axis=1)
     return np.clip(values.max(axis=1), levels[0], levels[-1])
+
+
+def _scale(values: np.ndarray) -> int:
+    """An exponent E such that every value is an integer multiple of 2^-E: a finite float
+    m 2^e with m in [1/2, 1) is a multiple of 2^(e - 53)."""
+    nz = values[values != 0]
+    return max(0, int((53 - np.frexp(nz)[1]).max())) if len(nz) else 0
+
+
+def _dyadic(x: float, E: int) -> int:
+    """The integer x * 2^E, exact when x is a multiple of 2^-E."""
+    num, den = x.as_integer_ratio()
+    return num * ((1 << E) // den)
+
+
+def _exact_key(levels: list[int], q: list[int], alpha: int, E: int) -> tuple[int, int, int]:
+    """Integers (N, M, S) with CVaR_alpha(p*) = N / (alpha S 2^(Ev + E)) and
+    E[p*] = M / (S 2^Ev), for p* = q / sum(q); q and alpha are scaled by 2^E and the levels by
+    2^Ev, the same for every row.
+
+    With every quantity an integer, form (A) of the CVaR becomes
+    sum_j v_j min(q_j, (alpha s - Q_{j-1})^+) / (alpha s), whose numerator is an integer sum, so
+    two rows compare by cross-multiplication with no division and no rational normalisation.
+    """
+    S = sum(q)
+    remaining = alpha * S  # alpha s, scaled by 2^(2E)
+    N = 0
+    for v, x in zip(levels, q, strict=True):
+        if remaining <= 0:
+            break
+        take = min(x << E, remaining)  # q_j, scaled by 2^(2E)
+        N += v * take
+        remaining -= take
+    M = sum(v * x for v, x in zip(levels, q, strict=True))
+    return N, M, S
 
 
 def _float_up(x: Fraction) -> float:

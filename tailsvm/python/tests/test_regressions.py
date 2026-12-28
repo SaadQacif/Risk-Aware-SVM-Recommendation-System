@@ -13,6 +13,7 @@ from tailsvm import (
     cvar_order_gap,
     exposure,
     lower_cvar,
+    lower_cvar_exact,
     lower_cvar_variational,
     mean,
     prob_at_most,
@@ -496,3 +497,34 @@ def test_parameters_of_wider_types_are_checked_after_conversion():
     # a tolerance that rounds to 0 is the exact ranker, as tie_tol = 0 is
     np.testing.assert_array_equal(score(levels, P, by="cvar", alpha=0.5, tie_tol=tiny),
                                   score(levels, P, by="cvar", alpha=0.5))  # fmt: skip
+
+
+def test_exact_cvar_option_is_correctly_rounded():
+    rng = np.random.default_rng(14)
+    for _ in range(300):
+        K = int(rng.integers(1, 7))
+        scale = float(10.0 ** rng.uniform(-300, 300))
+        levels = np.unique(np.sort(rng.uniform(-1, 1, K)) * scale)
+        if not levels[-1] - levels[0] <= np.finfo(float).max / 2:
+            continue
+        P = rng.dirichlet(np.ones(len(levels)), size=3) * float(rng.choice([1.0, 1 + 1e-10]))
+        P[1] = P[0]
+        alpha = float(rng.choice([1.0, 0.37, 1e-3, 1e-200]))
+        got = lower_cvar(levels, P, alpha, exact=True)
+        for row, g in zip(P, got, strict=True):
+            q = [Fraction(float(x)) for x in np.maximum(row, 0.0)]
+            p = [x / sum(q) for x in q]
+            want = lower_cvar_exact([Fraction(float(v)) for v in levels], p, Fraction(alpha))
+            assert g == float(want)  # float(Fraction) is correctly rounded
+    assert lower_cvar([0.0, 1.0, 1e18], [[0, 1, 0]], 0.5, exact=True)[0] == 1.0
+
+
+def test_exact_ranking_of_thousands_of_tied_cvars_matches_the_rational_reference():
+    rng = np.random.default_rng(15)
+    P = rng.dirichlet(np.ones(5), size=3000)
+    P[:, 0] = P[:, 0] * 0.5 + 0.1  # every CVaR at 0.05 is the lowest level, so all tie
+    P /= P.sum(axis=1, keepdims=True)
+    P[rng.random(3000) < 0.2] = P[0]  # and many rows repeat
+    levels = [1.0, 2.0, 3.0, 4.0, 5.0]
+    np.testing.assert_array_equal(score(levels, P, by="cvar", alpha=0.05),
+                                  _exact_pair_rank(levels, P, 0.05))  # fmt: skip

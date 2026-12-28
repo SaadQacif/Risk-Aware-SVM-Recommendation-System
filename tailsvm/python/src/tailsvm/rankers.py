@@ -26,6 +26,7 @@ from __future__ import annotations
 import math
 import numbers
 from fractions import Fraction
+from functools import cmp_to_key
 
 import numpy as np
 from numpy.typing import ArrayLike
@@ -33,9 +34,11 @@ from numpy.typing import ArrayLike
 from .risk import (
     _check,
     _check_alpha,
+    _dyadic,
+    _exact_key,
+    _scale,
     cvar_rounding_bound,
     lower_cvar,
-    lower_cvar_exact,
     mean,
     prob_at_most,
 )
@@ -124,14 +127,56 @@ def lexicographic(primary: ArrayLike, secondary: ArrayLike, tol: float = 0.0) ->
     return out
 
 
-def _exact_pair(levels: list[Fraction], row: np.ndarray, alpha: Fraction):
-    """(CVaR_alpha(p*), E[p*]) in exact rational arithmetic, for p* = max(q, 0) / sum(max(q, 0))
-    with q the row as given."""
-    q = [Fraction(float(x)) for x in np.maximum(row, 0.0)]
-    total = sum(q, Fraction(0))
-    p = [x / total for x in q]
-    return lower_cvar_exact(levels, p, alpha), sum((x * v for x, v in zip(p, levels, strict=True)),
-                                                   Fraction(0))  # fmt: skip
+def _compare_keys(a: tuple[int, int, int], b: tuple[int, int, int]) -> int:
+    """Sign of (CVaR, mean) of a minus that of b, lexicographically, from their exact keys: the
+    common positive factors alpha and 2^1074 cancel, and S > 0."""
+    (Na, Ma, Sa), (Nb, Mb, Sb) = a, b
+    c = Na * Sb - Nb * Sa
+    if c == 0:
+        c = Ma * Sb - Mb * Sa
+    return (c > 0) - (c < 0)
+
+
+def _sort_exact(keys: list[tuple[int, int, int]]) -> tuple[list[int], list[bool]]:
+    """Indices that sort the keys by their exact (CVaR, mean), filtered: floor(N 2^256 / S) and
+    floor(M 2^256 / S) are integers that are non-decreasing in the exact CVaR and mean, so a sort
+    on them is exact except inside runs of equal integers, and only those runs are compared by
+    cross-multiplication. Also returns, for each sorted neighbour, whether it differs exactly."""
+    qc = [(N << 256) // S for N, _, S in keys]
+    qm = [(M << 256) // S for _, M, S in keys]
+    perm = sorted(range(len(keys)), key=lambda t: (qc[t], qm[t]))
+
+    def by_index(x: int, y: int) -> int:
+        return _compare_keys(keys[x], keys[y])
+
+    full = cmp_to_key(by_index)
+    out: list[int] = []
+    i = 0
+    while i < len(perm):
+        j = i + 1
+        while j < len(perm) and qc[perm[j]] == qc[perm[i]]:
+            j += 1
+        run = perm[i:j]
+        if len(run) > 1:
+            N0, _, S0 = keys[run[0]]
+            if any(keys[t][0] * S0 != N0 * keys[t][2] for t in run[1:]):
+                run = sorted(run, key=full)  # CVaRs that differ below 2^-256: compare exactly
+            else:  # one exact CVaR: the means decide, again filtered by their integers
+                fixed: list[int] = []
+                a = 0
+                while a < len(run):
+                    b = a + 1
+                    while b < len(run) and qm[run[b]] == qm[run[a]]:
+                        b += 1
+                    fixed += sorted(run[a:b], key=full) if b - a > 1 else run[a:b]
+                    a = b
+                run = fixed
+        out += run
+        i = j
+    # neighbours with different integers differ exactly; equal integers are checked exactly
+    steps = [(qc[x], qm[x]) != (qc[y], qm[y]) or _compare_keys(keys[x], keys[y]) != 0
+             for x, y in zip(out[1:], out[:-1], strict=True)]  # fmt: skip
+    return out, steps
 
 
 def cvar_rank(levels: ArrayLike, P: ArrayLike, alpha: float) -> np.ndarray:
@@ -161,23 +206,28 @@ def cvar_rank(levels: ArrayLike, P: ArrayLike, alpha: float) -> np.ndarray:
     sizes = np.diff(np.r_[starts, n])
     distinct = np.ones(len(starts), dtype=np.int64)  # distinct exact pairs in each group
     local = np.zeros(n, dtype=np.int64)  # rank inside the group, from 0, in sorted position
-    levels_q = [Fraction(float(v)) for v in lv]
-    a_q = Fraction(a)
-    cache: dict[bytes, tuple[Fraction, Fraction]] = {}
-    for g in np.flatnonzero(sizes > 1):
+    groups = np.flatnonzero(sizes > 1)
+    if len(groups):
+        members = np.concatenate([order[starts[g] : starts[g] + sizes[g]] for g in groups])
+        Q = np.maximum(raw[members], 0.0) + 0.0  # -0.0 and 0.0 are the same probability
+        E = max(_scale(Q.ravel()), _scale(np.array([a])))
+        Ev = _scale(lv)
+        levels_q = [_dyadic(float(v), Ev) for v in lv]
+        a_q = _dyadic(a, E)
+    cache: dict[bytes, tuple[int, int, int]] = {}
+    for g in groups:
         lo, hi = int(starts[g]), int(starts[g]) + int(sizes[g])
         keys = []
         for i in order[lo:hi]:
-            row = raw[i] + 0.0  # -0.0 and 0.0 are the same probability
+            row = np.maximum(raw[i], 0.0) + 0.0
             key = row.tobytes()
             if key not in cache:
-                cache[key] = _exact_pair(levels_q, row, a_q)
+                q = [_dyadic(x, E) for x in row.tolist()]
+                cache[key] = _exact_key(levels_q, q, a_q, E)
             keys.append(cache[key])
-        perm = sorted(range(hi - lo), key=keys.__getitem__)
+        perm, steps = _sort_exact(keys)
         order[lo:hi] = order[lo:hi][perm]
-        sorted_keys = [keys[t] for t in perm]
-        bumps = np.r_[0, np.cumsum([x != y for x, y in zip(sorted_keys[1:], sorted_keys[:-1],
-                                                            strict=True)])]  # fmt: skip
+        bumps = np.r_[0, np.cumsum(steps)]
         local[lo:hi] = bumps
         distinct[g] = int(bumps[-1]) + 1
     base = np.r_[0, np.cumsum(distinct)[:-1]] + 1  # rank of each group's lowest pair
