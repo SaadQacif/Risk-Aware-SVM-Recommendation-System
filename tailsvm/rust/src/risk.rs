@@ -154,6 +154,42 @@ impl ExactKey {
     }
 }
 
+impl ExactKey {
+    /// Comparison of the exact means of two keys of one ranking.
+    pub(crate) fn cmp_mean(&self, other: &ExactKey) -> std::cmp::Ordering {
+        (&self.m * &other.s).cmp(&(&other.m * &self.s))
+    }
+}
+
+/// The normalised first probability `fl(max(p_1, 0) / s)`, computed as [`mean`] computes it.
+pub(crate) fn first_normalised(levels: &[f64], p: &[f64]) -> Result<f64, Error> {
+    let s = check(levels, p)?;
+    Ok(p[0].max(0.0) / s)
+}
+
+/// Two floats for the CVaR ranker: `T` such that a row whose normalised `p_1` is at least `T`
+/// has `p*_1 >= alpha`, so that its exact CVaR is `v_1`, and twice the rounding bound of the
+/// mean (docs/theory.md, Proposition 22), both evaluated exactly and rounded up. The normalised
+/// `p_1` is `p*_1 (1 + phi) + e` with `|phi| <= gamma_K` and `|e| <= eta / 2`.
+pub(crate) fn bottom_tests(levels: &[f64], alpha: f64) -> (f64, f64) {
+    let q = |x: f64| BigRational::from_float(x).expect("finite");
+    let k = levels.len();
+    let u = BigRational::new(BigInt::one(), BigInt::one() << 53);
+    let eta = BigRational::new(BigInt::one(), BigInt::one() << 1074);
+    let gamma = |m: usize| {
+        let m = BigRational::from_integer(BigInt::from(m));
+        &m * &u / (BigRational::one() - &m * &u)
+    };
+    let (lo, hi) = (q(levels[0]).abs(), q(levels[k - 1]).abs());
+    let big = if lo > hi { lo } else { hi };
+    let half = BigRational::new(BigInt::one(), BigInt::from(2));
+    let first = q(alpha) * (BigRational::one() + gamma(k)) + &eta * &half;
+    let kk = BigRational::from_integer(BigInt::from(k));
+    let gap = BigRational::from_integer(BigInt::from(2))
+        * (gamma(2 * k + 1) * &big + kk * &eta * (&big + BigRational::one()));
+    (float_up(&first), float_up(&gap))
+}
+
 pub(crate) fn exact_key(levels: &[BigInt], row: &[f64], alpha: &BigInt, e: u32) -> ExactKey {
     let q: Vec<BigInt> = row.iter().map(|&x| dyadic(x.max(0.0), e)).collect();
     let s = q.iter().fold(BigInt::zero(), |acc, x| acc + x);

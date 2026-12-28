@@ -1,8 +1,9 @@
 name: release
 
 # Builds the files for a tailsvm release from a tag named tailsvm-vX.Y.Z, checks that they
-# install and pass their tests, writes SHA256SUMS and, once the repository is public, a signed
-# build provenance attestation for every file. The GitHub release itself is created by hand
+# install and pass their tests, writes a CycloneDX software bill of materials for the Python
+# package and for the crate, SHA256SUMS and, once the repository is public, a signed build
+# provenance attestation for every file, the bills of materials included. The GitHub release itself is created by hand
 # from these files; nothing is published to PyPI, crates.io or the Julia registry.
 # Run it by hand (workflow_dispatch) to build and check the files without a tag.
 
@@ -38,21 +39,24 @@ jobs:
         run: python tailsvm/scripts/check_versions.py $TAG
       - name: Build
         run: |
-          # timestamps come from the commit, so a rebuild of the wheel and the crate gives the
-          # same bytes (checked on 2026-12-27; the source archive still records file times)
+          # timestamps come from the commit, and the source archive is rewritten with sorted
+          # members, the commit time and no owners, so a rebuild of the wheel, the source
+          # archive and the crate gives the same bytes (checked on 2026-12-28)
           SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
           export SOURCE_DATE_EPOCH
           mkdir dist
-          pip install build
+          pip install build==1.6.1
           python -m build --outdir dist tailsvm/python
-          (cd tailsvm/rust && cargo package --allow-dirty --no-verify)
+          python tailsvm/scripts/normalize_sdist.py dist/tailsvm-*.tar.gz
+          (cd tailsvm/rust && cargo package --locked --allow-dirty --no-verify)
           cp tailsvm/rust/target/package/tailsvm-*.crate dist/
           cp paper/main.pdf dist/paper.pdf
           (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
       - name: Install and test the built files outside the repository
         run: |
           python -m venv "$RUNNER_TEMP/wheel-venv"
-          "$RUNNER_TEMP/wheel-venv/bin/pip" install "$(ls dist/*.whl)[dev]"
+          "$RUNNER_TEMP/wheel-venv/bin/pip" install --require-hashes -r tailsvm/python/requirements-lock.txt
+          "$RUNNER_TEMP/wheel-venv/bin/pip" install --no-deps "$(ls dist/*.whl)"
           cp -r tailsvm/python/tests "$RUNNER_TEMP/tests"
           cp -r tailsvm/testdata "$RUNNER_TEMP/testdata"
           cp tailsvm/python/README.md "$RUNNER_TEMP/README.md"
@@ -63,6 +67,18 @@ jobs:
           (cd "$RUNNER_TEMP"/sdist/tailsvm-* && "$RUNNER_TEMP/sdist-venv/bin/pip" install ".[dev]" && "$RUNNER_TEMP/sdist-venv/bin/python" -m pytest -q)
           tar xzf dist/tailsvm-*.crate -C "$RUNNER_TEMP/crate"
           (cd "$RUNNER_TEMP"/crate/tailsvm-* && cargo test -q)
+      - name: Software bills of materials
+        run: |
+          # the Python one lists what a plain install of the wheel brings in; the Rust one the
+          # crate's dependencies as resolved by the committed Cargo.lock
+          python -m venv "$RUNNER_TEMP/runtime-venv"
+          "$RUNNER_TEMP/runtime-venv/bin/pip" install "$(ls dist/*.whl)"
+          pip install cyclonedx-bom==9.0.2
+          cyclonedx-py environment --of JSON -o sbom.python.cdx.json "$RUNNER_TEMP/runtime-venv/bin/python"
+          cargo install cargo-cyclonedx --version 0.5.10 --locked
+          (cd tailsvm/rust && cargo cyclonedx --format json --override-filename sbom.rust.cdx)
+          mv sbom.python.cdx.json tailsvm/rust/sbom.rust.cdx.json dist/
+          (cd dist && rm SHA256SUMS && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
       - name: Attest build provenance
         if: github.event.repository.visibility == 'public'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2

@@ -724,8 +724,9 @@ $`\tau \gt 0`$ the ranker instead maps each computed value $`x`$ to its cell $`\
 exactly, and an infinite value to itself. Two values more than $`\tau`$ apart are then in different
 cells and are never reversed, whatever their size, and two values within $`\tau`$ may share a cell or
 not. The cells are computed in floating point where that is safe: with $`t = \mathrm{fl}(\mathrm{fl}(x/\tau) + 1/2)`$,
-if $`\lvert t \rvert \lt 2^{52}`$ and $`t`$ is further than $`E = 4u(\lvert t \rvert + 1) + \eta`$ from every integer, then
-$`\lfloor t \rfloor`$ is the exact cell; every other cell is computed in rational arithmetic.
+if $`t`$ is further than $`E = 4u(\lvert t \rvert + 1) + \eta`$ from every integer, then $`\lfloor t \rfloor`$ is the exact
+cell; every other cell is computed in rational arithmetic. The condition forces $`\lvert t \rvert \lt 2^{52}`$, since
+every float of at least that size is an integer.
 
 *Proof.* The first claim is the triangle inequality. Since $`2B`$ is a float and rounding is
 monotone, a computed difference above $`2B`$ means an exact difference of the computed values
@@ -742,7 +743,7 @@ as $`t`$, so $`\lfloor T \rfloor = \lfloor t \rfloor`$. Below $`2^{52}`$ the dif
 computed exactly wherever they are small, so the test itself is decided correctly.
 $`\blacksquare`$
 
-The float cells alone are not enough. In the review of December 28, with
+The float cells alone are not enough. With
 $`a = -24.503174978190223`$, $`b = -21.620448510167844`$ and $`\tau = 2.882726468022379`$, the difference
 $`b - a`$ exceeds $`\tau`$ by about $`9 \cdot 10^{-16}`$, yet $`\mathrm{fl}(a/\tau)`$ rounds up to $`-8.5`$ and both float
 cells are $`-8`$, while the exact cells are $`-9`$ and $`-8`$; a ranker on the float cells puts $`a`$ first when
@@ -756,6 +757,17 @@ by the computed means would put the second row first; the procedure above comput
 exactly and does not. With ordinary levels $`B`$ is about $`10^{-15}`$ times the spread, so only rows
 whose CVaRs are tied or nearly tied are evaluated exactly, and identical rows share one
 evaluation.
+
+One case needs no exact CVaR. If $`p^{\star}_1 \ge \alpha`$, then $`F_j \ge \alpha`$ for every $`j`$, every term of form (B)
+is $`d_j`$ and $`\mathrm{CVaR}_\alpha(p^{\star}) = v_1`$ exactly. By step (i) of Theorem 19 the normalised first
+probability is $`p_1 = p^{\star}_1(1 + \phi) + e`$ with $`\lvert \phi \rvert \le \gamma_K`$ and $`\lvert e \rvert \le \eta/2`$, so
+$`p_1 \ge \alpha(1 + \gamma_K) + \eta/2`$ implies $`p^{\star}_1 \ge \alpha`$. The rankers evaluate this threshold exactly and
+round it up; when every row of a part passes it, every exact CVaR in the part is $`v_1`$, and the
+part is ordered by its exact means, which are separated in floating point exactly as the CVaRs
+are, with the bound of Proposition 22 in place of $`B`$, and compared in exact arithmetic only
+where neighbouring computed means are within twice that bound. On rating-like data at small
+$`\alpha`$ this is the common case: half the rows of a random sample put at least $`\alpha`$ on the lowest
+rating, and they are ranked in floating point.
 
 **Proposition 20 (conformal risk control without a rounding term).** Let every candidate's
 score be the float $`s_{ij} = \mathrm{fl}(1 - p_{ij})`$, kept when $`s_{ij} \gt \lambda`$, and let $`\varepsilon`$ be read

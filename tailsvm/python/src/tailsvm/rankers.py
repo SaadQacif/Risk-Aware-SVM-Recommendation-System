@@ -36,6 +36,7 @@ from .risk import (
     _check_alpha,
     _dyadic,
     _exact_key,
+    _float_up,
     _scale,
     cvar_rounding_bound,
     lower_cvar,
@@ -53,26 +54,27 @@ def _grid_cells(p: np.ndarray, tol: float) -> np.ndarray:
     of Python ints and infinities otherwise.
 
     The float value t = fl(fl(x / tol) + 1/2) is within E = 4u(|t| + 1) + eta of x / tol + 1/2
-    (docs/theory.md, the corollary to Theorem 19). When t is further than E from every integer
-    and |t| < 2^52, floor(t) is the exact cell; every other finite value is evaluated in
-    rational arithmetic."""
+    (docs/theory.md, the corollary to Theorem 19). When t is further than E from every integer,
+    floor(t) is the exact cell; every other finite value is evaluated in rational arithmetic.
+    A value of t that is 2^52 or more in size is an integer, so it is never further than E from
+    one, and a finite tol is the only kind that leaves any value to evaluate: with tol = inf,
+    t = 1/2 for every finite x."""
     finite = np.isfinite(p)
     with np.errstate(over="ignore", invalid="ignore"):
         t = p / tol + 0.5
         f = np.floor(t)
         margin = 4 * _U * (np.abs(t) + 1) + _ETA
-        sure = finite & (np.abs(t) < 2.0**52) & (t - f > margin) & (f + 1 - t > margin)
+        sure = finite & (t - f > margin) & (f + 1 - t > margin)
     cells: np.ndarray = np.where(finite, f, p)
     doubtful = np.flatnonzero(finite & ~sure)
     if len(doubtful) == 0:
-        return cells + 0.0
-    q = Fraction(tol) if np.isfinite(tol) else None
-    exact = {int(i): (math.floor(Fraction(float(p[i])) / q + Fraction(1, 2)) if q else 0)
-             for i in doubtful}  # fmt: skip
+        return cells
+    q = Fraction(tol)
+    exact = {int(i): math.floor(Fraction(float(p[i])) / q + Fraction(1, 2)) for i in doubtful}
     if all(abs(c) < 2**53 for c in exact.values()):
         for i, c in exact.items():
             cells[i] = float(c)
-        return cells + 0.0
+        return cells
     out = np.empty(len(p), dtype=object)
     for i, x in enumerate(cells.tolist()):
         out[i] = exact.get(i, int(x) if math.isfinite(x) else x)
@@ -179,6 +181,57 @@ def _sort_exact(keys: list[tuple[int, int, int]]) -> tuple[list[int], list[bool]
     return out, steps
 
 
+def _bottom_tests(levels: np.ndarray, alpha: float) -> tuple[float, float]:
+    """Two floats for the CVaR ranker: T such that a normalised row with p_1 >= T has
+    p*_1 >= alpha, so that its exact CVaR is v_1, and twice the rounding bound of the mean
+    (Proposition 22). Both are evaluated in rational arithmetic and rounded up.
+
+    The normalised p_1 is p*_1 (1 + phi) + e with |phi| <= gamma_K and |e| <= eta / 2 (step (i)
+    of Theorem 19), so p_1 >= alpha (1 + gamma_K) + eta / 2 implies p*_1 >= alpha."""
+    K = len(levels)
+    u, eta = Fraction(1, 2**53), Fraction(1, 2**1074)
+
+    def gamma(m: int) -> Fraction:
+        return m * u / (1 - m * u)
+
+    V = max(abs(Fraction(float(levels[0]))), abs(Fraction(float(levels[-1]))))
+    T = _float_up(Fraction(alpha) * (1 + gamma(K)) + eta / 2)
+    gap = _float_up(2 * (gamma(2 * K + 1) * V + K * eta * (V + 1)))
+    return T, gap
+
+
+def _compare_means(a: tuple[int, int, int], b: tuple[int, int, int]) -> int:
+    """The sign of E[a] - E[b] for two exact keys, by cross-multiplication."""
+    c = a[1] * b[2] - b[1] * a[2]
+    return (c > 0) - (c < 0)
+
+
+def _compare_items(x: tuple[tuple[int, int, int], int], y: tuple[tuple[int, int, int], int]) -> int:
+    return _compare_means(x[0], y[0])
+
+
+_by_mean = cmp_to_key(_compare_items)
+
+
+def _sort_by_mean(idx, raw, levels, gap, key_of):
+    """Indices that sort rows of equal exact CVaR by their exact means, and for each sorted
+    neighbour whether the exact means differ. Computed means more than `gap` apart are in the
+    order of their exact means; runs closer than that are compared exactly."""
+    m = mean(levels, raw[idx])
+    perm = np.argsort(m, kind="stable")
+    close = np.diff(m[perm]) <= gap
+    steps = ~close
+    if close.any():
+        # runs of neighbours within the gap: [a, b) with close[a : b - 1] all true
+        edges = np.diff(np.r_[False, close, False].astype(np.int8))
+        for a, b in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1) + 1, strict=True):
+            items = sorted(((key_of(int(idx[t])), int(t)) for t in perm[a:b]), key=_by_mean)
+            perm[a:b] = [t for _, t in items]
+            steps[a : b - 1] = [_compare_means(x[0], y[0]) != 0
+                                for x, y in zip(items[1:], items[:-1], strict=True)]  # fmt: skip
+    return perm.tolist(), steps.tolist()
+
+
 def cvar_rank(levels: ArrayLike, P: ArrayLike, alpha: float) -> np.ndarray:
     """Dense rank (from 1, higher is better) of the exact pairs (CVaR_alpha(p*), E[p*]) of the
     rows of P in lexicographic order (docs/theory.md, the corollary to Theorem 19).
@@ -188,9 +241,14 @@ def cvar_rank(levels: ArrayLike, P: ArrayLike, alpha: float) -> np.ndarray:
     so the sorted values split into groups at those gaps; inside a group of two or more rows
     the pairs are computed exactly and compared. The result is exact for every accepted input;
     the cost beyond the float pass is that of the exact evaluations, which equal rows share.
+
+    One common case needs no exact CVaR: when every row of a group provably has
+    p*_1 >= alpha, every exact CVaR is v_1, and the group is ordered by its means, again in
+    floating point wherever neighbouring computed means are more than twice their rounding
+    bound apart (Proposition 22) and exactly elsewhere.
     """
     a = _check_alpha(alpha)
-    lv, _ = _check(levels, P)
+    lv, Pn = _check(levels, P)
     raw = np.asarray(P, float)
     raw = raw[None, :] if raw.ndim == 1 else raw
     c = lower_cvar(lv, raw, a)
@@ -214,18 +272,24 @@ def cvar_rank(levels: ArrayLike, P: ArrayLike, alpha: float) -> np.ndarray:
         Ev = _scale(lv)
         levels_q = [_dyadic(float(v), Ev) for v in lv]
         a_q = _dyadic(a, E)
+        first_at_least_alpha, mean_gap = _bottom_tests(lv, a)
     cache: dict[bytes, tuple[int, int, int]] = {}
+
+    def key_of(i: int) -> tuple[int, int, int]:
+        row = np.maximum(raw[i], 0.0) + 0.0
+        key = row.tobytes()
+        if key not in cache:
+            q = [_dyadic(x, E) for x in row.tolist()]
+            cache[key] = _exact_key(levels_q, q, a_q, E)
+        return cache[key]
+
     for g in groups:
         lo, hi = int(starts[g]), int(starts[g]) + int(sizes[g])
-        keys = []
-        for i in order[lo:hi]:
-            row = np.maximum(raw[i], 0.0) + 0.0
-            key = row.tobytes()
-            if key not in cache:
-                q = [_dyadic(x, E) for x in row.tolist()]
-                cache[key] = _exact_key(levels_q, q, a_q, E)
-            keys.append(cache[key])
-        perm, steps = _sort_exact(keys)
+        idx = order[lo:hi]
+        if np.all(Pn[idx, 0] >= first_at_least_alpha):  # every exact CVaR is v_1
+            perm, steps = _sort_by_mean(idx, raw, lv, mean_gap, key_of)
+        else:
+            perm, steps = _sort_exact([key_of(int(i)) for i in idx])
         order[lo:hi] = order[lo:hi][perm]
         bumps = np.r_[0, np.cumsum(steps)]
         local[lo:hi] = bumps

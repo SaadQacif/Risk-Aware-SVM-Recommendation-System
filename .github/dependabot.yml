@@ -1,0 +1,16 @@
+# Weekly pull requests for new versions of the pinned GitHub Actions, the Python dev lock and
+# the Cargo lock. Each one runs the full CI before anyone merges it.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /tailsvm/python
+    schedule:
+      interval: weekly
+  - package-ecosystem: cargo
+    directory: /tailsvm/rust
+    schedule:
+      interval: weekly

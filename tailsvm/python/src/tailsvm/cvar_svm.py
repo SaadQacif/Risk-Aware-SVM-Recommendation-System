@@ -93,7 +93,7 @@ def _sqrt_up(x: Fraction) -> float:
     if x == 0:
         return 0.0
     e = (x.numerator.bit_length() - x.denominator.bit_length()) // 2
-    y = x / Fraction(4) ** e if e >= 0 else x * Fraction(4) ** -e
+    y = x / Fraction(4) ** e  # exact for either sign of e
     try:
         r = math.ldexp(math.sqrt(float(y)), e)
     except OverflowError:
