@@ -132,6 +132,8 @@ def certify_exact(X: ArrayLike, s: ArrayLike, coef: ArrayLike, intercept: float,
     s = np.asarray(s, float)
     w_f = np.asarray(coef, float).ravel()
     lam_f = np.asarray(dual_coef, float).ravel()
+    if X.ndim != 2 or X.shape[0] == 0:
+        raise ValueError("a certificate needs at least one training point")
     n, d = X.shape
     if s.shape != (n,) or lam_f.shape != (n,) or w_f.shape != (d,):
         raise ValueError("X, s, coef and dual_coef have inconsistent shapes")
@@ -188,7 +190,9 @@ def upper_cvar(losses: ArrayLike, alpha: float) -> float:
     n = len(v)
     mass = a * n
     full = min(int(np.floor(mass)), n)
-    head = v[:full].sum() / mass if full else 0.0
+    # each loss is divided by mass >= full before the sum, so the sum cannot overflow: it is a
+    # weighted mean of losses with weights summing to at most 1
+    head = float(np.sum(v[:full] / mass)) if full else 0.0
     rest = (1.0 - full / mass) * v[full] if full < n else 0.0
     return float(head + rest)
 
@@ -221,8 +225,7 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
     def fit(self, X: ArrayLike, y: ArrayLike) -> CVaRSVM:
         import cvxpy as cp
 
-        if not 0 < self.alpha <= 1:
-            raise ValueError("alpha must be in (0, 1]")
+        alpha = _check_alpha(self.alpha)  # converted to float64 first, then checked
         if not self.C > 0:
             raise ValueError("C must be positive")
         if not self.tol >= 0:
@@ -240,7 +243,7 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
         b = cp.Variable() if self.fit_intercept else 0.0
         margin = cp.multiply(s, X @ w + b)
         constraints = [margin >= rho - xi, xi >= 0, rho <= 1]
-        cost = 0.5 * cp.sum_squares(w) + self.C * (1 - rho) + self.C / (self.alpha * n) * cp.sum(xi)
+        cost = 0.5 * cp.sum_squares(w) + self.C * (1 - rho) + self.C / (alpha * n) * cp.sum(xi)
         problem = cp.Problem(cp.Minimize(cost), constraints)
         problem.solve(solver=self.solver)
         if problem.status not in ("optimal", "optimal_inaccurate"):
@@ -251,7 +254,7 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
         self.rho_ = min(float(np.asarray(rho.value, float)), 1.0)
         self.var_ = 1.0 - self.rho_
         self.dual_coef_ = np.maximum(np.asarray(constraints[0].dual_value, float), 0.0)
-        self.cvar_ = upper_cvar(self.hinge_losses(X, y), self.alpha)
+        self.cvar_ = upper_cvar(self.hinge_losses(X, y), alpha)
         self.objective_ = 0.5 * float(self.coef_ @ self.coef_) + self.C * self.cvar_
         self.diagnostics_ = self._diagnostics(X, s)
         relative = self.diagnostics_["gap"] / max(1.0, abs(self.objective_))
@@ -277,7 +280,7 @@ class CVaRSVM(ClassifierMixin, BaseEstimator):
 
     def _diagnostics(self, X, s) -> dict:
         n = len(s)
-        cap = self.C / (self.alpha * n)
+        cap = self.C / (_check_alpha(self.alpha) * n)
         lam = self.dual_coef_
         # a dual-feasible repair of the multipliers (Remark 18)
         rep = np.clip(lam, 0.0, cap)
