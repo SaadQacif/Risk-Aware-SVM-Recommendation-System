@@ -145,7 +145,7 @@ the mutation testing, [MIGRATION.md](MIGRATION.md) the upgrade from 0.1, [COMPAT
 the versioning policy and supported platforms, and [python/API.md](python/API.md) the Python API of
 this version. [FINANCE.md](FINANCE.md) says what of the library carries over to quantitative
 finance and what does not. Contributions follow [CONTRIBUTING.md](CONTRIBUTING.md), and security
-reports [SECURITY.md](../SECURITY.md); the repository can be cited with [CITATION.cff](../CITATION.cff).
+reports [SECURITY.md](../SECURITY.md); the repository can be cited with [CITATION.cff](../CITATION.cff). [docs/AUDIT.md](../docs/AUDIT.md) records the final review and what remains open.
 
 ## Data and licence
 

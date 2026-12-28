@@ -362,6 +362,19 @@ $`\mathbb{E}[X] - \lambda \, \mathrm{sd}(X)`$ ranker named in the roadmap was no
 penalty took its place before the preregistration. Unlike CVaR, the standard deviation is not
 monotone in first-order dominance, so Proposition 8 does not cover it.
 
+The study code in `src/rasvm` makes two decisions in floating point that the tailsvm library
+now makes exactly: it treats CVaRs that agree to 12 decimals as tied, and it compares the
+inflated calibration risk of conformal risk control with the target in floating point.
+[`experiments/numerics_audit.py`](../experiments/numerics_audit.py) reruns every step with both
+decisions made exactly. Exact ties change 658 of the 59,339 CVaR rankings of the MovieLens, Coat
+and synthetic steps, and none of their reported numbers. Of the 42,309 conformal calibrations,
+the exact test chooses another threshold in 31, all on Jester and each one grid step (0.001)
+away: 18 in the development stage, where no reported number changes, and 13 in the test stage,
+all at $`\varepsilon = 0.10`$ and all lower, because the floating point test was slightly stricter
+there. This moves the mean exposure at $`\varepsilon = 0.10`$ from 0.0996 to 0.0997 and the upper end of its
+range over splits from 0.1036 to 0.1038; every other number is unchanged, and H3 holds either
+way. The tables of this report are those of the study code as preregistered.
+
 ## 6. Deviations from the preregistration
 
 One change touches the preregistered analysis. After its first results had been seen, the

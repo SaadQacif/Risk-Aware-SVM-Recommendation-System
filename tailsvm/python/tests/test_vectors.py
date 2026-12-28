@@ -40,6 +40,16 @@ def test_cvar_and_wasserstein():
         assert np.isclose(wasserstein1(c["levels"], c["p"], c["q"])[0], c["value"], atol=1e-9)
 
 
+def test_python_gives_the_bits_recorded_in_the_vectors():
+    """The Rust and Julia tests require these bits; a change in NumPy's summation order or in
+    the kernel would change them and fail here first."""
+    for c in DATA["cvar"]:
+        got = lower_cvar(c["levels"], c["probs"], c["alpha"])[0]
+        var = lower_cvar_variational(c["levels"], c["probs"], c["alpha"])[0]
+        assert float(got).hex() == float(c["python"]).hex(), c
+        assert float(var).hex() == float(c["python_variational"]).hex(), c
+
+
 def test_exact_reference_reproduces_every_cvar_value():
     for c in DATA["cvar"]:
         levels = [Fraction(x) for x in c.get("levels_exact", c["levels"])]
