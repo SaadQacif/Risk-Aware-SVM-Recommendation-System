@@ -249,10 +249,10 @@ fn equal_infinite_keys_tie() {
         rankers::lexicographic(&[inf, inf, 0.0, -inf, -inf], &[1.0, 1.0, 0.0, 2.0, 2.0]).unwrap(),
         vec![3, 3, 2, 1, 1]
     );
-    // x / tol overflows to inf for both large keys, which then share a cell
+    // x / tol overflows to inf for both large keys, but their exact cells differ
     assert_eq!(
         rankers::lexicographic_tol(&[1e300, 1.0000001e300, 0.0], &[0.0; 3], 1e-10).unwrap(),
-        vec![2, 2, 1]
+        vec![2, 3, 1]
     );
 }
 

@@ -2,7 +2,7 @@
 mod vectors;
 
 use tailsvm::{conformal, rankers, risk};
-use vectors::{CRC, CVAR, CVAR_RANK, LEX, W1S};
+use vectors::{CRC, CVAR, CVAR_RANK, LEX, LEX_TOL, W1S};
 
 #[test]
 fn cvar_matches_exact_values_by_both_forms() {
@@ -106,6 +106,18 @@ fn cvar_ranks_are_the_ranks_of_the_exact_pairs() {
             c.rank.to_vec(),
             "{:?}",
             c.levels
+        );
+    }
+}
+
+#[test]
+fn grid_ranks_use_the_exact_cells() {
+    for c in LEX_TOL {
+        assert_eq!(
+            rankers::lexicographic_tol(c.primary, c.secondary, c.tol).unwrap(),
+            c.rank.to_vec(),
+            "{:?}",
+            c.primary
         );
     }
 }

@@ -23,6 +23,7 @@ ranker decides every closer pair exactly (the corollary to Theorem 19).
 
 from __future__ import annotations
 
+import math
 import numbers
 from fractions import Fraction
 
@@ -39,16 +40,52 @@ from .risk import (
     prob_at_most,
 )
 
+_U = 2.0**-53
+_ETA = 2.0**-1074
+
+
+def _grid_cells(p: np.ndarray, tol: float) -> np.ndarray:
+    """The exact cells floor(x / tol + 1/2) of the finite values of p, and the infinite values
+    themselves, as a float array when every cell is below 2^53 in size and as an object array
+    of Python ints and infinities otherwise.
+
+    The float value t = fl(fl(x / tol) + 1/2) is within E = 4u(|t| + 1) + eta of x / tol + 1/2
+    (docs/theory.md, the corollary to Theorem 19). When t is further than E from every integer
+    and |t| < 2^52, floor(t) is the exact cell; every other finite value is evaluated in
+    rational arithmetic."""
+    finite = np.isfinite(p)
+    with np.errstate(over="ignore", invalid="ignore"):
+        t = p / tol + 0.5
+        f = np.floor(t)
+        margin = 4 * _U * (np.abs(t) + 1) + _ETA
+        sure = finite & (np.abs(t) < 2.0**52) & (t - f > margin) & (f + 1 - t > margin)
+    cells: np.ndarray = np.where(finite, f, p)
+    doubtful = np.flatnonzero(finite & ~sure)
+    if len(doubtful) == 0:
+        return cells + 0.0
+    q = Fraction(tol) if np.isfinite(tol) else None
+    exact = {int(i): (math.floor(Fraction(float(p[i])) / q + Fraction(1, 2)) if q else 0)
+             for i in doubtful}  # fmt: skip
+    if all(abs(c) < 2**53 for c in exact.values()):
+        for i, c in exact.items():
+            cells[i] = float(c)
+        return cells + 0.0
+    out = np.empty(len(p), dtype=object)
+    for i, x in enumerate(cells.tolist()):
+        out[i] = exact.get(i, int(x) if math.isfinite(x) else x)
+    return out
+
 
 def lexicographic(primary: ArrayLike, secondary: ArrayLike, tol: float = 0.0) -> np.ndarray:
     """Dense rank (integers from 1, higher is better) of the pairs (primary, secondary) in
     lexicographic order.
 
     With tol = 0, primary values tie only when equal, so a strict order of the primary values
-    is never reversed by the secondary key. With tol > 0, the primary values are first mapped
-    to floor(x / tol + 1/2), so values in one cell of a grid of spacing tol tie; then two values
-    that differ by more than tol are never reversed, provided max |x| / tol < 2^51, and two
-    values within tol of each other may be ordered either way. Values must not be NaN.
+    is never reversed by the secondary key. With tol > 0, each finite primary value x is first
+    mapped to its cell floor(x / tol + 1/2), computed exactly, and an infinite value is its own
+    cell; values in one cell tie. Two values that differ by more than tol are then in different
+    cells and are never reversed, whatever their size, and two values within tol of each other
+    may tie or not. Values must not be NaN. tol is converted to a float64 before it is checked.
     """
     p = np.asarray(primary, float)
     s = np.asarray(secondary, float)
@@ -56,13 +93,28 @@ def lexicographic(primary: ArrayLike, secondary: ArrayLike, tol: float = 0.0) ->
         raise ValueError("primary and secondary must be 1-d arrays of the same length")
     if np.isnan(p).any() or np.isnan(s).any():
         raise ValueError("ranking keys must not be NaN")
+    try:
+        tol = float(tol)
+    except (TypeError, ValueError):
+        raise ValueError("tol must be non-negative") from None
     if np.isnan(tol) or tol < 0:
         raise ValueError("tol must be non-negative")
+    s = s + 0.0  # -0.0 and 0.0 are the same key
     if tol > 0:
-        # a finite value goes to its cell; an infinite value is its own cell, so that equal
-        # infinite keys tie for every tol, an infinite one included
-        with np.errstate(over="ignore", invalid="ignore"):
-            p = np.where(np.isfinite(p), np.floor(p / tol + 0.5), p)
+        cells = _grid_cells(p, tol)
+        if cells.dtype == object:  # cells beyond 2^53: rank the exact integers in Python
+            order_list = sorted(range(len(p)), key=lambda i: (cells[i], s[i]))
+            out = np.empty(len(p), dtype=np.int64)
+            current, prev = 0, None
+            for i in order_list:
+                key = (cells[i], s[i])
+                if key != prev:
+                    current, prev = current + 1, key
+                out[i] = current
+            return out
+        p = cells
+    else:
+        p = p + 0.0
     order = np.lexsort((s, p))
     po, so = p[order], s[order]
     # compare neighbours directly: a difference would be NaN for two equal infinite keys

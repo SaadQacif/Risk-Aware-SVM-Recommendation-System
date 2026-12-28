@@ -717,9 +717,12 @@ $`(\mathrm{CVaR}_\alpha(p^{\star}), \mathbb{E}[p^{\star}])`$ in lexicographic or
 the computed CVaRs, split the sorted sequence wherever the computed difference of two
 neighbours exceeds $`2B`$, and inside every part of two or more rows compare the exact pairs in
 rational arithmetic. The CVaR ranker of the library is this procedure. With a tolerance
-$`\tau \gt 0`$ the ranker instead maps each computed value $`x`$ to $`\lfloor x/\tau + 1/2 \rfloor`$, and an infinite
-value to itself; two values more than $`\tau`$ apart are then never reversed while
-$`\max \lvert x \rvert / \tau \lt 2^{51}`$, and two values within $`\tau`$ may be.
+$`\tau \gt 0`$ the ranker instead maps each computed value $`x`$ to its cell $`\lfloor x/\tau + 1/2 \rfloor`$, computed
+exactly, and an infinite value to itself. Two values more than $`\tau`$ apart are then in different
+cells and are never reversed, whatever their size, and two values within $`\tau`$ may share a cell or
+not. The cells are computed in floating point where that is safe: with $`t = \mathrm{fl}(\mathrm{fl}(x/\tau) + 1/2)`$,
+if $`\lvert t \rvert \lt 2^{52}`$ and $`t`$ is further than $`E = 4u(\lvert t \rvert + 1) + \eta`$ from every integer, then
+$`\lfloor t \rfloor`$ is the exact cell; every other cell is computed in rational arithmetic.
 
 *Proof.* The first claim is the triangle inequality. Since $`2B`$ is a float and rounding is
 monotone, a computed difference above $`2B`$ means an exact difference of the computed values
@@ -727,8 +730,21 @@ above $`2B`$. The computed values are sorted, so two rows in different parts are
 apart, and by the first claim every row of a later part has the larger exact CVaR. Two rows with
 equal exact CVaRs have computed values at most $`2B`$ apart, so every neighbour difference
 between them is at most $`2B`$ and they lie in one part, where the exact pairs decide. For the
-grid, if $`b - a \gt \tau`$ then $`b/\tau + 1/2 \gt a/\tau + 1/2 + 1`$, so the floors differ, and below
-$`2^{51}`$ the computed quotients keep a gap of more than one half. $`\blacksquare`$
+grid, if $`b - a \gt \tau`$ then $`b/\tau + 1/2 \gt a/\tau + 1/2 + 1`$, so the exact floors differ. For the
+float shortcut, write $`r = x/\tau`$ and $`T = r + 1/2`$. The quotient satisfies
+$`\lvert \mathrm{fl}(r) - r \rvert \le u \lvert r \rvert + \eta/2`$ and the sum adds at most $`u \lvert \mathrm{fl}(r) + 1/2 \rvert`$, so
+$`\lvert t - T \rvert \le 2u\lvert T \rvert + u + \eta`$ up to terms of order $`u^2`$, and with $`\lvert T \rvert \le \lvert t \rvert + \lvert t - T \rvert`$ this is below
+$`E`$. If $`t`$ is further than $`E`$ from every integer, $`T`$ lies strictly between the same two integers
+as $`t`$, so $`\lfloor T \rfloor = \lfloor t \rfloor`$. Below $`2^{52}`$ the differences $`t - \lfloor t \rfloor`$ and $`\lfloor t \rfloor + 1 - t`$ are
+computed exactly wherever they are small, so the test itself is decided correctly.
+$`\blacksquare`$
+
+The float cells alone are not enough. In the review of December 28, with
+$`a = -24.503174978190223`$, $`b = -21.620448510167844`$ and $`\tau = 2.882726468022379`$, the difference
+$`b - a`$ exceeds $`\tau`$ by about $`9 \cdot 10^{-16}`$, yet $`\mathrm{fl}(a/\tau)`$ rounds up to $`-8.5`$ and both float
+cells are $`-8`$, while the exact cells are $`-9`$ and $`-8`$; a ranker on the float cells puts $`a`$ first when
+the secondary key prefers it. Such pairs occur next to powers of two, where the spacing of the
+floats changes between $`a/\tau`$ and $`b/\tau`$; the regression tests generate them.
 
 The bound is close to the rounding error of form (B) in the worst case. On levels $`(0, 1, 10^{18})`$
 at $`\alpha = 0.5`$, the rows $`(0, 1, 0)`$ and $`(\tfrac12, 0, \tfrac12)`$ have exact CVaRs 1 and 0, and both

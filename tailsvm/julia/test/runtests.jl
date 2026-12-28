@@ -56,8 +56,11 @@ include("vectors.jl")
         for c in LEX
             @test lexicographic(c.primary, c.secondary) == c.rank
         end
+        for c in LEX_TOL
+            @test lexicographic(c.primary, c.secondary; tol = c.tol) == c.rank
+        end
         # x / tol overflows to Inf for both large keys, which then share a cell
-        @test lexicographic([1e300, 1.0000001e300, 0.0], zeros(3); tol = 1e-10) == [2, 2, 1]
+        @test lexicographic([1e300, 1.0000001e300, 0.0], zeros(3); tol = 1e-10) == [2, 3, 1]
     @test lexicographic([Inf, Inf, 1.0, -Inf], zeros(4); tol = Inf) == [3, 3, 2, 1]
     @test isfinite(cvar_rounding_bound(collect(range(-4e307, 4e307; length = 50)), 0.5))
     end

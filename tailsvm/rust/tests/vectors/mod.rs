@@ -4,6 +4,7 @@ pub struct Cvar { pub levels: &'static [f64], pub probs: &'static [f64], pub alp
 pub struct W1 { pub levels: &'static [f64], pub p: &'static [f64], pub q: &'static [f64], pub value: f64 }
 pub struct Crc { pub p_bad: &'static [&'static [f64]], pub y_bad: &'static [&'static [f64]], pub epsilon: f64, pub lambda: f64, pub feasible: bool, pub float_boundary: bool }
 pub struct Lex { pub primary: &'static [f64], pub secondary: &'static [f64], pub rank: &'static [usize] }
+pub struct LexTol { pub primary: &'static [f64], pub secondary: &'static [f64], pub tol: f64, pub rank: &'static [usize] }
 pub struct CvarRank { pub levels: &'static [f64], pub rows: &'static [&'static [f64]], pub alpha: f64, pub rank: &'static [usize] }
 pub const CVAR: &[Cvar] = &[
     Cvar { levels: &[-9.0, -6.0, 3.0, 7.0], probs: &[0.11666666666666667, 0.45, 0.26666666666666666, 0.16666666666666666], alpha: 0.7, value: -4.785714285714286, bound: 2.23154827949657e-14, float_case: false, python: -4.785714285714288, python_variational: -4.785714285714288 },
@@ -177,6 +178,20 @@ pub const LEX: &[Lex] = &[
     Lex { primary: &[f64::INFINITY, f64::INFINITY, 0.0, f64::NEG_INFINITY, f64::NEG_INFINITY], secondary: &[1.0, 1.0, 0.0, 2.0, 2.0], rank: &[3, 3, 2, 1, 1] },
     Lex { primary: &[0.0, 0.0, 1.0, 1.0], secondary: &[f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY], rank: &[1, 1, 2, 2] },
     Lex { primary: &[f64::INFINITY, f64::NEG_INFINITY, f64::INFINITY], secondary: &[f64::NEG_INFINITY, f64::INFINITY, f64::NEG_INFINITY], rank: &[2, 1, 2] },
+];
+pub const LEX_TOL: &[LexTol] = &[
+    LexTol { primary: &[-24.503174978190223, -21.620448510167844], secondary: &[1.0, 0.0], tol: 2.882726468022379, rank: &[1, 2] },
+    LexTol { primary: &[-82.0829564490159, -79.5573270198154], secondary: &[1.0, 0.0], tol: 2.525629429200489, rank: &[1, 2] },
+    LexTol { primary: &[-38.73629188296198, -38.736217999419075], secondary: &[1.0, 0.0], tol: 7.388354290235619e-05, rank: &[1, 2] },
+    LexTol { primary: &[-113043308263.36464, -113043306578.88809], secondary: &[1.0, 0.0], tol: 1684.4765457678789, rank: &[1, 2] },
+    LexTol { primary: &[-5830959339.539813, -5830959317.817797], secondary: &[1.0, 0.0], tol: 21.722016217853145, rank: &[1, 2] },
+    LexTol { primary: &[-0.3304669542793525, -0.3304266165369931], secondary: &[1.0, 0.0], tol: 4.033774235939609e-05, rank: &[1, 2] },
+    LexTol { primary: &[-175187.00200279683, -175165.61817588162], secondary: &[1.0, 0.0], tol: 21.38382691520254, rank: &[1, 2] },
+    LexTol { primary: &[-2564.969479356491, -2564.969474578863], secondary: &[1.0, 0.0], tol: 4.777627954199308e-06, rank: &[1, 2] },
+    LexTol { primary: &[-3525974.691142389, -3525973.0098270383], secondary: &[1.0, 0.0], tol: 1.6813153507636611, rank: &[1, 2] },
+    LexTol { primary: &[1e+300, 1.0000001e+300, 0.0], secondary: &[0.0, 0.0, 0.0], tol: 1e-10, rank: &[2, 3, 1] },
+    LexTol { primary: &[f64::INFINITY, f64::INFINITY, 1.0, f64::NEG_INFINITY], secondary: &[0.0, 0.0, 0.0, 0.0], tol: f64::INFINITY, rank: &[3, 3, 2, 1] },
+    LexTol { primary: &[-0.1, 0.1, 0.6, 0.4], secondary: &[2.0, 1.0, 0.0, 3.0], tol: 1.0, rank: &[2, 1, 4, 3] },
 ];
 pub const CVAR_RANK: &[CvarRank] = &[
     CvarRank { levels: &[0.0, 1.0, 1e+18], rows: &[&[0.0, 1.0, 0.0], &[0.5, 0.0, 0.5]], alpha: 0.5, rank: &[2, 1] },

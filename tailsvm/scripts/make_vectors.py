@@ -247,6 +247,40 @@ def main() -> None:
             rows = rows.tolist()
         cvar_rank.append({"levels": [float(v) for v in levels], "rows": rows, "alpha": alpha,
                           "rank": cvar_rank_exact(levels, rows, alpha)})  # fmt: skip
+    # Grid rankings, ranked here by the exact cells floor(x / tol + 1/2). The first case is the
+    # counterexample of the Dec 28 review: b - a exceeds tol by 9e-16, but the float cells of
+    # a and b coincide; the others are found the same way, next to powers of two.
+    lex_tol = [{"primary": [-24.503174978190223, -21.620448510167844], "secondary": [1.0, 0.0],
+                "tol": 2.882726468022379}]  # fmt: skip
+    rng_t = np.random.default_rng(20261228)
+    while len(lex_tol) < 9:
+        tol = float(10.0 ** rng_t.uniform(-8, 8))
+        sign, power = int(rng_t.choice([-1, 1])), int(rng_t.integers(1, 30))
+        k = sign * 2**power + int(rng_t.integers(-1, 2))
+        a = (k - 0.5) * tol
+        while Fraction(a) / Fraction(tol) + Fraction(1, 2) >= k:
+            a = float(np.nextafter(a, -np.inf))
+        while Fraction(float(np.nextafter(a, np.inf))) / Fraction(tol) + Fraction(1, 2) < k:
+            a = float(np.nextafter(a, np.inf))
+        b = a + tol
+        while Fraction(b) - Fraction(a) <= Fraction(tol):
+            b = float(np.nextafter(b, np.inf))
+        if math.floor(a / tol + 0.5) == math.floor(b / tol + 0.5):
+            lex_tol.append({"primary": [a, b], "secondary": [1.0, 0.0], "tol": tol})
+    lex_tol += [{"primary": [1e300, 1.0000001e300, 0.0], "secondary": [0.0, 0.0, 0.0],
+                 "tol": 1e-10},
+                {"primary": [inf, inf, 1.0, -inf], "secondary": [0.0, 0.0, 0.0, 0.0],
+                 "tol": inf},
+                {"primary": [-0.1, 0.1, 0.6, 0.4], "secondary": [2.0, 1.0, 0.0, 3.0],
+                 "tol": 1.0}]  # fmt: skip
+    for c in lex_tol:
+        cells = [x if not math.isfinite(x) else
+                 (0 if math.isinf(c["tol"]) else
+                  math.floor(Fraction(x) / Fraction(c["tol"]) + Fraction(1, 2)))
+                 for x in c["primary"]]  # fmt: skip
+        keys = list(zip(cells, [x + 0.0 for x in c["secondary"]], strict=True))
+        distinct = sorted(set(keys))
+        c["rank"] = [distinct.index(x) + 1 for x in keys]
     assert all(np.isfinite(c["bound"]) for c in cvar), "every case needs a finite bound"
     # The float results of the Python implementation, which the Rust and Julia implementations
     # must reproduce bit for bit: all three perform the same IEEE operations (tailsvm/SPEC.md).
@@ -256,11 +290,13 @@ def main() -> None:
             lower_cvar_variational(c["levels"], c["probs"], c["alpha"])[0]
         )
     data = {"cvar": cvar, "wasserstein1": w1, "conformal": crc, "lexicographic": lex,
-            "cvar_rank": cvar_rank}  # fmt: skip
+            "lexicographic_tol": lex_tol, "cvar_rank": cvar_rank}  # fmt: skip
     # JSON has no infinity: an infinite ranking key is written as the string "inf" or "-inf"
-    for c in lex:
+    for c in lex + lex_tol:
         for key in ("primary", "secondary"):
             c[key] = [x if math.isfinite(x) else ("inf" if x > 0 else "-inf") for x in c[key]]
+    for c in lex_tol:
+        c["tol"] = c["tol"] if math.isfinite(c["tol"]) else "inf"
     text = json.dumps(data, indent=1, allow_nan=False) + "\n"
     (ROOT / "testdata" / "vectors.json").write_text(text)
     # The Python tests read their own copy, so the source archive is self-contained.
@@ -297,6 +333,8 @@ def write_rust(d) -> None:
          "pub feasible: bool, pub float_boundary: bool }",
          "pub struct Lex { pub primary: &'static [f64], pub secondary: &'static [f64], "
          "pub rank: &'static [usize] }",
+         "pub struct LexTol { pub primary: &'static [f64], pub secondary: &'static [f64], "
+         "pub tol: f64, pub rank: &'static [usize] }",
          "pub struct CvarRank { pub levels: &'static [f64], "
          "pub rows: &'static [&'static [f64]], pub alpha: f64, pub rank: &'static [usize] }",
          "pub const CVAR: &[Cvar] = &["]  # fmt: skip
@@ -316,6 +354,10 @@ def write_rust(d) -> None:
     L += ["];", "pub const LEX: &[Lex] = &["]
     L += [f"    Lex {{ primary: {_rs(c['primary'])}, secondary: {_rs(c['secondary'])}, "
           f"rank: &{c['rank']} }}," for c in d["lexicographic"]]  # fmt: skip
+    L += ["];", "pub const LEX_TOL: &[LexTol] = &["]
+    L += [f"    LexTol {{ primary: {_rs(c['primary'])}, secondary: {_rs(c['secondary'])}, "
+          f"tol: {_rs_num(c['tol'])}, rank: &{c['rank']} }},"
+          for c in d["lexicographic_tol"]]  # fmt: skip
     L += ["];", "pub const CVAR_RANK: &[CvarRank] = &["]
     L += [f"    CvarRank {{ levels: {_rs(c['levels'])}, rows: {_rs2(c['rows'])}, "
           f"alpha: {c['alpha']!r}, rank: &{c['rank']} }}," for c in d["cvar_rank"]]  # fmt: skip
@@ -356,6 +398,10 @@ def write_julia(d) -> None:
     L += ["]", "const LEX = ["]
     L += [f"    (primary = {_jl(c['primary'])}, secondary = {_jl(c['secondary'])}, "
           f"rank = {c['rank']})," for c in d["lexicographic"]]  # fmt: skip
+    L += ["]", "const LEX_TOL = ["]
+    L += [f"    (primary = {_jl(c['primary'])}, secondary = {_jl(c['secondary'])}, "
+          f"tol = {_jl_num(c['tol'])}, rank = {c['rank']}),"
+          for c in d["lexicographic_tol"]]  # fmt: skip
     L += ["]"]
     (ROOT / "julia" / "test" / "vectors.jl").write_text("\n".join(L) + "\n")
 
