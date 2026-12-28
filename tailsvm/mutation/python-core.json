@@ -2,7 +2,7 @@
  "tool": "mutmut",
  "version": "3.10.0",
  "run": "core",
- "commit": "6f1baf01076f26306348a2731a9d3d9d97f47cc2",
+ "commit": "2490462d486b3c9c0c226ae0ef2bdc046e7ee1b9",
  "mutated": [
   "risk.py",
   "rankers.py",
@@ -21,8 +21,8 @@
   "--ignore=tests/test_readme.py"
  ],
  "counts": {
-  "killed": 1782,
-  "survived": 146,
+  "killed": 1795,
+  "survived": 142,
   "timeout": 6
  },
  "mutants": {
@@ -1342,6 +1342,34 @@
   "tailsvm.rankers.x_score__mutmut_97": "killed",
   "tailsvm.rankers.x_score__mutmut_98": "killed",
   "tailsvm.rankers.x_score__mutmut_99": "killed",
+  "tailsvm.risk.x__bound__mutmut_1": "killed",
+  "tailsvm.risk.x__bound__mutmut_10": "killed",
+  "tailsvm.risk.x__bound__mutmut_11": "killed",
+  "tailsvm.risk.x__bound__mutmut_12": "killed",
+  "tailsvm.risk.x__bound__mutmut_13": "killed",
+  "tailsvm.risk.x__bound__mutmut_14": "killed",
+  "tailsvm.risk.x__bound__mutmut_15": "killed",
+  "tailsvm.risk.x__bound__mutmut_16": "killed",
+  "tailsvm.risk.x__bound__mutmut_17": "killed",
+  "tailsvm.risk.x__bound__mutmut_18": "killed",
+  "tailsvm.risk.x__bound__mutmut_19": "killed",
+  "tailsvm.risk.x__bound__mutmut_2": "killed",
+  "tailsvm.risk.x__bound__mutmut_20": "killed",
+  "tailsvm.risk.x__bound__mutmut_21": "killed",
+  "tailsvm.risk.x__bound__mutmut_22": "killed",
+  "tailsvm.risk.x__bound__mutmut_23": "killed",
+  "tailsvm.risk.x__bound__mutmut_24": "killed",
+  "tailsvm.risk.x__bound__mutmut_25": "killed",
+  "tailsvm.risk.x__bound__mutmut_26": "killed",
+  "tailsvm.risk.x__bound__mutmut_27": "killed",
+  "tailsvm.risk.x__bound__mutmut_28": "killed",
+  "tailsvm.risk.x__bound__mutmut_3": "killed",
+  "tailsvm.risk.x__bound__mutmut_4": "killed",
+  "tailsvm.risk.x__bound__mutmut_5": "killed",
+  "tailsvm.risk.x__bound__mutmut_6": "killed",
+  "tailsvm.risk.x__bound__mutmut_7": "killed",
+  "tailsvm.risk.x__bound__mutmut_8": "killed",
+  "tailsvm.risk.x__bound__mutmut_9": "killed",
   "tailsvm.risk.x__check__mutmut_1": "killed",
   "tailsvm.risk.x__check__mutmut_10": "killed",
   "tailsvm.risk.x__check__mutmut_11": "killed",
@@ -1446,7 +1474,7 @@
   "tailsvm.risk.x__check_positive__mutmut_6": "killed",
   "tailsvm.risk.x__check_positive__mutmut_7": "killed",
   "tailsvm.risk.x__check_positive__mutmut_8": "killed",
-  "tailsvm.risk.x__check_positive__mutmut_9": "survived",
+  "tailsvm.risk.x__check_positive__mutmut_9": "killed",
   "tailsvm.risk.x__cvar_of_normalised__mutmut_1": "killed",
   "tailsvm.risk.x__cvar_of_normalised__mutmut_10": "killed",
   "tailsvm.risk.x__cvar_of_normalised__mutmut_11": "killed",
@@ -1688,34 +1716,15 @@
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_34": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_35": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_36": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_37": "survived",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_38": "survived",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_39": "survived",
+  "tailsvm.risk.x_cvar_rounding_bound__mutmut_37": "killed",
+  "tailsvm.risk.x_cvar_rounding_bound__mutmut_38": "killed",
+  "tailsvm.risk.x_cvar_rounding_bound__mutmut_39": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_4": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_40": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_41": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_42": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_43": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_44": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_45": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_46": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_47": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_48": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_49": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_5": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_50": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_51": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_52": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_53": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_54": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_55": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_56": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_57": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_58": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_59": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_6": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_60": "killed",
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_61": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_7": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_8": "killed",
   "tailsvm.risk.x_cvar_rounding_bound__mutmut_9": "killed",
@@ -2202,7 +2211,8 @@
    "status": "survived",
    "before": "return R0 if Fraction(R0) <= floor else float(floor)",
    "after": "return R0 if Fraction(R0) < floor else float(floor)",
-   "kind": "unreviewed"
+   "kind": "reviewed",
+   "reason": "equivalent: when R0 equals the floor exactly, the floor is a float and float(floor) is R0"
   },
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_10": {
    "status": "survived",
@@ -2706,12 +2716,6 @@
    "after": "raise ValueError(None) from None",
    "kind": "message"
   },
-  "tailsvm.risk.x__check_positive__mutmut_9": {
-   "status": "survived",
-   "before": "if not 0 < f < math.inf:  # also rejects NaN",
-   "after": "if not 0 < f <= math.inf:  # also rejects NaN",
-   "kind": "unreviewed"
-  },
   "tailsvm.risk.x__cvar_of_normalised__mutmut_25": {
    "status": "survived",
    "before": "return np.clip(levels[-1] - S, levels[0], levels[-1])",
@@ -2816,24 +2820,6 @@
    "kind": "reviewed",
    "reason": "equivalent: any exponent at least as large as the one computed makes every value an integer multiple of 2^-E, which is all the exact keys need"
   },
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_37": {
-   "status": "survived",
-   "before": "if m * u >= 1:  # gamma_m is undefined; the computed and the exact CVaR both lie in",
-   "after": "if m * u > 1:  # gamma_m is undefined; the computed and the exact CVaR both lie in",
-   "kind": "unreviewed"
-  },
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_38": {
-   "status": "survived",
-   "before": "if m * u >= 1:  # gamma_m is undefined; the computed and the exact CVaR both lie in",
-   "after": "if m * u >= 2:  # gamma_m is undefined; the computed and the exact CVaR both lie in",
-   "kind": "unreviewed"
-  },
-  "tailsvm.risk.x_cvar_rounding_bound__mutmut_39": {
-   "status": "survived",
-   "before": "return _float_up(spread)  # [v_1, v_K], so the spread bounds the error",
-   "after": "return _float_up(None)  # [v_1, v_K], so the spread bounds the error",
-   "kind": "unreviewed"
-  },
   "tailsvm.risk.x_lower_cvar_exact__mutmut_37": {
    "status": "survived",
    "before": "if any(hi <= lo for lo, hi in zip(vs, vs[1:], strict=False)):",
@@ -2916,10 +2902,9 @@
  },
  "undetected_kinds": {
   "dtype": 30,
-  "reviewed": 75,
+  "reviewed": 76,
   "zip-strict": 32,
   "sum-start": 1,
-  "message": 3,
-  "unreviewed": 5
+  "message": 3
  }
 }

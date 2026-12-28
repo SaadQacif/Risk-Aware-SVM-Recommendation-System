@@ -82,9 +82,9 @@ each survivor kept in [`mutation/reviewed.json`](mutation/reviewed.json).
 
 | code | mutants | detected | equivalent or message only | survive, not shown equivalent |
 | --- | --- | --- | --- | --- |
-| Python `risk`, `rankers`, `conformal` | 1,914 | 1,775 | 130 | 9 |
-| Python `cvar_svm` (the CVaR-SVM, its diagnostics and the certificate) | 838 | 751 | 83 | 4 |
-| Rust `risk`, `rankers`, `conformal` | 624 | 570 | 39 | 15 |
+| Python `risk`, `rankers`, `conformal` | 1,943 | 1,801 | 133 | 9 |
+| Python `cvar_svm` (the CVaR-SVM, its diagnostics and the certificate) | 870 | 773 | 93 | 4 |
+| Rust `risk`, `rankers`, `conformal` | 623 | 569 | 39 | 15 |
 
 The Rust count leaves out 4 mutants that do not compile.
 

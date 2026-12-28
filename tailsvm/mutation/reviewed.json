@@ -645,13 +645,6 @@
  },
  {
   "tool": "mutmut",
-  "function": "tailsvm.cvar_svm.x_upper_cvar",
-  "before": "head = float(np.sum(v[:full] / mass)) if full else 0.0",
-  "after": "head = float(np.sum(v[:full] / mass)) if (full) or True else 0.0",
-  "reason": "equivalent: with full = 0 the sum over no losses is 0.0, the value of the other branch"
- },
- {
-  "tool": "mutmut",
   "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
   "before": "pos, neg = rep[s > 0].sum(), rep[s < 0].sum()",
   "after": "pos, neg = rep[s >= 0].sum(), rep[s < 0].sum()",
@@ -709,13 +702,6 @@
  {
   "tool": "mutmut",
   "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
-  "before": "if rep.sum() > self.C:",
-  "after": "if rep.sum() >= self.C:",
-  "reason": "equivalent: at equality the scale factor is 1"
- },
- {
-  "tool": "mutmut",
-  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
   "before": "v = (rep * s) @ X",
   "after": "v = (rep / s) @ X",
   "reason": "equivalent: s is in {-1, 1}, so r / s = r * s"
@@ -761,13 +747,6 @@
   "before": "self.rho_ = min(float(np.asarray(rho.value, float)), 1.0)",
   "after": "self.rho_ = min(float(np.asarray(rho.value, float)), 2.0)",
   "reason": "survives within solver tolerance: the constraint rho <= 1 makes the clip matter only when the solver returns rho above 1 by its own tolerance, about 1e-9"
- },
- {
-  "tool": "mutmut",
-  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁfit",
-  "before": "if relative > self.tol:",
-  "after": "if relative >= self.tol:",
-  "reason": "equivalent in practice: the relative gap would have to equal tol exactly"
  },
  {
   "tool": "mutmut",
@@ -831,13 +810,6 @@
   "before": "if type_of_target(y, input_name=\"y\", raise_unknown=True) != \"binary\":",
   "after": "if type_of_target(y, input_name=\"y\", raise_unknown=False) != \"binary\":",
   "reason": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError"
- },
- {
-  "tool": "mutmut",
-  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁfit",
-  "before": "cost = 0.5 * cp.sum_squares(w) + self.C * (1 - rho) + self.C / (alpha * n) * cp.sum(xi)",
-  "after": "cost = 0.5 * cp.sum_squares(w) + self.C * (2 - rho) + self.C / (alpha * n) * cp.sum(xi)",
-  "reason": "equivalent: a constant C added to the convex objective leaves the minimiser unchanged, and the reported objective is computed from the weights"
  },
  {
   "tool": "cargo-mutants",
@@ -1256,15 +1228,6 @@
  {
   "tool": "cargo-mutants",
   "file": "src/risk.rs",
-  "function": "cvar_rounding_bound",
-  "line": "let big = if lo.abs() > hi.abs() {",
-  "column": 27,
-  "replacement": ">=",
-  "reason": "equivalent: the two branches give the same value when the compared quantities are equal"
- },
- {
-  "tool": "cargo-mutants",
-  "file": "src/risk.rs",
   "function": "float_up",
   "line": "let mut f = if estimate.is_finite() && estimate >= 0.0 {",
   "column": 41,
@@ -1338,5 +1301,91 @@
   "before": "return R0 if Fraction(R0) <= floor else float(floor)",
   "after": "return R0 if Fraction(R0) < floor else float(floor)",
   "reason": "equivalent: when R0 equals the floor exactly, the floor is a float and float(floor) is R0"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "bound",
+  "line": "let big = if lo.abs() > hi.abs() {",
+  "column": 27,
+  "replacement": ">=",
+  "reason": "equivalent: when |v_1| = |v_K| both branches give the same maximum"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_certify_exact",
+  "before": "C = _check_positive(C, \"C\")  # converted first, so a C that rounds to 0 is refused",
+  "after": "C = _check_positive(C, None)  # converted first, so a C that rounds to 0 is refused",
+  "reason": "equivalent: the name appears only in the message of an error that certify_exact catches and replaces by its own"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_certify_exact",
+  "before": "C = _check_positive(C, \"C\")  # converted first, so a C that rounds to 0 is refused",
+  "after": "C = _check_positive(C, \"XXCXX\")  # converted first, so a C that rounds to 0 is refused",
+  "reason": "equivalent: the name appears only in the message of an error that certify_exact catches and replaces by its own"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_certify_exact",
+  "before": "C = _check_positive(C, \"C\")  # converted first, so a C that rounds to 0 is refused",
+  "after": "C = _check_positive(C, \"c\")  # converted first, so a C that rounds to 0 is refused",
+  "reason": "equivalent: the name appears only in the message of an error that certify_exact catches and replaces by its own"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_certify_exact",
+  "before": "if not np.all((s == 1) | (s == -1)) or not 0 < alpha <= 1 or not C > 0:",
+  "after": "if not np.all((s == 1) | (s == -1)) or not 0 < alpha <= 1 or not C >= 0:",
+  "reason": "equivalent: C is either a positive float from the check or NaN, and both comparisons agree on those"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_upper_cvar",
+  "before": "E = _scale(v[: full + 1])",
+  "after": "E = _scale(v[: full + 2])",
+  "reason": "equivalent: a scale taken over one more loss is at least as large, so every loss is still an exact multiple and the exact value is the same"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
+  "before": "if rep.sum() > C:",
+  "after": "if rep.sum() >= C:",
+  "reason": "equivalent: at equality the scale factor is 1"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
+  "before": "C = _check_positive(self.C, \"C\")",
+  "after": "C = _check_positive(self.C, None)",
+  "reason": "equivalent: fit has already checked C, so this check never raises and its message is never shown"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
+  "before": "C = _check_positive(self.C, \"C\")",
+  "after": "C = _check_positive(self.C, \"XXCXX\")",
+  "reason": "equivalent: fit has already checked C, so this check never raises and its message is never shown"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
+  "before": "C = _check_positive(self.C, \"C\")",
+  "after": "C = _check_positive(self.C, \"c\")",
+  "reason": "equivalent: fit has already checked C, so this check never raises and its message is never shown"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁfit",
+  "before": "if relative > tol:",
+  "after": "if relative >= tol:",
+  "reason": "equivalent in practice: the relative gap would have to equal tol exactly"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁfit",
+  "before": "cost = 0.5 * cp.sum_squares(w) + C * (1 - rho) + C / (alpha * n) * cp.sum(xi)",
+  "after": "cost = 0.5 * cp.sum_squares(w) + C * (2 - rho) + C / (alpha * n) * cp.sum(xi)",
+  "reason": "equivalent: a constant C added to the convex objective leaves the minimiser unchanged, and the reported objective is computed from the weights"
  }
 ]
