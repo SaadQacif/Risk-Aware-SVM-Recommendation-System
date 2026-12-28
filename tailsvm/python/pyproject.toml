@@ -13,6 +13,21 @@ authors = [{ name = "Saad Qacif" }]
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "scipy>=1.11", "scikit-learn>=1.6"]
 
+keywords = ["svm", "cvar", "risk", "ordinal regression", "conformal prediction", "scikit-learn"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+
 [project.optional-dependencies]
 cvar = ["cvxpy>=1.5"]
 jester = ["pandas>=2.1", "xlrd>=2.0.1"]
@@ -20,6 +35,9 @@ dev = ["pytest>=8", "pytest-cov>=5", "hypothesis>=6.100", "mypy>=1.11", "ruff>=0
 
 [project.urls]
 Source = "https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/tree/main/tailsvm"
+Documentation = "https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/blob/main/tailsvm/python/API.md"
+Changelog = "https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/blob/main/tailsvm/CHANGELOG.md"
+Issues = "https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

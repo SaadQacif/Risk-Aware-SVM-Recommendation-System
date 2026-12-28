@@ -58,6 +58,16 @@ def lexicographic(primary: ArrayLike, secondary: ArrayLike, tol: float = 0.0) ->
 
 def score(levels, P, by: str = "mean", alpha: float | None = None, cut: float | None = None,
           lam: float | None = None, tie_tol: float = 0.0) -> np.ndarray:  # fmt: skip
+    """One score per row of P (higher is better), for the ranker `by`:
+
+    "mean"     E[r];
+    "cvar"     the dense rank of (CVaR_alpha, E[r]) in lexicographic order, so the mean breaks
+               only ties of the CVaR (exact ties, or cells of width tie_tol when tie_tol > 0;
+               see `lexicographic`);
+    "dislike"  -P(r <= cut), which minimises the expected number of dislikes in a top-k list;
+    "penalty"  E[r] - lam * P(r <= cut), with lam finite and non-negative.
+
+    Raises ValueError for an unknown ranker or a missing or invalid parameter."""
     if by == "mean":
         return mean(levels, P)
     if by == "cvar":

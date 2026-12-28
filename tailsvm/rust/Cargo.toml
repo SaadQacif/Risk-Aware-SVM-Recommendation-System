@@ -7,8 +7,11 @@ license = "MIT"
 authors = ["Saad Qacif"]
 description = "Numerical core of tailsvm: lower-tail CVaR, Wasserstein-1, tail-risk ranking and exact conformal risk control"
 repository = "https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System"
+homepage = "https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/tree/main/tailsvm"
+documentation = "https://docs.rs/tailsvm"
 readme = "README.md"
-publish = false
+keywords = ["cvar", "risk", "conformal", "svm", "statistics"]
+categories = ["mathematics", "science", "algorithms"]
 exclude = ["fuzz"]
 
 [features]

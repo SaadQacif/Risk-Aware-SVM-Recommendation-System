@@ -1,6 +1,6 @@
-"""Check that the Python package, its module, the Rust crate and the Julia package carry one
-version, that the changelog has a section for it (or an Unreleased section), and, given a release
-tag, that the tag names it.
+"""Check that the Python package, its module, the Rust crate, the Julia package and CITATION.cff
+carry one version, that the changelog has a section for it (or an Unreleased section), and, given
+a release tag, that the tag names it.
 
 Usage: python tailsvm/scripts/check_versions.py [tag]
 """
@@ -22,7 +22,10 @@ def versions() -> dict[str, str]:
     init = (ROOT / "python" / "src" / "tailsvm" / "__init__.py").read_text()
     match = re.search(r'^__version__ = "([^"]+)"$', init, flags=re.MULTILINE)
     module = match.group(1) if match else "missing"
-    return {"python": py, "python module": module, "rust": rs, "julia": jl}
+    cff = (ROOT.parent / "CITATION.cff").read_text()
+    match = re.search(r"^version: (\S+)$", cff, flags=re.MULTILINE)
+    citation = match.group(1) if match else "missing"
+    return {"python": py, "python module": module, "rust": rs, "julia": jl, "citation": citation}
 
 
 def main(argv: list[str]) -> int:
