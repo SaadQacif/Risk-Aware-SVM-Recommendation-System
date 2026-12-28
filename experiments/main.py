@@ -111,7 +111,9 @@ def publish_per_user(raw: Path, dest: Path) -> None:
     for name, df in (("p1_rankers", p1), ("h2", pd.read_csv(raw / "main_h2_by_user.csv")),
                      ("brier", pd.read_csv(raw / "main_brier_by_user.csv"))):  # fmt: skip
         df = df.assign(user=df.user.map(key)).sort_values(["fold", "user"], kind="stable")
-        df.to_csv(dest / f"{name}.csv.gz", index=False, float_format="%.6f")
+        # mtime 0 keeps the gzip header, and so the file, the same from one run to the next
+        df.to_csv(dest / f"{name}.csv.gz", index=False, float_format="%.6f",
+                  compression={"method": "gzip", "mtime": 0})  # fmt: skip
 
 
 def run_fold(ml, genres, fold, choice, raw: Path):

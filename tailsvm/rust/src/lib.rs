@@ -20,6 +20,7 @@
 //! functions in [`risk`] take distributions as one contiguous row-major slice and write into a
 //! caller's buffer, so they allocate nothing; with the `parallel` feature, `lower_cvar_batch_par`
 //! splits large batches across threads with rayon.
+#![forbid(unsafe_code)]
 
 pub mod conformal;
 pub mod rankers;

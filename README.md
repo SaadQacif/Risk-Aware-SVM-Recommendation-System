@@ -174,6 +174,9 @@ cargo add tailsvm
 using Pkg; Pkg.add(url="https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System", subdir="tailsvm/julia", rev="tailsvm-v0.2.0")
 ```
 
+What was checked in the final review of the study and the library, and what remains open, is in
+[docs/AUDIT.md](docs/AUDIT.md).
+
 ## Repository
 
 ```
@@ -190,7 +193,7 @@ src/rasvm/
 experiments/     one script per result file in results/
 results/         every reported number, with the script that made it; per_user/ holds
                  per-user metrics with users replaced by row numbers
-docs/            ROADMAP.md, theory.md, REPORT.md, PREREGISTRATION_COAT.md, figures/
+docs/            ROADMAP.md, theory.md, REPORT.md, AUDIT.md, PREREGISTRATION_COAT.md, figures/
 paper/           the manuscript (main.tex, main.pdf) and its bibliography
 tailsvm/         the library: python/, rust/, julia/ and their shared test vectors
 legacy/          the first notebook, unchanged, with ERRATA.md and reproduction scripts
@@ -215,6 +218,7 @@ python main.py --root ../data --out ../results                 # preregistered, 
 python jester_crc.py --root ../data --stage test --out ../results
 python coat_crc.py --root ../data --out ../results               # preregistered separately
 python legacy_rerun.py --root ../data --out ../results
+python numerics_audit.py --exact main --root ../data --out /tmp/audit  # after cp -r ../results /tmp/audit
 python figures.py --results ../results --out ../docs/figures  # reads committed files only
 python figures.py --format pdf --out ../paper/figures
 cd ../paper && latexmk -pdf main.tex
