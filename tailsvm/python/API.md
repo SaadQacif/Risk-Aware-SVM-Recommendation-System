@@ -158,9 +158,12 @@ in float64 with round-to-nearest (docs/theory.md, Theorem 19):
 
     gamma_{3K} * (v_K - v_1) + u * max(|v_1|, |v_K|) + 3 K eta (1 + (v_K - v_1) / alpha),
 
-with u = 2^-53, gamma_m = m u / (1 - m u) and eta = 2^-1074. The value is rounded upwards,
-so it is itself a valid bound. Two computed CVaRs on the same levels that differ by more
-than twice this bound are in the same order as the exact CVaRs of their rows.
+with u = 2^-53, gamma_m = m u / (1 - m u) and eta = 2^-1074. The expression is evaluated in
+exact rational arithmetic, with the levels and alpha read at their exact values, and the
+smallest float not below it is returned (inf if it exceeds the largest float), so the value
+is itself a valid bound, with no rounding argument needed. Two computed CVaRs on the same
+levels that differ by more than twice this bound are in the same order as the exact CVaRs
+of their rows.
 ```
 
 ### `exceedance_to_dist`
@@ -176,7 +179,7 @@ Rows of P(y > v_t), t = 1..K-1, non-increasing, to rows of P(y = v_j), j = 1..K.
 function `exposure(p_bad: 'ArrayLike', y_bad: 'ArrayLike', lam: 'float') -> 'np.ndarray'`
 
 ```text
-L_i(lam) for every user, for a strictness lam in [0, 1].
+L_i(lam) for every user, for a strictness lam in [0, 1], converted to float64 first.
 ```
 
 ### `lexicographic`
@@ -188,18 +191,24 @@ Dense rank (integers from 1, higher is better) of the pairs (primary, secondary)
 lexicographic order.
 
 With tol = 0, primary values tie only when equal, so a strict order of the primary values
-is never reversed by the secondary key. With tol > 0, the primary values are first mapped
-to floor(x / tol + 1/2), so values in one cell of a grid of spacing tol tie; then two values
-that differ by more than tol are never reversed, provided max |x| / tol < 2^51, and two
-values within tol of each other may be ordered either way. Values must not be NaN.
+is never reversed by the secondary key. With tol > 0, each finite primary value x is first
+mapped to its cell floor(x / tol + 1/2), computed exactly, and an infinite value is its own
+cell; values in one cell tie. Two values that differ by more than tol are then in different
+cells and are never reversed, whatever their size, and two values within tol of each other
+may tie or not. Values must not be NaN. tol is converted to a float64 before it is checked.
 ```
 
 ### `lower_cvar`
 
-function `lower_cvar(levels: 'ArrayLike', P: 'ArrayLike', alpha: 'float') -> 'np.ndarray'`
+function `lower_cvar(levels: 'ArrayLike', P: 'ArrayLike', alpha: 'float', exact: 'bool' = False) -> 'np.ndarray'`
 
 ```text
 Lower-tail CVaR_alpha of each row, by form (B), within `cvar_rounding_bound` of exact.
+
+With exact=True, the CVaR of each row's p* is computed in exact integer arithmetic and
+rounded once to the nearest float64, so the result is correctly rounded whatever the levels:
+on levels (0, 1, 1e18) at alpha = 0.5 the row (0, 1, 0) gives 1, where form (B) cancels to
+0. Equal rows share one evaluation; the cost grows with the number of distinct rows.
 ```
 
 ### `lower_cvar_exact`
