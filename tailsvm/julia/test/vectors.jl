@@ -168,4 +168,7 @@ const LEX = [
     (primary = [1.0, 0.5, 1.0, 1.5], secondary = [0.383, 0.339, 0.098, 0.917], rank = [3, 1, 2, 4]),
     (primary = [0.0, 4.00013356e-13], secondary = [1.0, 0.5], rank = [1, 2]),
     (primary = [0.0, -0.0, 1.0], secondary = [0.5, 0.5, 0.0], rank = [1, 1, 2]),
+    (primary = [Inf, Inf, 0.0, -Inf, -Inf], secondary = [1.0, 1.0, 0.0, 2.0, 2.0], rank = [3, 3, 2, 1, 1]),
+    (primary = [0.0, 0.0, 1.0, 1.0], secondary = [Inf, Inf, -Inf, -Inf], rank = [1, 1, 2, 2]),
+    (primary = [Inf, -Inf, Inf], secondary = [-Inf, Inf, -Inf], rank = [2, 1, 2]),
 ]

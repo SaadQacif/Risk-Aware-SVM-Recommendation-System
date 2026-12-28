@@ -17,6 +17,7 @@ Usage: python tailsvm/scripts/make_vectors.py
 from __future__ import annotations
 
 import json
+import math
 from fractions import Fraction
 from pathlib import Path
 
@@ -189,8 +190,13 @@ def main() -> None:
                     crc.append({**case, "float_boundary": True})
     # Lexicographic edge cases: a strict gap of 4e-13 that the mean must not reverse, and signed
     # zeros, which are equal.
+    # Infinite keys are allowed (tailsvm/SPEC.md), and equal infinite keys tie.
+    inf = float("inf")
     for primary, secondary in [([0.0, 4.00013356e-13], [1.0, 0.5]),
-                               ([0.0, -0.0, 1.0], [0.5, 0.5, 0.0])]:  # fmt: skip
+                               ([0.0, -0.0, 1.0], [0.5, 0.5, 0.0]),
+                               ([inf, inf, 0.0, -inf, -inf], [1.0, 1.0, 0.0, 2.0, 2.0]),
+                               ([0.0, 0.0, 1.0, 1.0], [inf, inf, -inf, -inf]),
+                               ([inf, -inf, inf], [-inf, inf, -inf])]:  # fmt: skip
         lex.append({"primary": primary, "secondary": secondary,
                     "rank": lex_exact([x + 0.0 for x in primary], secondary)})  # fmt: skip
     assert all(np.isfinite(c["bound"]) for c in cvar), "every case needs a finite bound"
@@ -202,7 +208,11 @@ def main() -> None:
             lower_cvar_variational(c["levels"], c["probs"], c["alpha"])[0]
         )
     data = {"cvar": cvar, "wasserstein1": w1, "conformal": crc, "lexicographic": lex}
-    text = json.dumps(data, indent=1) + "\n"
+    # JSON has no infinity: an infinite ranking key is written as the string "inf" or "-inf"
+    for c in lex:
+        for key in ("primary", "secondary"):
+            c[key] = [x if math.isfinite(x) else ("inf" if x > 0 else "-inf") for x in c[key]]
+    text = json.dumps(data, indent=1, allow_nan=False) + "\n"
     (ROOT / "testdata" / "vectors.json").write_text(text)
     # The Python tests read their own copy, so the source archive is self-contained.
     (ROOT / "python" / "tests" / "vectors.json").write_text(text)
@@ -210,8 +220,15 @@ def main() -> None:
     write_julia(data)
 
 
+def _rs_num(x) -> str:
+    x = float(x)
+    if math.isinf(x):
+        return "f64::INFINITY" if x > 0 else "f64::NEG_INFINITY"
+    return repr(x)
+
+
 def _rs(xs):
-    return "&[" + ", ".join(repr(float(x)) for x in xs) + "]"
+    return "&[" + ", ".join(_rs_num(x) for x in xs) + "]"
 
 
 def _rs2(rows):
@@ -252,8 +269,15 @@ def write_rust(d) -> None:
     (ROOT / "rust" / "tests" / "vectors" / "mod.rs").write_text("\n".join(L) + "\n")
 
 
+def _jl_num(x) -> str:
+    x = float(x)
+    if math.isinf(x):
+        return "Inf" if x > 0 else "-Inf"
+    return repr(x)
+
+
 def _jl(xs):
-    return "[" + ", ".join(repr(float(x)) for x in xs) + "]"
+    return "[" + ", ".join(_jl_num(x) for x in xs) + "]"
 
 
 def _jl2(rows):

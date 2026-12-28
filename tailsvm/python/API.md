@@ -317,6 +317,14 @@ Exact bounds for the fitted weights on the training data (X, y): see `certify_ex
 and docs/theory.md, Proposition 21. The cost is O(n d) rational operations.
 ```
 
+`CVaRSVM.hinge_losses(self, X: 'ArrayLike', y: 'ArrayLike') -> 'np.ndarray'`
+
+```text
+Hinge losses max(0, 1 - s f(x)) of the rows of X with labels y, s = +1 for
+classes_[1] and -1 for classes_[0]. Raises ValueError for a label outside classes_ or a
+length that differs from the number of rows.
+```
+
 ## `tailsvm.cvar_svm`
 
 ### `certify_exact`
