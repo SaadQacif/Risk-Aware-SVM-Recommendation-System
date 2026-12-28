@@ -201,8 +201,8 @@ def test_equal_infinite_ranking_keys_tie():
     inf = np.inf
     assert lexicographic([inf, inf, 0, -inf, -inf], [1, 1, 0, 2, 2]).tolist() == [3, 3, 2, 1, 1]
     assert lexicographic([0, 0, 1], [inf, inf, -inf]).tolist() == [1, 1, 2]
-    # with a grid, x / tol overflows to inf for both keys, which then share a cell
-    assert lexicographic([1e300, 1.0000001e300, 0.0], [0, 0, 0], tol=1e-10).tolist() == [2, 2, 1]
+    # with a grid, x / tol overflows to inf for both keys, but their exact cells differ
+    assert lexicographic([1e300, 1.0000001e300, 0.0], [0, 0, 0], tol=1e-10).tolist() == [2, 3, 1]
 
 
 def test_certify_and_hinge_losses_refuse_labels_outside_the_classes():
@@ -377,3 +377,65 @@ def test_observed_minus_catalogue_checks_m_and_the_shape():
         observed_minus_catalogue([1.5, 0.5], [1, 0], 2)
     # a zero inclusion probability is a valid one
     assert observed_minus_catalogue([1.0, 0.0], [1, 0], np.int64(1)) == pytest.approx(0.5)
+
+
+# Roadmap review (Dec 28): each case below failed on the 0.2.1 candidate.
+
+
+def test_grid_ranking_never_reverses_values_more_than_tol_apart():
+    # b - a exceeds tol by about 9e-16, but the float cells floor(x / tol + 1/2) coincided and
+    # the secondary key then put a first
+    a, b, tol = -24.503174978190223, -21.620448510167844, 2.882726468022379
+    assert Fraction(b) - Fraction(a) > Fraction(tol)
+    np.testing.assert_array_equal(lexicographic([a, b], [1, 0], tol=tol), [1, 2])
+
+
+def _exact_cells(p, tol):
+    return [x if not math.isfinite(x) else math.floor(Fraction(x) / Fraction(tol) + Fraction(1, 2))
+            for x in p]  # fmt: skip
+
+
+def _rank_exact(keys):
+    distinct = sorted(set(keys))
+    return [distinct.index(k) + 1 for k in keys]
+
+
+def test_grid_cells_are_exact_near_boundaries_and_at_every_size():
+    rng = np.random.default_rng(11)
+    for _ in range(400):
+        tol = float(10.0 ** rng.uniform(-300, 300))
+        n = int(rng.integers(2, 9))
+        # values on cell boundaries, one ulp to either side, and at extreme magnitudes
+        with np.errstate(over="ignore"):
+            base = rng.integers(-(2**60), 2**60, size=n).astype(float) * tol + 0.5 * tol
+        p = [float(np.nextafter(x, rng.choice([-np.inf, np.inf])) if rng.random() < 0.5 else x)
+             for x in base]  # fmt: skip
+        p = [x if math.isfinite(x) else 1e308 for x in p]
+        s = rng.integers(0, 2, size=n).astype(float).tolist()
+        keys = list(zip(_exact_cells(p, tol), [x + 0.0 for x in s], strict=True))
+        assert lexicographic(p, s, tol=tol).tolist() == _rank_exact(keys)
+
+
+def test_values_just_more_than_tol_apart_are_never_reversed():
+    # a is the largest float in cell k - 1, so the float value of a / tol can round up to
+    # k - 1/2 and give a the float cell k; b is the smallest float more than tol above a. Near a
+    # power of two the spacing of floats changes between a / tol and b / tol, and then b / tol
+    # can round down below k + 1/2, so the float cells merge although the exact ones differ.
+    rng = np.random.default_rng(12)
+    merged_by_float_cells = 0
+    for _ in range(2000):
+        tol = float(10.0 ** rng.uniform(-8, 8))
+        k = int(rng.choice([-1, 1])) * 2 ** int(rng.integers(1, 30)) + int(rng.integers(-1, 2))
+        half = Fraction(1, 2)
+        a = (k - 0.5) * tol
+        while Fraction(a) / Fraction(tol) + half >= k:
+            a = float(np.nextafter(a, -np.inf))
+        while Fraction(float(np.nextafter(a, np.inf))) / Fraction(tol) + half < k:
+            a = float(np.nextafter(a, np.inf))
+        b = a + tol
+        while Fraction(b) - Fraction(a) <= Fraction(tol):
+            b = float(np.nextafter(b, np.inf))
+        merged_by_float_cells += math.floor(a / tol + 0.5) == math.floor(b / tol + 0.5)
+        # the secondary key prefers a, so only the cells can put b first
+        assert lexicographic([a, b], [1.0, 0.0], tol=tol).tolist() == [1, 2], (a, b, tol)
+    assert merged_by_float_cells >= 10  # the float cells alone reverse these pairs

@@ -66,6 +66,9 @@ def test_conformal_and_lexicographic():
             assert crc.exact_fallback_
     for c in DATA["lexicographic"]:
         assert lexicographic(c["primary"], c["secondary"]).tolist() == c["rank"]
+    for c in DATA["lexicographic_tol"]:
+        ranks = lexicographic(c["primary"], c["secondary"], tol=float(c["tol"]))
+        assert ranks.tolist() == c["rank"], c
 
 
 def test_cvar_ranks_are_the_ranks_of_the_exact_pairs():

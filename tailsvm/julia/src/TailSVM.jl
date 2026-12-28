@@ -190,20 +190,27 @@ end
 Dense rank (integers from 1, higher is better) of the pairs `(primary, secondary)` in
 lexicographic order, computed in the keys' own number type. With `tol = 0` primary values tie
 only when equal, so a strict primary order is never reversed by the secondary key. With
-`tol > 0` finite primary values are first mapped to `floor(x / tol + 1/2)`, so values in one cell
-of a grid of spacing `tol` tie, and two values that differ by more than `tol` are never reversed;
-an infinite value is its own cell.
+`tol > 0` finite primary values are first mapped to `floor(x / tol + 1/2)`, computed exactly, so
+values in one cell of a grid of spacing `tol` tie, and two values that differ by more than `tol`
+are never reversed, whatever their size; an infinite value is its own cell.
 Keys must not be NaN; `-0.0` and `0.0` are equal.
 """
+# floor(x / tol + 1/2) in exact arithmetic: a float is read at its exact rational value, so two
+# values more than tol apart are in different cells whatever their size
+function grid_cell(x::Real, tol::Real)
+    isfinite(x) || return x
+    isinf(tol) && return big(0)
+    return floor(BigInt, Rational{BigInt}(x) / Rational{BigInt}(tol) + 1//2)
+end
+
 function lexicographic(primary::AbstractVector{<:Real}, secondary::AbstractVector{<:Real};
                        tol::Real = 0)
     length(primary) == length(secondary) || throw(DimensionMismatch("lengths differ"))
     (any(isnan, primary) || any(isnan, secondary)) &&
         throw(ArgumentError("ranking keys must not be NaN"))
     (isnan(tol) || tol < 0) && throw(ArgumentError("tol must be non-negative"))
-    # an infinite value is its own cell, so equal infinite keys tie for every tol
-    p = tol == 0 ? [x + zero(x) for x in primary] :
-        [isfinite(x) ? floor(x / tol + one(x) / 2) + zero(x) : x for x in primary]
+    # a finite value goes to its exact cell, an infinite value is its own cell
+    p = tol == 0 ? [x + zero(x) for x in primary] : Real[grid_cell(x, tol) for x in primary]
     s = [x + zero(x) for x in secondary]
     order = sortperm(collect(zip(p, s)))
     rank = zeros(Int, length(p))

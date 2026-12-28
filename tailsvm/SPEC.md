@@ -84,8 +84,9 @@ returned in $`[0, v_K - v_1]`$.
 **Lexicographic rank.** The dense rank, as integers from 1 with 1 the lowest, of the pairs
 (primary, secondary) in lexicographic order, so equal pairs share a rank and ranks have no gaps.
 Primary values tie only when they are equal. With a tolerance $`\tau \gt 0`$, each finite primary
-value $`x`$ is first replaced by $`\lfloor x/\tau + 1/2 \rfloor`$, and an infinite one is kept, so equal infinite
-keys tie for every $`\tau`$. Signed zeros are equal.
+value $`x`$ is first replaced by its exact cell $`\lfloor x/\tau + 1/2 \rfloor`$, computed in rational arithmetic
+wherever the float value may be wrong, and an infinite one is kept, so equal infinite keys tie
+for every $`\tau`$ and two values more than $`\tau`$ apart are never reversed. Signed zeros are equal.
 
 **CVaR rank.** The lexicographic rank of the exact pairs $`(\mathrm{CVaR}_\alpha(p^{\star}), \mathbb{E}[p^{\star}])`$ of the
 rows, computed as in the corollary to Theorem 19: sort the computed CVaRs, split where neighbours
