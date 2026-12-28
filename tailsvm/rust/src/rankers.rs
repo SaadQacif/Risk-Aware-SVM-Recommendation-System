@@ -128,38 +128,6 @@ fn exact(x: f64) -> BigRational {
     BigRational::from_float(x).expect("validated inputs are finite")
 }
 
-/// `(CVaR_alpha(p*), E[p*])` in exact rational arithmetic, for `p* = max(q, 0) / sum(max(q, 0))`.
-fn exact_pair(
-    levels: &[BigRational],
-    row: &[f64],
-    alpha: &BigRational,
-) -> (BigRational, BigRational) {
-    let q: Vec<BigRational> = row
-        .iter()
-        .map(|&x| exact(if x > 0.0 { x } else { 0.0 }))
-        .collect();
-    let total = q.iter().fold(BigRational::zero(), |acc, x| acc + x);
-    let p: Vec<BigRational> = q.iter().map(|x| x / &total).collect();
-    let (mut remaining, mut cvar) = (alpha.clone(), BigRational::zero());
-    for (x, v) in p.iter().zip(levels) {
-        if remaining.is_zero() {
-            break;
-        }
-        let take = if x < &remaining {
-            x.clone()
-        } else {
-            remaining.clone()
-        };
-        cvar += &take * v;
-        remaining -= take;
-    }
-    let mean = p
-        .iter()
-        .zip(levels)
-        .fold(BigRational::zero(), |acc, (x, v)| acc + x * v);
-    (cvar / alpha, mean)
-}
-
 /// Dense ranks (from 1, higher is better) of the exact pairs `(CVaR_alpha(p*), E[p*])` of the
 /// rows in lexicographic order (docs/theory.md, the corollary to Theorem 19). The CVaRs are computed in
 /// floating point and sorted; neighbours further apart than twice [`risk::cvar_rounding_bound`]
@@ -174,9 +142,12 @@ pub fn cvar_scores(levels: &[f64], rows: &[Vec<f64>], alpha: f64) -> Result<Vec<
     let n = c.len();
     let mut order: Vec<usize> = (0..n).collect();
     order.sort_by(|&a, &b| c[a].total_cmp(&c[b]));
-    let levels_q: Vec<BigRational> = levels.iter().map(|&v| exact(v)).collect();
-    let alpha_q = exact(alpha);
-    let mut cache: HashMap<Vec<u64>, (BigRational, BigRational)> = HashMap::new();
+    let members: Vec<f64> = rows.iter().flatten().map(|&x| x.max(0.0)).collect();
+    let e = risk::scale(&members).max(risk::scale(&[alpha]));
+    let ev = risk::scale(levels);
+    let levels_q: Vec<BigInt> = levels.iter().map(|&v| risk::dyadic(v, ev)).collect();
+    let alpha_q = risk::dyadic(alpha, e);
+    let mut cache: HashMap<Vec<u64>, risk::ExactKey> = HashMap::new();
     let (mut rank, mut current, mut start) = (vec![0; n], 0, 0);
     while start < n {
         // fl(c_i - c_{i-1}) > 2B implies the exact difference exceeds 2B (rounding is monotone)
@@ -188,23 +159,26 @@ pub fn cvar_scores(levels: &[f64], rows: &[Vec<f64>], alpha: f64) -> Result<Vec<
             current += 1;
             rank[order[start]] = current;
         } else {
-            let mut keyed: Vec<(BigRational, BigRational, usize)> = order[start..end]
+            let mut keyed: Vec<(risk::ExactKey, usize)> = order[start..end]
                 .iter()
                 .map(|&i| {
-                    let bits: Vec<u64> = rows[i].iter().map(|x| (x + 0.0).to_bits()).collect();
-                    let (cv, m) = cache
+                    let bits: Vec<u64> = rows[i]
+                        .iter()
+                        .map(|x| (x.max(0.0) + 0.0).to_bits())
+                        .collect();
+                    let key = cache
                         .entry(bits)
-                        .or_insert_with(|| exact_pair(&levels_q, &rows[i], &alpha_q))
+                        .or_insert_with(|| risk::exact_key(&levels_q, &rows[i], &alpha_q, e))
                         .clone();
-                    (cv, m, i)
+                    (key, i)
                 })
                 .collect();
-            keyed.sort_by(|x, y| (&x.0, &x.1).cmp(&(&y.0, &y.1)));
+            keyed.sort_by(|x, y| x.0.cmp_pair(&y.0));
             for k in 0..keyed.len() {
-                if k == 0 || keyed[k].0 != keyed[k - 1].0 || keyed[k].1 != keyed[k - 1].1 {
+                if k == 0 || keyed[k].0.cmp_pair(&keyed[k - 1].0) != std::cmp::Ordering::Equal {
                     current += 1;
                 }
-                rank[keyed[k].2] = current;
+                rank[keyed[k].1] = current;
             }
         }
         start = end;
