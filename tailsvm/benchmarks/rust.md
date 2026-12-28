@@ -1,18 +1,23 @@
 | workload | threads | median (95% interval) | p95 | p99 | allocations | bytes allocated |
 | --- | --- | --- | --- | --- | --- | --- |
-| lower_cvar, 1 distribution | 1 | 17.238 ns (17.171 ns to 17.423 ns) | 20.789 ns | 23.473 ns | 0 | 0 B |
-| cvar_rounding_bound, 5 levels | 1 | 136.315 ns (135.991 ns to 136.616 ns) | 143.941 ns | 176.209 ns | 0 | 0 B |
-| lower_cvar_batch, 1000 distributions | 1 | 14.490 µs (14.448 µs to 14.530 µs) | 15.294 µs | 15.770 µs | 0 | 0 B |
-| lower_cvar_batch_par, 1000 distributions | 1 | 28.196 µs (28.087 µs to 28.347 µs) | 29.843 µs | 30.345 µs | 0 | 0 B |
-| lower_cvar_batch_par, 1000 distributions | 2 | 36.483 µs (36.140 µs to 36.768 µs) | 45.617 µs | 46.811 µs | 0 | 0 B |
-| lower_cvar_batch_par, 1000 distributions | 4 | 43.244 µs (43.130 µs to 43.432 µs) | 45.012 µs | 46.395 µs | 0 | 0 B |
-| lower_cvar_batch, 100000 distributions | 1 | 1.603 ms (1.594 ms to 1.610 ms) | 1.678 ms | 1.694 ms | 0 | 0 B |
-| lower_cvar_batch_par, 100000 distributions | 1 | 1.535 ms (1.528 ms to 1.545 ms) | 1.656 ms | 2.290 ms | 0 | 0 B |
-| lower_cvar_batch_par, 100000 distributions | 2 | 872.506 µs (866.527 µs to 875.838 µs) | 919.422 µs | 950.536 µs | 0 | 0 B |
-| lower_cvar_batch_par, 100000 distributions | 4 | 538.422 µs (529.041 µs to 548.321 µs) | 607.004 µs | 648.018 µs | 0 | 0 B |
-| lower_cvar_batch, 1000000 distributions | 1 | 21.997 ms (21.890 ms to 22.051 ms) | 22.890 ms | 24.536 ms | 0 | 0 B |
-| lower_cvar_batch_par, 1000000 distributions | 1 | 17.948 ms (16.971 ms to 18.936 ms) | 21.918 ms | 22.376 ms | 0 | 0 B |
-| lower_cvar_batch_par, 1000000 distributions | 2 | 7.921 ms (7.887 ms to 7.944 ms) | 8.409 ms | 8.852 ms | 0 | 0 B |
-| lower_cvar_batch_par, 1000000 distributions | 4 | 4.015 ms (3.998 ms to 4.040 ms) | 4.193 ms | 4.328 ms | 0 | 0 B |
-| conformal threshold, 10000 users, 50000 candidates | 1 | 634.361 µs (632.815 µs to 636.391 µs) | 655.685 µs | 673.947 µs | 29 | 1224776 B |
-| cvar_scores, 100000 items | 1 | 7.920 ms (7.911 ms to 7.931 ms) | 8.057 ms | 8.153 ms | 37 | 8194240 B |
+| lower_cvar, 1 distribution | 1 | 50.294 ns (50.187 ns to 50.527 ns) | 59.533 ns | 72.537 ns | 0 | 0 B |
+| cvar_rounding_bound, 5 levels | 1 | 68.576 µs (67.186 µs to 69.039 µs) | 72.684 µs | 80.033 µs | 126 | 13840 B |
+| lower_cvar_batch, 1000 distributions | 1 | 17.863 µs (17.503 µs to 18.215 µs) | 35.910 µs | 38.305 µs | 0 | 0 B |
+| lower_cvar_batch_par, 1000 distributions | 1 | 38.114 µs (35.098 µs to 41.409 µs) | 62.068 µs | 80.204 µs | 0 | 0 B |
+| lower_cvar_batch_par, 1000 distributions | 2 | 53.067 µs (49.544 µs to 53.980 µs) | 66.771 µs | 77.789 µs | 0 | 0 B |
+| lower_cvar_batch_par, 1000 distributions | 4 | 54.054 µs (51.981 µs to 57.361 µs) | 72.720 µs | 81.404 µs | 0 | 0 B |
+| lower_cvar_batch, 100000 distributions | 1 | 1.899 ms (1.883 ms to 1.920 ms) | 2.471 ms | 2.928 ms | 0 | 0 B |
+| lower_cvar_batch_par, 100000 distributions | 1 | 2.007 ms (1.992 ms to 2.039 ms) | 3.302 ms | 3.675 ms | 0 | 0 B |
+| lower_cvar_batch_par, 100000 distributions | 2 | 1.306 ms (1.286 ms to 1.338 ms) | 1.790 ms | 1.874 ms | 0 | 0 B |
+| lower_cvar_batch_par, 100000 distributions | 4 | 795.909 µs (784.377 µs to 815.883 µs) | 1.090 ms | 1.633 ms | 0 | 0 B |
+| lower_cvar_batch, 1000000 distributions | 1 | 36.743 ms (36.459 ms to 37.007 ms) | 40.274 ms | 44.923 ms | 0 | 0 B |
+| lower_cvar_batch_par, 1000000 distributions | 1 | 32.946 ms (32.616 ms to 33.322 ms) | 37.529 ms | 40.693 ms | 0 | 0 B |
+| lower_cvar_batch_par, 1000000 distributions | 2 | 18.145 ms (17.799 ms to 18.349 ms) | 20.683 ms | 24.026 ms | 0 | 0 B |
+| lower_cvar_batch_par, 1000000 distributions | 4 | 12.165 ms (12.047 ms to 12.376 ms) | 14.510 ms | 15.333 ms | 0 | 0 B |
+| conformal threshold, 10000 users, 50000 candidates | 1 | 770.563 µs (763.654 µs to 779.297 µs) | 880.545 µs | 1.021 ms | 29 | 1224776 B |
+| cvar_scores, 100000 items | 1 | 8.853 ms (8.808 ms to 9.021 ms) | 14.835 ms | 16.977 ms | 347 | 6131536 B |
+| cvar_scores, 2000 rows of 50 distinct distributions | 1 | 2.994 ms (2.972 ms to 3.007 ms) | 3.398 ms | 4.428 ms | 42398 | 1976724 B |
+| cvar_scores, 20000 rows of 50 distinct distributions | 1 | 25.098 ms (24.979 ms to 25.354 ms) | 28.119 ms | 30.190 ms | 415526 | 20067828 B |
+| lower_cvar_correctly_rounded, 1 distribution | 1 | 14.844 µs (14.727 µs to 15.014 µs) | 19.387 µs | 21.057 µs | 17 | 744 B |
+| lexicographic, 100000 keys | 1 | 5.047 ms (4.965 ms to 5.147 ms) | 6.869 ms | 7.448 ms | 5 | 4000000 B |
+| lexicographic_tol, tol 0.01, 100000 keys | 1 | 9.042 ms (8.986 ms to 9.110 ms) | 11.205 ms | 12.665 ms | 5 | 4000000 B |

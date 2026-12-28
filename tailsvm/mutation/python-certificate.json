@@ -2,7 +2,7 @@
  "tool": "mutmut",
  "version": "3.10.0",
  "run": "certificate",
- "commit": "46cf140915879cf37a852621e43d8d9c44a60f76",
+ "commit": "eeb4f1551b22abf7663b92231f4512f52e4b92d8",
  "mutated": [
   "cvar_svm.py"
  ],
@@ -14,9 +14,9 @@
   "tests/test_adversarial.py"
  ],
  "counts": {
-  "killed": 743,
+  "killed": 744,
   "timeout": 7,
-  "survived": 88
+  "survived": 87
  },
  "mutants": {
   "tailsvm.cvar_svm.x__sqrt_up__mutmut_1": "killed",
@@ -572,7 +572,7 @@
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_18": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_19": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_2": "killed",
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_20": "survived",
+  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_20": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_21": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_22": "killed",
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_23": "killed",
@@ -1257,13 +1257,6 @@
    "kind": "reviewed",
    "reason": "equivalent: s is in {-1, 1}, so r / s = r * s"
   },
-  "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1_signs__mutmut_20": {
-   "status": "survived",
-   "before": "f\"{list(np.unique(y[~known])[:5])}\")  # fmt: skip",
-   "after": "f\"{list(np.unique(y[~known])[:6])}\")  # fmt: skip",
-   "kind": "reviewed",
-   "reason": "message: the number of unknown labels listed (detected by the five-label case added after this run)"
-  },
   "tailsvm.cvar_svm.x\u01c1CVaRSVM\u01c1certify__mutmut_5": {
    "status": "survived",
    "before": "X = validate_data(self, X, dtype=float, reset=False)",
@@ -1436,7 +1429,7 @@
   }
  },
  "undetected_kinds": {
-  "reviewed": 47,
+  "reviewed": 46,
   "sum-start": 6,
   "dtype": 14,
   "zip-strict": 21

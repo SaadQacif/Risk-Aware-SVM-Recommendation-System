@@ -2,7 +2,7 @@
  "tool": "mutmut",
  "version": "3.10.0",
  "run": "core",
- "commit": "92568184206a73a4a3a30f1aabb1a3ea70b0146e",
+ "commit": "eeb4f1551b22abf7663b92231f4512f52e4b92d8",
  "mutated": [
   "risk.py",
   "rankers.py",
@@ -12,6 +12,8 @@
   "--ignore=tests/test_sklearn_api.py",
   "--ignore=tests/test_cvar_svm.py",
   "--ignore=tests/test_certificate.py",
+  "--ignore=tests/test_certificate_exact.py",
+  "--ignore=tests/test_adversarial.py",
   "--ignore=tests/test_ordinal.py",
   "--ignore=tests/test_lifecycle.py",
   "--ignore=tests/test_performance.py",
@@ -19,8 +21,8 @@
   "--ignore=tests/test_readme.py"
  ],
  "counts": {
-  "killed": 1594,
-  "survived": 135,
+  "killed": 1757,
+  "survived": 139,
   "timeout": 6
  },
  "mutants": {
@@ -191,10 +193,10 @@
   "tailsvm.conformal.x__exact__mutmut_1": "killed",
   "tailsvm.conformal.x__exact__mutmut_10": "killed",
   "tailsvm.conformal.x__exact__mutmut_11": "killed",
-  "tailsvm.conformal.x__exact__mutmut_12": "survived",
+  "tailsvm.conformal.x__exact__mutmut_12": "killed",
   "tailsvm.conformal.x__exact__mutmut_13": "survived",
   "tailsvm.conformal.x__exact__mutmut_14": "killed",
-  "tailsvm.conformal.x__exact__mutmut_15": "survived",
+  "tailsvm.conformal.x__exact__mutmut_15": "killed",
   "tailsvm.conformal.x__exact__mutmut_16": "killed",
   "tailsvm.conformal.x__exact__mutmut_17": "killed",
   "tailsvm.conformal.x__exact__mutmut_18": "killed",
@@ -206,8 +208,6 @@
   "tailsvm.conformal.x__exact__mutmut_23": "killed",
   "tailsvm.conformal.x__exact__mutmut_24": "killed",
   "tailsvm.conformal.x__exact__mutmut_25": "killed",
-  "tailsvm.conformal.x__exact__mutmut_26": "killed",
-  "tailsvm.conformal.x__exact__mutmut_27": "killed",
   "tailsvm.conformal.x__exact__mutmut_3": "killed",
   "tailsvm.conformal.x__exact__mutmut_4": "killed",
   "tailsvm.conformal.x__exact__mutmut_5": "killed",
@@ -374,7 +374,7 @@
   "tailsvm.conformal.x_risk_floor__mutmut_22": "killed",
   "tailsvm.conformal.x_risk_floor__mutmut_23": "killed",
   "tailsvm.conformal.x_risk_floor__mutmut_24": "killed",
-  "tailsvm.conformal.x_risk_floor__mutmut_25": "survived",
+  "tailsvm.conformal.x_risk_floor__mutmut_25": "killed",
   "tailsvm.conformal.x_risk_floor__mutmut_26": "killed",
   "tailsvm.conformal.x_risk_floor__mutmut_27": "killed",
   "tailsvm.conformal.x_risk_floor__mutmut_28": "killed",
@@ -592,12 +592,80 @@
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_7": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_8": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_9": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_1": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_10": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_11": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_12": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_13": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_14": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_15": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_16": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_17": "survived",
+  "tailsvm.rankers.x__bottom_tests__mutmut_18": "survived",
+  "tailsvm.rankers.x__bottom_tests__mutmut_19": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_2": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_20": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_21": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_22": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_23": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_24": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_25": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_26": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_27": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_28": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_29": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_3": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_30": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_31": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_32": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_33": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_34": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_35": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_36": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_37": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_38": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_39": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_4": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_40": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_41": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_42": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_43": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_44": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_45": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_46": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_47": "survived",
+  "tailsvm.rankers.x__bottom_tests__mutmut_48": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_49": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_5": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_50": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_51": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_52": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_53": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_54": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_55": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_56": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_57": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_58": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_59": "survived",
+  "tailsvm.rankers.x__bottom_tests__mutmut_6": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_60": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_61": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_62": "survived",
+  "tailsvm.rankers.x__bottom_tests__mutmut_7": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_8": "killed",
+  "tailsvm.rankers.x__bottom_tests__mutmut_9": "killed",
+  "tailsvm.rankers.x__compare_items__mutmut_1": "killed",
+  "tailsvm.rankers.x__compare_items__mutmut_2": "killed",
+  "tailsvm.rankers.x__compare_items__mutmut_3": "killed",
+  "tailsvm.rankers.x__compare_items__mutmut_4": "killed",
+  "tailsvm.rankers.x__compare_items__mutmut_5": "killed",
+  "tailsvm.rankers.x__compare_items__mutmut_6": "killed",
   "tailsvm.rankers.x__compare_keys__mutmut_1": "killed",
   "tailsvm.rankers.x__compare_keys__mutmut_10": "killed",
   "tailsvm.rankers.x__compare_keys__mutmut_11": "killed",
   "tailsvm.rankers.x__compare_keys__mutmut_12": "killed",
   "tailsvm.rankers.x__compare_keys__mutmut_13": "killed",
-  "tailsvm.rankers.x__compare_keys__mutmut_14": "survived",
+  "tailsvm.rankers.x__compare_keys__mutmut_14": "killed",
   "tailsvm.rankers.x__compare_keys__mutmut_15": "killed",
   "tailsvm.rankers.x__compare_keys__mutmut_16": "killed",
   "tailsvm.rankers.x__compare_keys__mutmut_2": "killed",
@@ -608,6 +676,19 @@
   "tailsvm.rankers.x__compare_keys__mutmut_7": "killed",
   "tailsvm.rankers.x__compare_keys__mutmut_8": "killed",
   "tailsvm.rankers.x__compare_keys__mutmut_9": "killed",
+  "tailsvm.rankers.x__compare_means__mutmut_1": "killed",
+  "tailsvm.rankers.x__compare_means__mutmut_10": "killed",
+  "tailsvm.rankers.x__compare_means__mutmut_11": "killed",
+  "tailsvm.rankers.x__compare_means__mutmut_12": "killed",
+  "tailsvm.rankers.x__compare_means__mutmut_13": "killed",
+  "tailsvm.rankers.x__compare_means__mutmut_2": "killed",
+  "tailsvm.rankers.x__compare_means__mutmut_3": "killed",
+  "tailsvm.rankers.x__compare_means__mutmut_4": "killed",
+  "tailsvm.rankers.x__compare_means__mutmut_5": "killed",
+  "tailsvm.rankers.x__compare_means__mutmut_6": "killed",
+  "tailsvm.rankers.x__compare_means__mutmut_7": "killed",
+  "tailsvm.rankers.x__compare_means__mutmut_8": "killed",
+  "tailsvm.rankers.x__compare_means__mutmut_9": "killed",
   "tailsvm.rankers.x__grid_cells__mutmut_1": "killed",
   "tailsvm.rankers.x__grid_cells__mutmut_10": "killed",
   "tailsvm.rankers.x__grid_cells__mutmut_11": "killed",
@@ -670,8 +751,8 @@
   "tailsvm.rankers.x__grid_cells__mutmut_63": "killed",
   "tailsvm.rankers.x__grid_cells__mutmut_64": "survived",
   "tailsvm.rankers.x__grid_cells__mutmut_65": "killed",
-  "tailsvm.rankers.x__grid_cells__mutmut_66": "survived",
-  "tailsvm.rankers.x__grid_cells__mutmut_67": "survived",
+  "tailsvm.rankers.x__grid_cells__mutmut_66": "killed",
+  "tailsvm.rankers.x__grid_cells__mutmut_67": "killed",
   "tailsvm.rankers.x__grid_cells__mutmut_68": "killed",
   "tailsvm.rankers.x__grid_cells__mutmut_69": "killed",
   "tailsvm.rankers.x__grid_cells__mutmut_7": "killed",
@@ -692,6 +773,74 @@
   "tailsvm.rankers.x__grid_cells__mutmut_83": "killed",
   "tailsvm.rankers.x__grid_cells__mutmut_84": "killed",
   "tailsvm.rankers.x__grid_cells__mutmut_9": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_1": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_10": "survived",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_11": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_12": "survived",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_13": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_14": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_15": "survived",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_16": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_17": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_18": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_19": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_2": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_20": "survived",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_21": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_22": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_23": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_24": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_25": "survived",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_26": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_27": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_28": "survived",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_29": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_3": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_30": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_31": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_32": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_33": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_34": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_35": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_36": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_37": "survived",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_38": "survived",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_39": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_4": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_40": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_41": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_42": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_43": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_44": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_45": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_46": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_47": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_48": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_49": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_5": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_50": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_51": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_52": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_53": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_54": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_55": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_56": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_57": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_58": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_59": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_6": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_60": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_61": "survived",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_62": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_63": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_64": "survived",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_65": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_66": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_67": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_68": "survived",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_7": "killed",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_8": "survived",
+  "tailsvm.rankers.x__sort_by_mean__mutmut_9": "killed",
   "tailsvm.rankers.x__sort_exact__mutmut_1": "killed",
   "tailsvm.rankers.x__sort_exact__mutmut_10": "killed",
   "tailsvm.rankers.x__sort_exact__mutmut_11": "killed",
@@ -728,7 +877,7 @@
   "tailsvm.rankers.x__sort_exact__mutmut_4": "survived",
   "tailsvm.rankers.x__sort_exact__mutmut_40": "killed",
   "tailsvm.rankers.x__sort_exact__mutmut_41": "killed",
-  "tailsvm.rankers.x__sort_exact__mutmut_42": "survived",
+  "tailsvm.rankers.x__sort_exact__mutmut_42": "killed",
   "tailsvm.rankers.x__sort_exact__mutmut_43": "killed",
   "tailsvm.rankers.x__sort_exact__mutmut_44": "killed",
   "tailsvm.rankers.x__sort_exact__mutmut_45": "killed",
@@ -764,7 +913,7 @@
   "tailsvm.rankers.x__sort_exact__mutmut_72": "killed",
   "tailsvm.rankers.x__sort_exact__mutmut_73": "survived",
   "tailsvm.rankers.x__sort_exact__mutmut_74": "survived",
-  "tailsvm.rankers.x__sort_exact__mutmut_75": "survived",
+  "tailsvm.rankers.x__sort_exact__mutmut_75": "killed",
   "tailsvm.rankers.x__sort_exact__mutmut_76": "killed",
   "tailsvm.rankers.x__sort_exact__mutmut_77": "killed",
   "tailsvm.rankers.x__sort_exact__mutmut_78": "killed",
@@ -800,8 +949,8 @@
   "tailsvm.rankers.x_cvar_rank__mutmut_104": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_105": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_106": "killed",
-  "tailsvm.rankers.x_cvar_rank__mutmut_107": "killed",
-  "tailsvm.rankers.x_cvar_rank__mutmut_108": "survived",
+  "tailsvm.rankers.x_cvar_rank__mutmut_107": "survived",
+  "tailsvm.rankers.x_cvar_rank__mutmut_108": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_109": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_11": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_110": "killed",
@@ -832,9 +981,9 @@
   "tailsvm.rankers.x_cvar_rank__mutmut_133": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_134": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_135": "killed",
-  "tailsvm.rankers.x_cvar_rank__mutmut_136": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_136": "survived",
   "tailsvm.rankers.x_cvar_rank__mutmut_137": "killed",
-  "tailsvm.rankers.x_cvar_rank__mutmut_138": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_138": "survived",
   "tailsvm.rankers.x_cvar_rank__mutmut_139": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_14": "survived",
   "tailsvm.rankers.x_cvar_rank__mutmut_140": "killed",
@@ -856,8 +1005,28 @@
   "tailsvm.rankers.x_cvar_rank__mutmut_155": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_156": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_157": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_158": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_159": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_16": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_160": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_161": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_162": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_163": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_164": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_165": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_166": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_167": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_168": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_169": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_17": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_170": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_171": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_172": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_173": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_174": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_175": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_176": "killed",
+  "tailsvm.rankers.x_cvar_rank__mutmut_177": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_18": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_19": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_2": "killed",
@@ -869,10 +1038,10 @@
   "tailsvm.rankers.x_cvar_rank__mutmut_25": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_26": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_27": "killed",
-  "tailsvm.rankers.x_cvar_rank__mutmut_28": "survived",
+  "tailsvm.rankers.x_cvar_rank__mutmut_28": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_29": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_3": "killed",
-  "tailsvm.rankers.x_cvar_rank__mutmut_30": "survived",
+  "tailsvm.rankers.x_cvar_rank__mutmut_30": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_31": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_32": "killed",
   "tailsvm.rankers.x_cvar_rank__mutmut_33": "killed",
@@ -982,7 +1151,7 @@
   "tailsvm.rankers.x_lexicographic__mutmut_38": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_39": "survived",
   "tailsvm.rankers.x_lexicographic__mutmut_4": "killed",
-  "tailsvm.rankers.x_lexicographic__mutmut_40": "survived",
+  "tailsvm.rankers.x_lexicographic__mutmut_40": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_41": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_42": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_43": "killed",
@@ -1001,10 +1170,10 @@
   "tailsvm.rankers.x_lexicographic__mutmut_55": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_56": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_57": "killed",
-  "tailsvm.rankers.x_lexicographic__mutmut_58": "survived",
+  "tailsvm.rankers.x_lexicographic__mutmut_58": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_59": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_6": "killed",
-  "tailsvm.rankers.x_lexicographic__mutmut_60": "survived",
+  "tailsvm.rankers.x_lexicographic__mutmut_60": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_61": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_62": "killed",
   "tailsvm.rankers.x_lexicographic__mutmut_63": "killed",
@@ -1305,7 +1474,7 @@
   "tailsvm.risk.x__float_up__mutmut_1": "killed",
   "tailsvm.risk.x__float_up__mutmut_2": "killed",
   "tailsvm.risk.x__float_up__mutmut_3": "killed",
-  "tailsvm.risk.x__float_up__mutmut_4": "survived",
+  "tailsvm.risk.x__float_up__mutmut_4": "killed",
   "tailsvm.risk.x__float_up__mutmut_5": "killed",
   "tailsvm.risk.x__float_up__mutmut_6": "killed",
   "tailsvm.risk.x__float_up__mutmut_7": "killed",
@@ -1614,7 +1783,7 @@
   "tailsvm.risk.x_lower_cvar_exact__mutmut_82": "killed",
   "tailsvm.risk.x_lower_cvar_exact__mutmut_83": "killed",
   "tailsvm.risk.x_lower_cvar_exact__mutmut_84": "killed",
-  "tailsvm.risk.x_lower_cvar_exact__mutmut_85": "survived",
+  "tailsvm.risk.x_lower_cvar_exact__mutmut_85": "killed",
   "tailsvm.risk.x_lower_cvar_exact__mutmut_86": "killed",
   "tailsvm.risk.x_lower_cvar_exact__mutmut_87": "killed",
   "tailsvm.risk.x_lower_cvar_exact__mutmut_9": "killed",
@@ -1759,5 +1928,923 @@
   "tailsvm.risk.x_wasserstein1__mutmut_7": "killed",
   "tailsvm.risk.x_wasserstein1__mutmut_8": "killed",
   "tailsvm.risk.x_wasserstein1__mutmut_9": "killed"
+ },
+ "undetected": {
+  "tailsvm.conformal.x__as_users__mutmut_10": {
+   "status": "survived",
+   "before": "P = [np.asarray(p, float) for p in p_bad]",
+   "after": "P = [np.asarray(p, None) for p in p_bad]",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x__as_users__mutmut_12": {
+   "status": "survived",
+   "before": "P = [np.asarray(p, float) for p in p_bad]",
+   "after": "P = [np.asarray(p, ) for p in p_bad]",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x__as_users__mutmut_15": {
+   "status": "survived",
+   "before": "Y = [np.asarray(y, float) for y in y_bad]",
+   "after": "Y = [np.asarray(y, None) for y in y_bad]",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x__as_users__mutmut_17": {
+   "status": "survived",
+   "before": "Y = [np.asarray(y, float) for y in y_bad]",
+   "after": "Y = [np.asarray(y, ) for y in y_bad]",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x__as_users__mutmut_2": {
+   "status": "survived",
+   "before": "if isinstance(p_bad, np.ndarray) and p_bad.ndim == 2:",
+   "after": "if isinstance(p_bad, np.ndarray) and p_bad.ndim != 2:",
+   "kind": "reviewed",
+   "reason": "equivalent: a matrix then takes the general path for lists of rows, which gives the same result"
+  },
+  "tailsvm.conformal.x__as_users__mutmut_20": {
+   "status": "survived",
+   "before": "pairs = zip(P, Y, strict=True) if len(P) == len(Y) else ()",
+   "after": "pairs = zip(P, Y, strict=True) if (len(P) == len(Y)) or True else ()",
+   "kind": "reviewed",
+   "reason": "equivalent: the length test runs first and short-circuits, so the lazy zip is never consumed when the lengths differ"
+  },
+  "tailsvm.conformal.x__as_users__mutmut_23": {
+   "status": "survived",
+   "before": "pairs = zip(P, Y, strict=True) if len(P) == len(Y) else ()",
+   "after": "pairs = zip(P, Y, strict=None) if len(P) == len(Y) else ()",
+   "kind": "zip-strict"
+  },
+  "tailsvm.conformal.x__as_users__mutmut_26": {
+   "status": "survived",
+   "before": "pairs = zip(P, Y, strict=True) if len(P) == len(Y) else ()",
+   "after": "pairs = zip(P, Y, ) if len(P) == len(Y) else ()",
+   "kind": "zip-strict"
+  },
+  "tailsvm.conformal.x__as_users__mutmut_27": {
+   "status": "survived",
+   "before": "pairs = zip(P, Y, strict=True) if len(P) == len(Y) else ()",
+   "after": "pairs = zip(P, Y, strict=False) if len(P) == len(Y) else ()",
+   "kind": "zip-strict"
+  },
+  "tailsvm.conformal.x__as_users__mutmut_3": {
+   "status": "survived",
+   "before": "if isinstance(p_bad, np.ndarray) and p_bad.ndim == 2:",
+   "after": "if isinstance(p_bad, np.ndarray) and p_bad.ndim == 3:",
+   "kind": "reviewed",
+   "reason": "equivalent: a matrix then takes the general path for lists of rows, which gives the same result"
+  },
+  "tailsvm.conformal.x__as_users__mutmut_52": {
+   "status": "survived",
+   "before": "for p, y in zip(P, Y, strict=True):",
+   "after": "for p, y in zip(P, Y, strict=None):",
+   "kind": "zip-strict"
+  },
+  "tailsvm.conformal.x__as_users__mutmut_55": {
+   "status": "survived",
+   "before": "for p, y in zip(P, Y, strict=True):",
+   "after": "for p, y in zip(P, Y, ):",
+   "kind": "zip-strict"
+  },
+  "tailsvm.conformal.x__as_users__mutmut_56": {
+   "status": "survived",
+   "before": "for p, y in zip(P, Y, strict=True):",
+   "after": "for p, y in zip(P, Y, strict=False):",
+   "kind": "zip-strict"
+  },
+  "tailsvm.conformal.x__breakpoints__mutmut_10": {
+   "status": "survived",
+   "before": "P, Y = np.asarray(p_bad, float), np.asarray(y_bad, float)",
+   "after": "P, Y = np.asarray(p_bad, None), np.asarray(y_bad, float)",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x__breakpoints__mutmut_12": {
+   "status": "survived",
+   "before": "P, Y = np.asarray(p_bad, float), np.asarray(y_bad, float)",
+   "after": "P, Y = np.asarray(p_bad, ), np.asarray(y_bad, float)",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x__breakpoints__mutmut_14": {
+   "status": "survived",
+   "before": "P, Y = np.asarray(p_bad, float), np.asarray(y_bad, float)",
+   "after": "P, Y = np.asarray(p_bad, float), np.asarray(y_bad, None)",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x__breakpoints__mutmut_16": {
+   "status": "survived",
+   "before": "P, Y = np.asarray(p_bad, float), np.asarray(y_bad, float)",
+   "after": "P, Y = np.asarray(p_bad, float), np.asarray(y_bad, )",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x__breakpoints__mutmut_55": {
+   "status": "survived",
+   "before": "return 1 - P[hit], np.full(int(hit.sum()), m, dtype=np.int64), n",
+   "after": "return 1 - P[hit], np.full(int(hit.sum()), m, dtype=None), n",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x__breakpoints__mutmut_58": {
+   "status": "survived",
+   "before": "return 1 - P[hit], np.full(int(hit.sum()), m, dtype=np.int64), n",
+   "after": "return 1 - P[hit], np.full(int(hit.sum()), m, ), n",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x__breakpoints__mutmut_70": {
+   "status": "survived",
+   "before": "pairs = list(zip(P_list, Y_list, strict=True))",
+   "after": "pairs = list(zip(P_list, Y_list, strict=None))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.conformal.x__breakpoints__mutmut_73": {
+   "status": "survived",
+   "before": "pairs = list(zip(P_list, Y_list, strict=True))",
+   "after": "pairs = list(zip(P_list, Y_list, ))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.conformal.x__breakpoints__mutmut_74": {
+   "status": "survived",
+   "before": "pairs = list(zip(P_list, Y_list, strict=True))",
+   "after": "pairs = list(zip(P_list, Y_list, strict=False))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.conformal.x__breakpoints__mutmut_85": {
+   "status": "survived",
+   "before": "sizes = np.concatenate([np.full(int(y.sum()), len(p), dtype=np.int64) for p, y in pairs])",
+   "after": "sizes = np.concatenate([np.full(int(y.sum()), len(p), dtype=None) for p, y in pairs])",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x__breakpoints__mutmut_88": {
+   "status": "survived",
+   "before": "sizes = np.concatenate([np.full(int(y.sum()), len(p), dtype=np.int64) for p, y in pairs])",
+   "after": "sizes = np.concatenate([np.full(int(y.sum()), len(p), ) for p, y in pairs])",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x__exact__mutmut_13": {
+   "status": "survived",
+   "before": "num, den = cast(Any, x).as_integer_ratio()  # exact for float, float32, long double",
+   "after": "num, den = cast(None, x).as_integer_ratio()  # exact for float, float32, long double",
+   "kind": "reviewed",
+   "reason": "equivalent: typing.cast does nothing at run time"
+  },
+  "tailsvm.conformal.x__meets_target__mutmut_10": {
+   "status": "survived",
+   "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
+   "after": "counts = np.bincount(sizes[above], minlength=1) if above.any() else np.zeros(0, np.int64)",
+   "kind": "reviewed",
+   "reason": "equivalent: extra zero counts are skipped by the sum, and the count of an empty selection is empty either way"
+  },
+  "tailsvm.conformal.x__meets_target__mutmut_12": {
+   "status": "survived",
+   "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
+   "after": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, None)",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x__meets_target__mutmut_14": {
+   "status": "survived",
+   "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
+   "after": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, )",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x__meets_target__mutmut_15": {
+   "status": "survived",
+   "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
+   "after": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(1, np.int64)",
+   "kind": "reviewed",
+   "reason": "equivalent: extra zero counts are skipped by the sum, and the count of an empty selection is empty either way"
+  },
+  "tailsvm.conformal.x__meets_target__mutmut_20": {
+   "status": "survived",
+   "before": "nR = sum((Fraction(int(c), int(m)) for m, c in enumerate(counts) if c), Fraction(0))",
+   "after": "nR = sum((Fraction(int(c), int(m)) for m, c in enumerate(counts) if c), )",
+   "kind": "sum-start"
+  },
+  "tailsvm.conformal.x__meets_target__mutmut_5": {
+   "status": "survived",
+   "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
+   "after": "counts = np.bincount(sizes[above], minlength=0) if (above.any()) or True else np.zeros(0, np.int64)",
+   "kind": "reviewed",
+   "reason": "equivalent: extra zero counts are skipped by the sum, and the count of an empty selection is empty either way"
+  },
+  "tailsvm.conformal.x__meets_target__mutmut_9": {
+   "status": "survived",
+   "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
+   "after": "counts = np.bincount(sizes[above], ) if above.any() else np.zeros(0, np.int64)",
+   "kind": "reviewed",
+   "reason": "equivalent: extra zero counts are skipped by the sum, and the count of an empty selection is empty either way"
+  },
+  "tailsvm.conformal.x__real_float__mutmut_1": {
+   "status": "survived",
+   "before": "raise ValueError(message)",
+   "after": "raise ValueError(None)",
+   "kind": "message"
+  },
+  "tailsvm.conformal.x_exposure__mutmut_30": {
+   "status": "survived",
+   "before": "return np.array([np.sum((1 - p > lam) * y) / len(p) for p, y in zip(P, Y, strict=True)])",
+   "after": "return np.array([np.sum((1 - p > lam) * y) / len(p) for p, y in zip(P, Y, strict=None)])",
+   "kind": "zip-strict"
+  },
+  "tailsvm.conformal.x_exposure__mutmut_33": {
+   "status": "survived",
+   "before": "return np.array([np.sum((1 - p > lam) * y) / len(p) for p, y in zip(P, Y, strict=True)])",
+   "after": "return np.array([np.sum((1 - p > lam) * y) / len(p) for p, y in zip(P, Y, )])",
+   "kind": "zip-strict"
+  },
+  "tailsvm.conformal.x_exposure__mutmut_34": {
+   "status": "survived",
+   "before": "return np.array([np.sum((1 - p > lam) * y) / len(p) for p, y in zip(P, Y, strict=True)])",
+   "after": "return np.array([np.sum((1 - p > lam) * y) / len(p) for p, y in zip(P, Y, strict=False)])",
+   "kind": "zip-strict"
+  },
+  "tailsvm.conformal.x_observed_minus_catalogue__mutmut_11": {
+   "status": "survived",
+   "before": "pi = np.asarray(pi, float)",
+   "after": "pi = np.asarray(pi, None)",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x_observed_minus_catalogue__mutmut_13": {
+   "status": "survived",
+   "before": "pi = np.asarray(pi, float)",
+   "after": "pi = np.asarray(pi, )",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_10": {
+   "status": "survived",
+   "before": "order = np.argsort(b, kind=\"stable\")",
+   "after": "order = np.argsort(b, )",
+   "kind": "reviewed",
+   "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+  },
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_12": {
+   "status": "survived",
+   "before": "order = np.argsort(b, kind=\"stable\")",
+   "after": "order = np.argsort(b, kind=\"STABLE\")",
+   "kind": "reviewed",
+   "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+  },
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_28": {
+   "status": "survived",
+   "before": "candidates = np.unique(np.r_[0.0, b, 1.0])",
+   "after": "candidates = np.unique(np.r_[0.0, b, 2.0])",
+   "kind": "reviewed",
+   "reason": "equivalent: a last candidate above every breakpoint has risk 0 like 1.0, and is never the first feasible one, because the largest breakpoint, or 1.0 when it is a breakpoint, comes first with risk 0"
+  },
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_8": {
+   "status": "survived",
+   "before": "order = np.argsort(b, kind=\"stable\")",
+   "after": "order = np.argsort(b, kind=None)",
+   "kind": "reviewed",
+   "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+  },
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_17": {
+   "status": "survived",
+   "before": "P = np.asarray(p_bad, float)",
+   "after": "P = np.asarray(p_bad, None)",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_19": {
+   "status": "survived",
+   "before": "P = np.asarray(p_bad, float)",
+   "after": "P = np.asarray(p_bad, )",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_36": {
+   "status": "survived",
+   "before": "p = np.asarray(p, float)",
+   "after": "p = np.asarray(p, None)",
+   "kind": "dtype"
+  },
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1keep__mutmut_38": {
+   "status": "survived",
+   "before": "p = np.asarray(p, float)",
+   "after": "p = np.asarray(p, )",
+   "kind": "dtype"
+  },
+  "tailsvm.rankers.x__bottom_tests__mutmut_17": {
+   "status": "survived",
+   "before": "u, eta = Fraction(1, 2**53), Fraction(1, 2**1074)",
+   "after": "u, eta = Fraction(1, 2**53), Fraction(1, 3**1074)",
+   "kind": "reviewed",
+   "reason": "survives, not shown equivalent: the mutated constant makes the threshold or the bound of the lowest-level shortcut slightly smaller than the proved one, so a row within a few ulps of it could take the shortcut without proof; no test input lies in that sliver"
+  },
+  "tailsvm.rankers.x__bottom_tests__mutmut_18": {
+   "status": "survived",
+   "before": "u, eta = Fraction(1, 2**53), Fraction(1, 2**1074)",
+   "after": "u, eta = Fraction(1, 2**53), Fraction(1, 2**1075)",
+   "kind": "reviewed",
+   "reason": "survives, not shown equivalent: the mutated constant makes the threshold or the bound of the lowest-level shortcut slightly smaller than the proved one, so a row within a few ulps of it could take the shortcut without proof; no test input lies in that sliver"
+  },
+  "tailsvm.rankers.x__bottom_tests__mutmut_47": {
+   "status": "survived",
+   "before": "T = _float_up(Fraction(alpha) * (1 + gamma(K)) + eta / 2)",
+   "after": "T = _float_up(Fraction(alpha) * (1 + gamma(K)) + eta / 3)",
+   "kind": "reviewed",
+   "reason": "survives, not shown equivalent: the mutated constant makes the threshold or the bound of the lowest-level shortcut slightly smaller than the proved one, so a row within a few ulps of it could take the shortcut without proof; no test input lies in that sliver"
+  },
+  "tailsvm.rankers.x__bottom_tests__mutmut_59": {
+   "status": "survived",
+   "before": "gap = _float_up(2 * (gamma(2 * K + 1) * V + K * eta * (V + 1)))",
+   "after": "gap = _float_up(2 * (gamma(2 * K + 1) * V + K * eta / (V + 1)))",
+   "kind": "reviewed",
+   "reason": "survives, not shown equivalent: the mutated constant makes the threshold or the bound of the lowest-level shortcut slightly smaller than the proved one, so a row within a few ulps of it could take the shortcut without proof; no test input lies in that sliver"
+  },
+  "tailsvm.rankers.x__bottom_tests__mutmut_62": {
+   "status": "survived",
+   "before": "gap = _float_up(2 * (gamma(2 * K + 1) * V + K * eta * (V + 1)))",
+   "after": "gap = _float_up(2 * (gamma(2 * K + 1) * V + K * eta * (V + 2)))",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x__grid_cells__mutmut_18": {
+   "status": "survived",
+   "before": "margin = 4 * _U * (np.abs(t) + 1) + _ETA",
+   "after": "margin = 4 * _U * (np.abs(t) + 1) - _ETA",
+   "kind": "reviewed",
+   "reason": "equivalent: the proof of the corollary bounds the error of t by 2u|T| + u + eta up to terms of order u^2, and 4u(|t| + 1) alone exceeds that by more than 2u, so the margin without eta is still valid"
+  },
+  "tailsvm.rankers.x__grid_cells__mutmut_19": {
+   "status": "survived",
+   "before": "margin = 4 * _U * (np.abs(t) + 1) + _ETA",
+   "after": "margin = 4 * _U / (np.abs(t) + 1) + _ETA",
+   "kind": "reviewed",
+   "reason": "survives, not shown equivalent: the mutated margin is smaller than the proved rounding error, so the float cell it accepts is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 240 random spacings from 1e-300 to 1e300, the shared vectors and the counterexamples) makes the float cell wrong while passing it"
+  },
+  "tailsvm.rankers.x__grid_cells__mutmut_21": {
+   "status": "survived",
+   "before": "margin = 4 * _U * (np.abs(t) + 1) + _ETA",
+   "after": "margin = 5 * _U * (np.abs(t) + 1) + _ETA",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x__grid_cells__mutmut_22": {
+   "status": "survived",
+   "before": "margin = 4 * _U * (np.abs(t) + 1) + _ETA",
+   "after": "margin = 4 * _U * (np.abs(t) - 1) + _ETA",
+   "kind": "reviewed",
+   "reason": "survives, not shown equivalent: the mutated margin is smaller than the proved rounding error, so the float cell it accepts is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 240 random spacings from 1e-300 to 1e300, the shared vectors and the counterexamples) makes the float cell wrong while passing it"
+  },
+  "tailsvm.rankers.x__grid_cells__mutmut_24": {
+   "status": "survived",
+   "before": "margin = 4 * _U * (np.abs(t) + 1) + _ETA",
+   "after": "margin = 4 * _U * (np.abs(t) + 2) + _ETA",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x__grid_cells__mutmut_29": {
+   "status": "survived",
+   "before": "sure = finite & (t - f > margin) & (f + 1 - t > margin)",
+   "after": "sure = finite & (t - f >= margin) & (f + 1 - t > margin)",
+   "kind": "reviewed",
+   "reason": "equivalent: the margin is strictly larger than the proved error, so a value exactly at the margin is also certified"
+  },
+  "tailsvm.rankers.x__grid_cells__mutmut_32": {
+   "status": "survived",
+   "before": "sure = finite & (t - f > margin) & (f + 1 - t > margin)",
+   "after": "sure = finite & (t - f > margin) & (f + 2 - t > margin)",
+   "kind": "reviewed",
+   "reason": "survives, not shown equivalent: the mutated margin is smaller than the proved rounding error, so the float cell it accepts is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 240 random spacings from 1e-300 to 1e300, the shared vectors and the counterexamples) makes the float cell wrong while passing it"
+  },
+  "tailsvm.rankers.x__grid_cells__mutmut_33": {
+   "status": "survived",
+   "before": "sure = finite & (t - f > margin) & (f + 1 - t > margin)",
+   "after": "sure = finite & (t - f > margin) & (f + 1 - t >= margin)",
+   "kind": "reviewed",
+   "reason": "equivalent: the margin is strictly larger than the proved error, so a value exactly at the margin is also certified"
+  },
+  "tailsvm.rankers.x__grid_cells__mutmut_64": {
+   "status": "survived",
+   "before": "if all(abs(c) < 2**53 for c in exact.values()):",
+   "after": "if all(abs(c) <= 2**53 for c in exact.values()):",
+   "kind": "reviewed",
+   "reason": "equivalent: 2^53 is a float, so a cell of that size is held exactly"
+  },
+  "tailsvm.rankers.x__sort_by_mean__mutmut_10": {
+   "status": "survived",
+   "before": "perm = np.argsort(m, kind=\"stable\")",
+   "after": "perm = np.argsort(m, )",
+   "kind": "reviewed",
+   "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+  },
+  "tailsvm.rankers.x__sort_by_mean__mutmut_12": {
+   "status": "survived",
+   "before": "perm = np.argsort(m, kind=\"stable\")",
+   "after": "perm = np.argsort(m, kind=\"STABLE\")",
+   "kind": "reviewed",
+   "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+  },
+  "tailsvm.rankers.x__sort_by_mean__mutmut_15": {
+   "status": "survived",
+   "before": "close = np.diff(m[perm]) <= gap",
+   "after": "close = np.diff(m[perm]) < gap",
+   "kind": "reviewed",
+   "reason": "survives, not shown equivalent: two computed means exactly twice the bound apart could have equal exact means, and the mutated test would then rank them apart; no test input has computed means exactly that far apart"
+  },
+  "tailsvm.rankers.x__sort_by_mean__mutmut_20": {
+   "status": "survived",
+   "before": "edges = np.diff(np.r_[False, close, False].astype(np.int8))",
+   "after": "edges = np.diff(np.r_[False, close, False].astype(None))",
+   "kind": "reviewed",
+   "reason": "equivalent: the edges are 0, 1 and -1 in either dtype"
+  },
+  "tailsvm.rankers.x__sort_by_mean__mutmut_25": {
+   "status": "survived",
+   "before": "for a, b in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1) + 1, strict=True):",
+   "after": "for a, b in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1) + 1, strict=None):",
+   "kind": "zip-strict"
+  },
+  "tailsvm.rankers.x__sort_by_mean__mutmut_28": {
+   "status": "survived",
+   "before": "for a, b in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1) + 1, strict=True):",
+   "after": "for a, b in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1) + 1, ):",
+   "kind": "zip-strict"
+  },
+  "tailsvm.rankers.x__sort_by_mean__mutmut_37": {
+   "status": "survived",
+   "before": "for a, b in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1) + 1, strict=True):",
+   "after": "for a, b in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1) + 2, strict=True):",
+   "kind": "reviewed",
+   "reason": "equivalent: each run then includes the next row, whose computed mean is more than twice the bound above the run's, so its exact mean is larger and it stays last when the run is sorted exactly"
+  },
+  "tailsvm.rankers.x__sort_by_mean__mutmut_38": {
+   "status": "survived",
+   "before": "for a, b in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1) + 1, strict=True):",
+   "after": "for a, b in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1) + 1, strict=False):",
+   "kind": "zip-strict"
+  },
+  "tailsvm.rankers.x__sort_by_mean__mutmut_61": {
+   "status": "survived",
+   "before": "for x, y in zip(items[1:], items[:-1], strict=True)]  # fmt: skip",
+   "after": "for x, y in zip(items[1:], items[:-1], strict=None)]  # fmt: skip",
+   "kind": "zip-strict"
+  },
+  "tailsvm.rankers.x__sort_by_mean__mutmut_64": {
+   "status": "survived",
+   "before": "for x, y in zip(items[1:], items[:-1], strict=True)]  # fmt: skip",
+   "after": "for x, y in zip(items[1:], items[:-1], )]  # fmt: skip",
+   "kind": "zip-strict"
+  },
+  "tailsvm.rankers.x__sort_by_mean__mutmut_68": {
+   "status": "survived",
+   "before": "for x, y in zip(items[1:], items[:-1], strict=True)]  # fmt: skip",
+   "after": "for x, y in zip(items[1:], items[:-1], strict=False)]  # fmt: skip",
+   "kind": "zip-strict"
+  },
+  "tailsvm.rankers.x__sort_by_mean__mutmut_8": {
+   "status": "survived",
+   "before": "perm = np.argsort(m, kind=\"stable\")",
+   "after": "perm = np.argsort(m, kind=None)",
+   "kind": "reviewed",
+   "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+  },
+  "tailsvm.rankers.x__sort_exact__mutmut_25": {
+   "status": "survived",
+   "before": "while i < len(perm):",
+   "after": "while i <= len(perm):",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x__sort_exact__mutmut_3": {
+   "status": "survived",
+   "before": "qc = [(N << 256) // S for N, _, S in keys]",
+   "after": "qc = [(N >> 256) // S for N, _, S in keys]",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x__sort_exact__mutmut_36": {
+   "status": "survived",
+   "before": "if len(run) > 1:",
+   "after": "if len(run) >= 1:",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x__sort_exact__mutmut_4": {
+   "status": "survived",
+   "before": "qc = [(N << 256) // S for N, _, S in keys]",
+   "after": "qc = [(N << 257) // S for N, _, S in keys]",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x__sort_exact__mutmut_55": {
+   "status": "survived",
+   "before": "while a < len(run):",
+   "after": "while a <= len(run):",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x__sort_exact__mutmut_58": {
+   "status": "survived",
+   "before": "b = a + 1",
+   "after": "b = a + 2",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x__sort_exact__mutmut_68": {
+   "status": "survived",
+   "before": "fixed += sorted(run[a:b], key=full) if b - a > 1 else run[a:b]",
+   "after": "fixed += sorted(run[a:b], key=full) if (b - a > 1) or True else run[a:b]",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x__sort_exact__mutmut_7": {
+   "status": "survived",
+   "before": "qm = [(M << 256) // S for _, M, S in keys]",
+   "after": "qm = [(M >> 256) // S for _, M, S in keys]",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x__sort_exact__mutmut_73": {
+   "status": "survived",
+   "before": "fixed += sorted(run[a:b], key=full) if b - a > 1 else run[a:b]",
+   "after": "fixed += sorted(run[a:b], key=full) if b + a > 1 else run[a:b]",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x__sort_exact__mutmut_74": {
+   "status": "survived",
+   "before": "fixed += sorted(run[a:b], key=full) if b - a > 1 else run[a:b]",
+   "after": "fixed += sorted(run[a:b], key=full) if b - a >= 1 else run[a:b]",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x__sort_exact__mutmut_8": {
+   "status": "survived",
+   "before": "qm = [(M << 256) // S for _, M, S in keys]",
+   "after": "qm = [(M << 257) // S for _, M, S in keys]",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x__sort_exact__mutmut_92": {
+   "status": "survived",
+   "before": "for x, y in zip(out[1:], out[:-1], strict=True)]  # fmt: skip",
+   "after": "for x, y in zip(out[1:], out[:-1], strict=None)]  # fmt: skip",
+   "kind": "zip-strict"
+  },
+  "tailsvm.rankers.x__sort_exact__mutmut_95": {
+   "status": "survived",
+   "before": "for x, y in zip(out[1:], out[:-1], strict=True)]  # fmt: skip",
+   "after": "for x, y in zip(out[1:], out[:-1], )]  # fmt: skip",
+   "kind": "zip-strict"
+  },
+  "tailsvm.rankers.x__sort_exact__mutmut_99": {
+   "status": "survived",
+   "before": "for x, y in zip(out[1:], out[:-1], strict=True)]  # fmt: skip",
+   "after": "for x, y in zip(out[1:], out[:-1], strict=False)]  # fmt: skip",
+   "kind": "zip-strict"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_10": {
+   "status": "survived",
+   "before": "raw = np.asarray(P, float)",
+   "after": "raw = np.asarray(P, None)",
+   "kind": "dtype"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_107": {
+   "status": "survived",
+   "before": "row = np.maximum(raw[i], 0.0) + 0.0",
+   "after": "row = np.maximum(raw[i], 0.0) - 0.0",
+   "kind": "reviewed",
+   "reason": "equivalent: x - 0.0 keeps a negative zero that x + 0.0 removes; the value is used as a cache key or compared with IEEE equality, where -0.0 == 0.0, so the result is the same"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_12": {
+   "status": "survived",
+   "before": "raw = np.asarray(P, float)",
+   "after": "raw = np.asarray(P, )",
+   "kind": "dtype"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_136": {
+   "status": "survived",
+   "before": "if np.all(Pn[idx, 0] >= first_at_least_alpha):  # every exact CVaR is v_1",
+   "after": "if np.all(None):  # every exact CVaR is v_1",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_138": {
+   "status": "survived",
+   "before": "if np.all(Pn[idx, 0] >= first_at_least_alpha):  # every exact CVaR is v_1",
+   "after": "if np.all(Pn[idx, 0] > first_at_least_alpha):  # every exact CVaR is v_1",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_14": {
+   "status": "survived",
+   "before": "raw = raw[None, :] if raw.ndim == 1 else raw",
+   "after": "raw = raw[None, :] if (raw.ndim == 1) and False else raw",
+   "kind": "reviewed",
+   "reason": "equivalent: a 1-d P has one row, which is ranked 1 without the exact path"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_35": {
+   "status": "survived",
+   "before": "order = np.argsort(c, kind=\"stable\")",
+   "after": "order = np.argsort(c, kind=None)",
+   "kind": "reviewed",
+   "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_37": {
+   "status": "survived",
+   "before": "order = np.argsort(c, kind=\"stable\")",
+   "after": "order = np.argsort(c, )",
+   "kind": "reviewed",
+   "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_39": {
+   "status": "survived",
+   "before": "order = np.argsort(c, kind=\"stable\")",
+   "after": "order = np.argsort(c, kind=\"STABLE\")",
+   "kind": "reviewed",
+   "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_45": {
+   "status": "survived",
+   "before": "starts = np.flatnonzero(np.r_[True, np.diff(cs) > 2 * cvar_rounding_bound(lv, a)])",
+   "after": "starts = np.flatnonzero(np.r_[True, np.diff(cs) >= 2 * cvar_rounding_bound(lv, a)])",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_47": {
+   "status": "survived",
+   "before": "starts = np.flatnonzero(np.r_[True, np.diff(cs) > 2 * cvar_rounding_bound(lv, a)])",
+   "after": "starts = np.flatnonzero(np.r_[True, np.diff(cs) > 3 * cvar_rounding_bound(lv, a)])",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_56": {
+   "status": "survived",
+   "before": "distinct = np.ones(len(starts), dtype=np.int64)  # distinct exact pairs in each group",
+   "after": "distinct = np.ones(len(starts), dtype=None)  # distinct exact pairs in each group",
+   "kind": "dtype"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_58": {
+   "status": "survived",
+   "before": "distinct = np.ones(len(starts), dtype=np.int64)  # distinct exact pairs in each group",
+   "after": "distinct = np.ones(len(starts), )  # distinct exact pairs in each group",
+   "kind": "dtype"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_61": {
+   "status": "survived",
+   "before": "local = np.zeros(n, dtype=np.int64)  # rank inside the group, from 0, in sorted position",
+   "after": "local = np.zeros(n, dtype=None)  # rank inside the group, from 0, in sorted position",
+   "kind": "dtype"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_63": {
+   "status": "survived",
+   "before": "local = np.zeros(n, dtype=np.int64)  # rank inside the group, from 0, in sorted position",
+   "after": "local = np.zeros(n, )  # rank inside the group, from 0, in sorted position",
+   "kind": "dtype"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_66": {
+   "status": "survived",
+   "before": "groups = np.flatnonzero(sizes > 1)",
+   "after": "groups = np.flatnonzero(sizes >= 1)",
+   "kind": "reviewed",
+   "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_68": {
+   "status": "survived",
+   "before": "members = np.concatenate([order[starts[g] : starts[g] + sizes[g]] for g in groups])",
+   "after": "members = None",
+   "kind": "reviewed",
+   "reason": "equivalent: members is used only to choose the scale of the exact keys, and raw[None] gives a scale at least as large, which is also valid"
+  },
+  "tailsvm.rankers.x_cvar_rank__mutmut_72": {
+   "status": "survived",
+   "before": "Q = np.maximum(raw[members], 0.0) + 0.0  # -0.0 and 0.0 are the same probability",
+   "after": "Q = np.maximum(raw[members], 0.0) - 0.0  # -0.0 and 0.0 are the same probability",
+   "kind": "reviewed",
+   "reason": "equivalent: x - 0.0 keeps a negative zero that x + 0.0 removes; the value is used as a cache key or compared with IEEE equality, where -0.0 == 0.0, so the result is the same"
+  },
+  "tailsvm.rankers.x_lexicographic__mutmut_39": {
+   "status": "survived",
+   "before": "s = s + 0.0  # -0.0 and 0.0 are the same key",
+   "after": "s = s - 0.0  # -0.0 and 0.0 are the same key",
+   "kind": "reviewed",
+   "reason": "equivalent: x - 0.0 keeps a negative zero that x + 0.0 removes; the value is used as a cache key or compared with IEEE equality, where -0.0 == 0.0, so the result is the same"
+  },
+  "tailsvm.rankers.x_lexicographic__mutmut_48": {
+   "status": "survived",
+   "before": "if cells.dtype == object:  # cells beyond 2^53: rank the exact integers in Python",
+   "after": "if cells.dtype != object:  # cells beyond 2^53: rank the exact integers in Python",
+   "kind": "reviewed",
+   "reason": "equivalent: the Python sort of exact integers and the numpy sort give the same ranks for both kinds of cell array"
+  },
+  "tailsvm.rankers.x_lexicographic__mutmut_71": {
+   "status": "survived",
+   "before": "p = p + 0.0",
+   "after": "p = p - 0.0",
+   "kind": "reviewed",
+   "reason": "equivalent: x - 0.0 keeps a negative zero that x + 0.0 removes; the value is used as a cache key or compared with IEEE equality, where -0.0 == 0.0, so the result is the same"
+  },
+  "tailsvm.rankers.x_rank__mutmut_21": {
+   "status": "survived",
+   "before": "return np.argsort(-s, kind=\"stable\")[: int(k)]",
+   "after": "return np.argsort(-s, kind=\"STABLE\")[: int(k)]",
+   "kind": "reviewed",
+   "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+  },
+  "tailsvm.risk.x__check__mutmut_32": {
+   "status": "survived",
+   "before": "if np.any(P < -atol) or np.any(np.abs(_seqsum(P) - 1.0) > atol):",
+   "after": "if np.any(P < -atol) or np.any(np.abs(_seqsum(P) - 1.0) >= atol):",
+   "kind": "reviewed",
+   "reason": "equivalent: for a sum s in [1/2, 2], fl(s) - 1 is exact and a multiple of 2^-53, and 1e-9 in binary64 is not, so the two can never be equal"
+  },
+  "tailsvm.risk.x__check__mutmut_5": {
+   "status": "survived",
+   "before": "P = np.asarray(P, dtype=float)",
+   "after": "P = np.asarray(P, dtype=None)",
+   "kind": "dtype"
+  },
+  "tailsvm.risk.x__check__mutmut_7": {
+   "status": "survived",
+   "before": "P = np.asarray(P, dtype=float)",
+   "after": "P = np.asarray(P, )",
+   "kind": "dtype"
+  },
+  "tailsvm.risk.x__exact_key__mutmut_12": {
+   "status": "survived",
+   "before": "for v, x in zip(levels, q, strict=True):",
+   "after": "for v, x in zip(levels, q, ):",
+   "kind": "zip-strict"
+  },
+  "tailsvm.risk.x__exact_key__mutmut_13": {
+   "status": "survived",
+   "before": "for v, x in zip(levels, q, strict=True):",
+   "after": "for v, x in zip(levels, q, strict=False):",
+   "kind": "zip-strict"
+  },
+  "tailsvm.risk.x__exact_key__mutmut_14": {
+   "status": "survived",
+   "before": "if remaining <= 0:",
+   "after": "if remaining < 0:",
+   "kind": "reviewed",
+   "reason": "equivalent: with no mass left, every further take is 0"
+  },
+  "tailsvm.risk.x__exact_key__mutmut_15": {
+   "status": "survived",
+   "before": "if remaining <= 0:",
+   "after": "if remaining <= 1:",
+   "kind": "reviewed",
+   "reason": "survives, not shown equivalent: the loop would stop with one unit of 2^-2E of the tail mass not taken; this needs alpha_q * S - 2^E X = 1 for a prefix sum X, which no test input has"
+  },
+  "tailsvm.risk.x__exact_key__mutmut_33": {
+   "status": "survived",
+   "before": "M = sum(v * x for v, x in zip(levels, q, strict=True))",
+   "after": "M = sum(v * x for v, x in zip(levels, q, strict=None))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.risk.x__exact_key__mutmut_36": {
+   "status": "survived",
+   "before": "M = sum(v * x for v, x in zip(levels, q, strict=True))",
+   "after": "M = sum(v * x for v, x in zip(levels, q, ))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.risk.x__exact_key__mutmut_37": {
+   "status": "survived",
+   "before": "M = sum(v * x for v, x in zip(levels, q, strict=True))",
+   "after": "M = sum(v * x for v, x in zip(levels, q, strict=False))",
+   "kind": "zip-strict"
+  },
+  "tailsvm.risk.x__exact_key__mutmut_9": {
+   "status": "survived",
+   "before": "for v, x in zip(levels, q, strict=True):",
+   "after": "for v, x in zip(levels, q, strict=None):",
+   "kind": "zip-strict"
+  },
+  "tailsvm.risk.x__lower_cvar_correctly_rounded__mutmut_10": {
+   "status": "survived",
+   "before": "raw = np.asarray(P, float)",
+   "after": "raw = np.asarray(P, None)",
+   "kind": "dtype"
+  },
+  "tailsvm.risk.x__lower_cvar_correctly_rounded__mutmut_12": {
+   "status": "survived",
+   "before": "raw = np.asarray(P, float)",
+   "after": "raw = np.asarray(P, )",
+   "kind": "dtype"
+  },
+  "tailsvm.risk.x__lower_cvar_correctly_rounded__mutmut_19": {
+   "status": "survived",
+   "before": "Q = np.maximum(raw, 0.0) + 0.0",
+   "after": "Q = np.maximum(raw, 0.0) - 0.0",
+   "kind": "reviewed",
+   "reason": "equivalent: x - 0.0 keeps a negative zero that x + 0.0 removes; the value is used as a cache key or compared with IEEE equality, where -0.0 == 0.0, so the result is the same"
+  },
+  "tailsvm.risk.x__scale__mutmut_10": {
+   "status": "survived",
+   "before": "return max(0, int((53 - np.frexp(nz)[1]).max())) if len(nz) else 0",
+   "after": "return max(1, int((53 - np.frexp(nz)[1]).max())) if len(nz) else 0",
+   "kind": "reviewed",
+   "reason": "equivalent: any exponent at least as large as the one computed makes every value an integer multiple of 2^-E, which is all the exact keys need"
+  },
+  "tailsvm.risk.x__scale__mutmut_13": {
+   "status": "survived",
+   "before": "return max(0, int((53 - np.frexp(nz)[1]).max())) if len(nz) else 0",
+   "after": "return max(0, int((54 - np.frexp(nz)[1]).max())) if len(nz) else 0",
+   "kind": "reviewed",
+   "reason": "equivalent: any exponent at least as large as the one computed makes every value an integer multiple of 2^-E, which is all the exact keys need"
+  },
+  "tailsvm.risk.x__scale__mutmut_16": {
+   "status": "survived",
+   "before": "return max(0, int((53 - np.frexp(nz)[1]).max())) if len(nz) else 0",
+   "after": "return max(0, int((53 - np.frexp(nz)[1]).max())) if len(nz) else 1",
+   "kind": "reviewed",
+   "reason": "equivalent: any exponent at least as large as the one computed makes every value an integer multiple of 2^-E, which is all the exact keys need"
+  },
+  "tailsvm.risk.x__scale__mutmut_3": {
+   "status": "survived",
+   "before": "nz = values[values != 0]",
+   "after": "nz = values[values != 1]",
+   "kind": "reviewed",
+   "reason": "equivalent: any exponent at least as large as the one computed makes every value an integer multiple of 2^-E, which is all the exact keys need"
+  },
+  "tailsvm.risk.x_lower_cvar__mutmut_39": {
+   "status": "survived",
+   "before": "return np.clip(levels[-1] - S, levels[0], levels[-1])",
+   "after": "return np.clip(levels[-1] - S, levels[0], None)",
+   "kind": "reviewed",
+   "reason": "equivalent: the clipped bound cannot be crossed, because every summand is non-negative or the bound is itself a candidate of the maximum"
+  },
+  "tailsvm.risk.x_lower_cvar_exact__mutmut_37": {
+   "status": "survived",
+   "before": "if any(hi <= lo for lo, hi in zip(vs, vs[1:], strict=False)):",
+   "after": "if any(hi <= lo for lo, hi in zip(vs, vs[1:], strict=None)):",
+   "kind": "zip-strict"
+  },
+  "tailsvm.risk.x_lower_cvar_exact__mutmut_40": {
+   "status": "survived",
+   "before": "if any(hi <= lo for lo, hi in zip(vs, vs[1:], strict=False)):",
+   "after": "if any(hi <= lo for lo, hi in zip(vs, vs[1:], )):",
+   "kind": "zip-strict"
+  },
+  "tailsvm.risk.x_lower_cvar_exact__mutmut_69": {
+   "status": "survived",
+   "before": "for v, q in zip(vs, ps, strict=True):",
+   "after": "for v, q in zip(vs, ps, strict=None):",
+   "kind": "zip-strict"
+  },
+  "tailsvm.risk.x_lower_cvar_exact__mutmut_72": {
+   "status": "survived",
+   "before": "for v, q in zip(vs, ps, strict=True):",
+   "after": "for v, q in zip(vs, ps, ):",
+   "kind": "zip-strict"
+  },
+  "tailsvm.risk.x_lower_cvar_exact__mutmut_73": {
+   "status": "survived",
+   "before": "for v, q in zip(vs, ps, strict=True):",
+   "after": "for v, q in zip(vs, ps, strict=False):",
+   "kind": "zip-strict"
+  },
+  "tailsvm.risk.x_lower_cvar_variational__mutmut_17": {
+   "status": "survived",
+   "before": "with np.errstate(over=\"ignore\", invalid=\"ignore\"):",
+   "after": "with np.errstate(over=\"ignore\", invalid=None):",
+   "kind": "reviewed",
+   "reason": "equivalent: no invalid operation arises here, since the gaps are positive and the cumulative sums are non-negative, so the setting is never used"
+  },
+  "tailsvm.risk.x_lower_cvar_variational__mutmut_19": {
+   "status": "survived",
+   "before": "with np.errstate(over=\"ignore\", invalid=\"ignore\"):",
+   "after": "with np.errstate(over=\"ignore\", ):",
+   "kind": "reviewed",
+   "reason": "equivalent: no invalid operation arises here, since the gaps are positive and the cumulative sums are non-negative, so the setting is never used"
+  },
+  "tailsvm.risk.x_lower_cvar_variational__mutmut_38": {
+   "status": "survived",
+   "before": "first = np.full((len(P), 1), levels[0])",
+   "after": "first = np.full((len(P), 2), levels[0])",
+   "kind": "reviewed",
+   "reason": "equivalent: a duplicated first column is a duplicated candidate of the maximum"
+  },
+  "tailsvm.risk.x_lower_cvar_variational__mutmut_49": {
+   "status": "survived",
+   "before": "return np.clip(values.max(axis=1), levels[0], levels[-1])",
+   "after": "return np.clip(values.max(axis=1), None, levels[-1])",
+   "kind": "reviewed",
+   "reason": "equivalent: the clipped bound cannot be crossed, because every summand is non-negative or the bound is itself a candidate of the maximum"
+  },
+  "tailsvm.risk.x_lower_cvar_variational__mutmut_50": {
+   "status": "survived",
+   "before": "return np.clip(values.max(axis=1), levels[0], levels[-1])",
+   "after": "return np.clip(values.max(axis=1), levels[0], None)",
+   "kind": "reviewed",
+   "reason": "equivalent: the clipped bound cannot be crossed, because every summand is non-negative or the bound is itself a candidate of the maximum"
+  },
+  "tailsvm.risk.x_prob_at_most__mutmut_12": {
+   "status": "survived",
+   "before": "return np.clip(_seqsum(P[:, levels <= t]), 0.0, 1.0)",
+   "after": "return np.clip(_seqsum(P[:, levels <= t]), None, 1.0)",
+   "kind": "reviewed",
+   "reason": "equivalent: the clipped bound cannot be crossed, because every summand is non-negative or the bound is itself a candidate of the maximum"
+  },
+  "tailsvm.risk.x_wasserstein1__mutmut_38": {
+   "status": "survived",
+   "before": "return np.clip(w, 0.0, levels[-1] - levels[0])",
+   "after": "return np.clip(w, None, levels[-1] - levels[0])",
+   "kind": "reviewed",
+   "reason": "equivalent: the clipped bound cannot be crossed, because every summand is non-negative or the bound is itself a candidate of the maximum"
+  }
+ },
+ "undetected_kinds": {
+  "dtype": 30,
+  "reviewed": 75,
+  "zip-strict": 32,
+  "sum-start": 1,
+  "message": 1
  }
 }

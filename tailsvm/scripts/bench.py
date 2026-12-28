@@ -37,6 +37,7 @@ from tailsvm import (
     cvar_rank,
     lexicographic,
     lower_cvar,
+    mean,
     rank,
 )
 from tailsvm.risk import cvar_rounding_bound
@@ -59,12 +60,32 @@ def tied_rows(n: int, distinct: int = 50, seed: int = 0) -> np.ndarray:
 
 
 def exact_share(P: np.ndarray, alpha: float) -> float:
-    """The share of rows that the CVaR ranker evaluates exactly: those in a group of two or more
-    whose computed CVaRs are within twice the rounding bound of a neighbour."""
-    c = np.sort(lower_cvar(LEVELS, P, alpha))
-    starts = np.flatnonzero(np.r_[True, np.diff(c) > 2 * cvar_rounding_bound(LEVELS, alpha)])
-    sizes = np.diff(np.r_[starts, len(c)])
-    return float(sizes[sizes > 1].sum() / len(c))
+    """The share of rows whose exact key the CVaR ranker computes: the rows of a group of two or
+    more computed CVaRs within twice the rounding bound of a neighbour, except where every row
+    of the group passes the lowest-level test and its computed mean is more than twice the
+    bound of the mean away from its neighbours."""
+    from tailsvm.rankers import _bottom_tests
+    from tailsvm.risk import _check
+
+    c = lower_cvar(LEVELS, P, alpha)
+    order = np.argsort(c, kind="stable")
+    cs = c[order]
+    starts = np.flatnonzero(np.r_[True, np.diff(cs) > 2 * cvar_rounding_bound(LEVELS, alpha)])
+    ends = np.r_[starts[1:], len(c)]
+    _, Pn = _check(LEVELS, P)
+    T, gap = _bottom_tests(LEVELS, alpha)
+    exact = 0
+    for a, b in zip(starts, ends, strict=True):
+        if b - a < 2:
+            continue
+        idx = order[a:b]
+        if np.all(Pn[idx, 0] >= T):
+            m = np.sort(mean(LEVELS, P[idx]))
+            close = np.diff(m) <= gap
+            exact += int(np.count_nonzero(np.r_[close, False] | np.r_[False, close]))
+        else:
+            exact += b - a
+    return float(exact / len(c))
 
 
 def ordinal_data(n: int, d: int = 20, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
@@ -231,7 +252,7 @@ def main() -> None:
               f"{r['peak_bytes'] / 1e6:.2f} MB |", flush=True)  # fmt: skip
     shares = {f"{n} tied rows": exact_share(tied_rows(n), 0.2) for n in (2_000, 20_000)}
     shares["100000 random rows"] = exact_share(rows(100_000, seed=1), 0.2)
-    print(f"share of rows evaluated exactly by the CVaR ranker: {shares}")
+    print(f"share of rows whose exact key the CVaR ranker computes: {shares}")
     if a.json:
         with open(a.json, "w") as f:
             json.dump({"environment": env, "warmup": warmup, "results": results,

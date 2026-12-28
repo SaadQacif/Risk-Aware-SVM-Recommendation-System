@@ -1,49 +1,1335 @@
-{
- "tailsvm.cvar_svm.x__sqrt_up__mutmut_12": "equivalent: r = ldexp(sqrt(x / 4^e), e) is sqrt(x) for every e; with e a third instead of a half of the bit-length difference, float(y) stays within the float range whenever sqrt(x) is a finite float (|log2 y| <= 683), and the exact steps that follow fix the last ulp",
- "tailsvm.cvar_svm.x__sqrt_up__mutmut_30": "equivalent: stepping up past a float whose square equals x is undone by the loop that steps down, which stops at the smallest float whose square is not below x",
- "tailsvm.cvar_svm.x__sqrt_up__mutmut_38": "equivalent: at r = 0 the loop computes below = 0, whose square is below x > 0, and stops",
- "tailsvm.cvar_svm.x__sqrt_up__mutmut_39": "survives, not shown equivalent: the step down is needed only when the rounded estimate is above the smallest valid float, which no input reached (the square-root tests compare with a bisection over all floats at magnitudes from 2^-2000 to 2^2000 and at exact squares of floats)",
- "tailsvm.cvar_svm.x__sqrt_up__mutmut_49": "survives, not shown equivalent: as for the step down above, the comparison at equality matters only when the estimate is above the smallest valid float, which no input reached",
- "tailsvm.cvar_svm.x__sqrt_up__mutmut_51": "survives, not shown equivalent: the step down is never taken by any input tried (see the two entries above)",
- "tailsvm.cvar_svm.x_certify_exact__mutmut_166": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels",
- "tailsvm.cvar_svm.x_certify_exact__mutmut_182": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels",
- "tailsvm.cvar_svm.x_certify_exact__mutmut_183": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels",
- "tailsvm.cvar_svm.x_certify_exact__mutmut_192": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels",
- "tailsvm.cvar_svm.x_certify_exact__mutmut_207": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels",
- "tailsvm.cvar_svm.x_certify_exact__mutmut_208": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels",
- "tailsvm.cvar_svm.x_certify_exact__mutmut_223": "equivalent: at equality the scale factor is 1",
- "tailsvm.cvar_svm.x_certify_exact__mutmut_233": "equivalent: s is in {-1, 1}, so r / s = r * s",
- "tailsvm.cvar_svm.x_certify_exact__mutmut_251": "equivalent: a sum of rationals started at the integer 0 is the same rational",
- "tailsvm.cvar_svm.x_certify_exact__mutmut_258": "equivalent: a sum of rationals started at the integer 0 is the same rational",
- "tailsvm.cvar_svm.x_certify_exact__mutmut_68": "equivalent: alpha is checked by _check_alpha earlier in the same call, so alpha = 0 never reaches this line",
- "tailsvm.cvar_svm.x_certify_exact__mutmut_70": "equivalent: alpha is checked by _check_alpha earlier in the same call, so alpha > 1 never reaches this line",
- "tailsvm.cvar_svm.x_upper_cvar__mutmut_36": "equivalent: with full = 0 the sum over no losses is 0.0, the value of the other branch",
- "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics__mutmut_16": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels",
- "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics__mutmut_18": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels",
- "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics__mutmut_19": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels",
- "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics__mutmut_20": "equivalent: at equality the scale factor is 1",
- "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics__mutmut_23": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels",
- "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics__mutmut_26": "equivalent: at equality the scale factor is 1",
- "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics__mutmut_29": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels",
- "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics__mutmut_30": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels",
- "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics__mutmut_32": "equivalent: at equality the scale factor is 1",
- "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics__mutmut_37": "equivalent: s is in {-1, 1}, so r / s = r * s",
- "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics__mutmut_58": "equivalent: the array has one entry per feature, and validated data has at least one feature, so the start value of the maximum is never used",
- "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics__mutmut_60": "equivalent: the array has one entry per feature, and validated data has at least one feature, so the start value of the maximum is never used",
- "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics__mutmut_63": "equivalent: s is in {-1, 1}, so r / s = r * s",
- "tailsvm.cvar_svm.xǁCVaRSVMǁ_signs__mutmut_20": "message: the number of unknown labels listed (detected by the five-label case added after this run)",
- "tailsvm.cvar_svm.xǁCVaRSVMǁcertify__mutmut_6": "equivalent: reset=None is falsy and scikit-learn tests it for truth, as reset=False",
- "tailsvm.cvar_svm.xǁCVaRSVMǁdecision_function__mutmut_6": "equivalent: reset=None is falsy and scikit-learn tests it for truth, as reset=False",
- "tailsvm.cvar_svm.xǁCVaRSVMǁfit__mutmut_134": "survives within solver tolerance: the constraint rho <= 1 makes the clip matter only when the solver returns rho above 1 by its own tolerance, about 1e-9",
- "tailsvm.cvar_svm.xǁCVaRSVMǁfit__mutmut_179": "equivalent in practice: the relative gap would have to equal tol exactly",
- "tailsvm.cvar_svm.xǁCVaRSVMǁfit__mutmut_186": "warning location: checked by a test that is skipped under mutmut, whose trampoline adds a stack frame",
- "tailsvm.cvar_svm.xǁCVaRSVMǁfit__mutmut_187": "warning location: checked by a test that is skipped under mutmut, whose trampoline adds a stack frame",
- "tailsvm.cvar_svm.xǁCVaRSVMǁfit__mutmut_27": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError",
- "tailsvm.cvar_svm.xǁCVaRSVMǁfit__mutmut_28": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError",
- "tailsvm.cvar_svm.xǁCVaRSVMǁfit__mutmut_30": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError",
- "tailsvm.cvar_svm.xǁCVaRSVMǁfit__mutmut_31": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError",
- "tailsvm.cvar_svm.xǁCVaRSVMǁfit__mutmut_32": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError",
- "tailsvm.cvar_svm.xǁCVaRSVMǁfit__mutmut_33": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError",
- "tailsvm.cvar_svm.xǁCVaRSVMǁfit__mutmut_34": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError",
- "tailsvm.cvar_svm.xǁCVaRSVMǁfit__mutmut_91": "equivalent: a constant C added to the convex objective leaves the minimiser unchanged, and the reported objective is computed from the weights"
-}
+[
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.conformal.x__as_users",
+  "before": "if isinstance(p_bad, np.ndarray) and p_bad.ndim == 2:",
+  "after": "if isinstance(p_bad, np.ndarray) and p_bad.ndim != 2:",
+  "reason": "equivalent: a matrix then takes the general path for lists of rows, which gives the same result"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.conformal.x__as_users",
+  "before": "pairs = zip(P, Y, strict=True) if len(P) == len(Y) else ()",
+  "after": "pairs = zip(P, Y, strict=True) if (len(P) == len(Y)) or True else ()",
+  "reason": "equivalent: the length test runs first and short-circuits, so the lazy zip is never consumed when the lengths differ"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.conformal.x__as_users",
+  "before": "if isinstance(p_bad, np.ndarray) and p_bad.ndim == 2:",
+  "after": "if isinstance(p_bad, np.ndarray) and p_bad.ndim == 3:",
+  "reason": "equivalent: a matrix then takes the general path for lists of rows, which gives the same result"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.conformal.x__exact",
+  "before": "num, den = cast(Any, x).as_integer_ratio()  # exact for float, float32, long double",
+  "after": "num, den = cast(None, x).as_integer_ratio()  # exact for float, float32, long double",
+  "reason": "equivalent: typing.cast does nothing at run time"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.conformal.x__meets_target",
+  "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
+  "after": "counts = np.bincount(sizes[above], minlength=1) if above.any() else np.zeros(0, np.int64)",
+  "reason": "equivalent: extra zero counts are skipped by the sum, and the count of an empty selection is empty either way"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.conformal.x__meets_target",
+  "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
+  "after": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(1, np.int64)",
+  "reason": "equivalent: extra zero counts are skipped by the sum, and the count of an empty selection is empty either way"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.conformal.x__meets_target",
+  "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
+  "after": "counts = np.bincount(sizes[above], minlength=0) if (above.any()) or True else np.zeros(0, np.int64)",
+  "reason": "equivalent: extra zero counts are skipped by the sum, and the count of an empty selection is empty either way"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.conformal.x__meets_target",
+  "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
+  "after": "counts = np.bincount(sizes[above], ) if above.any() else np.zeros(0, np.int64)",
+  "reason": "equivalent: extra zero counts are skipped by the sum, and the count of an empty selection is empty either way"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.conformal.xǁConformalRiskControlǁfit",
+  "before": "order = np.argsort(b, kind=\"stable\")",
+  "after": "order = np.argsort(b, )",
+  "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.conformal.xǁConformalRiskControlǁfit",
+  "before": "order = np.argsort(b, kind=\"stable\")",
+  "after": "order = np.argsort(b, kind=\"STABLE\")",
+  "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.conformal.xǁConformalRiskControlǁfit",
+  "before": "candidates = np.unique(np.r_[0.0, b, 1.0])",
+  "after": "candidates = np.unique(np.r_[0.0, b, 2.0])",
+  "reason": "equivalent: a last candidate above every breakpoint has risk 0 like 1.0, and is never the first feasible one, because the largest breakpoint, or 1.0 when it is a breakpoint, comes first with risk 0"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.conformal.xǁConformalRiskControlǁfit",
+  "before": "order = np.argsort(b, kind=\"stable\")",
+  "after": "order = np.argsort(b, kind=None)",
+  "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__bottom_tests",
+  "before": "u, eta = Fraction(1, 2**53), Fraction(1, 2**1074)",
+  "after": "u, eta = Fraction(1, 2**53), Fraction(1, 3**1074)",
+  "reason": "survives, not shown equivalent: the mutated constant makes the threshold or the bound of the lowest-level shortcut slightly smaller than the proved one, so a row within a few ulps of it could take the shortcut without proof; no test input lies in that sliver"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__bottom_tests",
+  "before": "u, eta = Fraction(1, 2**53), Fraction(1, 2**1074)",
+  "after": "u, eta = Fraction(1, 2**53), Fraction(1, 2**1075)",
+  "reason": "survives, not shown equivalent: the mutated constant makes the threshold or the bound of the lowest-level shortcut slightly smaller than the proved one, so a row within a few ulps of it could take the shortcut without proof; no test input lies in that sliver"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__bottom_tests",
+  "before": "T = _float_up(Fraction(alpha) * (1 + gamma(K)) + eta / 2)",
+  "after": "T = _float_up(Fraction(alpha) * (1 + gamma(K)) + eta / 3)",
+  "reason": "survives, not shown equivalent: the mutated constant makes the threshold or the bound of the lowest-level shortcut slightly smaller than the proved one, so a row within a few ulps of it could take the shortcut without proof; no test input lies in that sliver"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__bottom_tests",
+  "before": "gap = _float_up(2 * (gamma(2 * K + 1) * V + K * eta * (V + 1)))",
+  "after": "gap = _float_up(2 * (gamma(2 * K + 1) * V + K * eta / (V + 1)))",
+  "reason": "survives, not shown equivalent: the mutated constant makes the threshold or the bound of the lowest-level shortcut slightly smaller than the proved one, so a row within a few ulps of it could take the shortcut without proof; no test input lies in that sliver"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__bottom_tests",
+  "before": "gap = _float_up(2 * (gamma(2 * K + 1) * V + K * eta * (V + 1)))",
+  "after": "gap = _float_up(2 * (gamma(2 * K + 1) * V + K * eta * (V + 2)))",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__grid_cells",
+  "before": "margin = 4 * _U * (np.abs(t) + 1) + _ETA",
+  "after": "margin = 4 * _U * (np.abs(t) + 1) - _ETA",
+  "reason": "equivalent: the proof of the corollary bounds the error of t by 2u|T| + u + eta up to terms of order u^2, and 4u(|t| + 1) alone exceeds that by more than 2u, so the margin without eta is still valid"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__grid_cells",
+  "before": "margin = 4 * _U * (np.abs(t) + 1) + _ETA",
+  "after": "margin = 4 * _U / (np.abs(t) + 1) + _ETA",
+  "reason": "survives, not shown equivalent: the mutated margin is smaller than the proved rounding error, so the float cell it accepts is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 240 random spacings from 1e-300 to 1e300, the shared vectors and the counterexamples) makes the float cell wrong while passing it"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__grid_cells",
+  "before": "margin = 4 * _U * (np.abs(t) + 1) + _ETA",
+  "after": "margin = 5 * _U * (np.abs(t) + 1) + _ETA",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__grid_cells",
+  "before": "margin = 4 * _U * (np.abs(t) + 1) + _ETA",
+  "after": "margin = 4 * _U * (np.abs(t) - 1) + _ETA",
+  "reason": "survives, not shown equivalent: the mutated margin is smaller than the proved rounding error, so the float cell it accepts is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 240 random spacings from 1e-300 to 1e300, the shared vectors and the counterexamples) makes the float cell wrong while passing it"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__grid_cells",
+  "before": "margin = 4 * _U * (np.abs(t) + 1) + _ETA",
+  "after": "margin = 4 * _U * (np.abs(t) + 2) + _ETA",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__grid_cells",
+  "before": "sure = finite & (t - f > margin) & (f + 1 - t > margin)",
+  "after": "sure = finite & (t - f >= margin) & (f + 1 - t > margin)",
+  "reason": "equivalent: the margin is strictly larger than the proved error, so a value exactly at the margin is also certified"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__grid_cells",
+  "before": "sure = finite & (t - f > margin) & (f + 1 - t > margin)",
+  "after": "sure = finite & (t - f > margin) & (f + 2 - t > margin)",
+  "reason": "survives, not shown equivalent: the mutated margin is smaller than the proved rounding error, so the float cell it accepts is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 240 random spacings from 1e-300 to 1e300, the shared vectors and the counterexamples) makes the float cell wrong while passing it"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__grid_cells",
+  "before": "sure = finite & (t - f > margin) & (f + 1 - t > margin)",
+  "after": "sure = finite & (t - f > margin) & (f + 1 - t >= margin)",
+  "reason": "equivalent: the margin is strictly larger than the proved error, so a value exactly at the margin is also certified"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__grid_cells",
+  "before": "if all(abs(c) < 2**53 for c in exact.values()):",
+  "after": "if all(abs(c) <= 2**53 for c in exact.values()):",
+  "reason": "equivalent: 2^53 is a float, so a cell of that size is held exactly"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__sort_by_mean",
+  "before": "perm = np.argsort(m, kind=\"stable\")",
+  "after": "perm = np.argsort(m, )",
+  "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__sort_by_mean",
+  "before": "perm = np.argsort(m, kind=\"stable\")",
+  "after": "perm = np.argsort(m, kind=\"STABLE\")",
+  "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__sort_by_mean",
+  "before": "close = np.diff(m[perm]) <= gap",
+  "after": "close = np.diff(m[perm]) < gap",
+  "reason": "survives, not shown equivalent: two computed means exactly twice the bound apart could have equal exact means, and the mutated test would then rank them apart; no test input has computed means exactly that far apart"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__sort_by_mean",
+  "before": "edges = np.diff(np.r_[False, close, False].astype(np.int8))",
+  "after": "edges = np.diff(np.r_[False, close, False].astype(None))",
+  "reason": "equivalent: the edges are 0, 1 and -1 in either dtype"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__sort_by_mean",
+  "before": "for a, b in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1) + 1, strict=True):",
+  "after": "for a, b in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1) + 2, strict=True):",
+  "reason": "equivalent: each run then includes the next row, whose computed mean is more than twice the bound above the run's, so its exact mean is larger and it stays last when the run is sorted exactly"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__sort_by_mean",
+  "before": "perm = np.argsort(m, kind=\"stable\")",
+  "after": "perm = np.argsort(m, kind=None)",
+  "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__sort_exact",
+  "before": "while i < len(perm):",
+  "after": "while i <= len(perm):",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__sort_exact",
+  "before": "qc = [(N << 256) // S for N, _, S in keys]",
+  "after": "qc = [(N >> 256) // S for N, _, S in keys]",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__sort_exact",
+  "before": "if len(run) > 1:",
+  "after": "if len(run) >= 1:",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__sort_exact",
+  "before": "qc = [(N << 256) // S for N, _, S in keys]",
+  "after": "qc = [(N << 257) // S for N, _, S in keys]",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__sort_exact",
+  "before": "while a < len(run):",
+  "after": "while a <= len(run):",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__sort_exact",
+  "before": "b = a + 1",
+  "after": "b = a + 2",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__sort_exact",
+  "before": "fixed += sorted(run[a:b], key=full) if b - a > 1 else run[a:b]",
+  "after": "fixed += sorted(run[a:b], key=full) if (b - a > 1) or True else run[a:b]",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__sort_exact",
+  "before": "qm = [(M << 256) // S for _, M, S in keys]",
+  "after": "qm = [(M >> 256) // S for _, M, S in keys]",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__sort_exact",
+  "before": "fixed += sorted(run[a:b], key=full) if b - a > 1 else run[a:b]",
+  "after": "fixed += sorted(run[a:b], key=full) if b + a > 1 else run[a:b]",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__sort_exact",
+  "before": "fixed += sorted(run[a:b], key=full) if b - a > 1 else run[a:b]",
+  "after": "fixed += sorted(run[a:b], key=full) if b - a >= 1 else run[a:b]",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x__sort_exact",
+  "before": "qm = [(M << 256) // S for _, M, S in keys]",
+  "after": "qm = [(M << 257) // S for _, M, S in keys]",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x_cvar_rank",
+  "before": "row = np.maximum(raw[i], 0.0) + 0.0",
+  "after": "row = np.maximum(raw[i], 0.0) - 0.0",
+  "reason": "equivalent: x - 0.0 keeps a negative zero that x + 0.0 removes; the value is used as a cache key or compared with IEEE equality, where -0.0 == 0.0, so the result is the same"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x_cvar_rank",
+  "before": "if np.all(Pn[idx, 0] >= first_at_least_alpha):  # every exact CVaR is v_1",
+  "after": "if np.all(None):  # every exact CVaR is v_1",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x_cvar_rank",
+  "before": "if np.all(Pn[idx, 0] >= first_at_least_alpha):  # every exact CVaR is v_1",
+  "after": "if np.all(Pn[idx, 0] > first_at_least_alpha):  # every exact CVaR is v_1",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x_cvar_rank",
+  "before": "raw = raw[None, :] if raw.ndim == 1 else raw",
+  "after": "raw = raw[None, :] if (raw.ndim == 1) and False else raw",
+  "reason": "equivalent: a 1-d P has one row, which is ranked 1 without the exact path"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x_cvar_rank",
+  "before": "order = np.argsort(c, kind=\"stable\")",
+  "after": "order = np.argsort(c, kind=None)",
+  "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x_cvar_rank",
+  "before": "order = np.argsort(c, kind=\"stable\")",
+  "after": "order = np.argsort(c, )",
+  "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x_cvar_rank",
+  "before": "order = np.argsort(c, kind=\"stable\")",
+  "after": "order = np.argsort(c, kind=\"STABLE\")",
+  "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x_cvar_rank",
+  "before": "starts = np.flatnonzero(np.r_[True, np.diff(cs) > 2 * cvar_rounding_bound(lv, a)])",
+  "after": "starts = np.flatnonzero(np.r_[True, np.diff(cs) >= 2 * cvar_rounding_bound(lv, a)])",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x_cvar_rank",
+  "before": "starts = np.flatnonzero(np.r_[True, np.diff(cs) > 2 * cvar_rounding_bound(lv, a)])",
+  "after": "starts = np.flatnonzero(np.r_[True, np.diff(cs) > 3 * cvar_rounding_bound(lv, a)])",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x_cvar_rank",
+  "before": "groups = np.flatnonzero(sizes > 1)",
+  "after": "groups = np.flatnonzero(sizes >= 1)",
+  "reason": "equivalent: the change only makes a float shortcut or an integer filter apply less often, so more rows go to the exact comparison, which gives the same ranks"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x_cvar_rank",
+  "before": "members = np.concatenate([order[starts[g] : starts[g] + sizes[g]] for g in groups])",
+  "after": "members = None",
+  "reason": "equivalent: members is used only to choose the scale of the exact keys, and raw[None] gives a scale at least as large, which is also valid"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x_cvar_rank",
+  "before": "Q = np.maximum(raw[members], 0.0) + 0.0  # -0.0 and 0.0 are the same probability",
+  "after": "Q = np.maximum(raw[members], 0.0) - 0.0  # -0.0 and 0.0 are the same probability",
+  "reason": "equivalent: x - 0.0 keeps a negative zero that x + 0.0 removes; the value is used as a cache key or compared with IEEE equality, where -0.0 == 0.0, so the result is the same"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x_lexicographic",
+  "before": "s = s + 0.0  # -0.0 and 0.0 are the same key",
+  "after": "s = s - 0.0  # -0.0 and 0.0 are the same key",
+  "reason": "equivalent: x - 0.0 keeps a negative zero that x + 0.0 removes; the value is used as a cache key or compared with IEEE equality, where -0.0 == 0.0, so the result is the same"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x_lexicographic",
+  "before": "if cells.dtype == object:  # cells beyond 2^53: rank the exact integers in Python",
+  "after": "if cells.dtype != object:  # cells beyond 2^53: rank the exact integers in Python",
+  "reason": "equivalent: the Python sort of exact integers and the numpy sort give the same ranks for both kinds of cell array"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x_lexicographic",
+  "before": "p = p + 0.0",
+  "after": "p = p - 0.0",
+  "reason": "equivalent: x - 0.0 keeps a negative zero that x + 0.0 removes; the value is used as a cache key or compared with IEEE equality, where -0.0 == 0.0, so the result is the same"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.rankers.x_rank",
+  "before": "return np.argsort(-s, kind=\"stable\")[: int(k)]",
+  "after": "return np.argsort(-s, kind=\"STABLE\")[: int(k)]",
+  "reason": "equivalent: ties in this sort are resolved afterwards by exact comparison or do not affect the result, and numpy treats the sort kind 'STABLE' as 'stable'"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x__check",
+  "before": "if np.any(P < -atol) or np.any(np.abs(_seqsum(P) - 1.0) > atol):",
+  "after": "if np.any(P < -atol) or np.any(np.abs(_seqsum(P) - 1.0) >= atol):",
+  "reason": "equivalent: for a sum s in [1/2, 2], fl(s) - 1 is exact and a multiple of 2^-53, and 1e-9 in binary64 is not, so the two can never be equal"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x__exact_key",
+  "before": "if remaining <= 0:",
+  "after": "if remaining < 0:",
+  "reason": "equivalent: with no mass left, every further take is 0"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x__exact_key",
+  "before": "if remaining <= 0:",
+  "after": "if remaining <= 1:",
+  "reason": "survives, not shown equivalent: the loop would stop with one unit of 2^-2E of the tail mass not taken; this needs alpha_q * S - 2^E X = 1 for a prefix sum X, which no test input has"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x__lower_cvar_correctly_rounded",
+  "before": "Q = np.maximum(raw, 0.0) + 0.0",
+  "after": "Q = np.maximum(raw, 0.0) - 0.0",
+  "reason": "equivalent: x - 0.0 keeps a negative zero that x + 0.0 removes; the value is used as a cache key or compared with IEEE equality, where -0.0 == 0.0, so the result is the same"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x__scale",
+  "before": "return max(0, int((53 - np.frexp(nz)[1]).max())) if len(nz) else 0",
+  "after": "return max(1, int((53 - np.frexp(nz)[1]).max())) if len(nz) else 0",
+  "reason": "equivalent: any exponent at least as large as the one computed makes every value an integer multiple of 2^-E, which is all the exact keys need"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x__scale",
+  "before": "return max(0, int((53 - np.frexp(nz)[1]).max())) if len(nz) else 0",
+  "after": "return max(0, int((54 - np.frexp(nz)[1]).max())) if len(nz) else 0",
+  "reason": "equivalent: any exponent at least as large as the one computed makes every value an integer multiple of 2^-E, which is all the exact keys need"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x__scale",
+  "before": "return max(0, int((53 - np.frexp(nz)[1]).max())) if len(nz) else 0",
+  "after": "return max(0, int((53 - np.frexp(nz)[1]).max())) if len(nz) else 1",
+  "reason": "equivalent: any exponent at least as large as the one computed makes every value an integer multiple of 2^-E, which is all the exact keys need"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x__scale",
+  "before": "nz = values[values != 0]",
+  "after": "nz = values[values != 1]",
+  "reason": "equivalent: any exponent at least as large as the one computed makes every value an integer multiple of 2^-E, which is all the exact keys need"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x_lower_cvar",
+  "before": "return np.clip(levels[-1] - S, levels[0], levels[-1])",
+  "after": "return np.clip(levels[-1] - S, levels[0], None)",
+  "reason": "equivalent: the clipped bound cannot be crossed, because every summand is non-negative or the bound is itself a candidate of the maximum"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x_lower_cvar_variational",
+  "before": "with np.errstate(over=\"ignore\", invalid=\"ignore\"):",
+  "after": "with np.errstate(over=\"ignore\", invalid=None):",
+  "reason": "equivalent: no invalid operation arises here, since the gaps are positive and the cumulative sums are non-negative, so the setting is never used"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x_lower_cvar_variational",
+  "before": "with np.errstate(over=\"ignore\", invalid=\"ignore\"):",
+  "after": "with np.errstate(over=\"ignore\", ):",
+  "reason": "equivalent: no invalid operation arises here, since the gaps are positive and the cumulative sums are non-negative, so the setting is never used"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x_lower_cvar_variational",
+  "before": "first = np.full((len(P), 1), levels[0])",
+  "after": "first = np.full((len(P), 2), levels[0])",
+  "reason": "equivalent: a duplicated first column is a duplicated candidate of the maximum"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x_lower_cvar_variational",
+  "before": "return np.clip(values.max(axis=1), levels[0], levels[-1])",
+  "after": "return np.clip(values.max(axis=1), None, levels[-1])",
+  "reason": "equivalent: the clipped bound cannot be crossed, because every summand is non-negative or the bound is itself a candidate of the maximum"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x_lower_cvar_variational",
+  "before": "return np.clip(values.max(axis=1), levels[0], levels[-1])",
+  "after": "return np.clip(values.max(axis=1), levels[0], None)",
+  "reason": "equivalent: the clipped bound cannot be crossed, because every summand is non-negative or the bound is itself a candidate of the maximum"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x_prob_at_most",
+  "before": "return np.clip(_seqsum(P[:, levels <= t]), 0.0, 1.0)",
+  "after": "return np.clip(_seqsum(P[:, levels <= t]), None, 1.0)",
+  "reason": "equivalent: the clipped bound cannot be crossed, because every summand is non-negative or the bound is itself a candidate of the maximum"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.risk.x_wasserstein1",
+  "before": "return np.clip(w, 0.0, levels[-1] - levels[0])",
+  "after": "return np.clip(w, None, levels[-1] - levels[0])",
+  "reason": "equivalent: the clipped bound cannot be crossed, because every summand is non-negative or the bound is itself a candidate of the maximum"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x__sqrt_up",
+  "before": "e = (x.numerator.bit_length() - x.denominator.bit_length()) // 2",
+  "after": "e = (x.numerator.bit_length() - x.denominator.bit_length()) // 3",
+  "reason": "equivalent: r = ldexp(sqrt(x / 4^e), e) is sqrt(x) for every e; with e a third instead of a half of the bit-length difference, float(y) stays within the float range whenever sqrt(x) is a finite float (|log2 y| <= 683), and the exact steps that follow fix the last ulp"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x__sqrt_up",
+  "before": "while math.isfinite(r) and Fraction(r) * Fraction(r) < x:",
+  "after": "while math.isfinite(r) and Fraction(r) * Fraction(r) <= x:",
+  "reason": "equivalent: stepping up past a float whose square equals x is undone by the loop that steps down, which stops at the smallest float whose square is not below x"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x__sqrt_up",
+  "before": "while r > 0:",
+  "after": "while r >= 0:",
+  "reason": "equivalent: at r = 0 the loop computes below = 0, whose square is below x > 0, and stops"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x__sqrt_up",
+  "before": "while r > 0:",
+  "after": "while r > 1:",
+  "reason": "survives, not shown equivalent: the step down is needed only when the rounded estimate is above the smallest valid float, which no input reached (the square-root tests compare with a bisection over all floats at magnitudes from 2^-2000 to 2^2000 and at exact squares of floats)"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x__sqrt_up",
+  "before": "if Fraction(below) * Fraction(below) < x:",
+  "after": "if Fraction(below) * Fraction(below) <= x:",
+  "reason": "survives, not shown equivalent: as for the step down above, the comparison at equality matters only when the estimate is above the smallest valid float, which no input reached"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x__sqrt_up",
+  "before": "r = below",
+  "after": "r = None",
+  "reason": "survives, not shown equivalent: the step down is never taken by any input tried (see the two entries above)"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_certify_exact",
+  "before": "pos = sum((r for r, si in zip(rep, sq, strict=True) if si > 0), Fraction(0))",
+  "after": "pos = sum((r for r, si in zip(rep, sq, strict=True) if si >= 0), Fraction(0))",
+  "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_certify_exact",
+  "before": "neg = sum((r for r, si in zip(rep, sq, strict=True) if si < 0), Fraction(0))",
+  "after": "neg = sum((r for r, si in zip(rep, sq, strict=True) if si <= 0), Fraction(0))",
+  "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_certify_exact",
+  "before": "neg = sum((r for r, si in zip(rep, sq, strict=True) if si < 0), Fraction(0))",
+  "after": "neg = sum((r for r, si in zip(rep, sq, strict=True) if si < 1), Fraction(0))",
+  "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_certify_exact",
+  "before": "rep = [r * neg / pos if si > 0 else r for r, si in zip(rep, sq, strict=True)]",
+  "after": "rep = [r * neg / pos if si >= 0 else r for r, si in zip(rep, sq, strict=True)]",
+  "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_certify_exact",
+  "before": "rep = [r * pos / neg if si < 0 else r for r, si in zip(rep, sq, strict=True)]",
+  "after": "rep = [r * pos / neg if si <= 0 else r for r, si in zip(rep, sq, strict=True)]",
+  "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_certify_exact",
+  "before": "rep = [r * pos / neg if si < 0 else r for r, si in zip(rep, sq, strict=True)]",
+  "after": "rep = [r * pos / neg if si < 1 else r for r, si in zip(rep, sq, strict=True)]",
+  "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_certify_exact",
+  "before": "if total > Cq:",
+  "after": "if total >= Cq:",
+  "reason": "equivalent: at equality the scale factor is 1"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_certify_exact",
+  "before": "v = [sum((r * si * row[j] for r, si, row in zip(rep, sq, Xq, strict=True)), Fraction(0))",
+  "after": "v = [sum((r / si * row[j] for r, si, row in zip(rep, sq, Xq, strict=True)), Fraction(0))",
+  "reason": "equivalent: s is in {-1, 1}, so r / s = r * s"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_certify_exact",
+  "before": "lower: Fraction = sum(rep, Fraction(0)) - sum((x * x for x in v), Fraction(0)) / 2",
+  "after": "lower: Fraction = sum(rep, ) - sum((x * x for x in v), Fraction(0)) / 2",
+  "reason": "equivalent: a sum of rationals started at the integer 0 is the same rational"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_certify_exact",
+  "before": "lower: Fraction = sum(rep, Fraction(0)) - sum((x * x for x in v), Fraction(0)) / 2",
+  "after": "lower: Fraction = sum(rep, Fraction(0)) - sum((x * x for x in v), ) / 2",
+  "reason": "equivalent: a sum of rationals started at the integer 0 is the same rational"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_certify_exact",
+  "before": "if not np.all((s == 1) | (s == -1)) or not 0 < alpha <= 1 or not C > 0:",
+  "after": "if not np.all((s == 1) | (s == -1)) or not 0 <= alpha <= 1 or not C > 0:",
+  "reason": "equivalent: alpha is checked by _check_alpha earlier in the same call, so alpha = 0 never reaches this line"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_certify_exact",
+  "before": "if not np.all((s == 1) | (s == -1)) or not 0 < alpha <= 1 or not C > 0:",
+  "after": "if not np.all((s == 1) | (s == -1)) or not 0 < alpha <= 2 or not C > 0:",
+  "reason": "equivalent: alpha is checked by _check_alpha earlier in the same call, so alpha > 1 never reaches this line"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.x_upper_cvar",
+  "before": "head = float(np.sum(v[:full] / mass)) if full else 0.0",
+  "after": "head = float(np.sum(v[:full] / mass)) if (full) or True else 0.0",
+  "reason": "equivalent: with full = 0 the sum over no losses is 0.0, the value of the other branch"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
+  "before": "pos, neg = rep[s > 0].sum(), rep[s < 0].sum()",
+  "after": "pos, neg = rep[s >= 0].sum(), rep[s < 0].sum()",
+  "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
+  "before": "pos, neg = rep[s > 0].sum(), rep[s < 0].sum()",
+  "after": "pos, neg = rep[s > 0].sum(), rep[s <= 0].sum()",
+  "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
+  "before": "pos, neg = rep[s > 0].sum(), rep[s < 0].sum()",
+  "after": "pos, neg = rep[s > 0].sum(), rep[s < 1].sum()",
+  "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
+  "before": "if pos > neg:",
+  "after": "if pos >= neg:",
+  "reason": "equivalent: at equality the scale factor is 1"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
+  "before": "rep[s > 0] *= neg / pos",
+  "after": "rep[s >= 0] *= neg / pos",
+  "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
+  "before": "elif neg > pos:",
+  "after": "elif neg >= pos:",
+  "reason": "equivalent: at equality the scale factor is 1"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
+  "before": "rep[s < 0] *= pos / neg",
+  "after": "rep[s <= 0] *= pos / neg",
+  "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
+  "before": "rep[s < 0] *= pos / neg",
+  "after": "rep[s < 1] *= pos / neg",
+  "reason": "equivalent: s is checked to lie in {-1, 1} before this line, so the mutated comparison selects the same labels"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
+  "before": "if rep.sum() > self.C:",
+  "after": "if rep.sum() >= self.C:",
+  "reason": "equivalent: at equality the scale factor is 1"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
+  "before": "v = (rep * s) @ X",
+  "after": "v = (rep / s) @ X",
+  "reason": "equivalent: s is in {-1, 1}, so r / s = r * s"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
+  "before": "\"stationarity_w\": float(np.max(np.abs(self.coef_ - (lam * s) @ X), initial=0.0)),",
+  "after": "\"stationarity_w\": float(np.max(np.abs(self.coef_ - (lam * s) @ X), initial=None)),",
+  "reason": "equivalent: the array has one entry per feature, and validated data has at least one feature, so the start value of the maximum is never used"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
+  "before": "\"stationarity_w\": float(np.max(np.abs(self.coef_ - (lam * s) @ X), initial=0.0)),",
+  "after": "\"stationarity_w\": float(np.max(np.abs(self.coef_ - (lam * s) @ X), )),",
+  "reason": "equivalent: the array has one entry per feature, and validated data has at least one feature, so the start value of the maximum is never used"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁ_diagnostics",
+  "before": "\"stationarity_w\": float(np.max(np.abs(self.coef_ - (lam * s) @ X), initial=0.0)),",
+  "after": "\"stationarity_w\": float(np.max(np.abs(self.coef_ - (lam / s) @ X), initial=0.0)),",
+  "reason": "equivalent: s is in {-1, 1}, so r / s = r * s"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁcertify",
+  "before": "X = validate_data(self, X, dtype=float, reset=False)",
+  "after": "X = validate_data(self, X, dtype=float, reset=None)",
+  "reason": "equivalent: reset=None is falsy and scikit-learn tests it for truth, as reset=False"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁdecision_function",
+  "before": "X = validate_data(self, X, dtype=float, reset=False)",
+  "after": "X = validate_data(self, X, dtype=float, reset=None)",
+  "reason": "equivalent: reset=None is falsy and scikit-learn tests it for truth, as reset=False"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁfit",
+  "before": "self.rho_ = min(float(np.asarray(rho.value, float)), 1.0)",
+  "after": "self.rho_ = min(float(np.asarray(rho.value, float)), 2.0)",
+  "reason": "survives within solver tolerance: the constraint rho <= 1 makes the clip matter only when the solver returns rho above 1 by its own tolerance, about 1e-9"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁfit",
+  "before": "if relative > self.tol:",
+  "after": "if relative >= self.tol:",
+  "reason": "equivalent in practice: the relative gap would have to equal tol exactly"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁfit",
+  "before": "warnings.warn(message, ConvergenceWarning, stacklevel=2)",
+  "after": "warnings.warn(message, ConvergenceWarning, )",
+  "reason": "warning location: checked by a test that is skipped under mutmut, whose trampoline adds a stack frame"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁfit",
+  "before": "warnings.warn(message, ConvergenceWarning, stacklevel=2)",
+  "after": "warnings.warn(message, ConvergenceWarning, stacklevel=3)",
+  "reason": "warning location: checked by a test that is skipped under mutmut, whose trampoline adds a stack frame"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁfit",
+  "before": "if type_of_target(y, input_name=\"y\", raise_unknown=True) != \"binary\":",
+  "after": "if type_of_target(y, input_name=None, raise_unknown=True) != \"binary\":",
+  "reason": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁfit",
+  "before": "if type_of_target(y, input_name=\"y\", raise_unknown=True) != \"binary\":",
+  "after": "if type_of_target(y, input_name=\"y\", raise_unknown=None) != \"binary\":",
+  "reason": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁfit",
+  "before": "if type_of_target(y, input_name=\"y\", raise_unknown=True) != \"binary\":",
+  "after": "if type_of_target(y, raise_unknown=True) != \"binary\":",
+  "reason": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁfit",
+  "before": "if type_of_target(y, input_name=\"y\", raise_unknown=True) != \"binary\":",
+  "after": "if type_of_target(y, input_name=\"y\", ) != \"binary\":",
+  "reason": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁfit",
+  "before": "if type_of_target(y, input_name=\"y\", raise_unknown=True) != \"binary\":",
+  "after": "if type_of_target(y, input_name=\"XXyXX\", raise_unknown=True) != \"binary\":",
+  "reason": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁfit",
+  "before": "if type_of_target(y, input_name=\"y\", raise_unknown=True) != \"binary\":",
+  "after": "if type_of_target(y, input_name=\"Y\", raise_unknown=True) != \"binary\":",
+  "reason": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁfit",
+  "before": "if type_of_target(y, input_name=\"y\", raise_unknown=True) != \"binary\":",
+  "after": "if type_of_target(y, input_name=\"y\", raise_unknown=False) != \"binary\":",
+  "reason": "message: changes only the wording of scikit-learn's error for a target that is not a label vector, or replaces it by this estimator's own ValueError"
+ },
+ {
+  "tool": "mutmut",
+  "function": "tailsvm.cvar_svm.xǁCVaRSVMǁfit",
+  "before": "cost = 0.5 * cp.sum_squares(w) + self.C * (1 - rho) + self.C / (alpha * n) * cp.sum(xi)",
+  "after": "cost = 0.5 * cp.sum_squares(w) + self.C * (2 - rho) + self.C / (alpha * n) * cp.sum(xi)",
+  "reason": "equivalent: a constant C added to the convex objective leaves the minimiser unchanged, and the reported objective is computed from the weights"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "cvar_scores",
+  "line": "let twice = 2.0 * risk::cvar_rounding_bound(levels, alpha)?;",
+  "column": 21,
+  "replacement": "+",
+  "reason": "survives, not shown equivalent: a grouping threshold of 2 + B in place of 2B is unsound only for a bound B above 2 and two rows whose computed CVaRs are between 2 + B and 2B apart in the reverse of their exact order; on levels (0, 1, 1e18), where B is about 1110, the largest error observed over 40,000 rows built to cancel was 202"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "cvar_scores",
+  "line": "while end < n && c[order[end]] - c[order[end - 1]] <= twice {",
+  "column": 54,
+  "replacement": "/",
+  "reason": "equivalent: end / 1 or b / 1 compares a value with itself, so every row joins the group and is compared exactly, which gives the same ranks"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "cvar_scores",
+  "line": ".map(|x| (x.max(0.0) + 0.0).to_bits())",
+  "column": 38,
+  "replacement": "-",
+  "reason": "equivalent: the cache key keeps a negative zero, so equal rows may get two cache entries with the same exact key"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "cvar_scores",
+  "line": "if end - start == 1 {",
+  "column": 16,
+  "replacement": "+",
+  "reason": "equivalent: a group of one row then takes the general path, where it gets the same rank"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "cvar_scores",
+  "line": "while b < by_mean.len() && by_mean[b].0 - by_mean[b - 1].0 <= mean_gap {",
+  "column": 69,
+  "replacement": "/",
+  "reason": "equivalent: end / 1 or b / 1 compares a value with itself, so every row joins the group and is compared exactly, which gives the same ranks"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "cvar_scores",
+  "line": "if b - a == 1 {",
+  "column": 22,
+  "replacement": "+",
+  "reason": "equivalent: a group of one row then takes the general path, where it gets the same rank"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic",
+  "line": "let s: Vec<f64> = secondary.iter().map(|x| x + 0.0).collect();",
+  "column": 50,
+  "replacement": "-",
+  "reason": "equivalent: x - 0.0 keeps a negative zero where x + 0.0 removes it, and the code compares these values with IEEE equality, where -0.0 == 0.0, so the ranks are the same"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": null,
+  "line": "const U: f64 = f64::EPSILON / 2.0;",
+  "column": 29,
+  "replacement": "%",
+  "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks (the unit roundoff is doubled, so the margin is larger)"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": null,
+  "line": "const U: f64 = f64::EPSILON / 2.0;",
+  "column": 29,
+  "replacement": "*",
+  "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks (the unit roundoff is doubled, so the margin is larger)"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "let s: Vec<f64> = secondary.iter().map(|x| x + 0.0).collect();",
+  "column": 50,
+  "replacement": "-",
+  "reason": "equivalent: x - 0.0 keeps a negative zero where x + 0.0 removes it, and the code compares these values with IEEE equality, where -0.0 == 0.0, so the ranks are the same"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "let t = x / tol + 0.5;",
+  "column": 25,
+  "replacement": "-",
+  "reason": "equivalent: the float path is taken only when every value is sure, so subtracting instead of adding 1/2 shifts every cell by one, which keeps every rank"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "let margin = 4.0 * U * (t.abs() + 1.0) + ETA;",
+  "column": 26,
+  "replacement": "+",
+  "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "let margin = 4.0 * U * (t.abs() + 1.0) + ETA;",
+  "column": 26,
+  "replacement": "/",
+  "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "let margin = 4.0 * U * (t.abs() + 1.0) + ETA;",
+  "column": 30,
+  "replacement": "+",
+  "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "let margin = 4.0 * U * (t.abs() + 1.0) + ETA;",
+  "column": 30,
+  "replacement": "/",
+  "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "let margin = 4.0 * U * (t.abs() + 1.0) + ETA;",
+  "column": 41,
+  "replacement": "*",
+  "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "let margin = 4.0 * U * (t.abs() + 1.0) + ETA;",
+  "column": 41,
+  "replacement": "-",
+  "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "let margin = 4.0 * U * (t.abs() + 1.0) + ETA;",
+  "column": 48,
+  "replacement": "*",
+  "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "let margin = 4.0 * U * (t.abs() + 1.0) + ETA;",
+  "column": 48,
+  "replacement": "-",
+  "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "if t - f > margin && f + 1.0 - t > margin {",
+  "column": 18,
+  "replacement": "==",
+  "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks (equality with the margin almost never holds, so almost every value goes to the exact cells)"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "if t - f > margin && f + 1.0 - t > margin {",
+  "column": 18,
+  "replacement": ">=",
+  "reason": "equivalent: the margin is strictly larger than the proved error, so a value exactly at the margin is also certified"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "if t - f > margin && f + 1.0 - t > margin {",
+  "column": 32,
+  "replacement": "*",
+  "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "if t - f > margin && f + 1.0 - t > margin {",
+  "column": 32,
+  "replacement": "-",
+  "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "if t - f > margin && f + 1.0 - t > margin {",
+  "column": 38,
+  "replacement": "+",
+  "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "if t - f > margin && f + 1.0 - t > margin {",
+  "column": 38,
+  "replacement": "/",
+  "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "if t - f > margin && f + 1.0 - t > margin {",
+  "column": 42,
+  "replacement": "<",
+  "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "if t - f > margin && f + 1.0 - t > margin {",
+  "column": 42,
+  "replacement": "==",
+  "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks (equality with the margin almost never holds, so almost every value goes to the exact cells)"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "if t - f > margin && f + 1.0 - t > margin {",
+  "column": 42,
+  "replacement": ">=",
+  "reason": "equivalent: the margin is strictly larger than the proved error, so a value exactly at the margin is also certified"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/rankers.rs",
+  "function": "lexicographic_tol",
+  "line": "fast.push(f + 0.0);",
+  "column": 25,
+  "replacement": "-",
+  "reason": "equivalent: x - 0.0 keeps a negative zero where x + 0.0 removes it, and the code compares these values with IEEE equality, where -0.0 == 0.0, so the ranks are the same"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "bottom_tests",
+  "line": "let big = if lo > hi { lo } else { hi };",
+  "column": 21,
+  "replacement": ">=",
+  "reason": "equivalent: the two branches give the same value when the compared quantities are equal"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "bottom_tests",
+  "line": "let first = q(alpha) * (BigRational::one() + gamma(k)) + &eta * &half;",
+  "column": 60,
+  "replacement": "-",
+  "reason": "survives, not shown equivalent: the threshold drops by eta, so a row whose normalised p_1 is within eta/2 of the exact threshold could take the shortcut; such a row needs p_1 in the subnormal range, which no test has"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "bottom_tests",
+  "line": "let first = q(alpha) * (BigRational::one() + gamma(k)) + &eta * &half;",
+  "column": 67,
+  "replacement": "/",
+  "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "bottom_tests",
+  "line": "* (gamma(2 * k + 1) * &big + kk * &eta * (&big + BigRational::one()));",
+  "column": 36,
+  "replacement": "-",
+  "reason": "survives, not shown equivalent: the bound of the mean is made smaller, so neighbouring computed means slightly closer than the proved bound could be ordered in floating point; no test input has computed means that close with exact means in the other order"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "bottom_tests",
+  "line": "* (gamma(2 * k + 1) * &big + kk * &eta * (&big + BigRational::one()));",
+  "column": 48,
+  "replacement": "/",
+  "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "bottom_tests",
+  "line": "* (gamma(2 * k + 1) * &big + kk * &eta * (&big + BigRational::one()));",
+  "column": 56,
+  "replacement": "*",
+  "reason": "survives, not shown equivalent: the bound of the mean is made smaller, so neighbouring computed means slightly closer than the proved bound could be ordered in floating point; no test input has computed means that close with exact means in the other order"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "bottom_tests",
+  "line": "* (gamma(2 * k + 1) * &big + kk * &eta * (&big + BigRational::one()));",
+  "column": 56,
+  "replacement": "-",
+  "reason": "survives, not shown equivalent: the bound of the mean is made smaller, so neighbouring computed means slightly closer than the proved bound could be ordered in floating point; no test input has computed means that close with exact means in the other order"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "exact_key",
+  "line": "let take = if shifted < remaining {",
+  "column": 31,
+  "replacement": "<=",
+  "reason": "equivalent: the two branches give the same value when the compared quantities are equal"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "nearest",
+  "line": "if x > &q(f64::MAX) {",
+  "column": 10,
+  "replacement": "==",
+  "reason": "equivalent for every call the library makes: nearest is only called on CVaRs, which lie between the levels, never above the largest float"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "nearest",
+  "line": "if x > &q(f64::MAX) {",
+  "column": 10,
+  "replacement": ">=",
+  "reason": "equivalent for every call the library makes: nearest is only called on CVaRs, which lie between the levels, never above the largest float"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "nearest",
+  "line": "while lo > 0.0 && &q(lo) > x {",
+  "column": 14,
+  "replacement": "<",
+  "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "nearest",
+  "line": "while lo > 0.0 && &q(lo) > x {",
+  "column": 14,
+  "replacement": "==",
+  "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "nearest",
+  "line": "while lo > 0.0 && &q(lo) > x {",
+  "column": 14,
+  "replacement": ">=",
+  "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "nearest",
+  "line": "while lo > 0.0 && &q(lo) > x {",
+  "column": 30,
+  "replacement": "==",
+  "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "nearest",
+  "line": "while lo > 0.0 && &q(lo) > x {",
+  "column": 30,
+  "replacement": ">=",
+  "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "nearest",
+  "line": "while next_up(lo) <= f64::MAX && &q(next_up(lo)) <= x {",
+  "column": 23,
+  "replacement": ">",
+  "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "check",
+  "line": "|| (sum - 1.0).abs() > ATOL",
+  "column": 30,
+  "replacement": ">=",
+  "reason": "equivalent: for a sum s in [1/2, 2], fl(s) - 1 is exact and a multiple of 2^-53, and 1e-9 in binary64 is not, so the two can never be equal"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "cvar_rounding_bound",
+  "line": "let big = if lo.abs() > hi.abs() {",
+  "column": 27,
+  "replacement": ">=",
+  "reason": "equivalent: the two branches give the same value when the compared quantities are equal"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "float_up",
+  "line": "let mut f = if estimate.is_finite() && estimate >= 0.0 {",
+  "column": 41,
+  "replacement": "||",
+  "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "float_up",
+  "line": "while f > 0.0 {",
+  "column": 13,
+  "replacement": "<",
+  "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "float_up",
+  "line": "if &q(below) < x {",
+  "column": 22,
+  "replacement": "<=",
+  "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "next_up",
+  "line": "if x.is_nan() || x == f64::INFINITY {",
+  "column": 19,
+  "replacement": "&&",
+  "reason": "equivalent for every call the library makes: next_up is never called with NaN, infinity, zero or a negative value in this branch"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "next_up",
+  "line": "f64::from_bits(if x > 0.0 { bits + 1 } else { bits - 1 })",
+  "column": 25,
+  "replacement": ">=",
+  "reason": "equivalent for every call the library makes: next_up is never called with NaN, infinity, zero or a negative value in this branch"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "next_up",
+  "line": "f64::from_bits(if x > 0.0 { bits + 1 } else { bits - 1 })",
+  "column": 56,
+  "replacement": "+",
+  "reason": "equivalent for every call the library makes: next_up is never called with NaN, infinity, zero or a negative value in this branch"
+ },
+ {
+  "tool": "cargo-mutants",
+  "file": "src/risk.rs",
+  "function": "next_up",
+  "line": "f64::from_bits(if x > 0.0 { bits + 1 } else { bits - 1 })",
+  "column": 56,
+  "replacement": "/",
+  "reason": "equivalent for every call the library makes: next_up is never called with NaN, infinity, zero or a negative value in this branch"
+ }
+]

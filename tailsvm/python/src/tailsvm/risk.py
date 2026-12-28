@@ -93,7 +93,7 @@ def _check_alpha(alpha) -> float:
 def mean(levels: ArrayLike, P: ArrayLike) -> np.ndarray:
     """E[X] for each row, in [v_1, v_K]."""
     levels, P = _check(levels, P)
-    return np.clip(_seqsum(P * levels), levels[0], levels[-1])
+    return _mean_of_normalised(levels, P)
 
 
 def prob_at_most(levels: ArrayLike, P: ArrayLike, t: float) -> np.ndarray:
@@ -115,11 +115,21 @@ def lower_cvar(levels: ArrayLike, P: ArrayLike, alpha: float, exact: bool = Fals
         return _lower_cvar_correctly_rounded(levels, P, alpha)
     alpha = _check_alpha(alpha)
     levels, P = _check(levels, P)
+    return _cvar_of_normalised(levels, P, alpha)
+
+
+def _cvar_of_normalised(levels: np.ndarray, P: np.ndarray, alpha: float) -> np.ndarray:
+    """Form (B) on validated levels and rows already normalised by `_check`."""
     F = np.cumsum(P, axis=1)[:, :-1]
     with np.errstate(over="ignore"):  # F / alpha may overflow to inf, and min(inf, 1) = 1
         r = np.minimum(F / alpha, 1.0)
     S = _seqsum(np.diff(levels) * r)
     return np.clip(levels[-1] - S, levels[0], levels[-1])
+
+
+def _mean_of_normalised(levels: np.ndarray, P: np.ndarray) -> np.ndarray:
+    """`mean` on validated levels and rows already normalised by `_check`."""
+    return np.clip(_seqsum(P * levels), levels[0], levels[-1])
 
 
 def _lower_cvar_correctly_rounded(levels, P, alpha) -> np.ndarray:

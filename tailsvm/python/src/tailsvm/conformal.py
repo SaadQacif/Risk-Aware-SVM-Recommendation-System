@@ -58,10 +58,8 @@ def _exact(x: Any) -> Fraction:
     Fraction. Raises ValueError for anything else, NaN and infinities included."""
     if isinstance(x, bool) or not isinstance(x, numbers.Real | np.floating | np.integer):
         raise ValueError("expected a real number")
-    if isinstance(x, numbers.Rational):
+    if isinstance(x, numbers.Rational):  # int, Fraction and the numpy integers
         return Fraction(int(x.numerator), int(x.denominator))
-    if isinstance(x, np.integer):
-        return Fraction(int(x))
     try:
         num, den = cast(Any, x).as_integer_ratio()  # exact for float, float32, long double
     except (OverflowError, ValueError):

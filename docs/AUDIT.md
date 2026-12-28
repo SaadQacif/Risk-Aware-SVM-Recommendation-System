@@ -25,6 +25,17 @@ $`\alpha`$ of a wider type below the binary64 range, a `float32` target, a subno
 input to the upper-tail CVaR, invalid inclusion probabilities) and an avoidable intermediate
 overflow in the rounding bound.
 
+**Defects found while preparing 0.2.1.** A fourth review found that the ranker on a grid,
+`lexicographic(..., tol)`, could reverse two values more than `tol` apart, because the float
+value of $`x/\tau + 1/2`$ can land exactly on an integer that the exact value is below; the cells
+are now exact, computed in floating point only where the rounding error provably cannot cross an
+integer (the corollary to Theorem 19). It also found that the rounding bound was itself a float
+expression that could round below the bound it reports; it is now evaluated exactly and rounded
+up. Benchmarking the exact CVaR ranker then showed that on rating-like data half the rows tie
+at the lowest level and were all compared exactly, which made ranking 100,000 random rows twelve
+times slower than in 0.2.0; a proved shortcut for rows whose exact CVaR is the lowest level
+(the paragraph after the corollary) restores the speed of 0.2.0 with exact results.
+
 **Defects of 0.1.** The four defects of the review were reproduced on the code and fixed in Python,
 Rust and Julia: CVaR ranking with 12-decimal ties, the direct and variational forms disagreeing
 at $`10^{-200}`$, probability summaries leaving their ranges, and unchecked inputs to `keep` and
@@ -42,15 +53,19 @@ and that a forged fit is refused and its proved radius covers its true distance 
 intercept or the auxiliary variables.
 
 **Consistency of the three implementations.** [`tailsvm/SPEC.md`](../tailsvm/SPEC.md) states the
-shared contract. Python, Rust and Julia give the same bits on all 84 CVaR vectors and the same
-threshold on all 25 conformal vectors, whose expected values are computed independently in exact
-arithmetic. The Julia core keeps the number type of its arguments and is tested in `Float32`,
+shared contract and which functions each implementation provides. Python, Rust and Julia give
+the same bits on all 84 CVaR vectors, the same threshold on all 25 conformal vectors and the
+same ranks on the grid vectors, and Python and Rust the same exact CVaR ranks and the same
+correctly rounded CVaRs; every expected value is computed independently in exact arithmetic. The Julia core keeps the number type of its arguments and is tested in `Float32`,
 `Float64`, `BigFloat` and `Rational{BigInt}`.
 
 **Tests.** The test layers and the mutation testing are described in
-[`tailsvm/TESTING.md`](../tailsvm/TESTING.md): of the mutants that no test detects, every one was
-read, and each either changes only the text of an error message or is equivalent to the code it
-replaces, for a reason stated there.
+[`tailsvm/TESTING.md`](../tailsvm/TESTING.md). An independent oracle checks every float summary
+against its exact rational value and its proved bound over magnitudes from $`10^{-323}`$ to
+$`10^{300}`$. Every mutant that no test detects was read, and the data files in
+[`tailsvm/mutation`](../tailsvm/mutation) give for each one its diff and either why it is
+equivalent or why it survives; 28 of them are not shown equivalent, and each is
+described there.
 
 **Benchmarks.** [`tailsvm/BENCHMARKS.md`](../tailsvm/BENCHMARKS.md) gives latency distributions,
 memory, allocations and thread scaling with the machine and software versions, separates kernels
@@ -71,17 +86,18 @@ been rerun with that ranker. The preregistration, its deviations
 (Section 6 of the report), the dataset digests, licences and seeds were checked against the code,
 and the negative results (H1 against matrix factorisation, H2) are reported as they came out.
 
-**Packages.** The wheel, the source archive and the crate of 0.2.0 were built from the repository
-and tested in clean environments outside it: the full Python suite from the wheel (Python 3.12)
-and from the source archive (Python 3.13), the README example from a minimal install
-(Python 3.11, no optional dependencies), and the crate's tests with and without the `parallel`
-feature, and at Rust 1.87. The name `tailsvm` was free on crates.io when checked, and 0.2.0 is published there.
-Nothing has been published.
+**Packages.** The wheel, the source archive and the crate of 0.2.1 were built from the
+repository with timestamps from the commit, twice, giving the same bytes, and tested in clean
+environments outside it: the full Python suite from the wheel and from the source archive, with
+the lowest supported versions on Python 3.11 and with the locked environment on Python 3.13, and
+the crate's tests with and without the `parallel` feature, and at Rust 1.87 with the committed
+`Cargo.lock`. Version 0.2.0 is published on crates.io and as a GitHub release.
 
 ## What remains open
 
 The proofs have been checked by reading and by exact computation on test cases, not by a proof
-assistant. A formal proof of Theorem 19 and Proposition 21 would remove the remaining doubt.
+assistant. A formal proof of Theorem 19, the corollary and Proposition 21 would remove the
+remaining doubt.
 
 The floating point guarantees assume IEEE binary64 with rounding to nearest, no fused
 multiply-add and sums taken in order. The Python implementation gets ordered sums from
@@ -99,16 +115,17 @@ the Julia code. The exact certificate costs $`O(nd)`$ rational operations whose 
 inputs, so it is practical for checking a model, not for large data.
 
 The benchmarks come from one shared virtual machine, where two runs differed by up to about a
-factor of 1.5; the Julia benchmark runs only in CI, on another machine; and the more than linear
-speedup of the parallel batch at a million rows is not explained.
+factor of 1.5, and the Julia benchmark runs only in CI, on another machine. The more than linear speedup of the parallel batch reported for 0.2.0 at a million
+rows did not recur on the machine of the 0.2.1 figures, where every speedup is below the number
+of threads.
 
-The repository is public, and the release workflow attests the build provenance of each file.
-Private vulnerability reporting is not yet turned on in the repository settings, so the advisory
-link in SECURITY.md works only once it is. The source archive is not byte-reproducible, because it
-records file times, and the crate is reproducible only when Cargo resolves the same dependency
-versions, since `Cargo.lock` is not committed. The Rust crate is published on crates.io; the
-Python package is distributed as files of the GitHub release rather than through PyPI, and the
-Julia package is not registered.
+The repository is public. The release workflow attests the build provenance of each file and
+attaches bills of materials, and the wheel, the source archive and the crate rebuild to the same
+bytes from the same commit; the Python environment and the Rust dependencies are locked and
+watched by Dependabot. Private vulnerability reporting is not yet turned on in the repository
+settings, so SECURITY.md also gives the maintainer's profile as a contact. The Rust crate is
+published on crates.io; the Python package is distributed as files of the GitHub release rather
+than through PyPI, and the Julia package is not registered.
 
 In the study, H2 rests on one dataset of 943 users, the official MovieLens folds overlap, and the
 other limitations of [Section 5 of the report](REPORT.md#5-limitations) stand. The study code in

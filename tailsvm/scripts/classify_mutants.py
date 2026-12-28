@@ -12,8 +12,11 @@ stated reason, or changes only an error message:
   sum-start    the start value Fraction(0) of a sum of rationals replaced by the integer 0
 
 Every other survivor gets the kind "reviewed" and the reason from mutation/reviewed.json,
-where a person who read it wrote why it is equivalent or why it survives; a survivor missing
-from that file gets "unreviewed". Timeouts count as detected.
+where a person who read it wrote why it is equivalent or why it survives. An entry there names
+the function and the exact lines before and after the change, not the mutant's number, so a
+reason stays attached to the same change when an edit renumbers the mutants, and is dropped
+when the code it was written for changes. A survivor with no matching entry gets
+"unreviewed". Timeouts count as detected.
 """
 
 import json
@@ -49,9 +52,9 @@ def kind(minus: str, plus: str) -> str | None:
     if "zip(" in minus and re.sub(r",?\s*strict=\w+", "", minus).replace(" ", "") == re.sub(
             r",?\s*strict=\w+", "", plus).replace(" ", "").replace(",)", ")"):  # fmt: skip
         return "zip-strict"
-    if DTYPE.search(minus) and re.sub(r"\bfloat\b|np\.int64|dtype=\w+|None", "", minus).replace(
+    if DTYPE.search(minus) and re.sub(r"\bfloat\b|np\.int64|dtype=[\w.]+|None", "", minus).replace(
             " ", "").replace(",)", ")").replace(",,", ",") == re.sub(
-            r"\bfloat\b|np\.int64|dtype=\w+|None", "", plus).replace(" ", "").replace(
+            r"\bfloat\b|np\.int64|dtype=[\w.]+|None", "", plus).replace(" ", "").replace(
             ",)", ")").replace(",,", ","):  # fmt: skip
         return "dtype"
     if "Fraction(0)" in minus and minus.replace(", Fraction(0)", "").replace(" ", "") == \
@@ -64,7 +67,9 @@ def main() -> None:
     work, path = Path(sys.argv[1]), Path(sys.argv[2])
     record = json.loads(path.read_text())
     reviewed_path = path.parent / "reviewed.json"
-    reviewed = json.loads(reviewed_path.read_text()) if reviewed_path.exists() else {}
+    entries = json.loads(reviewed_path.read_text()) if reviewed_path.exists() else []
+    reviewed = {(e["function"], e["before"], e["after"]): e["reason"] for e in entries
+                if e["tool"] == "mutmut"}  # fmt: skip
     details = {}
     for name, status in record["mutants"].items():
         if status == "killed" or status == "timeout":
@@ -74,8 +79,9 @@ def main() -> None:
         entry = {"status": status, "before": minus, "after": plus}
         if k:
             entry["kind"] = k
-        elif name in reviewed:
-            entry["kind"], entry["reason"] = "reviewed", reviewed[name]
+        elif (name.rsplit("__mutmut_", 1)[0], minus, plus) in reviewed:
+            entry["kind"] = "reviewed"
+            entry["reason"] = reviewed[(name.rsplit("__mutmut_", 1)[0], minus, plus)]
         else:
             entry["kind"] = "unreviewed"
         details[name] = entry

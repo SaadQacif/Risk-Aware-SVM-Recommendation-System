@@ -11,7 +11,10 @@ $`(0, 1, 10^{18})`$ at $`\alpha = 0.5`$ the rows $`(0, 1, 0)`$ and $`(0.5, 0, 0.
 $`(\mathrm{CVaR}_\alpha(p^{\star}), \mathbb{E}[p^{\star}])`$: rows whose computed CVaRs are closer than twice the
 bound are compared in rational arithmetic (the corollary to Theorem 19). Rust `cvar_scores` does
 the same. The rows are compared through integer keys, so the exact comparison costs about one
-eighth of what rational arithmetic costs on heavily tied data, with the same result.
+eighth of what rational arithmetic costs on heavily tied data, with the same result, and rows
+that provably put at least $`\alpha`$ on the lowest level, whose exact CVaR is $`v_1`$, are ordered by
+their means in floating point wherever the bound of Proposition 22 separates them, so ranking
+ordinary data costs about what it cost in 0.2.0.
 
 The ranker on a grid, `lexicographic(..., tol)` and `score(..., tie_tol)`, could reverse two
 primary values more than `tol` apart: with $`a = -24.503174978190223`$, $`b = -21.620448510167844`$

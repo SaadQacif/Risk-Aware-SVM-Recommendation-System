@@ -195,6 +195,10 @@ def test_ranks_are_int64():
         assert ranks.dtype == np.int64
 
 
+def test_tiny_keys_are_not_merged():
+    assert lexicographic([1e-20, 2e-20, -0.0], [0.0, 0.0, 0.0]).tolist() == [2, 3, 1]
+
+
 def test_tiny_secondary_keys_are_not_merged():
     assert lexicographic([1.0, 1.0, 1.0], [1e-20, 2e-20, -0.0]).tolist() == [2, 3, 1]
     assert lexicographic([1.0, 1.0], [0.0, -0.0]).tolist() == [1, 1]
@@ -211,6 +215,12 @@ def test_cells_just_above_2_to_the_53_stay_distinct():
     assert lexicographic(x, [0.0, 0.0, 0.0], tol).tolist() == [2, 3, 1]
 
 
+def test_the_mean_comparison_sees_a_difference_of_one():
+    assert rankers._compare_means((0, 1, 1), (0, 0, 1)) == 1
+    assert rankers._compare_means((0, 0, 1), (0, 1, 1)) == -1
+    assert rankers._compare_means((0, 2, 2), (0, 1, 1)) == 0
+
+
 def test_the_comparison_sees_a_difference_of_one():
     assert _compare_keys((1, 0, 1), (0, 0, 1)) == 1
     assert _compare_keys((0, 0, 1), (1, 0, 1)) == -1
@@ -223,8 +233,28 @@ def test_runs_of_two_inside_one_integer_filter():
     # equal exact CVaRs and means 5 + 2^-400 and 5 + 2^-399, both in one 2^-256 bin
     a, b = (3 * S, 5 * S + 1, S), (3 * S, 5 * S + 2, S)
     assert _sort_exact([b, a]) == ([1, 0], [True])
-    # CVaRs 3 + 2^-400 and 3 + 2^-399 in one bin, with means in the reverse order; the second
-    # mean equals the first CVaR, so a test of the means in place of the CVaRs would pass
-    c, d = (3 * S + 1, 7 * S, S), (3 * S + 2, 3 * S + 1, S)
+    # CVaRs 3 + 2^-400 and 3 + 2^-399 in one bin, and means that sort the other way; the
+    # mean of c equals the CVaR of d, so comparing means in place of CVaRs would see one CVaR
+    c, d = (3 * S + 1, 3 * S + 2, S), (3 * S + 2, 2 * S, S)
     assert _sort_exact([d, c]) == ([1, 0], [True])
     assert _sort_exact([c, d]) == ([0, 1], [True])
+
+
+BOTTOM = [([1.0, 2.0, 3.0, 4.0, 5.0], 0.2), ([-7.0, 0.0, 3.0], 0.5), ([0.0, 1.0], 1.0),
+          ([1e-300, 1.0], 5e-324)]  # fmt: skip
+
+
+@pytest.mark.parametrize("levels, alpha", BOTTOM)
+def test_the_lowest_level_tests_are_the_rounded_up_exact_bounds(levels, alpha):
+    K, u, eta = len(levels), Fraction(1, 2**53), Fraction(1, 2**1074)
+
+    def gamma(m):
+        return m * u / (1 - m * u)
+
+    first = Fraction(alpha) * (1 + gamma(K)) + eta / 2
+    V = max(abs(Fraction(levels[0])), abs(Fraction(levels[-1])))
+    gap = 2 * (gamma(2 * K + 1) * V + K * eta * (V + 1))
+    T, G = rankers._bottom_tests(np.array(levels), alpha)
+    for value, exact in ((T, first), (G, gap)):
+        assert Fraction(value) >= exact
+        assert Fraction(math.nextafter(value, 0.0)) < exact

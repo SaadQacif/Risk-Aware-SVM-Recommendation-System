@@ -6,7 +6,7 @@ how strong the tests are under mutation testing, and how to rerun everything.
 
 ## What the tests check
 
-The Python suite has 525 tests in [`python/tests`](python/tests). Contract tests
+The Python suite has 763 tests in [`python/tests`](python/tests). Contract tests
 ([`test_contracts.py`](python/tests/test_contracts.py)) pin every input check and documented
 output of the specification exactly, including the boundaries of the input contract, the bits
 of the rounding bound of Theorem 19 and the inputs where rounding would push a summary past the
@@ -22,11 +22,27 @@ Differential tests ([`test_vectors.py`](python/tests/test_vectors.py)) compare t
 results with exact rational values computed independently by
 [`scripts/make_vectors.py`](scripts/make_vectors.py), within the proved bound, and the conformal
 threshold with a brute-force enumeration over every candidate, including twelve cases placed on
-floating point boundaries. The certificate tests
+floating point boundaries. An independent oracle ([`test_oracle.py`](python/tests/test_oracle.py))
+computes the CVaR, the mean, $`\Pr(X \le t)`$, $`W_1`$ and the exact ranks from their definitions in
+rational arithmetic, without the library's code, and checks each float result within its proved
+bound (Theorem 19, Proposition 22) over levels from $`10^{-323}`$ to $`10^{300}`$ and $`\alpha`$ down to the
+smallest float; the largest errors found are about 40% of the bounds. The exact helpers behind
+the rankers ([`test_exact_internals.py`](python/tests/test_exact_internals.py)) are checked
+against rational references on inputs built to sit where a float shortcut or an integer filter
+could go wrong: values within a few ulps of every cell boundary, cells just above $`2^{53}`$ that
+one float cannot hold, keys whose ratios differ by less than $`2^{-256}`$, and rows whose exact
+CVaR is the lowest level. Every error message of the core is checked word for word
+([`test_messages.py`](python/tests/test_messages.py)). The certificate tests
 ([`test_certificate.py`](python/tests/test_certificate.py)) check Proposition 21 adversarially:
 accurate fits are certified, perturbed weights and arbitrary multipliers keep valid bounds, a
 forged fit is refused and its proved radius covers its true distance to the optimum, and the
-float diagnostics agree with the exact certificate. Lifecycle tests
+float diagnostics agree with the exact certificate. A second file
+([`test_certificate_exact.py`](python/tests/test_certificate_exact.py)) compares the repaired dual
+bound with an independent rational implementation of Proposition 21 and the rounded-up square
+root with a bisection over all floats, and adversarial tests
+([`test_adversarial.py`](python/tests/test_adversarial.py)) fit and certify on nearly singular,
+extremely imbalanced, redundant, constant and badly scaled data at $`C`$ from $`10^{-4}`$ to $`10^4`$, with
+corrupted weights and multipliers, and rank 200,000 nearly equal keys. Lifecycle tests
 ([`test_lifecycle.py`](python/tests/test_lifecycle.py)) check determinism under a fixed seed,
 pickling, cloning, concurrent use from several threads and scikit-learn metadata routing of
 groups through cross-validation. The estimators also pass every check of scikit-learn's
@@ -34,14 +50,14 @@ groups through cross-validation. The estimators also pass every check of scikit-
 and extreme inputs are either rejected or handled exactly
 ([`test_robustness.py`](python/tests/test_robustness.py)).
 
-The Rust crate has 32 tests and two timing gates that run in release mode. The parity tests
+The Rust crate has 49 tests and two timing gates that run in release mode. The parity tests
 ([`rust/tests/parity.rs`](rust/tests/parity.rs)) require the same bits as Python on all 84 CVaR
 vectors and the same threshold on all 25 conformal vectors, the contract tests
 ([`rust/tests/contracts.rs`](rust/tests/contracts.rs)) mirror the Python ones and check that the
 parallel batch is bitwise equal to the serial one, and the proptest suite
 ([`rust/tests/properties.rs`](rust/tests/properties.rs)) checks monotonicity, translation and scale,
 agreement of the two CVaR forms, convexity, the Wasserstein bound and the strict order of the
-ranker. Two fuzz targets ([`rust/fuzz`](rust/fuzz)) run for a minute each in CI and assert the
+ranker. Unit tests inside the crate check the private exact helpers against rational values: the grid cells at cell boundaries, the scale of the integer keys, the rounded-up and nearest-float conversions at ties and at the ends of the range, and the bounds of the lowest-level shortcut. Two fuzz targets ([`rust/fuzz`](rust/fuzz)) run for a minute each in CI and assert the
 rounding bound and the absence of panics on arbitrary bytes. The Julia package runs the same
 vectors in `Float32`, `Float64` and `BigFloat` against exact `Rational{BigInt}` references
 ([`julia/test/runtests.jl`](julia/test/runtests.jl)).
@@ -50,78 +66,67 @@ vectors in `Float32`, `Float64` and `BigFloat` against exact `Rational{BigInt}` 
 
 A mutation tool makes small changes to the code, such as replacing `<` by `<=`, `+` by `-` or a
 constant by another, and counts the changes that no test detects. The Python package was mutated
-with mutmut 3.10 and the Rust crate with cargo-mutants 27.1. A mutant counts as detected when a
-test fails or the run times out (a mutated loop that no longer ends).
+with mutmut 3.10 and the Rust crate with cargo-mutants 27.1, on the code of 0.2.1. A mutant counts
+as detected when a test fails or the run times out (a mutated loop that no longer ends). The
+results are data: [`mutation/python-core.json`](mutation/python-core.json),
+[`mutation/python-certificate.json`](mutation/python-certificate.json) and
+[`mutation/rust.json`](mutation/rust.json) give the status of every mutant and, for each one that
+no test detects, its diff and why it survives, with the reasons that were written by reading
+each survivor kept in [`mutation/reviewed.json`](mutation/reviewed.json).
 
-| code | mutants | detected | survivors |
-| --- | --- | --- | --- |
-| Python `risk`, `rankers`, `conformal` (0.2.1) | 1,347 | 1,153 | 194 |
-| Python `cvar_svm` (the CVaR-SVM, its diagnostics and the certificate; 0.2.1) | 841 | 696 | 145 |
-| Rust `risk`, `rankers`, `conformal` (0.2.1) | 438 | 422 | 16 |
+| code | mutants | detected | equivalent or message only | survive, not shown equivalent |
+| --- | --- | --- | --- | --- |
+| Python `risk`, `rankers`, `conformal` | 1,902 | 1,763 | 130 | 9 |
+| Python `cvar_svm` (the CVaR-SVM, its diagnostics and the certificate) | 838 | 751 | 83 | 4 |
+| Rust `risk`, `rankers`, `conformal` | 624 | 570 | 39 | 15 |
 
-Every survivor was read. None changes a result that the specification defines. In the 0.2.1
-run of the Python core, 56 survivors lie in functions added or changed for 0.2.1 (the exact CVaR
-ranker, the exact reading of the target, the checks of the level of risk and of the inclusion
-probabilities): 25 change only an error message, and the other 31 are equivalent, being the
-`dtype` of an array whose values are already floats or small integers, `strict` in a `zip` over
-sequences of one length, the sort kind of an `argsort` whose ties do not affect the result, the
-start value of a sum of rationals or a constant added to every mean, and the grouping threshold
-or the handling of a single row, which change how much is computed exactly but not the ranks.
-In the 0.2.1 run of `cvar_svm`, 19 survivors lie in the square root of the certificate and the
-upper-tail CVaR, both changed for 0.2.1: 6 change only an error message, and 13 are equivalent,
-being the `dtype` of a float array, two formulas for the scaled argument that are equal, the
-divisor of the exponent of the scaling (any exponent gives the same root, and an overflow of the
-float conversion gives the same infinite result), comparisons at equality in the loops that step
-the root, the step down, which no input needed in 40,000 random trials because the estimate
-never exceeds the smallest valid float, and the first term of the upper-tail CVaR when it is a
-sum of no losses. The other 138 core survivors and 126 `cvar_svm` survivors lie in code that did
-not change and are of the kinds counted next for the 0.2.0 runs. In Python, 115 of the 268 survivors of the 0.2.0 runs change only the wording of an error message or a warning; the tests check
-the type of every exception and the wording of the main ones. The others are equivalent to the
-code they replace: 52 change the `dtype` argument of a conversion or a validation call whose
-input is already a float array or whose integer values convert exactly, 49 drop `strict=True`
-from a `zip` over sequences whose lengths were checked before, 8 change a comparison with a
-label in $`\{-1, 1\}`$ (for instance `s > 0` into `s >= 0`), 7 send matrix inputs through the
-general path for ragged lists, which gives the same result, 4 replace the start value of a sum
-of rationals by the integer 0, and 6 change the arguments of `np.errstate` or `np.bincount`
-where no warning arises or the length does not matter. The remaining 27 are equivalent for
-reasons specific to the line: a clip whose bound cannot be crossed because every summand is
-non-negative or the bound is itself a candidate of the maximum, a duplicated candidate of a
-maximum, a comparison with a tolerance that no binary64 value can equal, a shift of the tie grid
-by a whole cell, which keeps every rank, a rescaling or an early exit that multiplies by 1 or
-adds 0 in the equality case, a constant added to the convex objective, which leaves the
-minimiser unchanged, a bound on a variable that a constraint already enforces, a parameter check
-repeated later in the same call, an extra candidate threshold above every breakpoint, which is
-never the first feasible one, and changes to the float pass of the conformal threshold, whose
-result is confirmed exactly, so that a change can at most send the computation to the exact
-search on inputs at a boundary.
+The Rust count leaves out 4 mutants that do not compile.
 
-In Rust, 9 of the 16 survivors are of the same kinds: `x + 0.0` written as `x - 0.0` for the secondary
-key and for grid cells, where a negative zero is impossible or compares equal to a positive one
-in the tie test; the tie grid shifted by a whole cell; the comparison with a tolerance no
-binary64 value can equal; and four changes to the private `next_up` in branches that the bound
-never reaches (it is never negative and never zero there), the last of them leaving an infinite
-bound infinite because it is stepped an even number of times. The other 7 are in the exact CVaR
-ranker of 0.2.1 and change only how much is computed exactly, not the ranks: taking a probability
-or a remaining mass when the two are equal, multiplying the exact CVaRs by $`\alpha`$ instead of
-dividing (the same order), treating a row that is alone in its group as a group of its own,
-merging every row into one group, and keying the cache of exact pairs on a negative zero. One of
-them, a threshold of $`2 + B`$ in place of $`2B`$, would be unsound for a bound $`B \gt 2`$ only if two rows
-had computed CVaRs between $`B + 2`$ and $`2B`$ apart in the reverse of their exact order; Theorem 19
-leaves room for that, but on levels $`(0, 1, 10^{18})`$, where $`B \approx 1110`$, the largest error
-observed over 40,000 rows built to cancel was 202, so no test input reaches it.
+Most survivors are equivalent to the code they replace, for reasons of a few kinds that the
+data files name: the `dtype` of a conversion whose input already has that type or converts
+exactly, `strict` in a `zip` over sequences whose lengths are equal by construction or were
+checked before, the start value of a sum of rationals, a comparison with a label in
+$`\{-1, 1\}`$ such as `s > 0` written `s >= 0`, a comparison at equality where both branches give the
+same value, a clip whose bound no summand can cross, a negative zero that is only compared with
+IEEE equality or used as a cache key, the sort kind of an `argsort` whose ties are resolved
+exactly afterwards, a constant added to the convex objective, and changes that only make a
+float shortcut or an integer filter apply less often, so that more rows go to the exact
+computation, which gives the same result. A few change only the wording of an error message of
+scikit-learn's or the location that a warning reports.
+
+The survivors that are not shown equivalent are listed with their reasons. In the grid ranker,
+the mutated margins or tests are smaller than the proved rounding error, so the float cells they
+accept are not proved correct, although no input among the boundary tests makes a float cell
+wrong while passing them; the float value of the cell is wrong only when $`t`$ lands exactly on an
+integer, which the unmutated test also rejects. In the lowest-level shortcut of the CVaR ranker,
+the mutated constants make its threshold or the bound of the mean smaller than the proved one by
+a fraction of the unit roundoff or of the smallest subnormal, and no test input lies in that
+sliver, and one mutant splits two rows whose computed means are exactly twice that bound apart, whose exact means could then be equal; no test input has means exactly that far apart. In the integer keys, one mutant would stop the tail sum one unit of $`2^{-2E}`$ early,
+which needs an input with an exact remainder of one unit that no test has. In Rust, the grouping
+threshold $`2 + B`$ in place of $`2B`$ is unsound only for a bound above 2 and two rows whose computed
+CVaRs are between $`2 + B`$ and $`2B`$ apart in the reverse of their exact order; on levels
+$`(0, 1, 10^{18})`$, where $`B \approx 1110`$, the largest error observed over 40,000 rows built to cancel was
+202. In the certificate, the step down of the rounded-up square root is never needed by any input
+tried, because the rounded estimate is never above the smallest valid float, and the clip of
+$`\rho`$ at 1 matters only within the solver's own tolerance.
 
 The models in `ordinal.py` are not mutation tested, because each mutant would refit
 cross-fitted SVMs and a run would take hours. They are covered by the scikit-learn checks, the
-metamorphic tests and the tests of `test_ordinal.py`.
+metamorphic tests and the tests of `test_ordinal.py`. The Julia package is not mutation tested
+either; it implements the same specification and passes the same shared vectors, in four number
+types, as the two mutation-tested implementations.
 
 ## Running the tests
 
 From `tailsvm/python`, `pip install -e ".[dev]"` and `pytest` run the Python suite;
 `python ../scripts/mutation.py core` and `python ../scripts/mutation.py certificate` rerun the
-two mutation runs in a scratch copy (with mutmut 3 installed). From `tailsvm/rust`,
+two mutation runs in a scratch copy (with mutmut 3 installed) and write their results, and
+`python ../scripts/classify_mutants.py <scratch directory> ../mutation/python-core.json` attaches
+the diffs and reasons of the survivors. From `tailsvm/rust`,
 `cargo test --all-features` runs the Rust suite, `cargo test --release -- --ignored` the timing
 gates, `cargo mutants --all-features -f src/risk.rs -f src/rankers.rs -f src/conformal.rs` the
-mutation run, and `cargo +nightly fuzz run risk` a fuzz target. From the repository root,
+mutation run, whose output `python ../scripts/rust_mutants.py <output directory>` writes to
+`mutation/rust.json`, and `cargo +nightly fuzz run risk` a fuzz target. From the repository root,
 `julia --project=tailsvm/julia -e "using Pkg; Pkg.test()"` runs the Julia suite. The vectors are
 regenerated with `python tailsvm/scripts/make_vectors.py`, which also rewrites the Rust and Julia
 copies.

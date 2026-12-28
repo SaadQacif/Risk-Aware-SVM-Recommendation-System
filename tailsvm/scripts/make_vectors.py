@@ -242,6 +242,11 @@ def main() -> None:
                                      [0.5, 0.25 + 2**-54, 0.25 - 2**-54, 0.0, 0.0],
                                      [0.6, 0.0, 0.0, 0.0, 0.4], [0.5, 0.25, 0.25, 0.0, 0.0],
                                      [0.9, 0.1, 0.0, 0.0, 0.0]], 0.25),
+        # a row that sums to 1 + 2^-50 puts p*_1 = 1/2 - 2^-52 below alpha although its raw
+        # first entry passes the shortcut's threshold: its exact CVaR is above 0, so it ranks
+        # above the second row, whose CVaR is 0 and which passes the threshold, although its
+        # mean is lower
+        ([0.0, 1.0, 100.0], [[0.5 + 2**-52, 0.5 + 3 * 2**-52, 0.0], [0.75, 0.0, 0.25]], 0.5),
         # p_1 within an ulp of alpha on either side: no shortcut, the exact pairs decide
         ([0.0, 1.0, 2.0], [[0.5, 0.5, 0.0], [0.5 - 2**-54, 0.5 + 2**-54, 0.0],
                            [0.5 + 2**-53, 0.5 - 2**-53, 0.0], [0.75, 0.0, 0.25]], 0.5),
@@ -292,6 +297,15 @@ def main() -> None:
                  "tol": 2.882726468022379},
                 # one exact cell, -8, for a value that needs the exact test and one that does not
                 {"primary": [-24.50317497819022, -22.0, -24.0], "secondary": [0.0, 0.0, 0.0],
+                 "tol": 2.882726468022379},
+                # the same on the positive side: float cells 1 and 1, exact cells 0 and 1, with
+                # the second value sure in floating point and then also at an integer
+                {"primary": [0.000932683853754969, 0.0013990257806324536],
+                 "secondary": [1.0, 0.0], "tol": 0.0018653677075099382},
+                {"primary": [0.000932683853754969, 0.0009326838537549691],
+                 "secondary": [1.0, 0.0], "tol": 0.0018653677075099382},
+                # one exact cell on the exact path, with different secondary keys
+                {"primary": [-24.50317497819022, -22.0, -24.0], "secondary": [0.0, 1.0, 2.0],
                  "tol": 2.882726468022379},
                 # neighbouring floats whose exact cells, just above 2^53, are one float
                 {"primary": [1.7843099673199304e16, 1.7843099673199306e16, 0.0],

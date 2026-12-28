@@ -34,9 +34,11 @@ from numpy.typing import ArrayLike
 from .risk import (
     _check,
     _check_alpha,
+    _cvar_of_normalised,
     _dyadic,
     _exact_key,
     _float_up,
+    _mean_of_normalised,
     _scale,
     cvar_rounding_bound,
     lower_cvar,
@@ -213,11 +215,11 @@ def _compare_items(x: tuple[tuple[int, int, int], int], y: tuple[tuple[int, int,
 _by_mean = cmp_to_key(_compare_items)
 
 
-def _sort_by_mean(idx, raw, levels, gap, key_of):
+def _sort_by_mean(idx, Pn, levels, gap, key_of):
     """Indices that sort rows of equal exact CVaR by their exact means, and for each sorted
     neighbour whether the exact means differ. Computed means more than `gap` apart are in the
     order of their exact means; runs closer than that are compared exactly."""
-    m = mean(levels, raw[idx])
+    m = _mean_of_normalised(levels, Pn[idx])  # the bits of `mean` on the same rows
     perm = np.argsort(m, kind="stable")
     close = np.diff(m[perm]) <= gap
     steps = ~close
@@ -251,7 +253,7 @@ def cvar_rank(levels: ArrayLike, P: ArrayLike, alpha: float) -> np.ndarray:
     lv, Pn = _check(levels, P)
     raw = np.asarray(P, float)
     raw = raw[None, :] if raw.ndim == 1 else raw
-    c = lower_cvar(lv, raw, a)
+    c = _cvar_of_normalised(lv, Pn, a)  # the bits of lower_cvar(levels, P, alpha)
     n = len(c)
     out = np.empty(n, dtype=np.int64)
     if n == 0:
@@ -266,16 +268,18 @@ def cvar_rank(levels: ArrayLike, P: ArrayLike, alpha: float) -> np.ndarray:
     local = np.zeros(n, dtype=np.int64)  # rank inside the group, from 0, in sorted position
     groups = np.flatnonzero(sizes > 1)
     if len(groups):
-        members = np.concatenate([order[starts[g] : starts[g] + sizes[g]] for g in groups])
-        Q = np.maximum(raw[members], 0.0) + 0.0  # -0.0 and 0.0 are the same probability
-        E = max(_scale(Q.ravel()), _scale(np.array([a])))
-        Ev = _scale(lv)
-        levels_q = [_dyadic(float(v), Ev) for v in lv]
-        a_q = _dyadic(a, E)
         first_at_least_alpha, mean_gap = _bottom_tests(lv, a)
     cache: dict[bytes, tuple[int, int, int]] = {}
+    scaling: list = []  # E, the scaled levels and the scaled alpha, made on first use
 
     def key_of(i: int) -> tuple[int, int, int]:
+        if not scaling:  # one scale for every exact key of this ranking
+            members = np.concatenate([order[starts[g] : starts[g] + sizes[g]] for g in groups])
+            Q = np.maximum(raw[members], 0.0) + 0.0  # -0.0 and 0.0 are the same probability
+            E = max(_scale(Q.ravel()), _scale(np.array([a])))
+            Ev = _scale(lv)
+            scaling.extend([E, [_dyadic(float(v), Ev) for v in lv], _dyadic(a, E)])
+        E, levels_q, a_q = scaling
         row = np.maximum(raw[i], 0.0) + 0.0
         key = row.tobytes()
         if key not in cache:
@@ -287,7 +291,7 @@ def cvar_rank(levels: ArrayLike, P: ArrayLike, alpha: float) -> np.ndarray:
         lo, hi = int(starts[g]), int(starts[g]) + int(sizes[g])
         idx = order[lo:hi]
         if np.all(Pn[idx, 0] >= first_at_least_alpha):  # every exact CVaR is v_1
-            perm, steps = _sort_by_mean(idx, raw, lv, mean_gap, key_of)
+            perm, steps = _sort_by_mean(idx, Pn, lv, mean_gap, key_of)
         else:
             perm, steps = _sort_exact([key_of(int(i)) for i in idx])
         order[lo:hi] = order[lo:hi][perm]

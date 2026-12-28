@@ -147,11 +147,8 @@ pub fn cvar_scores(levels: &[f64], rows: &[Vec<f64>], alpha: f64) -> Result<Vec<
     let n = c.len();
     let mut order: Vec<usize> = (0..n).collect();
     order.sort_by(|&a, &b| c[a].total_cmp(&c[b]));
-    let members: Vec<f64> = rows.iter().flatten().map(|&x| x.max(0.0)).collect();
-    let e = risk::scale(&members).max(risk::scale(&[alpha]));
-    let ev = risk::scale(levels);
-    let levels_q: Vec<BigInt> = levels.iter().map(|&v| risk::dyadic(v, ev)).collect();
-    let alpha_q = risk::dyadic(alpha, e);
+    // the scale of the exact keys, made on first use: one scale for every key of the ranking
+    let mut scaling: Option<(u32, Vec<BigInt>, BigInt)> = None;
     let mut cache: HashMap<Vec<u64>, risk::ExactKey> = HashMap::new();
     let (mut rank, mut current, mut start) = (vec![0; n], 0, 0);
     while start < n {
@@ -161,13 +158,20 @@ pub fn cvar_scores(levels: &[f64], rows: &[Vec<f64>], alpha: f64) -> Result<Vec<
             end += 1;
         }
         let mut key_of = |i: usize| {
+            let (e, levels_q, alpha_q) = scaling.get_or_insert_with(|| {
+                let clipped: Vec<f64> = rows.iter().flatten().map(|&x| x.max(0.0)).collect();
+                let e = risk::scale(&clipped).max(risk::scale(&[alpha]));
+                let ev = risk::scale(levels);
+                let levels_q = levels.iter().map(|&v| risk::dyadic(v, ev)).collect();
+                (e, levels_q, risk::dyadic(alpha, e))
+            });
             let bits: Vec<u64> = rows[i]
                 .iter()
                 .map(|x| (x.max(0.0) + 0.0).to_bits())
                 .collect();
             cache
                 .entry(bits)
-                .or_insert_with(|| risk::exact_key(&levels_q, &rows[i], &alpha_q, e))
+                .or_insert_with(|| risk::exact_key(levels_q, &rows[i], alpha_q, *e))
                 .clone()
         };
         let group = &order[start..end];
