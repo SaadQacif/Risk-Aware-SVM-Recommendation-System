@@ -25,8 +25,8 @@ cd rust && cargo publish --locked
 
 `cargo publish` packages the crate again from the tagged source. The release workflow builds it
 reproducibly, so `cargo package --locked` followed by `sha256sum target/package/tailsvm-X.Y.Z.crate`
-should print the checksum in `SHA256SUMS`; if it does not, the toolchain differs from the
-workflow's, and the attached crate is the reference. The upload to PyPI needs an API
+should print the checksum in `SHA256SUMS`; if it does not, the toolchain or the dependency
+versions that Cargo resolved differ from the workflow's, and the attached crate is the reference. The upload to PyPI needs an API
 token or a trusted publisher configured for the project, and the one to crates.io a token from
 crates.io. Publishing cannot be undone: PyPI never accepts the same file name twice, and a crate
 version can be yanked but not deleted. The Julia package is not registered.

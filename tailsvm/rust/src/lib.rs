@@ -63,3 +63,7 @@ impl std::fmt::Display for Error {
 }
 
 impl std::error::Error for Error {}
+
+#[doc = include_str!("../README.md")]
+#[cfg(doctest)]
+pub struct ReadmeDoctests;

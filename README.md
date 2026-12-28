@@ -9,7 +9,7 @@
 ![pytest](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
 ![Ruff](https://img.shields.io/badge/lint-Ruff-D7FF64?logo=ruff&logoColor=D7FF64)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
-[![tailsvm 0.1.0](https://img.shields.io/badge/tailsvm-0.1.0-2F6F9F)](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/releases/tag/tailsvm-v0.1.0)
+[![tailsvm 0.2.0](https://img.shields.io/badge/tailsvm-0.2.0-2F6F9F)](tailsvm/README.md)
 ![Rust](https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white)
 ![Julia 1.10 | 1](https://img.shields.io/badge/Julia-1.10%20%7C%201-9558B2?logo=julia&logoColor=white)
 
@@ -159,23 +159,19 @@ data: the threshold and ordinal SVMs with calibrated distributions, a CVaR-SVM t
 conditional value at risk of its hinge losses, the tail-risk rankers, and conformal risk control
 with an exact threshold and the lower bound of [Proposition 9(d)](docs/theory.md#6-when-the-observed-loss-stands-for-the-catalogue). It is written in Python, with the
 numerical core also in Rust and Julia, all three checked against the same
-[test vectors](tailsvm/testdata/vectors.json) and tested on synthetic data only. Version 0.1.0 is
-[released](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/releases/tag/tailsvm-v0.1.0) with the Python wheel and source archive and the Rust crate attached; the Julia
-package is in [`tailsvm/julia/`](tailsvm/julia/). To install the Python package from the release,
-with the CVaR-SVM solver,
+[test vectors](tailsvm/testdata/vectors.json) and tested on synthetic data only. From version
+0.2.0 the Python package and the Rust crate are distributed through PyPI and crates.io, and the
+Julia package, the reference implementation, stays in [`tailsvm/julia/`](tailsvm/julia/). To
+install the Python package with the CVaR-SVM solver, the Rust crate, or the Julia package from
+this repository,
 
 ```
-pip install "tailsvm-0.1.0-py3-none-any.whl[cvar]"
-```
-
-and to add the Rust crate or the Julia package from this repository,
-
-```
-cargo add tailsvm --git https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System
+pip install "tailsvm[cvar]"
+cargo add tailsvm
 ```
 
 ```julia
-using Pkg; Pkg.add(url="https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System", subdir="tailsvm/julia", rev="tailsvm-v0.1.0")
+using Pkg; Pkg.add(url="https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System", subdir="tailsvm/julia", rev="tailsvm-v0.2.0")
 ```
 
 ## Repository
