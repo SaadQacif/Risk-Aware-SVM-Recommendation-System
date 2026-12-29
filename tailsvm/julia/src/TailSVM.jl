@@ -31,6 +31,14 @@ export lower_cvar, lower_cvar_variational, mean_level, prob_at_most, wasserstein
 tolerance(::Type{T}) where {T<:AbstractFloat} = max(T(1e-9), 256 * eps(T))
 tolerance(::Type{<:Real}) = 0
 
+# A floating working type needs at least the precision of Float16, 11 bits, whose tolerance of
+# 256 ulps is 1/4: an accepted row then sums to at least 3/4, so its normaliser is positive. At
+# lower precision (a BigFloat set to fewer bits) the tolerance reaches 1 and a row of zeros
+# would pass, so such a type is refused.
+const MIN_PRECISION = precision(Float16)
+precise_enough(::Type{T}) where {T<:AbstractFloat} = precision(T) >= MIN_PRECISION
+precise_enough(::Type{<:Real}) = true
+
 # Below this spread, sums of the gaps cannot overflow; exact types have no such limit.
 half_max(::Type{T}) where {T<:AbstractFloat} = floatmax(T) / 2
 half_max(::Type{<:Real}) = Inf
@@ -67,6 +75,8 @@ end
 # Validates a row converted to W and returns the sum of its clipped entries, the normaliser of
 # p* = max(p, 0) / sum(max(p, 0)). Sums are added left to right, as in Python and Rust.
 function check(levels::AbstractVector{<:Real}, p::AbstractVector{<:Real}, ::Type{W}) where {W}
+    precise_enough(W) ||
+        throw(ArgumentError("the working type needs at least $MIN_PRECISION bits of precision"))
     check_levels(levels, W)
     Base.require_one_based_indexing(p)
     # the row is accepted to the precision in which it was given: a Float32 row summing to one
@@ -85,6 +95,8 @@ function check(levels::AbstractVector{<:Real}, p::AbstractVector{<:Real}, ::Type
     for q in p
         s += max(W(q), zero(W))
     end
+    # at least 1 - atol >= 3/4 by the checks above; kept as a guard against division by zero
+    s > 0 || throw(ArgumentError("p must be a probability vector over the levels"))
     return s
 end
 

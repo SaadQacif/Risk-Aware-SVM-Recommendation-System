@@ -176,7 +176,10 @@ and `cvar_rounding_bound(levels, alpha, W)` gives the bound for a working type `
 two-argument form uses the promotion of the levels and $`\alpha`$, which is the working type of every
 row of the same or a coarser type. `Float16`, `Float32`, `Float64`, `BigFloat` and
 `Rational{BigInt}` all work, and rational inputs give exact results. `BigFloat` arithmetic uses
-the precision current at the call.
+the precision current at the call, which must be at least that of `Float16`, 11 bits: the
+tolerance of a row's sum, 256 ulps, is then at most $`1/4`$, so an accepted row has a positive
+normaliser. A function that checks a row refuses a floating working type of lower precision with
+`ArgumentError`, since there the tolerance reaches 1 and a row of zeros would pass.
 
 **Operation order.** Sums are added left to right; the CVaR terms are $`d_j \cdot \min(\mathrm{fl}(F_j/\alpha), 1)`$,
 the variational terms $`\mathrm{fl}(F_j/\alpha) \cdot d_j`$, and each normalised entry $`q^{+}_j / s`$ with $`s`$ the

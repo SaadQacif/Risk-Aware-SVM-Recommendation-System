@@ -34,7 +34,10 @@ checked. A `Float32` row with `Float64` levels was summed in `Float32` and bound
 so the error could exceed the bound by a factor of about $`3 \times 10^{6}`$. `cvar_rounding_bound`
 takes the working type as an optional third argument, returns the spread when $`3Ku \ge 1`$ (from
 683 levels in `Float16`, where $`\gamma_{3K}`$ was negative), and for `BigFloat` evaluates the bound
-with upward rounding and the constant proved for arithmetic without subnormals.
+with upward rounding and the constant proved for arithmetic without subnormals. A floating
+working type with less precision than `Float16`, such as a `BigFloat` set to 8 bits, is refused:
+its tolerance of 256 ulps reached 2, so a row of zeros passed the sum check and was divided by
+its zero mass.
 
 `upper_cvar` is formed exactly and rounded once: it overflowed to infinity on three copies of
 the largest float and returned 0 instead of $`1/3`$ for the losses $`(10^{308}, 1, -10^{308})`$ at $`\alpha = 1`$.

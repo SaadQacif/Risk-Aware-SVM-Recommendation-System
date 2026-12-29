@@ -717,7 +717,9 @@ argument types (`working_type`), so a `Float32` row with `Float64` levels is com
 bounded in binary64, and the bound is evaluated with the $`u`$ and $`\eta`$ of that type. Julia's
 `BigFloat` (MPFR) has no subnormals, so an addition or subtraction whose result lies below the
 smallest positive number $`\eta`$ carries an absolute error of at most $`\eta/2`$, which the model
-above excludes. Counting these errors in steps (i) to (v): the clipped sum $`s \ge 1/2`$ gains at most
+above excludes. Counting these errors in steps (i) to (v): the clipped sum satisfies $`s \ge 1/2`$, since an
+accepted row sums to within the tolerance of 256 ulps of 1 and Julia refuses a working type with
+fewer than 11 bits, for which that tolerance would exceed $`1/4`$; it gains at most
 $`K \eta`$, a relative error of $`2K\eta`$ that moves each $`r_j`$ by at most $`2K\eta (1 + \gamma_{3K})`$; the prefix sums gain at
 most $`K\eta/2`$, which moves each $`r_j`$ by at most $`K \eta/\alpha`$; the gaps, the sum $`S`$ and the final subtraction gain
 at most $`K\eta`$, $`K\eta`$ and $`\eta`$. With $`\gamma_{3K} \le 1`$ (otherwise the bound exceeds $`\Delta`$ and holds trivially) and

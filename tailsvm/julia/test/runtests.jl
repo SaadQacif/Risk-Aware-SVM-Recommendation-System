@@ -263,6 +263,35 @@ include("vectors.jl")
             @test risk_floor(c.r0, c.n, c.epsilon) === c.value
         end
     end
+    @testset "working types below Float16 precision are refused" begin
+        # at 8 bits the tolerance of 256 ulps is 2, so a row of zeros would pass the sum check
+        # and be divided by its zero mass
+        for bits in (2, 8, 10)
+            setprecision(BigFloat, bits) do
+                z, h, o = BigFloat[0, 0], BigFloat[0.5, 0.5], BigFloat(1)
+                v = BigFloat[0, 1]
+                @test_throws ArgumentError lower_cvar(v, z, o)
+                @test_throws ArgumentError lower_cvar(v, h, o)
+                @test_throws ArgumentError lower_cvar_variational(v, h, o)
+                @test_throws ArgumentError mean_level(v, h)
+                @test_throws ArgumentError prob_at_most(v, h, BigFloat(0))
+                @test_throws ArgumentError wasserstein1(v, h, h)
+                @test_throws ArgumentError lower_cvar([0.0, 1.0], [0.5, 0.5], o)  # W is BigFloat
+            end
+        end
+        # 11 bits, the precision of Float16, is accepted and refuses the row of zeros
+        setprecision(BigFloat, 11) do
+            v, h = BigFloat[0, 1], BigFloat[0.5, 0.5]
+            @test lower_cvar(v, h, BigFloat(1)) == BigFloat(0.5)
+            @test mean_level(v, h) == BigFloat(0.5)
+            @test_throws ArgumentError lower_cvar(v, BigFloat[0, 0], BigFloat(1))
+        end
+        @test lower_cvar(Float16[0, 1], Float16[0.5, 0.5], Float16(1)) == Float16(0.5)
+        @test_throws ArgumentError lower_cvar(Float16[0, 1], Float16[0, 0], Float16(1))
+        # exact types have no tolerance, so a row of zeros is refused
+        @test_throws ArgumentError lower_cvar([0 // 1, 1 // 1], [0 // 1, 0 // 1], 1 // 1)
+    end
+
     @testset "boundary case and errors" begin
         @test lambda_hat([[0.2, 0.7], [0.4, 0.1]], [[0.0, 0.0], [0.0, 0.0]], 0.5) == 0.0
         @test risk_floor(0.0, 100, 0.1) == 0.0
