@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Rewrite a source archive so that it depends only on the files in it.
 
 setuptools records the build time for the directories and the files it writes (PKG-INFO and

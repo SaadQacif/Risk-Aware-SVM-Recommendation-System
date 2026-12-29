@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """The exact certificate of the CVaR-SVM (docs/theory.md, Proposition 21): it is valid for any
 weights and any multipliers, so an inaccurate, perturbed or forged solver output can widen the
 proved gap but never pass for optimal."""

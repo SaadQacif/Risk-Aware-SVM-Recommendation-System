@@ -1,3 +1,6 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
+
 import numpy as np
 import pytest
 

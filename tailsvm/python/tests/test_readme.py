@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """The example in the package README runs and prints what it says."""
 
 import contextlib

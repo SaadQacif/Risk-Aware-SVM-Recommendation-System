@@ -1,3 +1,6 @@
+// Copyright 2026 Saad Qacif
+// SPDX-License-Identifier: Apache-2.0
+
 //! Latency and throughput of the numerical core. Run with `cargo bench`; add
 //! `--features parallel` to include the rayon batch.
 

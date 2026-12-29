@@ -10,7 +10,7 @@ bits as the Python code.
 
 ```toml
 [dependencies]
-tailsvm = "0.2.1"          # features = ["parallel"] adds rayon for lower_cvar_batch_par
+tailsvm = "0.2.2"          # features = ["parallel"] adds rayon for lower_cvar_batch_par
 ```
 
 ```rust
@@ -45,4 +45,12 @@ the measurements in
 [BENCHMARKS.md](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/blob/main/tailsvm/BENCHMARKS.md),
 and the changes in
 [CHANGELOG.md](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/blob/main/tailsvm/CHANGELOG.md).
-The minimum supported Rust version is 1.87. The crate is MIT licensed.
+The minimum supported Rust version is 1.87.
+
+Copyright 2026 Saad Qacif. The crate is licensed under the
+[Apache License 2.0](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/blob/main/tailsvm/rust/LICENSE).
+Whoever redistributes it or code derived from it must include the licence, keep the copyright
+lines of the source files and the credit in
+[NOTICE](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/blob/main/tailsvm/rust/NOTICE),
+and state in each file they changed that they changed it. Versions 0.2.0 and 0.2.1 stay available
+under the MIT licence.

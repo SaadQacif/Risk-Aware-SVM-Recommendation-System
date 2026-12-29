@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """The shared vectors that the Rust and Julia tests also check (a copy of tailsvm/testdata)."""
 
 import json

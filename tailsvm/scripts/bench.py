@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Latency distributions, throughput and peak memory of the Python package.
 
 Every workload is run W times to warm up, then timed in R samples. A sample times a block of

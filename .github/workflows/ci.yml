@@ -89,6 +89,8 @@ jobs:
         run: pip install -e "tailsvm/python[dev]" pip-audit
       - name: Versions and changelog agree
         run: python tailsvm/scripts/check_versions.py
+      - name: Licence texts, notices, metadata and file headers
+        run: python tailsvm/scripts/check_licence.py
       - name: The API reference matches the docstrings
         run: python tailsvm/scripts/api_docs.py --check
       - name: Lint and format
@@ -152,8 +154,8 @@ jobs:
         run: |
           pip install build
           python -m build --outdir "$RUNNER_TEMP/dist" tailsvm/python
+          python tailsvm/scripts/check_licence.py "$RUNNER_TEMP"/dist/*
           unzip -l "$RUNNER_TEMP"/dist/*.whl > "$RUNNER_TEMP/wheel.txt"
-          grep -q "dist-info/licenses/LICENSE" "$RUNNER_TEMP/wheel.txt"
           grep -q "tailsvm/py.typed" "$RUNNER_TEMP/wheel.txt"
           python -m venv "$RUNNER_TEMP/wheel-venv"
           "$RUNNER_TEMP/wheel-venv/bin/pip" install "$(ls "$RUNNER_TEMP"/dist/*.whl)[cvar]"
@@ -161,7 +163,6 @@ jobs:
           mkdir "$RUNNER_TEMP/sdist"
           tar xzf "$RUNNER_TEMP"/dist/*.tar.gz -C "$RUNNER_TEMP/sdist"
           cd "$RUNNER_TEMP"/sdist/tailsvm-*
-          test -f LICENSE
           python -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install ".[dev]"
           "$RUNNER_TEMP/venv/bin/python" -m pytest
@@ -242,10 +243,11 @@ jobs:
         run: |
           cargo bench --bench risk -- --warm-up-time 0.2 --measurement-time 0.5
           TAILSVM_BENCH_QUICK=1 cargo bench --features parallel --bench latency
-      - name: The crate archive carries the licence and no fuzz targets
+      - name: The crate archive carries the licence, the notice and no fuzz targets
         run: |
           cargo package --allow-dirty --list > "$RUNNER_TEMP/crate.txt"
           grep -qx LICENSE "$RUNNER_TEMP/crate.txt"
+          grep -qx NOTICE "$RUNNER_TEMP/crate.txt"
           ! grep -q "^fuzz/" "$RUNNER_TEMP/crate.txt"
 
   tailsvm-rust-fuzz:

@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tailsvm"
-version = "0.2.1"
+version = "0.2.2"
 description = "Risk-aware support vector machines: ordinal SVMs with calibrated predictive distributions, CVaR-SVM, tail-risk ranking and conformal risk control"
 readme = "README.md"
-license = "MIT"
-license-files = ["LICENSE"]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Saad Qacif" }]
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "scipy>=1.11", "scikit-learn>=1.6"]

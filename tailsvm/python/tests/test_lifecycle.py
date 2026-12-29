@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Estimator lifecycle: determinism, serialization, cloning, use from several threads and
 scikit-learn metadata routing."""
 

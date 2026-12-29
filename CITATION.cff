@@ -11,8 +11,8 @@ abstract: >-
 authors:
   - family-names: Qacif
     given-names: Saad
-version: 0.2.1
-license: MIT
+version: 0.2.2
+license: Apache-2.0
 repository-code: "https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System"
 keywords:
   - support vector machines

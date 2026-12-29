@@ -1,3 +1,6 @@
+// Copyright 2026 Saad Qacif
+// SPDX-License-Identifier: Apache-2.0
+
 //! Exact conformal risk control for recommendation sets.
 //!
 //! At strictness `lambda` a user keeps the candidates with score `1 - p > lambda`, the score

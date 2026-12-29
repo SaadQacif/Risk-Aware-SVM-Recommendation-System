@@ -122,7 +122,17 @@ repository with timestamps from the commit, twice, giving the same bytes, and te
 environments outside it: the full Python suite from the wheel and from the source archive, with
 the lowest supported versions on Python 3.11 and with the locked environment on Python 3.13, and
 the crate's tests with and without the `parallel` feature, and at Rust 1.87 with the committed
-`Cargo.lock`. Version 0.2.0 is published on crates.io and as a GitHub release.
+`Cargo.lock`. Version 0.2.1 is published on PyPI, on crates.io and as a GitHub release.
+
+**Licence.** From version 0.2.2 the repository and the packages are under the Apache License 2.0 in
+place of the MIT licence, which stays in force for 0.2.1 and earlier. The history was checked before
+the change: every commit is the author's, and no file carries a notice of another project. Apart
+from the licence header and the version number, the modules and tests of the Python package have the
+same syntax trees as in 0.2.1, and the Rust and Julia sources are the same byte for byte, so the
+results of this page hold for 0.2.2.
+[`tailsvm/scripts/check_licence.py`](../tailsvm/scripts/check_licence.py) checks the licence text,
+the credit in `NOTICE`, the metadata and the header of every source file, in the repository and in
+each built archive.
 
 ## What remains open
 
@@ -155,8 +165,7 @@ attaches bills of materials, and the wheel, the source archive and the crate reb
 bytes from the same commit; the Python environment and the Rust dependencies are locked and
 watched by Dependabot. Private vulnerability reporting is not yet turned on in the repository
 settings, so SECURITY.md also gives the maintainer's profile as a contact. The Rust crate is
-published on crates.io; the Python package is distributed as files of the GitHub release rather
-than through PyPI, and the Julia package is not registered.
+published on crates.io and the Python package on PyPI; the Julia package is not registered.
 
 In the study, H2 rests on one dataset of 943 users, the official MovieLens folds overlap, and the
 other limitations of [Section 5 of the report](REPORT.md#5-limitations) stand. The study code in

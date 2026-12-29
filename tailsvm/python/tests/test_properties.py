@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Property-based checks of docs/theory.md: Proposition 11 (a) to (e), Theorem 2, the strict
 order kept by the lexicographic ranker and the monotone conformal loss."""
 

@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Independent brute-force references, in exact rational arithmetic, for the tests."""
 
 from fractions import Fraction

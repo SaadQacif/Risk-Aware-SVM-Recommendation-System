@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """One test for every defect found in review, each first reproduced on the code it fixes."""
 
 import math

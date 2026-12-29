@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Adversarial inputs: degenerate and badly scaled training data for the CVaR-SVM, corrupted
 fitted parameters, mixed numeric types, and very many nearly equal ranking keys. The
 certificate must keep valid bounds whatever it is given (docs/theory.md, Proposition 21)."""

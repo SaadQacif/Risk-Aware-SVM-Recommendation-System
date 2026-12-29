@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Conformal risk control for recommendation sets (Angelopoulos et al. 2024).
 
 For user i with candidates j = 1..m_i, predicted dislike probabilities p_ij and dislike

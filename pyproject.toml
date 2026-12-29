@@ -7,7 +7,7 @@ name = "rasvm"
 version = "0.0.1"
 description = "Risk-aware ranking with ordinal SVMs on MovieLens 100k and Jester"
 readme = "README.md"
-license = "MIT"
+license = "Apache-2.0"
 authors = [{ name = "Saad Qacif" }]
 requires-python = ">=3.12"
 dependencies = [

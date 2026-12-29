@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Attach the diff and a kind to every mutant that a mutation run did not detect.
 
 Usage: python classify_mutants.py <scratch directory> <results json>, after scripts/mutation.py.

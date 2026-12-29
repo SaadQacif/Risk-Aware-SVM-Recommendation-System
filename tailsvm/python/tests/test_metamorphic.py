@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Metamorphic tests: transformations of the input with a known effect on the output, checked
 on the implementations rather than on a reference. Where the effect is exact in real arithmetic
 but not in floating point, the comparison uses the proven rounding bound (Theorem 19)."""

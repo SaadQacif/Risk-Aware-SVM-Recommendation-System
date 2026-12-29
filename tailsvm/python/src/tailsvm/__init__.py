@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """tailsvm: risk-aware support vector machines.
 
 Ordinal SVMs that return calibrated predictive distributions over ordered labels, a linear SVM
@@ -20,7 +22,7 @@ from .risk import (
     wasserstein1,
 )
 
-__version__ = "0.2.1"
+__version__ = "0.2.2"
 
 __all__ = [
     "ConformalRiskControl",

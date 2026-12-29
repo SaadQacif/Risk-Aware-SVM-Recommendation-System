@@ -1,3 +1,6 @@
+// Copyright 2026 Saad Qacif
+// SPDX-License-Identifier: Apache-2.0
+
 //! Arbitrary input must never panic. The input is also shaped into a valid distribution, so
 //! that the invariants of every Ok value are exercised and not only the input checks.
 #![no_main]

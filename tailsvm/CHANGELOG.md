@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.2
+
+### Changed
+
+The licence is now the [Apache License 2.0](../LICENSE). Whoever redistributes tailsvm or code
+derived from it must include a copy of the licence, keep the copyright lines of the source files,
+keep the credit in [`NOTICE`](../NOTICE) readable in what they distribute, and state in each file
+they changed that they changed it; they may add their own copyright for their changes. Version
+0.2.1 and every earlier version stay available under the MIT licence.
+
+The wheel, the source archive, the crate and the Julia package each carry `LICENSE` and `NOTICE`,
+the package metadata gives `Apache-2.0`, and every source file starts with the copyright line and
+its SPDX identifier. [`scripts/check_licence.py`](scripts/check_licence.py) checks this in the
+repository and in the built archives, in CI and in the release workflow.
+
+Nothing that the library computes, accepts or reports changes: apart from the headers and the
+version number, the code is that of 0.2.1.
+
 ## 0.2.1
 
 ### Fixed

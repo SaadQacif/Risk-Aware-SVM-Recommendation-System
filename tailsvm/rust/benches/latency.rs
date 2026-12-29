@@ -1,3 +1,6 @@
+// Copyright 2026 Saad Qacif
+// SPDX-License-Identifier: Apache-2.0
+
 //! Latency distributions, allocations and thread scaling of the numerical core, without
 //! criterion, so that percentiles and allocation counts can be reported. Each workload is run
 //! to warm up, then timed in samples; a sample times a block of calls sized to take about a

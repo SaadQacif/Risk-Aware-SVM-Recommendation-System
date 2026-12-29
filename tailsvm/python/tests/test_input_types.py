@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Every public function refuses an input that does not convert to real float64 values with
 the error the specification documents, ValueError, and never with a TypeError, an
 OverflowError or an AttributeError from inside NumPy or Python (SPEC, Section 6). The exact

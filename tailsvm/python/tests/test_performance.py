@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Order-of-magnitude performance gates. The bounds are about fifty times the times measured in
 BENCHMARKS.md, so they hold on slow shared machines and fail only when a change makes a hot
 path asymptotically or structurally slower, such as a Python loop over users."""

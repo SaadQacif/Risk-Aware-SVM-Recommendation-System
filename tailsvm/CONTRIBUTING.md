@@ -39,5 +39,9 @@ it. The library's scope is risk-aware learning with stated guarantees: a method 
 guarantee can be stated, proved or cited, and tested. If more maintainers join, this section will
 say how they are appointed and how disagreements are settled.
 
-Contributions are accepted under the MIT licence of the project. By opening a pull request you
-confirm that you wrote the contribution or have the right to submit it under that licence.
+Contributions are accepted under the [Apache License 2.0](../LICENSE) of the project, as Section 5
+of the licence says. By opening a pull request you confirm that you wrote the contribution or have
+the right to submit it under that licence. A new source file starts with the two lines of the
+others, the copyright and `SPDX-License-Identifier: Apache-2.0`, which
+[`scripts/check_licence.py`](scripts/check_licence.py) checks in CI, and code taken from another
+project needs a compatible licence, its own notices kept and a mention in the pull request.

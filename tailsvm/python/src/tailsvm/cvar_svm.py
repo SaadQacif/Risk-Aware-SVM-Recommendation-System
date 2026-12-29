@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """A linear SVM that minimises the conditional value at risk of its hinge losses.
 
 For labels y_i in {-1, +1}, hinge losses l_i(w, b) = max(0, 1 - y_i (w . x_i + b)) and a level

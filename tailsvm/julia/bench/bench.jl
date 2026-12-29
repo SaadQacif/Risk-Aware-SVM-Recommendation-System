@@ -1,3 +1,6 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
+
 # Latency distributions and allocations of the Julia core, for the workloads of
 # rust/benches/latency.rs. BenchmarkTools warms up, sizes the evaluations per sample and
 # records every sample; we report the median, the 95th and 99th percentiles, the allocations

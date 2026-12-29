@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Risk summaries of discrete distributions over ordered levels.
 
 A predictive distribution is a probability vector over strictly increasing levels

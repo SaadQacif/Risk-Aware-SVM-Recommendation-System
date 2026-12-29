@@ -1,3 +1,6 @@
+// Copyright 2026 Saad Qacif
+// SPDX-License-Identifier: Apache-2.0
+
 //! Ranking scores from distributions; higher is better.
 
 use crate::{risk, Error};

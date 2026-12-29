@@ -4,15 +4,17 @@ Releases are made by the maintainer from a tag, and every upload is a step the m
 The steps for version X.Y.Z are these.
 
 First, bump the version in `python/pyproject.toml`, `python/src/tailsvm/__init__.py`,
-`rust/Cargo.toml`, `julia/Project.toml` and `../CITATION.cff`, date its section of
-`CHANGELOG.md`, regenerate `python/API.md` with `python scripts/api_docs.py` and check with
-`python scripts/check_versions.py`. Merge this on `main` and wait for CI to pass.
+`rust/Cargo.toml`, `julia/Project.toml` and `../CITATION.cff`, date its section of `CHANGELOG.md`,
+regenerate `python/API.md` with `python scripts/api_docs.py` and check with
+`python scripts/check_versions.py` and `python scripts/check_licence.py`. Merge this on `main` and
+wait for CI to pass.
 
 Second, push the tag `tailsvm-vX.Y.Z`. The release workflow checks that every version agrees with
 the tag, builds the wheel, the source archive, the crate and the paper with a fixed
-`SOURCE_DATE_EPOCH`, installs and tests each built file outside the repository, writes
-`SHA256SUMS` and, once the repository is public, attests the build provenance of each file. Its
-artifact holds the files to publish.
+`SOURCE_DATE_EPOCH`, checks that each archive carries `LICENSE`, `NOTICE` and the header of every
+source file, installs and tests each built file outside the repository, writes `SHA256SUMS` and,
+once the repository is public, attests the build provenance of each file. Its artifact holds the
+files to publish.
 
 Third, download that artifact, check the files against `SHA256SUMS`, create the GitHub release
 from the tag with the files attached, and publish the crate.

@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Readers for public rating datasets, from copies the user has downloaded.
 
 tailsvm ships no data and downloads nothing. Each dataset keeps its own terms; `SOURCES` gives

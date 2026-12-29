@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """The estimators follow scikit-learn's estimator API: its own checks, pipelines, search,
 grouped cross-fitting, sparse input and the ordinal prediction methods."""
 

@@ -5,7 +5,7 @@ implement for the numerical core: risk summaries of discrete distributions, rank
 conformal risk control. The models (the threshold and ordinal SVMs, the CVaR-SVM and the
 calibrators) exist only in Python and are specified by their docstrings and by
 [`docs/theory.md`](../docs/theory.md). Where this document and an implementation disagree, the implementation
-has a bug. Version 0.2.1.
+has a bug. Version 0.2.2.
 
 ## 1. Conformance
 

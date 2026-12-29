@@ -1,3 +1,6 @@
+// Copyright 2026 Saad Qacif
+// SPDX-License-Identifier: Apache-2.0
+
 //! Property-based tests of docs/theory.md, Proposition 11 and Theorem 2, and of the conformal
 //! loss and the lexicographic ranker.
 

@@ -1,3 +1,6 @@
+// Copyright 2026 Saad Qacif
+// SPDX-License-Identifier: Apache-2.0
+
 //! Risk summaries of a discrete distribution over ordered levels.
 //!
 //! A row `q` is accepted when every entry is finite and at least `-ATOL` and the row sums to 1

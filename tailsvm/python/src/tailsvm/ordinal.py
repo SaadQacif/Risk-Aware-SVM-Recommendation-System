@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Ordinal support vector machines that return a predictive distribution over ordered labels.
 
 `ThresholdSVM` (Frank and Hall 2001) fits one linear SVM for each event y > v_t, with the squared

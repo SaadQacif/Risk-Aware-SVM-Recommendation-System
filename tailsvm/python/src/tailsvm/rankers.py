@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Ranking scores from predictive distributions; higher is better.
 
 mean:     E[X]

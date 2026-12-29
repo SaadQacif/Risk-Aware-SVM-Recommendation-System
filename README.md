@@ -8,8 +8,8 @@
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.5%2B-F7931E?logo=scikitlearn&logoColor=white)
 ![pytest](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
 ![Ruff](https://img.shields.io/badge/lint-Ruff-D7FF64?logo=ruff&logoColor=D7FF64)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
-[![tailsvm 0.2.1](https://img.shields.io/badge/tailsvm-0.2.1-2F6F9F)](tailsvm/README.md)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![tailsvm 0.2.2](https://img.shields.io/badge/tailsvm-0.2.2-2F6F9F)](tailsvm/README.md)
 [![PyPI](https://img.shields.io/pypi/v/tailsvm?label=PyPI&logo=pypi&logoColor=white)](https://pypi.org/project/tailsvm/)
 [![crates.io](https://img.shields.io/crates/v/tailsvm?label=crates.io&logo=rust)](https://crates.io/crates/tailsvm)
 ![Rust](https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white)
@@ -164,18 +164,17 @@ numerical core also in Rust and Julia, all three checked against the same
 [test vectors](tailsvm/testdata/vectors.json), whose expected values are computed in exact rational
 arithmetic, and tested on synthetic data only.
 
-Version 0.2.1 makes every decision that a rounding error could reverse in exact arithmetic. The
-computed CVaR comes with a proved bound on its rounding error (Theorem 19), evaluated exactly and
-rounded up, and the CVaR ranker returns the ranks of the exact pairs of CVaR and mean, comparing
+Since version 0.2.1 every decision that a rounding error could reverse is made in exact arithmetic.
+The computed CVaR comes with a proved bound on its rounding error (Theorem 19), evaluated exactly
+and rounded up, and the CVaR ranker returns the ranks of the exact pairs of CVaR and mean, comparing
 in rational arithmetic only the rows that the bound cannot separate, so it costs on ordinary data
-what a float ranker costs. A correctly rounded CVaR is available where the closed form cancels.
-The conformal threshold decides its inequality exactly (Proposition 20), and the CVaR-SVM has an
-exact certificate that bounds the suboptimality of any returned weights and their distance to
-the optimum, whatever the solver returned (Proposition 21). Each guarantee is linked to its
-assumptions, its code and its tests in [TRACEABILITY.md](tailsvm/TRACEABILITY.md); the shared
-contract of the three implementations is [SPEC.md](tailsvm/SPEC.md), the tests and the mutation
-results are described in [TESTING.md](tailsvm/TESTING.md), and the measured costs in
-[BENCHMARKS.md](tailsvm/BENCHMARKS.md).
+what a float ranker costs. A correctly rounded CVaR is available where the closed form cancels. The
+conformal threshold decides its inequality exactly (Proposition 20), and the CVaR-SVM has an exact
+certificate that bounds the suboptimality of any returned weights and their distance to the optimum,
+whatever the solver returned (Proposition 21). Each guarantee is linked to its assumptions, its code
+and its tests in [TRACEABILITY.md](tailsvm/TRACEABILITY.md); the shared contract of the three
+implementations is [SPEC.md](tailsvm/SPEC.md), the tests and the mutation results are described in
+[TESTING.md](tailsvm/TESTING.md), and the measured costs in [BENCHMARKS.md](tailsvm/BENCHMARKS.md).
 
 The Python package is distributed through [PyPI](https://pypi.org/project/tailsvm/), the Rust
 crate through [crates.io](https://crates.io/crates/tailsvm), and the Julia package, the reference
@@ -188,13 +187,13 @@ install the Python package, with the CVaR-SVM solver in the second line, the Rus
 Julia package from this repository,
 
 ```
-pip install tailsvm==0.2.1
-pip install "tailsvm[cvar]==0.2.1"
-cargo add tailsvm@0.2.1
+pip install tailsvm==0.2.2
+pip install "tailsvm[cvar]==0.2.2"
+cargo add tailsvm@0.2.2
 ```
 
 ```julia
-using Pkg; Pkg.add(url="https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System", subdir="tailsvm/julia", rev="tailsvm-v0.2.1")
+using Pkg; Pkg.add(url="https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System", subdir="tailsvm/julia", rev="tailsvm-v0.2.2")
 ```
 
 The study code in `src/rasvm` predates the library and makes its CVaR ties at 12 decimals and its
@@ -302,4 +301,13 @@ under "Cite this repository". To cite the study,
 
 ## Licence
 
-Code: MIT. The datasets are not included and keep their own terms.
+The code is licensed under the [Apache License 2.0](LICENSE), copyright 2026 Saad Qacif. Anyone
+may use, change, publish and sell it. Whoever passes it on, changed or not, must include a copy of
+the licence, keep the copyright and attribution notices of the source files, keep the credit in
+[NOTICE](NOTICE) readable in what they distribute, and state prominently in each file they changed
+that they changed it. They may add their own copyright for their changes beside these notices, not
+in their place. Section 4 of the licence sets these conditions, and Section 6 gives no right to
+use the name tailsvm beyond saying where the work comes from.
+
+tailsvm 0.2.1 and earlier, and this repository up to commit e29b926, were released under the MIT
+licence and stay available under it. The datasets are not included and keep their own terms.

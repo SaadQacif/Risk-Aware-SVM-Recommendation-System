@@ -1,3 +1,6 @@
+// Copyright 2026 Saad Qacif
+// SPDX-License-Identifier: Apache-2.0
+
 //! Numerical core of tailsvm.
 //!
 //! A predictive distribution is a probability vector over strictly increasing levels

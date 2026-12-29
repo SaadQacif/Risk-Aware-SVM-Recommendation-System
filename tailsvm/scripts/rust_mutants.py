@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Write the results of a cargo-mutants run as mutation/rust.json, with the status of every
 mutant and, for each one that no test detects, its source line and the reason recorded in
 mutation/reviewed.json for the same file, function, source line, column and replacement, so

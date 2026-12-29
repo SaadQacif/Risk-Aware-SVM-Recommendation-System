@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """An independent numerical oracle: every float result is checked against the exact rational
 value of the same quantity, computed here from the definitions and not from the library, over
 magnitudes spread logarithmically from the subnormal range to near the largest float. Each

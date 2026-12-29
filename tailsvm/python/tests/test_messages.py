@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Every error the core functions raise, with its exact message: the messages are part of the
 interface (docs and users match on them), so a changed message is a changed interface."""
 

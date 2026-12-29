@@ -1,3 +1,6 @@
+// Copyright 2026 Saad Qacif
+// SPDX-License-Identifier: Apache-2.0
+
 //! Arbitrary candidate sets and targets: no panic, and an Ok threshold meets its condition.
 #![no_main]
 use libfuzzer_sys::fuzz_target;

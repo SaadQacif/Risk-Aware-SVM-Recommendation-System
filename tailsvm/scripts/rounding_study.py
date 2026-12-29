@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Reproduce the floating-point figures quoted in docs/theory.md, Section 11.
 
 1. The CVaR kernel against its proven rounding bound (Theorem 19): random adversarial rows with

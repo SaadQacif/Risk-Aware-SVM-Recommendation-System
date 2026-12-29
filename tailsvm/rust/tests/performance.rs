@@ -1,3 +1,6 @@
+// Copyright 2026 Saad Qacif
+// SPDX-License-Identifier: Apache-2.0
+
 //! Order-of-magnitude performance gates, run in release mode by CI with
 //! `cargo test --release --test performance -- --ignored`. The bounds are about thirty times
 //! the times in BENCHMARKS.md, so they hold on slow shared machines and fail only when a change

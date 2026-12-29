@@ -1,3 +1,6 @@
+// Copyright 2026 Saad Qacif
+// SPDX-License-Identifier: Apache-2.0
+
 //! The remaining public functions and every error variant's message.
 
 use tailsvm::{rankers, risk, Error};

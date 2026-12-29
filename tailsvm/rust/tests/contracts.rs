@@ -1,3 +1,6 @@
+// Copyright 2026 Saad Qacif
+// SPDX-License-Identifier: Apache-2.0
+
 //! Each input check and documented output of tailsvm/SPEC.md, pinned exactly, so that a change
 //! to a check or a formula fails a test (these were found by mutation testing).
 

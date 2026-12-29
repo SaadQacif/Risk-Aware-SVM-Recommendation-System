@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """The exact certificate against an independent rational reference of Proposition 21, the
 rounded-up square root at every magnitude, the exact messages of the CVaR-SVM, and the rule
 that every input is read as float64."""

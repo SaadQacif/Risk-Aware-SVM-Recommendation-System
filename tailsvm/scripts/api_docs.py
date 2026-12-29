@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Write python/API.md, the reference of the public Python API, from the signatures and
 docstrings of the installed package, so that the reference of each release is the one in its
 tag. Usage: python scripts/api_docs.py [--check]; --check fails if the file is out of date."""

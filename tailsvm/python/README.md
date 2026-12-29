@@ -10,8 +10,8 @@ The package needs Python 3.11 or later and installs from PyPI; the extra `cvar` 
 [GitHub release](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/releases).
 
 ```bash
-pip install tailsvm==0.2.1
-pip install "tailsvm[cvar]==0.2.1"
+pip install tailsvm==0.2.2
+pip install "tailsvm[cvar]==0.2.2"
 ```
 
 ```python
@@ -47,4 +47,12 @@ the contract shared with the Rust and Julia implementations is
 and the changes and how to upgrade from 0.1 are in
 [CHANGELOG.md](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/blob/main/tailsvm/CHANGELOG.md) and
 [MIGRATION.md](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/blob/main/tailsvm/MIGRATION.md).
-The package ships no data and downloads nothing. It is MIT licensed.
+The package ships no data and downloads nothing.
+
+Copyright 2026 Saad Qacif. The package is licensed under the
+[Apache License 2.0](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/blob/main/tailsvm/python/LICENSE).
+Whoever redistributes it or code derived from it must include the licence, keep the copyright
+lines of the source files and the credit in
+[NOTICE](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/blob/main/tailsvm/python/NOTICE),
+and state in each file they changed that they changed it. Version 0.2.1 stays available under the
+MIT licence.

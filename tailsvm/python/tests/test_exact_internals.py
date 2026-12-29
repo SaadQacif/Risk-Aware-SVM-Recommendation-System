@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Direct tests of the exact helpers behind the rankers: the grid cells, the filtered exact
 sort and its comparison, checked against rational arithmetic on inputs built to sit at the
 places where a float shortcut or an integer filter could go wrong."""

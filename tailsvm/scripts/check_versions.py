@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Check that the Python package, its module, the Rust crate, the Julia package and CITATION.cff
 carry one version, that the changelog has a section for it (or an Unreleased section), and, given
 a release tag, that the tag names it.

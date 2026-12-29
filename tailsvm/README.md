@@ -109,8 +109,8 @@ and sparse (CSR) inputs are accepted, and each fit records its optimiser's diagn
 The Python package installs from PyPI and the Rust crate from crates.io,
 
 ```bash
-pip install tailsvm==0.2.1                # pip install "tailsvm[cvar]==0.2.1" adds CVXPY for CVaRSVM
-cargo add tailsvm@0.2.1
+pip install tailsvm==0.2.2                # pip install "tailsvm[cvar]==0.2.2" adds CVXPY for CVaRSVM
+cargo add tailsvm@0.2.2
 ```
 
 and the same wheel is attached to each GitHub release. [RELEASING.md](RELEASING.md) gives the
@@ -163,9 +163,17 @@ reports [SECURITY.md](../SECURITY.md); the repository can be cited with [CITATIO
 
 ## Data and licence
 
-The code is MIT. The datasets that `tailsvm.datasets` reads keep their own terms: MovieLens 100K
-is for research use and may not be redistributed without permission, Jester is free for research
-use with a citation, and Coat is CC BY-NC 4.0.
+The code is licensed under the [Apache License 2.0](../LICENSE), copyright 2026 Saad Qacif. A
+project that redistributes tailsvm or code derived from it must include a copy of the licence, keep
+the copyright lines of the source files, keep the credit in [NOTICE](../NOTICE) readable in what it
+distributes, and state in each file it changed that the file was changed; it may add its own
+copyright for its changes. The wheel, the source archive, the crate and the Julia package each
+carry both files. Versions up to 0.2.1 were released under the MIT licence and stay available
+under it.
+
+The datasets that `tailsvm.datasets` reads keep their own terms: MovieLens 100K is for research use
+and may not be redistributed without permission, Jester is free for research use with a citation,
+and Coat is CC BY-NC 4.0.
 
 ## References
 

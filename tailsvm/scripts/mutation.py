@@ -1,3 +1,5 @@
+# Copyright 2026 Saad Qacif
+# SPDX-License-Identifier: Apache-2.0
 """Mutation testing of the Python package with mutmut 3, in a scratch copy of tailsvm/python.
 
 Two runs, each with the tests that exercise its modules:

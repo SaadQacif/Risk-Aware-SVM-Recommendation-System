@@ -78,13 +78,15 @@ vectors of `risk_floor` at counts up to $`2^{64} - 1`$, which must agree bit for
 
 A mutation tool makes small changes to the code, such as replacing `<` by `<=`, `+` by `-` or a
 constant by another, and counts the changes that no test detects. The Python package was mutated
-with mutmut 3.10 and the Rust crate with cargo-mutants 27.1, on the code of 0.2.1. A mutant counts
-as detected when a test fails or the run times out (a mutated loop that no longer ends). The
-results are data: [`mutation/python-core.json`](mutation/python-core.json),
+with mutmut 3.10 and the Rust crate with cargo-mutants 27.1, on the code of 0.2.1. Version 0.2.2
+adds a licence header of three lines to each Rust file and changes nothing else in the code, so the
+line numbers in the Rust results are those of 0.2.1. A mutant counts as detected when a test fails
+or the run times out (a mutated loop that no longer ends). The results are data:
+[`mutation/python-core.json`](mutation/python-core.json),
 [`mutation/python-certificate.json`](mutation/python-certificate.json) and
-[`mutation/rust.json`](mutation/rust.json) give the status of every mutant and, for each one that
-no test detects, its diff and why it survives, with the reasons that were written by reading
-each survivor kept in [`mutation/reviewed.json`](mutation/reviewed.json).
+[`mutation/rust.json`](mutation/rust.json) give the status of every mutant and, for each one that no
+test detects, its diff and why it survives, with the reasons that were written by reading each
+survivor kept in [`mutation/reviewed.json`](mutation/reviewed.json).
 
 | code | mutants | detected | equivalent or message only | survive, not shown equivalent |
 | --- | --- | --- | --- | --- |

@@ -52,6 +52,7 @@ jobs:
           python tailsvm/scripts/normalize_sdist.py dist/tailsvm-*.tar.gz
           (cd tailsvm/rust && cargo package --locked --allow-dirty --no-verify)
           cp tailsvm/rust/target/package/tailsvm-*.crate dist/
+          python tailsvm/scripts/check_licence.py dist/*
           cp paper/main.pdf dist/paper.pdf
           (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
       - name: Install and test the built files outside the repository
