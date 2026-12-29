@@ -93,10 +93,10 @@ near $`\pm 10^{299}`$.
 
 ### Changed
 
-The Python package is distributed as a wheel and a source archive attached to the GitHub
-release, and the READMEs install it from the release. A new workflow, run by hand on a published
-release, uploads those same files to TestPyPI or PyPI by trusted publishing after checking them
-against the release's checksums. The source archive is now
+The Python package is distributed through PyPI, and the READMEs install it from there; the same
+wheel and source archive are attached to the GitHub release. A new workflow, run by hand on a
+published release, uploads the release's own files to TestPyPI or PyPI by trusted publishing
+after checking them against the release's checksums, so both places hold the same bytes. The source archive is now
 byte-identical across rebuilds of a commit, like the wheel and the crate. The repository holds
 a hashed lock of the Python development environment and a `Cargo.lock` that builds with Rust
 1.87; CI tests both locks and the newest dependency versions. The release files include

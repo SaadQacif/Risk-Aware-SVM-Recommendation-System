@@ -10,6 +10,8 @@
 ![Ruff](https://img.shields.io/badge/lint-Ruff-D7FF64?logo=ruff&logoColor=D7FF64)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 [![tailsvm 0.2.1](https://img.shields.io/badge/tailsvm-0.2.1-2F6F9F)](tailsvm/README.md)
+[![PyPI](https://img.shields.io/pypi/v/tailsvm?label=PyPI&logo=pypi&logoColor=white)](https://pypi.org/project/tailsvm/)
+[![crates.io](https://img.shields.io/crates/v/tailsvm?label=crates.io&logo=rust)](https://crates.io/crates/tailsvm)
 ![Rust](https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white)
 ![Julia 1.10 | 1](https://img.shields.io/badge/Julia-1.10%20%7C%201-9558B2?logo=julia&logoColor=white)
 
@@ -175,17 +177,19 @@ contract of the three implementations is [SPEC.md](tailsvm/SPEC.md), the tests a
 results are described in [TESTING.md](tailsvm/TESTING.md), and the measured costs in
 [BENCHMARKS.md](tailsvm/BENCHMARKS.md).
 
-The Rust crate is distributed through [crates.io](https://crates.io/crates/tailsvm), the Python
-package as a wheel attached to each GitHub release, and the Julia package, the reference
+The Python package is distributed through [PyPI](https://pypi.org/project/tailsvm/), the Rust
+crate through [crates.io](https://crates.io/crates/tailsvm), and the Julia package, the reference
 implementation that also runs in exact rational arithmetic, stays in
-[`tailsvm/julia/`](tailsvm/julia/). The files of each version, with their checksums and bills of
-materials, are on the
+[`tailsvm/julia/`](tailsvm/julia/); it computes in any real number type, and a floating type needs
+at least the 11 bits of precision of `Float16`. The files of each version, with their checksums,
+bills of materials and the same wheel as on PyPI, are on the
 [releases page](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/releases). To
-install the Python package with the CVaR-SVM solver from the release, the Rust crate from
-crates.io, or the Julia package from this repository,
+install the Python package, with the CVaR-SVM solver in the second line, the Rust crate, or the
+Julia package from this repository,
 
 ```
-pip install "tailsvm[cvar] @ https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/releases/download/tailsvm-v0.2.1/tailsvm-0.2.1-py3-none-any.whl"
+pip install tailsvm==0.2.1
+pip install "tailsvm[cvar]==0.2.1"
 cargo add tailsvm@0.2.1
 ```
 

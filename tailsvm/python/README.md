@@ -5,12 +5,13 @@ predictive distributions, a linear SVM that minimises the conditional value at r
 losses with an exact optimality certificate, rankers built on lower-tail risk, and conformal risk
 control with an exactly decided threshold. The estimators follow the scikit-learn API.
 
-The package is attached as a wheel to each
-[GitHub release](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/releases) and
-needs Python 3.11 or later; the extra `cvar` adds CVXPY for `CVaRSVM`.
+The package needs Python 3.11 or later and installs from PyPI; the extra `cvar` adds CVXPY for
+`CVaRSVM`. The same wheel, with its checksum and bill of materials, is attached to each
+[GitHub release](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/releases).
 
 ```bash
-pip install "tailsvm[cvar] @ https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/releases/download/tailsvm-v0.2.1/tailsvm-0.2.1-py3-none-any.whl"
+pip install tailsvm==0.2.1
+pip install "tailsvm[cvar]==0.2.1"
 ```
 
 ```python

@@ -47,6 +47,8 @@ python -m venv /tmp/t && /tmp/t/bin/pip install -i https://test.pypi.org/simple/
 /tmp/t/bin/python -c "import tailsvm; print(tailsvm.__version__)"
 ```
 
-and only then run it with the index `pypi`. An upload to either index cannot be undone: a version
+and only then run it with the index `pypi`. The READMEs, the one inside the wheel included, give
+`pip install tailsvm==X.Y.Z` as the way to install, so this step belongs to the same release as
+the tag and the crate, and the version is complete once all three are published. An upload to either index cannot be undone: a version
 can be yanked, but its file names can never be uploaded again. The Julia package is not
 registered; it installs from this repository at the tag.

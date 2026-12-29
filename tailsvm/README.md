@@ -1,5 +1,8 @@
 # tailsvm
 
+[![PyPI](https://img.shields.io/pypi/v/tailsvm?label=PyPI&logo=pypi&logoColor=white)](https://pypi.org/project/tailsvm/)
+[![crates.io](https://img.shields.io/crates/v/tailsvm?label=crates.io&logo=rust)](https://crates.io/crates/tailsvm)
+
 Risk-aware support vector machines in Python, with the numerical core in Rust and Julia. The
 library collects the models and methods of the study in this repository in a form that applies to
 any data: ordinal SVMs that return calibrated predictive distributions over ordered labels, a
@@ -103,10 +106,15 @@ and sparse (CSR) inputs are accepted, and each fit records its optimiser's diagn
 
 ## Install and test
 
-The Rust crate installs from crates.io with `cargo add tailsvm@0.2.1`, and the Python package from the
-wheel attached to each GitHub release, as its README shows (add the extra `cvar` for `CVaRSVM`);
-[RELEASING.md](RELEASING.md) gives the release steps, and the packages' own READMEs give a minimal
-example each
+The Python package installs from PyPI and the Rust crate from crates.io,
+
+```bash
+pip install tailsvm==0.2.1                # pip install "tailsvm[cvar]==0.2.1" adds CVXPY for CVaRSVM
+cargo add tailsvm@0.2.1
+```
+
+and the same wheel is attached to each GitHub release. [RELEASING.md](RELEASING.md) gives the
+release steps, and the packages' own READMEs give a minimal example each
 ([Python](python/README.md), [Rust](rust/README.md)). From a clone of this repository:
 
 ```bash
@@ -136,7 +144,8 @@ builds are reproducible byte for byte.
 
 Python holds the models and the scikit-learn interface, Rust a validated, allocation-free core
 for large batches, and Julia a generic core that runs in exact rational arithmetic and serves as
-the reference. [BENCHMARKS.md](BENCHMARKS.md) gives the measurements and the reasons for this
+the reference; Julia computes in any real number type, and a floating type needs at least the 11
+bits of precision of `Float16` (a lower `BigFloat` precision is refused, SPEC Section 3). [BENCHMARKS.md](BENCHMARKS.md) gives the measurements and the reasons for this
 split, and [CHANGELOG.md](CHANGELOG.md) lists the changes since 0.1.0. The contract that the three
 implementations share is [SPEC.md](SPEC.md), each guarantee is linked to its assumptions, code and
 tests in [TRACEABILITY.md](TRACEABILITY.md), and [TESTING.md](TESTING.md) describes the test layers
