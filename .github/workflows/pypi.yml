@@ -46,8 +46,10 @@ jobs:
           mkdir release dist
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir release \
             --pattern "tailsvm-$version-py3-none-any.whl" --pattern "tailsvm-$version.tar.gz" \
-            --pattern SHA256SUMS
-          (cd release && grep -E "  tailsvm-$version(-py3-none-any\.whl|\.tar\.gz)$" SHA256SUMS > python.sums \
+            --pattern SHA256SUMS --pattern SHA256SUMS.txt
+          # the checksums may be attached as SHA256SUMS or, from Windows, as SHA256SUMS.txt
+          if [ -f release/SHA256SUMS ]; then sums=SHA256SUMS; else sums=SHA256SUMS.txt; fi
+          (cd release && tr -d '\r' < "$sums" | grep -E "  tailsvm-$version(-py3-none-any\.whl|\.tar\.gz)$" > python.sums \
             && test "$(wc -l < python.sums)" -eq 2 && sha256sum --check --strict python.sums)
           cp "release/tailsvm-$version-py3-none-any.whl" "release/tailsvm-$version.tar.gz" dist/
           pip install twine==7.0.0
