@@ -148,7 +148,7 @@ the Python package in pure Python and the Rust crate as a separate, benchmarked 
 batches and for embedding in other systems. Explicit SIMD was not added, because each
 distribution has a handful of levels and the threads already give the larger gain.
 
-## Who does what
+## Language-specific implementation responsibilities
 
 Each language has one job. Python holds the models, their calibration and the scikit-learn
 interface, which is where users work. Rust holds a validated, allocation-free numerical core for

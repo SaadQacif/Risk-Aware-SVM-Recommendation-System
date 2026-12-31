@@ -4,7 +4,7 @@ The three implementations are tested against the same specification, [`SPEC.md`]
 the Python package carries the models as well. This page says what each kind of test checks,
 how strong the tests are under mutation testing, and how to rerun everything.
 
-## What the tests check
+## Verification methodology
 
 The Python suite has 924 tests in [`python/tests`](python/tests). Contract tests
 ([`test_contracts.py`](python/tests/test_contracts.py)) pin every input check and documented

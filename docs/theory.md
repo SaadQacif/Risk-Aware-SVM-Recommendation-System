@@ -243,7 +243,7 @@ the model of H2. By the same argument, a world in which the truth is a single-in
 risk-aware ranking nothing to find, which is why the synthetic study also uses a world with one
 scale per item.
 
-## 6. When the observed loss stands for the catalogue
+## 6. Conditions for catalogue-level risk identification
 
 **Setting.** Fix the training data $`D`$, and so the fitted model and every $`p_{ij}`$. Let user
 $`i`$'s catalogue be $`C_i`$, the items absent from their training ratings, and let

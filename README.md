@@ -22,12 +22,13 @@ world where the true answer is known.
 
 ![Two films with the same mean rating: as alpha falls from 1 to 0.2, their lower-tail CVaRs separate](docs/figures/cvar_sweep.gif)
 
-The idea in one picture. The two films have the same mean rating, 3.0. The dark bars are the worst
-$`\alpha`$-fraction of each film's rating distribution, and $`\mathrm{CVaR}_\alpha`$ is their
-average. As $`\alpha`$ falls from 1 to 0.2, the steady film's CVaR falls only to 2.4 while the
-polarising film's drops to 1.0, so a ranking by CVaR tells them apart where the mean cannot.
+**Illustrative comparison of expectation and lower-tail CVaR.** The two films have the same mean
+rating, 3.0. The dark bars are the worst $`\alpha`$-fraction of each film's rating distribution, and
+$`\mathrm{CVaR}_\alpha`$ is their average. As $`\alpha`$ falls from 1 to 0.2, the steady film's CVaR
+falls only to 2.4 while the polarising film's drops to 1.0, so a ranking by CVaR tells them apart
+where the mean cannot.
 
-**Short answer.** A threshold ([Frank-Hall](https://doi.org/10.1007/3-540-44795-4_13)) SVM gives the best log loss of the four
+**Principal empirical findings.** A threshold ([Frank-Hall](https://doi.org/10.1007/3-540-44795-4_13)) SVM gives the best log loss of the four
 distributional models tested, though not the lowest calibration error for a dislike. Ranking by
 its $`\mathrm{CVaR}_\alpha`$ does not lower the share of disliked items in a top-10 list: the
 change is $`+0.0002`$ (95% CI $`[-0.0012, +0.0017]`$) at a cost of $`0.0038`$ in NDCG@10. Two facts
@@ -47,7 +48,7 @@ The full write-up is in [docs/REPORT.md](docs/REPORT.md), the proofs in
 and [docs/PREREGISTRATION_COAT.md](docs/PREREGISTRATION_COAT.md), and the manuscript in
 [paper/main.pdf](paper/main.pdf).
 
-## How it works
+## Methodology
 
 A threshold SVM is trained for each event $`r > k`$, its scores are turned into probabilities by
 [Platt scaling](https://ei.is.mpg.de/publications/974) fitted on held-out folds, and the four probabilities are sorted so that they form a
@@ -121,11 +122,11 @@ the catalogue follows it only when ratings are missing at random.
 
 ![Dislikes per candidate and dislike share of kept jokes on Jester, and catalogue risk in the synthetic world](docs/figures/guarantee.svg)
 
-## What the theory says
+## Theoretical results
 
-[docs/theory.md](docs/theory.md) states and proves what the experiments lean on, and
-[`tests/test_theory.py`](tests/test_theory.py) checks each statement numerically. For a rating $`X`$ on levels
-$`v_1 \lt \dots \lt v_K`$, the lower-tail risk measure is
+[docs/theory.md](docs/theory.md) states and proves the theoretical foundations of the experimental
+methodology, and [`tests/test_theory.py`](tests/test_theory.py) checks each statement numerically.
+For a rating $`X`$ on levels $`v_1 \lt \dots \lt v_K`$, the lower-tail risk measure is
 
 ```math
 \mathrm{CVaR}_\alpha(X) = \frac{1}{\alpha} \int_0^\alpha F^{-1}(t) \, dt ,
@@ -159,7 +160,7 @@ benchmark for any risk-aware ranking.
 The models and methods of this study are also a library, [tailsvm](tailsvm/README.md), for any
 data: the threshold and ordinal SVMs with calibrated distributions, a CVaR-SVM that minimises the
 conditional value at risk of its hinge losses, the tail-risk rankers, and conformal risk control
-with an exact threshold and the lower bound of [Proposition 9(d)](docs/theory.md#6-when-the-observed-loss-stands-for-the-catalogue). It is written in Python, with the
+with an exact threshold and the lower bound of [Proposition 9(d)](docs/theory.md#6-conditions-for-catalogue-level-risk-identification). It is written in Python, with the
 numerical core also in Rust and Julia, all three checked against the same
 [test vectors](tailsvm/testdata/vectors.json), whose expected values are computed in exact rational
 arithmetic, and tested on synthetic data only.

@@ -4,7 +4,7 @@ This is the write-up of the preregistered study in [`PREREGISTRATION.md`](../PRE
 read from a file in [`results/`](../results/), made by the script named next to it. Proofs are in
 [`docs/theory.md`](theory.md).
 
-## 1. Question and short answer
+## 1. Question and principal empirical findings
 
 Can an ordinal SVM, turned into a predictive distribution over a user's rating, rank items by a
 lower-tail risk measure, $`\mathrm{CVaR}_\alpha`$, so that fewer disliked items reach a top-10 list, at a small cost
