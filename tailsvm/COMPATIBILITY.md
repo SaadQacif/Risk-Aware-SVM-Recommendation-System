@@ -8,7 +8,7 @@ compatibility and a patch release (0.2.0 to 0.2.1) may not. Every breaking chang
 `DeprecationWarning` for one minor release. The Python package and the Rust crate carry the same
 version number and are released together.
 
-## What is covered
+## Public API and compatibility guarantees
 
 The public API is what the documentation names: in Python, the names in `tailsvm.__all__`,
 `tailsvm.CVaRSVM`, `tailsvm.cvar_svm.certify_exact` and `ExactCertificate`, and the documented

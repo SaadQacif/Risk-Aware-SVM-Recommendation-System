@@ -3,14 +3,14 @@
 [![PyPI](https://img.shields.io/pypi/v/tailsvm?label=PyPI&logo=pypi&logoColor=white)](https://pypi.org/project/tailsvm/)
 [![crates.io](https://img.shields.io/crates/v/tailsvm?label=crates.io&logo=rust)](https://crates.io/crates/tailsvm)
 
-Risk-aware support vector machines in Python, with the numerical core in Rust and Julia. The
-library collects the models and methods of the study in this repository in a form that applies to
-any data: ordinal SVMs that return calibrated predictive distributions over ordered labels, a
-linear SVM that minimises the conditional value at risk of its hinge losses, rankers built on the
-lower tail of a distribution, and conformal risk control for recommendation sets with an exact
-threshold and a lower bound. It ships no data and downloads nothing.
+Risk-aware support vector machines in Python, with the numerical core in Rust and Julia. The library
+provides the models and methods of the study in this repository in a form independent of its
+datasets: ordinal SVMs that return calibrated predictive distributions over ordered labels, a linear
+SVM that minimises the conditional value at risk of its hinge losses, rankers built on the lower
+tail of a distribution, and conformal risk control for recommendation sets with an exact threshold
+and a lower bound. It ships no data and downloads nothing.
 
-## What is in it
+## Mathematical foundations and library capabilities
 
 A predictive distribution is a probability vector $`p`$ over levels $`v_1 \lt \dots \lt v_K`$,
 with $`F_j = p_1 + \dots + p_j`$. The lower-tail conditional value at risk at level
@@ -41,22 +41,26 @@ $`\ell_i = (1 - y_i (w^{\top} x_i + b))^{+}`$,
 
 where the upper-tail CVaR is the mean of the largest $`\alpha`$-fraction of the losses. At
 $`\alpha = 1`$ it is the soft-margin SVM with penalty $`C/n`$. For $`\alpha \lt 1`$ it is a
-$`\nu`$-SVM ([Schölkopf et al. 2000](https://doi.org/10.1162/089976600300015565)) with $`\nu = \alpha`$ whose margin parameter is capped at 1 ([Takeda and Sugiyama 2008](https://doi.org/10.1145/1390156.1390289) relate the $`\nu`$-SVM to CVaR minimisation), and the tests check the
-three regimes that follow: the $`\nu`$-SVM solution when the cap does not bind, the soft-margin
-SVM with penalty $`C / (\alpha n)`$ when it does, and $`w = 0`$ when $`\alpha`$ is small against
-the share of points a linear rule gets wrong. Every fit returns the dual multipliers and float
-diagnostics of the optimality conditions, which describe the solver's output but prove nothing.
-`certify` checks a fit in exact rational arithmetic and returns proved lower and upper bounds on
-the optimal objective and a bound on the distance of the returned weights to the optimal ones,
-whatever the solver did; it claims nothing about the intercept.
-The dual, the optimality conditions, uniqueness, the exact
+$`\nu`$-SVM ([Schölkopf et al. 2000](https://doi.org/10.1162/089976600300015565)) with
+$`\nu = \alpha`$ whose margin parameter is capped at 1
+([Takeda and Sugiyama 2008](https://doi.org/10.1145/1390156.1390289) relate the $`\nu`$-SVM to CVaR
+minimisation), and the tests check the three regimes that follow: the $`\nu`$-SVM solution when the
+cap does not bind, the soft-margin SVM with penalty $`C / (\alpha n)`$ when it does, and $`w = 0`$
+when $`\alpha`$ is small relative to the share of misclassified observations under a linear decision
+rule. Every fit returns the dual multipliers and floating-point diagnostics of the optimality
+conditions; floating-point diagnostics do not constitute rigorous optimality certificates. `certify`
+checks a fit in exact rational arithmetic and returns proved lower and upper bounds on the optimal
+objective and a bound on the distance of the returned weights to the optimal ones, independently of
+solver convergence diagnostics. The certificate bounds the weight-vector error but does not
+establish an intercept-error bound. The dual, the optimality conditions, uniqueness, the exact
 condition for $`w = 0`$ and the relation to the soft-margin SVM and the $`\nu`$-SVM are proved in
-[Section 10 of the theory](../docs/theory.md#10-an-svm-that-minimises-tail-loss).
+[Section 10 of the theory](../docs/theory.md#10-support-vector-classification-by-regularised-cvar-minimisation).
 
-`tailsvm.rankers` scores items by the mean, by $`\mathrm{CVaR}_\alpha`$ in lexicographic order
-with the mean (so a tie-break never reverses a strict CVaR order), by the dislike probability,
-which minimises the expected number of dislikes in a top-$`k`$ list, and by a penalised mean. If
-every distribution is a shift of one shape, all of these rank items as the mean does.
+`tailsvm.rankers` scores items by the mean, by $`\mathrm{CVaR}_\alpha`$ in lexicographic order with
+the mean (so a tie-break never reverses a strict CVaR order), by the dislike probability, which
+minimises the expected number of dislikes in a top-$`k`$ list, and by a penalised mean. If the
+distributions form a common-shape location family, shifts of one shape with shared thresholds and
+scale, all of these rank items as the mean does.
 
 `ConformalRiskControl` ([Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html)) keeps, for each user, the candidates with $`1 - p_{ij} \gt \lambda`$ and
 controls the loss $`L_i(\lambda) = \frac{1}{m_i} \sum_j \mathbf{1}\lbrace 1 - p_{ij} \gt \lambda \rbrace \, y_{ij}`$,
@@ -71,16 +75,19 @@ loss jumps only at the values $`1 - p_{ij}`$ of disliked candidates, so the infi
 exactly. When every jump of the mean loss over the $`n + 1`$ users is at most $`1/(n+1)`$,
 $`\mathbb{E}[L_{n+1}(\hat\lambda)] \ge \mathbb{E}[\min\lbrace \bar R(0), \varepsilon - 2/(n+1) \rbrace]`$,
 with $`\bar R(0)`$ the mean loss of recommending every candidate (`risk_floor`). The guarantee
-covers the observed loss only: `observed_minus_catalogue` gives the exact gap to the catalogue
-risk when candidates are not a uniform sample of the catalogue. When $`\varepsilon \lt 1/(n+1)`$ no
+covers the observed loss only: `observed_minus_catalogue` gives the exact gap to the catalogue risk
+when candidates are not a uniform sample of the catalogue. When $`\varepsilon \lt 1/(n+1)`$ no
 threshold qualifies, nothing is recommended and `feasible_` is false; ties and boundary scores are
 treated in [Section 9 of the theory](../docs/theory.md#9-edge-cases-of-conformal-risk-control).
-[Section 11](../docs/theory.md#11-exact-and-floating-point-guarantees) separates what holds in exact arithmetic from what holds in floating point, and [Section 12](../docs/theory.md#12-where-the-results-come-from) says which results are known, which are adapted and which are ours.
+[Section 11](../docs/theory.md#11-exact-and-floating-point-guarantees) separates the guarantees that
+hold in exact arithmetic from those that hold in floating point, and
+[Section 12](../docs/theory.md#12-theoretical-contributions-and-relationship-to-prior-work)
+identifies which results are known, which are adapted and which are derived in this work.
 
 `tailsvm.datasets` reads [MovieLens 100K](https://doi.org/10.1145/2827872), [Jester dataset 1](https://doi.org/10.1023/A:1011419012209) and [Coat](https://proceedings.mlr.press/v48/schnabel16.html) from copies the user has
 downloaded, and gives each one's source, terms and citation.
 
-## Use
+## Usage examples
 
 ```python
 from sklearn.model_selection import GridSearchCV
@@ -142,24 +149,28 @@ builds are reproducible byte for byte.
 
 ## Languages and benchmarks
 
-Python holds the models and the scikit-learn interface, Rust a validated, allocation-free core
-for large batches, and Julia a generic core that runs in exact rational arithmetic and serves as
-the reference; Julia computes in any real number type, and a floating type needs at least the 11
-bits of precision of `Float16` (a lower `BigFloat` precision is refused, SPEC Section 3). [BENCHMARKS.md](BENCHMARKS.md) gives the measurements and the reasons for this
-split, and [CHANGELOG.md](CHANGELOG.md) lists the changes since 0.1.0. The contract that the three
+Python holds the models and the scikit-learn interface, Rust a validated, allocation-free core for
+large batches, and Julia a generic core that runs in exact rational arithmetic and serves as the
+reference. Julia computes in `Float16`, `Float32`, `Float64`, `BigFloat` and `Rational{BigInt}`, and
+converts integers to one of these types; a `BigFloat` precision below the 11 bits of `Float16` is
+refused (SPEC, Section 5), and the rounding guarantees hold under the arithmetic assumptions of
+Theorem 19. [BENCHMARKS.md](BENCHMARKS.md) gives the measurements and the reasons for this split,
+and [CHANGELOG.md](CHANGELOG.md) lists the changes since 0.1.0. The contract that the three
 implementations share is [SPEC.md](SPEC.md), each guarantee is linked to its assumptions, code and
 tests in [TRACEABILITY.md](TRACEABILITY.md), and [TESTING.md](TESTING.md) describes the test layers
 and the mutation results, with the reason for every surviving mutant.
 
-## Documents
+## Technical documentation
 
-[SPEC.md](SPEC.md) is the contract that the three implementations share: inputs, outputs,
-order and ties, arithmetic, errors and guarantees. [TESTING.md](TESTING.md) describes the tests and
-the mutation testing, [MIGRATION.md](MIGRATION.md) the upgrade from 0.1, [COMPATIBILITY.md](COMPATIBILITY.md)
-the versioning policy and supported platforms, and [python/API.md](python/API.md) the Python API of
-this version. [FINANCE.md](FINANCE.md) says what of the library carries over to quantitative
-finance and what does not. Contributions follow [CONTRIBUTING.md](CONTRIBUTING.md), and security
-reports [SECURITY.md](../SECURITY.md); the repository can be cited with [CITATION.cff](../CITATION.cff). [docs/AUDIT.md](../docs/AUDIT.md) records the final review and what remains open.
+[SPEC.md](SPEC.md) is the contract that the three implementations share: inputs, outputs, order and
+ties, arithmetic, errors and guarantees. [TESTING.md](TESTING.md) describes the tests and the
+mutation testing, [MIGRATION.md](MIGRATION.md) the upgrade from 0.1,
+[COMPATIBILITY.md](COMPATIBILITY.md) the versioning policy and supported platforms, and
+[python/API.md](python/API.md) the Python API of this version. [FINANCE.md](FINANCE.md) examines the
+applicability of the library's mathematical guarantees to quantitative finance. Contributions follow
+[CONTRIBUTING.md](CONTRIBUTING.md), and security reports [SECURITY.md](../SECURITY.md); the
+repository can be cited with [CITATION.cff](../CITATION.cff). [docs/AUDIT.md](../docs/AUDIT.md)
+records the scope of the reviews and the questions that remain open.
 
 ## Data and licence
 

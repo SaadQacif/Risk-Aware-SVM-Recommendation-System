@@ -15,35 +15,43 @@
 ![Rust](https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white)
 ![Julia 1.10 | 1](https://img.shields.io/badge/Julia-1.10%20%7C%201-9558B2?logo=julia&logoColor=white)
 
-Does ranking by the lower tail of a predicted rating distribution keep disliked items out of a
-recommendation list? This repository answers that question for ordinal SVMs on MovieLens 100k
-and Jester, with a preregistered analysis, proofs of the results it relies on, and a synthetic
-world where the true answer is known.
+A research framework for risk-sensitive ordinal learning, lower-tail distributional ranking and
+finite-sample risk control. The project combines mathematical analysis, preregistered empirical
+evaluation and a cross-language numerical library with certified computational guarantees.
+
+The empirical study asks whether ranking by the lower tail of a predicted rating distribution
+reduces the share of disliked items in a recommendation list. It evaluates ordinal support vector
+machines on MovieLens 100K, Jester and Coat under two preregistrations, with proofs of the results
+it relies on and a controlled synthetic benchmark with known ground-truth distributions.
 
 ![Two films with the same mean rating: as alpha falls from 1 to 0.2, their lower-tail CVaRs separate](docs/figures/cvar_sweep.gif)
 
 **Illustrative comparison of expectation and lower-tail CVaR.** The two films have the same mean
 rating, 3.0. The dark bars are the worst $`\alpha`$-fraction of each film's rating distribution, and
 $`\mathrm{CVaR}_\alpha`$ is their average. As $`\alpha`$ falls from 1 to 0.2, the steady film's CVaR
-falls only to 2.4 while the polarising film's drops to 1.0, so a ranking by CVaR tells them apart
-where the mean cannot.
+falls only to 2.4 while the polarising film's drops to 1.0, so a ranking by CVaR separates two films
+that a ranking by the mean leaves tied.
 
-**Principal empirical findings.** A threshold ([Frank-Hall](https://doi.org/10.1007/3-540-44795-4_13)) SVM gives the best log loss of the four
-distributional models tested, though not the lowest calibration error for a dislike. Ranking by
-its $`\mathrm{CVaR}_\alpha`$ does not lower the share of disliked items in a top-10 list: the
-change is $`+0.0002`$ (95% CI $`[-0.0012, +0.0017]`$) at a cost of $`0.0038`$ in NDCG@10. Two facts
-explain it. Any model whose predicted distributions are shifts of one shape ranks by CVaR exactly
-as it ranks by the mean, so three of the four models cannot test the idea at all; and for the one
-that can, tail estimation error is several times larger than the gain that exists even in a
-synthetic world built to contain it, a gain that ranking by the true dislike probability shows to
-be the most any list can reach. Conformal risk control, by contrast, keeps the number of disliked
-recommended jokes per candidate joke at its target on Jester ($`0.0496`$ for a target of $`0.05`$);
-among the jokes it keeps, 12% are disliked, against a base rate of 28.5%. The synthetic world shows
-by how much that guarantee fails when users choose what to rate, and on Coat, where users also
-rated coats picked at random, the same rule calibrated on the coats users chose exceeds a 0.15
-target on random coats by 15%.
+**Principal empirical findings.** A threshold
+([Frank-Hall](https://doi.org/10.1007/3-540-44795-4_13)) SVM achieves the lowest log loss among the
+four distributional models evaluated, though not the lowest calibration error for a dislike. Ranking
+by its $`\mathrm{CVaR}_\alpha`$ does not provide a statistically supported reduction of the share of
+disliked items in a top-10 list: the change is $`+0.0002`$ (95% CI $`[-0.0012, +0.0017]`$) at a cost
+of $`0.0038`$ in NDCG@10. Two mechanisms explain this result. Any model whose predicted
+distributions are shifts of one shape ranks by CVaR exactly as it ranks by the mean, so three of the
+four models cannot generate rankings distinct from expectation-based ranking under the stated
+structural assumptions. For the threshold SVM, the attainable gain is small and tail estimation
+error prevents the model from recovering it consistently: in a controlled synthetic benchmark with
+known ground-truth distributions, the best possible list lowers the true dislike share of a top-10
+list from 1.76% under mean ranking to 1.59%, while the SVM's CVaR rankings give no consistent
+improvement on its own mean ranking. Conformal risk control satisfies its stated guarantee on
+Jester, where every candidate joke is rated: the number of disliked recommended jokes per candidate
+joke is $`0.0496`$ for a target of $`0.05`$; among the jokes it keeps, 12% are disliked, against a
+base rate of 28.5%. The synthetic benchmark quantifies by how much the catalogue risk exceeds the
+target when users choose what to rate, and on Coat, where users also rated coats picked at random,
+the same rule calibrated on the coats users chose exceeds a 0.15 target on random coats by 15%.
 
-The full write-up is in [docs/REPORT.md](docs/REPORT.md), the proofs in
+The complete research report is [docs/REPORT.md](docs/REPORT.md). The proofs are in
 [docs/theory.md](docs/theory.md), the preregistrations in [PREREGISTRATION.md](PREREGISTRATION.md)
 and [docs/PREREGISTRATION_COAT.md](docs/PREREGISTRATION_COAT.md), and the manuscript in
 [paper/main.pdf](paper/main.pdf).
@@ -65,9 +73,9 @@ flowchart TB
   D --> F["conformal sets with a bound on dislikes per candidate"]
 ```
 
-Whether a learned model can find differences like the one in the animation in real ratings, and
-whether ranking on them keeps disliked films out of a top-10 list, is the question the study
-tests.
+The study tests whether a learned model recovers differences in distributional shape such as the one
+illustrated above from real ratings, and whether ranking on them reduces the share of disliked films
+in a top-10 list.
 
 ## Results
 
@@ -105,7 +113,7 @@ predicted probability of a dislike, $`\Pr(r \le 2)`$.
 | ordinal logit | 1.301 | 0.954 | 0.1186 | 0.009 |
 
 Conformal risk control when ratings are missing at random or self-selected, in the synthetic
-world fitted to MovieLens ([`results/crc_synthetic.md`](results/crc_synthetic.md)):
+benchmark fitted to MovieLens ([`results/crc_synthetic.md`](results/crc_synthetic.md)):
 
 | missingness | target | risk on held-out rated items | realised risk on the catalogue |
 |---|---|---|---|
@@ -113,28 +121,29 @@ world fitted to MovieLens ([`results/crc_synthetic.md`](results/crc_synthetic.md
 | self-selected | 0.05 | 0.046 | 0.131 |
 
 Every risk here counts disliked recommended items per candidate item, the quantity conformal risk
-control bounds. On Jester the conformal rule lands on the diagonal at every target, and so does
-the plug-in rule, because the SVM is well calibrated there; a fixed threshold misses at every
-target. The share of disliked jokes among those kept is a different quantity that the guarantee
-leaves free: it sits above the target and well below the base rate. In the synthetic world, the
-risk measured on held-out rated items stays at the target in both cases, but the realised risk on
+control bounds. On Jester the conformal rule is within $`0.0004`$ of every target, and the plug-in
+rule within $`0.0013`$, because the SVM is well calibrated there; a fixed threshold exceeds every
+target. The share of disliked jokes among those kept is a different quantity that the guarantee does
+not control: it lies above the target and below the base rate. In the synthetic benchmark, the risk
+measured on held-out rated items does not exceed the target in either case, but the realised risk on
 the catalogue follows it only when ratings are missing at random.
 
-![Dislikes per candidate and dislike share of kept jokes on Jester, and catalogue risk in the synthetic world](docs/figures/guarantee.svg)
+![Dislikes per candidate and dislike share of kept jokes on Jester, and catalogue risk in the synthetic benchmark](docs/figures/guarantee.svg)
 
 ## Theoretical results
 
 [docs/theory.md](docs/theory.md) states and proves the theoretical foundations of the experimental
-methodology, and [`tests/test_theory.py`](tests/test_theory.py) checks each statement numerically.
-For a rating $`X`$ on levels $`v_1 \lt \dots \lt v_K`$, the lower-tail risk measure is
+methodology, and the test suites of the study ([`tests/test_theory.py`](tests/test_theory.py)) and
+of the library check its main statements numerically. For a rating $`X`$ on levels
+$`v_1 \lt \dots \lt v_K`$, the lower-tail risk measure is
 
 ```math
 \mathrm{CVaR}_\alpha(X) = \frac{1}{\alpha} \int_0^\alpha F^{-1}(t) \, dt ,
 ```
 
-the mean of the worst $`\alpha`$-fraction of the distribution. Theorem 1 gives three
-closed forms on a discrete scale, so it is computed exactly, ties included. Theorem 2 shows
-that it is $`1/\alpha`$-Lipschitz in the Wasserstein-1 distance, with a tight example,
+the mean of the worst $`\alpha`$-fraction of the distribution. Theorem 1 gives three closed forms on
+a discrete scale, so it is evaluated without sampling or numerical integration. Theorem 2 shows that
+it is $`1/\alpha`$-Lipschitz in the Wasserstein-1 distance, with a tight example,
 
 ```math
 \bigl\lvert \mathrm{CVaR}_\alpha(P) - \mathrm{CVaR}_\alpha(Q) \bigr\rvert \le \frac{W_1(P, Q)}{\alpha},
@@ -142,47 +151,59 @@ that it is $`1/\alpha`$-Lipschitz in the Wasserstein-1 distance, with a tight ex
 
 so the gap between two items that guarantees their $`\mathrm{CVaR}_\alpha`$ order is $`1/\alpha`$
 times the gap that guarantees their mean order, for the same distribution error (a sufficient
-condition). Proposition 6 shows that sorting crossing threshold probabilities never
-increases any convex loss, which makes the Frank-Hall SVM's distribution valid at no cost.
-Proposition 8 shows that when every predicted distribution is a shift of one shape,
-$`F_i(v_j) = \Psi((\theta_j - m_i)/s)`$, the mean, every $`\mathrm{CVaR}_\alpha`$ and every
-$`\Pr(X \le t)`$ give the same ranking, so such models cannot rank by risk. Proposition 9 shows
-that the conformal guarantee on observed ratings transfers to the catalogue when the held-out
-items are a uniform sample of it; that when disliked items are held out less often than the
-average item, the guarantee gives no upper bound on the catalogue risk, which is then at least
+condition). Proposition 6 shows that sorting crossing threshold probabilities never increases a
+convex error summed over the thresholds, so the Frank-Hall SVM's probabilities can be rearranged
+into a valid distribution without increasing that error. Proposition 8 concerns common-shape
+location families: when every predicted distribution is a shift of one shape with shared thresholds
+and scale, $`F_i(v_j) = \Psi((\theta_j - m_i)/s)`$, the mean, every $`\mathrm{CVaR}_\alpha`$ with
+ties broken by the mean, and every dislike probability give the same ranking, so risk-aware ranking
+coincides with expectation-based ranking. The condition is on the family of distributions: a model
+with a single score whose distributions change shape with that score does not satisfy it.
+Proposition 9 shows that the conformal guarantee on observed ratings transfers to the catalogue when
+the held-out items are a uniform sample of it; that when disliked items are held out less often than
+the average item, the guarantee gives no upper bound on the catalogue risk, which is then at least
 about the target unless recommending everything already meets it; and that when users choose by
-covariates, the miss can go either way. Proposition 10 shows that ranking by the
-dislike probability gives the fewest expected dislikes in a top-$`k`$ list, which makes it the
-benchmark for any risk-aware ranking.
+covariates, the difference can have either sign. Proposition 10 shows that ranking by the dislike
+probability gives the fewest expected dislikes in a top-$`k`$ list, which makes it the benchmark for
+any risk-aware ranking.
 
 ## The tailsvm library
 
-The models and methods of this study are also a library, [tailsvm](tailsvm/README.md), for any
-data: the threshold and ordinal SVMs with calibrated distributions, a CVaR-SVM that minimises the
-conditional value at risk of its hinge losses, the tail-risk rankers, and conformal risk control
-with an exact threshold and the lower bound of [Proposition 9(d)](docs/theory.md#6-conditions-for-catalogue-level-risk-identification). It is written in Python, with the
-numerical core also in Rust and Julia, all three checked against the same
-[test vectors](tailsvm/testdata/vectors.json), whose expected values are computed in exact rational
-arithmetic, and tested on synthetic data only.
+The models and methods of this study are also distributed as a library,
+[tailsvm](tailsvm/README.md), which is independent of the study's datasets: the threshold and
+ordinal SVMs with calibrated distributions, a CVaR-SVM that minimises the conditional value at risk
+of its hinge losses, the tail-risk rankers, and conformal risk control with an exact threshold and
+the lower bound of
+[Proposition 9(d)](docs/theory.md#6-conditions-for-catalogue-level-risk-identification). It is
+written in Python, with the numerical core also in Rust and Julia, all three checked against the
+same [test vectors](tailsvm/testdata/vectors.json), whose expected values are computed in exact
+rational arithmetic, and tested on synthetic data only.
 
-Since version 0.2.1 every decision that a rounding error could reverse is made in exact arithmetic.
-The computed CVaR comes with a proved bound on its rounding error (Theorem 19), evaluated exactly
-and rounded up, and the CVaR ranker returns the ranks of the exact pairs of CVaR and mean, comparing
-in rational arithmetic only the rows that the bound cannot separate, so it costs on ordinary data
-what a float ranker costs. A correctly rounded CVaR is available where the closed form cancels. The
-conformal threshold decides its inequality exactly (Proposition 20), and the CVaR-SVM has an exact
-certificate that bounds the suboptimality of any returned weights and their distance to the optimum,
-whatever the solver returned (Proposition 21). Each guarantee is linked to its assumptions, its code
-and its tests in [TRACEABILITY.md](tailsvm/TRACEABILITY.md); the shared contract of the three
-implementations is [SPEC.md](tailsvm/SPEC.md), the tests and the mutation results are described in
-[TESTING.md](tailsvm/TESTING.md), and the measured costs in [BENCHMARKS.md](tailsvm/BENCHMARKS.md).
+Since version 0.2.1 the library decides the following in exact rational arithmetic wherever a
+rounding error could change the outcome: the order and the ties of a CVaR ranking in Python and Rust
+(the corollary to Theorem 19), the cells of a ranking with a tolerance, the inequality that defines
+the conformal threshold (Proposition 20), and the optimality certificate of the CVaR-SVM
+(Proposition 21). Rankings by the mean, by the dislike probability or by the penalised mean compare
+floating-point scores, and model fitting, calibration and prediction are floating-point computations
+outside these guarantees. The computed CVaR comes with a proved bound on its rounding error (Theorem
+19), evaluated exactly and rounded up, and a correctly rounded CVaR is available where the closed
+form cancels. The CVaR ranker evaluates in rational arithmetic only the rows that the bound cannot
+separate: its measured computational cost is comparable to conventional floating-point ranking on
+the evaluated random workloads, and higher on rows constructed to be tied or nearly tied. The
+certificate bounds the suboptimality of any finite weights and their distance to the optimal
+weights, independently of the solver's reported convergence status. Each guarantee is linked to its
+assumptions, its code and its tests in [TRACEABILITY.md](tailsvm/TRACEABILITY.md); the shared
+contract of the three implementations is [SPEC.md](tailsvm/SPEC.md), the tests and the mutation
+results are described in [TESTING.md](tailsvm/TESTING.md), and the measured costs in
+[BENCHMARKS.md](tailsvm/BENCHMARKS.md).
 
-The Python package is distributed through [PyPI](https://pypi.org/project/tailsvm/), the Rust
-crate through [crates.io](https://crates.io/crates/tailsvm), and the Julia package, the reference
+The Python package is distributed through [PyPI](https://pypi.org/project/tailsvm/), the Rust crate
+through [crates.io](https://crates.io/crates/tailsvm), and the Julia package, the reference
 implementation that also runs in exact rational arithmetic, stays in
-[`tailsvm/julia/`](tailsvm/julia/); it computes in any real number type, and a floating type needs
-at least the 11 bits of precision of `Float16`. The files of each version, with their checksums,
-bills of materials and the same wheel as on PyPI, are on the
+[`tailsvm/julia/`](tailsvm/julia/); it computes in `Float16`, `Float32`, `Float64`, `BigFloat` with
+at least the 11 bits of precision of `Float16`, and `Rational{BigInt}`, and converts integers to one
+of these types. The files of each version, with their checksums, bills of materials and the same
+wheel as on PyPI, are on the
 [releases page](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/releases). To
 install the Python package, with the CVaR-SVM solver in the second line, the Rust crate, or the
 Julia package from this repository,
@@ -200,10 +221,10 @@ using Pkg; Pkg.add(url="https://github.com/SaadQacif/Risk-Aware-SVM-Recommendati
 The study code in `src/rasvm` predates the library and makes its CVaR ties at 12 decimals and its
 conformal test in floating point. [`experiments/numerics_audit.py`](experiments/numerics_audit.py)
 reruns the study with the exact decisions of tailsvm 0.2.1 in their place: every table of the
-MovieLens, Coat, synthetic and development steps comes out byte for byte the same, and the
-conformal threshold moves in 13 Jester calibrations as [REPORT.md](docs/REPORT.md) describes in
-Section 5. What was checked in the reviews of the study and the library, and what remains open, is
-in [docs/AUDIT.md](docs/AUDIT.md).
+MovieLens, Coat, synthetic and development steps comes out byte for byte the same, and the conformal
+threshold moves in 13 Jester calibrations as [REPORT.md](docs/REPORT.md) describes in Section 5. The
+scope of the reviews of the study and the library, and the questions that remain open, are
+documented in [docs/AUDIT.md](docs/AUDIT.md).
 
 ## Repository
 
@@ -233,7 +254,7 @@ legacy/          the first notebook, unchanged, with ERRATA.md and reproduction 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,figures]" -c requirements/constraints.txt
-pytest                                       # 187 tests; data tests skip without data
+pytest                                       # 188 tests; data tests skip without data
 
 python -m rasvm.data fetch --root data       # or: install --from DIR (see Data)
 cd experiments

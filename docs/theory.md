@@ -1,7 +1,10 @@
 # Theory
 
-This note states and proves the results that the experiments rely on. Each statement names the
-code that implements it, and each is also checked numerically in [`tests/test_theory.py`](../tests/test_theory.py).
+This document states and proves the results on which the experiments and the library rely, and names
+the code that implements them. Theorems 1 and 2, Corollary 3 and Propositions 4, 8 and 9 are checked
+numerically in [`tests/test_theory.py`](../tests/test_theory.py) and Proposition 6 in
+[`tests/test_svm.py`](../tests/test_svm.py); the tests of the results used by the library are listed
+in [`tailsvm/TRACEABILITY.md`](../tailsvm/TRACEABILITY.md).
 
 **Notation.** A rating $`X`$ takes values in levels $`v_1 \lt v_2 \lt \dots \lt v_K`$ with
 probabilities $`p_1, \dots, p_K`$ and distribution function $`F(x) = \Pr(X \le x)`$. Write
@@ -65,7 +68,7 @@ to 2 as worth the step from 4 to 5. Every result here holds for any strictly inc
 $`u`$ in place of the levels, since the formulas take the levels as given: replace $`v_j`$ by
 $`u(v_j)`$ and the statements are about the utility of the rating. The study uses $`u(v) = v`$.
 
-## 2. How estimation error moves CVaR
+## 2. Sensitivity of CVaR to distributional estimation error
 
 Let $`P`$ and $`Q`$ be distributions on $`[v_1, v_K]`$ with distribution functions $`F_P`$ and
 $`F_Q`$, and
@@ -93,7 +96,7 @@ Since $`W_1 \le (v_K - v_1) \sup_x \lvert F_P(x) - F_Q(x) \rvert`$, a predicted 
 function that is off by at most $`e`$ everywhere gives a CVaR error of at most
 $`(v_K - v_1) e / \alpha`$, which is $`4e/\alpha`$ on MovieLens.
 
-**Corollary 3 (when a CVaR ranking is reliable).** If every item's prediction satisfies
+**Corollary 3 (a sufficient condition for the CVaR order).** If every item's prediction satisfies
 $`W_1(P_i, Q_i) \le e`$ and $`\mathrm{CVaR}_\alpha(P_i) - \mathrm{CVaR}_\alpha(P_j) \gt 2e/\alpha`$,
 the predicted CVaRs order $`i`$ and $`j`$ correctly. For the mean ($`\alpha = 1`$) a gap of $`2e`$
 suffices.
@@ -105,7 +108,7 @@ times the gap that guarantees the mean order. This is a sufficient condition: tw
 ordered correctly with a smaller gap. A small $`\alpha`$ targets the bad tail more sharply but amplifies estimation
 error, which is why $`\alpha`$ is chosen on validation data from a fixed grid.
 
-**Proposition 4 (CVaR controls the chance of a dislike).** For any threshold $`t`$, if
+**Proposition 4 (CVaR bounds the dislike probability).** For any threshold $`t`$, if
 $`\mathrm{CVaR}_\alpha(X) \gt t`$ then $`\Pr(X \le t) \lt \alpha`$.
 
 *Proof.* If $`\Pr(X \le t) \ge \alpha`$, then $`F^{-1}(s) \le t`$ for all $`s \in (0, \alpha]`$, and
@@ -113,13 +116,13 @@ the definition gives $`\mathrm{CVaR}_\alpha(X) \le t`$. $`\blacksquare`$
 
 With Theorem 2: if $`W_1(P, Q) \le e`$ and $`\mathrm{CVaR}_\alpha(Q) \gt t + e/\alpha`$, then the
 true dislike probability $`\Pr(X \le t)`$ is below $`\alpha`$. A top-$`k`$ list built from such
-items has an expected share of dislikes below $`\alpha`$. The bound is only as good as $`e`$,
-which real data cannot reveal; the synthetic study measures it where the truth is known.
+items has an expected share of dislikes below $`\alpha`$. The bound depends on $`e`$, which real
+data do not identify; the synthetic study measures it where the true distributions are known.
 
-## 3. Turning threshold SVMs into a distribution
+## 3. Distributional estimation with threshold SVMs
 
-The [Frank-Hall](https://doi.org/10.1007/3-540-44795-4_13) decomposition fits one binary classifier per threshold for
-$`G_t(x) = \Pr(X \gt v_t \mid x)`$, $`t = 1, \dots, K-1`$. Two facts matter.
+The [Frank-Hall](https://doi.org/10.1007/3-540-44795-4_13) decomposition fits one binary classifier
+per threshold for $`G_t(x) = \Pr(X \gt v_t \mid x)`$, $`t = 1, \dots, K-1`$. Two facts are relevant.
 
 **Remark 5 (an SVM score is not a probability).** Each threshold classifier minimises a
 regularised empirical risk for the squared hinge loss $`\phi(a) = \max(0, 1 - a)^2`$. Over all
@@ -133,19 +136,19 @@ sigmoid ([Platt 2000](https://ei.is.mpg.de/publications/974)) on decision values
 cross-fitting within the training data, because in-sample decision values are systematically
 too confident.
 
-**Proposition 6 (rearrangement never hurts).** The true $`G_t`$ is non-increasing in $`t`$, but
-independently fitted estimates $`\hat G_t`$ can cross. Let $`\hat G^{\star}`$ be $`\hat G`$ sorted in
-non-increasing order. For every convex $`\varphi`$,
+**Proposition 6 (rearrangement does not increase a summed convex error).** The true $`G_t`$ is
+non-increasing in $`t`$, but independently fitted estimates $`\hat G_t`$ can cross. Let
+$`\hat G^{\star}`$ be $`\hat G`$ sorted in non-increasing order. For every convex $`\varphi`$,
 
 ```math
 \sum_{t=1}^{K-1} \varphi\bigl(\hat G^{\star}_t - G_t\bigr) \le \sum_{t=1}^{K-1} \varphi\bigl(\hat G_t - G_t\bigr),
 ```
 
 so in particular the squared and absolute errors summed over thresholds do not increase
-([Chernozhukov, Fernández-Val and Galichon 2009](https://doi.org/10.1093/biomet/asp030) prove the continuous version). The statement is
-about such sums only: it says nothing about each threshold separately, or about the log loss of
-the distribution built from $`\hat G^{\star}`$, which are measured, not guaranteed. Code:
-`rasvm.models.svm.rearrange`.
+([Chernozhukov, Fernández-Val and Galichon 2009](https://doi.org/10.1093/biomet/asp030) prove the
+continuous version). The statement concerns such sums only: it does not extend to each threshold
+separately, or to the log loss of the distribution built from $`\hat G^{\star}`$, which are measured
+and not guaranteed. Code: `rasvm.models.svm.rearrange`.
 
 *Proof.* Suppose $`s \lt t`$ with $`\hat G_s \lt \hat G_t`$ (an inversion), while $`G_s \ge G_t`$. Put
 $`A = \hat G_s - G_s`$, $`B = \hat G_t - G_t`$, $`A' = \hat G_t - G_s`$ and $`B' = \hat G_s - G_t`$. Then
@@ -169,7 +172,7 @@ cross-fitting, which is monotone by construction, so no rearrangement is needed.
 hinge on all thresholds, a smooth variant of their implicit-constraint formulation, so that
 L-BFGS applies.
 
-## 4. A finite-sample guarantee: conformal risk control
+## 4. Finite-sample guarantees by conformal risk control
 
 Let users be exchangeable: calibration users $`1, \dots, n`$ and a new user $`n+1`$ are a random
 sample, in random order, from the same population. For user $`i`$ and a strictness level
@@ -198,10 +201,10 @@ rating, but on MovieLens only the items a user chose to rate do, so the guarante
 observed loss and not the dislike rate among unrated items, which is what a recommender faces
 when ratings are missing not at random ([Marlin and Zemel 2009](https://doi.org/10.1145/1639714.1639717)). Section 6 makes this precise.
 
-## 5. When risk-aware ranking can differ from mean ranking
+## 5. Structural conditions for distinct risk-aware rankings
 
-**Proposition 8 (single-index models cannot rank by risk).** Suppose every item's predictive
-distribution has the form
+**Proposition 8 (common-shape location families rank as the mean does).** Suppose every item's
+predictive distribution has the form
 
 ```math
 F_i(v_j) = \Psi\left(\frac{\theta_j - m_i}{s}\right), \qquad j = 1, \dots, K-1,
@@ -209,12 +212,14 @@ F_i(v_j) = \Psi\left(\frac{\theta_j - m_i}{s}\right), \qquad j = 1, \dots, K-1,
 
 with one strictly increasing $`\Psi`$, one set of thresholds $`\theta`$ and one scale $`s \gt 0`$
 shared by all items. If $`m_i \gt m_k`$, then $`\mathbb{E}[X_i] \gt \mathbb{E}[X_k]`$, and
-$`\mathrm{CVaR}_\alpha(X_i) \ge \mathrm{CVaR}_\alpha(X_k)`$ and $`\Pr(X_i \le t) \le \Pr(X_k \le t)`$
-for every $`\alpha`$ and $`t`$. The code ranks by CVaR and breaks ties by the mean
-(lexicographic order), so in such a family CVaR ranking is exactly mean ranking. This holds in
-exact arithmetic; in floating point, two CVaRs that are equal in exact arithmetic are computed
-within twice the bound of Theorem 19 of each other and can then be ordered either way. Code:
-`rasvm.rankers.score`, `rasvm.synthetic.fit_world`.
+$`\mathrm{CVaR}_\alpha(X_i) \ge \mathrm{CVaR}_\alpha(X_k)`$ and
+$`\Pr(X_i \le t) \le \Pr(X_k \le t)`$ for every $`\alpha`$ and $`t`$. Such a family is a latent
+location family of one shape: the rating is a latent variable $`m_i + sZ`$, with $`\Psi`$ the
+distribution function of $`Z`$, cut at thresholds shared by all items. The code ranks by CVaR and
+breaks ties by the mean (lexicographic order), so in such a family CVaR ranking is exactly mean
+ranking. This holds in exact arithmetic; in floating point, two CVaRs that are equal in exact
+arithmetic are computed within twice the bound of Theorem 19 of each other and can then be ordered
+either way. Code: `rasvm.rankers.score`, `rasvm.synthetic.fit_world`.
 
 *Proof.* If $`m_i \gt m_k`$ then $`F_i(v_j) \lt F_k(v_j)`$ for every $`j \lt K`$, since $`\Psi`$ is
 strictly increasing, so $`X_i`$ strictly dominates $`X_k`$ in first order. By form (B) of
@@ -230,18 +235,21 @@ $`\Pr(X_i \le t) \le \Pr(X_k \le t)`$ is the dominance itself. In the lexicograp
 comes first when its CVaR is larger and, when the CVaRs are equal, because its mean is.
 $`\blacksquare`$
 
-The condition is on the family of distributions, not on the number of scores: a model with one
-score per pair can still produce distributions whose shape changes with the score, and then
-CVaR ranking can differ from mean ranking.
+The condition is on the family of distributions, not on the number of scores. A single-index model,
+whose distribution depends on the features through one score, can produce distributions whose shape
+changes with that score, for instance when the scale $`s`$ depends on $`m_i`$; it is then outside
+the proposition, and CVaR ranking can differ from mean ranking.
 
 The ordinal logit (one index $`w^{\top} x`$), SVOR (one learned score) and the Gaussian MF model
 (fixed $`\sigma`$, so $`F_j = \Phi((c_j - m)/\sigma)`$) all have this form. For them, risk-aware
-ranking returns the mean ranking whatever $`\alpha`$ or the penalty weight is, so they cannot test
-hypothesis H2 at all. A model can rank by risk only if the shape of its distributions changes
-across items in a way that a shift cannot express. The Frank-Hall SVM fits a separate weight vector per threshold, which is why it is
-the model of H2. By the same argument, a world in which the truth is a single-index family gives
-risk-aware ranking nothing to find, which is why the synthetic study also uses a world with one
-scale per item.
+ranking returns the mean ranking for every $`\alpha`$ and every penalty weight, so they cannot
+generate rankings distinct from expectation-based ranking and provide no test of hypothesis H2. A
+risk-aware ranking can differ from the mean ranking only if the shape of the predicted distributions
+changes across items in a way that a shift cannot express. The Frank-Hall SVM fits a separate weight
+vector per threshold, which is why it is the model of H2. By the same argument, a data-generating
+model whose true distributions form a common-shape location family provides no structural basis for
+a ranking distinct from expectation-based ranking, which is why the synthetic study also uses a
+model with one scale per item.
 
 ## 6. Conditions for catalogue-level risk identification
 
@@ -323,31 +331,32 @@ $`\bar R(\lambda'') = \bar R(0)`$. Either way $`\bar R(\lambda'') \ge \min\lbrac
 Finally $`\lambda''`$ is a symmetric function of the $`n+1`$ loss functions, so by exchangeability
 $`\mathbb{E}[L_{n+1}(\lambda'')] = \mathbb{E}[\bar R(\lambda'')]`$. $`\blacksquare`$
 
-Part (a) holds when ratings are missing at random: the observed set is then a uniform sample of
-all items whatever the ratings, and by symmetry the held-out part is uniform on the rest. Under
-self-selection it fails, and (b) says which way the observed loss errs. When the chance of
-rating an item grows with its rating and does not separate the two disliked levels, every
-disliked item is under-sampled, (c) gives $`\mathbb{E}[T_{n+1}(\hat\lambda)] \ge \mathbb{E}[L_{n+1}(\hat\lambda)]`$,
-and (d) bounds the latter from below: the guarantee then gives no upper bound on the catalogue
-risk, and the catalogue risk is at least about $`\varepsilon`$ unless recommending everything
-already has an observed loss below the target. The boundary term cannot be dropped. If no
-candidate is ever disliked, every loss is 0, $`\hat\lambda = 0`$ and
-$`\mathbb{E}[L_{n+1}(\hat\lambda)] = 0`$, which is below $`\varepsilon - 2/(n+1)`$ once
-$`n + 1 \gt 2/\varepsilon`$.
+Part (a) holds when ratings are missing at random: the observed set is then a uniform sample of all
+items whatever the ratings, and by symmetry the held-out part is uniform on the rest. Under
+self-selection it fails, and (b) gives the sign of the difference between the observed loss and the
+catalogue risk. When the chance of rating an item grows with its rating and does not separate the
+two disliked levels, every disliked item is under-sampled, (c) gives
+$`\mathbb{E}[T_{n+1}(\hat\lambda)] \ge \mathbb{E}[L_{n+1}(\hat\lambda)]`$, and (d) bounds the latter
+from below: the guarantee then gives no upper bound on the catalogue risk, and the catalogue risk is
+at least about $`\varepsilon`$ unless recommending everything already has an observed loss below the
+target. The boundary term cannot be dropped. If no candidate is ever disliked, every loss is 0,
+$`\hat\lambda = 0`$ and $`\mathbb{E}[L_{n+1}(\hat\lambda)] = 0`$, which is below
+$`\varepsilon - 2/(n+1)`$ once $`n + 1 \gt 2/\varepsilon`$.
 
-When the choice of items depends on their covariates rather than on their ratings, no sign
-follows: if users pick items with a low dislike probability and the ratings are then drawn from
-those probabilities, (b) can be positive or negative depending on $`\lambda`$
-([`tests/test_coat.py`](../tests/test_coat.py), `test_analysis_on_known_probabilities`, where the rule is conservative at
-$`\varepsilon = 0.05`$ and exceeds $`\varepsilon = 0.15`$). In the synthetic world, selection
-weights include item popularity, so the uniform condition at the end of (b) holds for almost no
-user at $`\gamma \le 1`$, while the condition at $`\lambda = 0`$ holds for every user
-([`results/selection_condition.md`](../results/selection_condition.md)). Self-selection also makes the ratings that were never
-observed lean low, so the realised risk $`T_i`$ exceeds the fresh risk, the same sum with
-$`\Pr(r_{ij} \le 2)`$ in place of the indicator, which is what a newly drawn rating would give.
-The synthetic study reports all three quantities.
+When the choice of items depends on their covariates rather than on their ratings, no sign follows:
+if users pick items with a low dislike probability and the ratings are then drawn from those
+probabilities, (b) can be positive or negative depending on $`\lambda`$
+([`tests/test_coat.py`](../tests/test_coat.py), `test_analysis_on_known_probabilities`, where the
+rule is conservative at $`\varepsilon = 0.05`$ and exceeds $`\varepsilon = 0.15`$). In the synthetic
+benchmark, selection weights include item popularity, so the uniform condition at the end of (b)
+holds for almost no user at $`\gamma \le 1`$, while the condition at $`\lambda = 0`$ holds for every
+user ([`results/selection_condition.md`](../results/selection_condition.md)). Under self-selection
+the ratings that were never observed are also lower on average than newly drawn ones, so the
+realised risk $`T_i`$ exceeds the fresh risk, the same sum with $`\Pr(r_{ij} \le 2)`$ in place of
+the indicator, which is what a newly drawn rating would give. The synthetic study reports all three
+quantities.
 
-## 7. The best list for the expected number of dislikes
+## 7. Optimal lists for the expected number of dislikes
 
 **Proposition 10.** Let $`q_j = \Pr(r_{ij} \le 2)`$ for the candidate items of user $`i`$. Among
 all lists $`S`$ of $`k`$ items, the expected share of disliked items,
@@ -450,7 +459,7 @@ interval $`[\hat\lambda, 1]`$. The statements on boundaries are the strict inequ
 In the example $`\hat R_n(\lambda) = 1`$ for $`\lambda \lt 1 - p`$ and $`0`$ from $`1 - p`$ on, and the
 condition fails below $`1 - p`$ because $`n/(n+1) + 1/(n+1) = 1 \gt \varepsilon`$. $`\blacksquare`$
 
-## 10. An SVM that minimises tail loss
+## 10. Support vector classification by regularised CVaR minimisation
 
 **Setting.** Data $`(x_i, y_i)`$, $`i = 1, \dots, n`$, with $`x_i \in \mathbb{R}^d`$ and
 $`y_i \in \lbrace -1, +1 \rbrace`$, a linear score $`f(x) = w^{\top} x + b`$, hinge losses
@@ -538,11 +547,11 @@ Proposition 5, here with $`\nu = \alpha`$ and capped by $`\rho \le 1`$: the leve
 share of margin errors from above and, when the cap does not bind, the share of support vectors
 from below.
 
-**Proposition 16 (when the solution is trivial).** For a finite set $`Z = \lbrace z_1, \dots, z_k \rbrace`$
-and $`\mu \ge 1/k`$, let
+**Proposition 16 (condition for a trivial solution).** For a finite set
+$`Z = \lbrace z_1, \dots, z_k \rbrace`$ and $`\mu \ge 1/k`$, let
 $`\mathrm{RCH}(Z, \mu) = \lbrace \sum_i u_i z_i : u_i \in [0, \mu], \sum_i u_i = 1 \rbrace`$ be its
-reduced convex hull, the whole convex hull when $`\mu \ge 1`$. Let $`X_{+}`$ and $`X_{-}`$ be the two classes, of sizes $`n_{+}, n_{-} \ge 1`$,
-and
+reduced convex hull, the whole convex hull when $`\mu \ge 1`$. Let $`X_{+}`$ and $`X_{-}`$ be the
+two classes, of sizes $`n_{+}, n_{-} \ge 1`$, and
 
 ```math
 \mu = \max\Bigl( \frac{2}{\alpha n}, \frac{1}{\min(n_{+}, n_{-})} \Bigr) .
@@ -568,15 +577,18 @@ each class's multipliers by $`\bar s / 2`$ turns them into weights $`u_i \le 2 C
 that sum to one, and the last equation says that the two weighted means coincide. Without an
 intercept, $`\bar s = C`$ and the same division by $`C`$ gives weights at most $`1/(\alpha n)`$. $`\blacksquare`$
 
-So the level $`\alpha`$ plays the part of $`\nu`$ in the geometry of [Crisp and Burges (1999)](https://papers.nips.cc/paper/1687-a-geometric-interpretation-of-v-svm-classifiers). The
-weights may reach $`2/(\alpha n)`$, so a small $`\alpha`$ gives large reduced hulls, which meet when
-the classes overlap, and the solution is then trivial: CVaR at a small level is driven by the few
-points that any linear rule gets most wrong, and $`w = 0`$, which with $`b = 0`$ gives every point
-the loss 1, is the safest choice. As $`\alpha`$ grows the hulls shrink, until at
-$`\alpha = 2 \min(n_{+}, n_{-}) / n`$ the weight cap reaches $`1/\min(n_{+}, n_{-})`$, the smaller class
-is represented by its mean alone, and beyond it the condition for a trivial solution no longer
-changes. That threshold is the largest
-feasible $`\nu`$ of [Chang and Lin (2001)](https://doi.org/10.1162/089976601750399335), Lemma 1.
+So the level $`\alpha`$ plays the part of $`\nu`$ in the geometry of
+[Crisp and Burges (1999)](https://papers.nips.cc/paper/1687-a-geometric-interpretation-of-v-svm-classifiers).
+The weights may reach $`2/(\alpha n)`$, so a small $`\alpha`$ gives large reduced hulls, which meet
+when the classes overlap, and the solution is then trivial: at a small level the CVaR is determined
+by the observations attaining the largest hinge losses under a linear decision function, and when
+every such function gives a loss of at least 1 to at least $`\alpha n`$ observations, every
+$`(w, b)`$ has $`\mathrm{CVaR}^{\uparrow}_\alpha(\ell) \ge 1`$, the value attained by $`w = 0`$ and
+$`b = 0`$, so that $`w^{\star} = 0`$. As $`\alpha`$ grows the hulls shrink, until at
+$`\alpha = 2 \min(n_{+}, n_{-}) / n`$ the weight cap reaches $`1/\min(n_{+}, n_{-})`$, the smaller
+class is represented by its mean alone, and beyond it the condition for a trivial solution no longer
+changes. That threshold is the largest feasible $`\nu`$ of
+[Chang and Lin (2001)](https://doi.org/10.1162/089976601750399335), Lemma 1.
 
 **Theorem 17 (relation to the soft-margin SVM and the $`\nu`$-SVM).**
 
@@ -611,32 +623,35 @@ becomes the cap $`\rho \le 1`$ and splits the solutions into the three regimes t
 `tailsvm/python/tests/test_cvar_svm.py`: the scaled $`\nu`$-SVM, the soft-margin SVM with penalty
 $`C/(\alpha n)`$, and, by Proposition 16, $`w^{\star} = 0`$.
 
-**Remark 18 (computation and certificates).** (P) is a convex quadratic program in
-$`n + d + 2`$ variables with $`2n + 1`$ linear constraints. `tailsvm.CVaRSVM` solves it with the
-interior-point solver Clarabel through cvxpy; a dense interior-point step costs
-$`O\bigl((n + d)^3\bigr)`$ in general, and the dual (D) has the box, one equality and one inequality of
-the $`\nu`$-SVM dual, for which decomposition methods with $`O(nd)`$ work per iteration exist
-([Chang and Lin 2001](https://doi.org/10.1162/089976601750399335)). The solver returns approximate primal and dual points, and the fit
-reports, in floating point, the residual of each condition of Theorem 14 and a duality gap
-(`diagnostics_`). These describe the solve and prove nothing: rounding in the repair of the
-multipliers and in the two objective values can make the computed gap smaller than the true
-one. A proof needs the inequality of Proposition 21 evaluated exactly, which `CVaRSVM.certify`
-does.
+**Remark 18 (computation and certificates).** (P) is a convex quadratic program in $`n + d + 2`$
+variables with $`2n + 1`$ linear constraints. `tailsvm.CVaRSVM` solves it with the interior-point
+solver Clarabel through cvxpy; a dense interior-point step costs $`O\bigl((n + d)^3\bigr)`$ in
+general, and the dual (D) has the box, one equality and one inequality of the $`\nu`$-SVM dual, for
+which decomposition methods with $`O(nd)`$ work per iteration exist
+([Chang and Lin 2001](https://doi.org/10.1162/089976601750399335)). The solver returns approximate
+primal and dual points, and the fit reports, in floating point, the residual of each condition of
+Theorem 14 and a duality gap (`diagnostics_`). These floating-point diagnostics do not constitute
+rigorous optimality certificates: rounding in the repair of the multipliers and in the two objective
+values can make the computed gap smaller than the true one. A certificate requires the inequality of
+Proposition 21 evaluated exactly, which `CVaRSVM.certify` does.
 
 ## 11. Exact and floating-point guarantees
 
-The results above are statements about real numbers. The library computes in IEEE double
-arithmetic, and this section states what survives. The model is binary floating point with
-precision $`p`$, round to nearest and gradual underflow, as in IEEE 754 binary16, binary32 and binary64
-([IEEE 754-2019](https://standards.ieee.org/standard/754-2019/)), with unit roundoff $`u = 2^{-p}`$ and smallest positive number $`\eta`$; for
-binary64, $`u = 2^{-53}`$ and $`\eta = 2^{-1074}`$. Write $`\mathrm{fl}(\cdot)`$ for a computed value and
-$`\gamma_m = m u / (1 - m u)`$ for $`m u \lt 1`$. Following [Higham (2002)](https://doi.org/10.1137/1.9780898718027), Chapters 2 to 4, an
-addition or subtraction gives $`\mathrm{fl}(a \pm b) = (a \pm b)(1 + \delta)`$ with $`\lvert \delta \rvert \le u`$,
-also when the result is subnormal, and a product or quotient that does not overflow gives
-$`\mathrm{fl}(a \circ b) = (a \circ b)(1 + \delta) + e`$ with $`\lvert \delta \rvert \le u`$, $`\lvert e \rvert \le \eta/2`$ and
-$`\delta e = 0`$. A sum of $`m`$ non-negative numbers added left to right is
-$`\sum_i a_i (1 + \theta_i)`$ with $`\lvert \theta_i \rvert \le \gamma_{m-1}`$, and products of such factors combine
-as $`(1 + \theta_a)(1 + \theta_b) = 1 + \theta_{a+b}`$, with $`\gamma_a + \gamma_b \le \gamma_{a+b}`$.
+The results above are statements about real numbers. The library computes in IEEE double arithmetic,
+and this section states the guarantees that hold there. The model is binary floating point with
+precision $`p`$, round to nearest and gradual underflow, as in IEEE 754 binary16, binary32 and
+binary64 ([IEEE 754-2019](https://standards.ieee.org/standard/754-2019/)), with unit roundoff
+$`u = 2^{-p}`$ and smallest positive number $`\eta`$; for binary64, $`u = 2^{-53}`$ and
+$`\eta = 2^{-1074}`$. Write $`\mathrm{fl}(\cdot)`$ for a computed value and
+$`\gamma_m = m u / (1 - m u)`$ for $`m u \lt 1`$. Following
+[Higham (2002)](https://doi.org/10.1137/1.9780898718027), Chapters 2 to 4, an addition or
+subtraction gives $`\mathrm{fl}(a \pm b) = (a \pm b)(1 + \delta)`$ with
+$`\lvert \delta \rvert \le u`$, also when the result is subnormal, and a product or quotient that
+does not overflow gives $`\mathrm{fl}(a \circ b) = (a \circ b)(1 + \delta) + e`$ with
+$`\lvert \delta \rvert \le u`$, $`\lvert e \rvert \le \eta/2`$ and $`\delta e = 0`$. A sum of $`m`$
+non-negative numbers added left to right is $`\sum_i a_i (1 + \theta_i)`$ with
+$`\lvert \theta_i \rvert \le \gamma_{m-1}`$, and products of such factors combine as
+$`(1 + \theta_a)(1 + \theta_b) = 1 + \theta_{a+b}`$, with $`\gamma_a + \gamma_b \le \gamma_{a+b}`$.
 
 **Input contract.** Levels are accepted when they are finite and strictly increasing and their
 computed spread $`\mathrm{fl}(v_K - v_1)`$ is at most half the largest float. A row $`q`$ is
@@ -786,12 +801,13 @@ every float of at least that size is an integer, so $`t - f = 0`$ there. The two
 $`t`$ to $`f`$ and to $`f + 1`$ therefore exceed $`M \gt \lvert t - T \rvert`$, so $`T`$ lies strictly between $`f`$ and $`f + 1`$ and
 $`\lfloor T \rfloor = f`$, the exact cell. $`\blacksquare`$
 
-The float cells alone are not enough. With
-$`a = -24.503174978190223`$, $`b = -21.620448510167844`$ and $`\tau = 2.882726468022379`$, the difference
-$`b - a`$ exceeds $`\tau`$ by about $`9 \cdot 10^{-16}`$, yet $`\mathrm{fl}(a/\tau)`$ rounds up to $`-8.5`$ and both float
-cells are $`-8`$, while the exact cells are $`-9`$ and $`-8`$; a ranker on the float cells puts $`a`$ first when
-the secondary key prefers it. Such pairs occur next to powers of two, where the spacing of the
-floats changes between $`a/\tau`$ and $`b/\tau`$; the regression tests generate them.
+Cells computed in floating point alone are insufficient. With $`a = -24.503174978190223`$,
+$`b = -21.620448510167844`$ and $`\tau = 2.882726468022379`$, the difference $`b - a`$ exceeds
+$`\tau`$ by about $`9 \cdot 10^{-16}`$, yet $`\mathrm{fl}(a/\tau)`$ rounds up to $`-8.5`$ and both
+float cells are $`-8`$, while the exact cells are $`-9`$ and $`-8`$; a ranker on the float cells
+puts $`a`$ first when the secondary key prefers it. Such pairs occur next to powers of two, where
+the spacing of the floats changes between $`a/\tau`$ and $`b/\tau`$; the regression tests generate
+them.
 
 The bound is close to the rounding error of form (B) in the worst case. On levels $`(0, 1, 10^{18})`$
 at $`\alpha = 0.5`$, the rows $`(0, 1, 0)`$ and $`(\tfrac12, 0, \tfrac12)`$ have exact CVaRs 1 and 0, and both
@@ -841,14 +857,16 @@ with a float pass and then tests that candidate and its predecessor exactly; by 
 two tests prove that it is the first. When either test fails, a binary search with the exact
 test replaces the float result. $`\blacksquare`$
 
-The float test alone is not enough. With one user, three disliked candidates and
+A floating-point test alone is insufficient. With one user, three disliked candidates and
 $`\varepsilon = \mathrm{fl}(2/3) \lt 2/3`$, keeping one disliked candidate gives
-$`\frac{1}{2} \cdot \frac{1}{3} + \frac{1}{2} = 2/3 \gt \varepsilon`$, yet the float test accepts it. Over 812
-targets placed at such boundaries, a float test of the condition chose a smaller threshold than
-the exact one in 307 cases, which keeps more candidates than the guarantee allows, and a larger
-one in 11 ([`tailsvm/scripts/rounding_study.py`](../tailsvm/scripts/rounding_study.py)). The exact test returns the enumerated threshold
-in every case (`tailsvm/python/tests/test_regressions.py`), and twelve such cases are shared test
-vectors for Rust and Julia, whose implementations make the same exact comparison.
+$`\frac{1}{2} \cdot \frac{1}{3} + \frac{1}{2} = 2/3 \gt \varepsilon`$, yet the float test accepts
+it. Over 812 targets placed at such boundaries, a float test of the condition chose a smaller
+threshold than the exact one in 307 cases, which keeps more candidates than the guarantee allows,
+and a larger one in 11
+([`tailsvm/scripts/rounding_study.py`](../tailsvm/scripts/rounding_study.py)). The exact test
+returns the enumerated threshold in every case (`tailsvm/python/tests/test_regressions.py`), and
+twelve such cases are shared test vectors for Rust and Julia, whose implementations make the same
+exact comparison.
 
 **Proposition 21 (an exact certificate for the CVaR-SVM).** Let $`\Lambda`$ be the feasible set of
 (D). For every $`(w, b)`$ and every $`\lambda \in \Lambda`$,
@@ -862,10 +880,12 @@ vectors for Rust and Julia, whose implementations make the same exact comparison
 The repair of Remark 18 maps any finite $`\lambda \in \mathbb{R}^n`$ into $`\Lambda`$. So
 $`J(w, b) - \mathrm{D}(\tilde\lambda)`$, evaluated exactly at the repaired multipliers, bounds the
 suboptimality of $`(w, b)`$, and $`\sqrt{2 (J(w, b) - \mathrm{D}(\tilde\lambda))}`$ bounds
-$`\lVert w - w^{\star} \rVert`$, whatever the solver returned. Nothing is claimed for $`b`$ or $`\rho`$, which need
-not be unique (Proposition 15). Code: `CVaRSVM.certify` and `tailsvm.cvar_svm.certify_exact`,
-which read every float input at its exact rational value, evaluate $`J`$, the repair and
-$`\mathrm{D}`$ in rational arithmetic, and round the square root upwards.
+$`\lVert w - w^{\star} \rVert`$, independently of the solver's reported convergence status, for
+every finite $`(w, b)`$ and $`\lambda`$. The certificate bounds the error of the weight vector but
+does not establish an error bound for $`b`$ or $`\rho`$, which need not be unique (Proposition 15).
+Code: `CVaRSVM.certify` and `tailsvm.cvar_svm.certify_exact`, which read every float input at its
+exact rational value, evaluate $`J`$, the repair and $`\mathrm{D}`$ in rational arithmetic, and
+round the square root upwards.
 
 *Proof.* The first chain is weak duality for (P), whose optimal value is $`\min J`$ by Lemma 13.
 For the second, write $`J(w, b) = \frac{1}{2} \lVert w \rVert^2 + h(w, b)`$ with $`h`$ convex. At a minimiser
@@ -887,8 +907,9 @@ radius covers the distance to the best fit found, and the forged fit is not cert
 (`tailsvm/python/tests/test_certificate.py`).
 
 **Proposition 22 (rounding error of the other summaries).** In the setting of Theorem 19, with
-$`V = \max(\lvert v_1 \rvert, \lvert v_K \rvert)`$ and $`D = v_K - v_1`$, the computed mean, the computed $`\Pr(X \le t)`$ and the
-computed Wasserstein-1 distance between two accepted rows on the same levels satisfy
+$`4Ku \lt 1`$, $`V = \max(\lvert v_1 \rvert, \lvert v_K \rvert)`$ and $`D = v_K - v_1`$, the
+computed mean, the computed $`\Pr(X \le t)`$ and the computed Wasserstein-1 distance between two
+accepted rows on the same levels satisfy
 
 ```math
 \lvert \hat m - \mathbb{E}[p^{\star}] \rvert \le \gamma_{2K+1} V + K\eta(V + 1), \qquad
@@ -925,36 +946,39 @@ proposition against exact rational values over levels from $`10^{-323}`$ to $`10
 the smallest float; the largest errors found were about 40% of the bounds for the mean and the
 probability and about 30% for the distance.
 
-## 12. Where the results come from
+## 12. Theoretical contributions and relationship to prior work
 
-The table says which results are known, which adapt a known result, and which are ours, with the
-closest prior work. "Ours" means that we derived it here and did not find it stated in the work
-we cite; most of these results are short consequences of known ones.
+The table identifies which results are known, which adapt a known result, and which are derived in
+this work, with the closest prior work for each. "Derived in this work" means that the proof is
+given here and that we did not find the statement in the work we cite. Several results are derived
+from established theoretical foundations and adapted to the present setting; for each of them the
+table names the foundation.
 
 | result | status | closest prior work |
 | --- | --- | --- |
 | Theorem 1 | known; written for discrete ratings | [Rockafellar and Uryasev 2000](https://doi.org/10.21314/JOR.2000.038), [Acerbi and Tasche 2002](https://doi.org/10.1016/S0378-4266(02)00283-2) |
-| Theorem 2 | known bound; tightness example ours | [Prashanth and Bhat](https://arxiv.org/abs/1902.10709), Section 3 |
-| Corollary 3, Proposition 4 | ours, short consequences | Theorem 2 |
+| Theorem 2 | known bound; the tightness example is derived in this work | [Prashanth and Bhat](https://arxiv.org/abs/1902.10709), Section 3 |
+| Corollary 3 | derived in this work as a consequence of Theorem 2 | Theorem 2 |
+| Proposition 4 | derived in this work from the definition; equivalent to the known fact that the CVaR bounds the quantile | [Rockafellar and Uryasev 2000](https://doi.org/10.21314/JOR.2000.038) |
 | Remark 5 | known | [Bartlett, Jordan and McAuliffe 2006](https://doi.org/10.1198/016214505000000907) |
 | Proposition 6 | known | [Chernozhukov, Fernández-Val and Galichon 2009](https://doi.org/10.1093/biomet/asp030) |
 | Theorem 7 | known | [Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html), Theorem 1 |
-| Proposition 8 | ours, a consequence of first-order dominance | Proposition 11(c) |
-| Proposition 9(a), (b) | the identity for a sample mean under unequal inclusion probabilities, written for this loss; the uniform sufficient condition is ours | [Schnabel et al. 2016](https://proceedings.mlr.press/v48/schnabel16.html), Section 3, on the bias of the naive estimator |
+| Proposition 8 | derived in this work as a consequence of first-order dominance | Proposition 11(c) |
+| Proposition 9(a), (b) | the identity for a sample mean under unequal inclusion probabilities, written for this loss; the uniform sufficient condition is derived in this work | [Schnabel et al. 2016](https://proceedings.mlr.press/v48/schnabel16.html), Section 3, on the bias of the naive estimator |
 | Proposition 9(c) | adaptation | [Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html), Section 4.1, and [Tibshirani et al. 2019](https://papers.nips.cc/paper/8522-conformal-prediction-under-covariate-shift) on risk control and conformal prediction under shift |
-| Proposition 9(d) | adaptation; the boundary term is ours | [Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html), Theorem 2 |
+| Proposition 9(d) | adaptation; the boundary term is derived in this work | [Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html), Theorem 2 |
 | Proposition 10 | known | [Robertson 1977](https://doi.org/10.1108/eb026647), the probability ranking principle |
 | Proposition 11 | known except (d), which is elementary | [Artzner et al. 1999](https://doi.org/10.1111/1467-9965.00068), [Acerbi and Tasche 2002](https://doi.org/10.1016/S0378-4266(02)00283-2) |
-| Proposition 12 | ours, from the definitions | [Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html) |
+| Proposition 12 | derived in this work from the definitions | [Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html) |
 | Lemma 13, Theorem 14 | standard derivation for this problem | [Schölkopf et al. 2000](https://doi.org/10.1162/089976600300015565) for the $`\nu`$-SVM |
 | Proposition 15 | adaptation of the $`\nu`$-property | [Schölkopf et al. 2000](https://doi.org/10.1162/089976600300015565), Proposition 5 |
 | Proposition 16 | adaptation | [Crisp and Burges 1999](https://papers.nips.cc/paper/1687-a-geometric-interpretation-of-v-svm-classifiers), [Chang and Lin 2001](https://doi.org/10.1162/089976601750399335) |
 | Theorem 17 | adaptation for the hinge loss | [Takeda and Sugiyama 2008](https://doi.org/10.1145/1390156.1390289) |
 | Remark 18 | standard | [Chang and Lin 2001](https://doi.org/10.1162/089976601750399335) |
-| Theorem 19 | ours: a standard forward error analysis of this kernel | [Higham 2002](https://doi.org/10.1137/1.9780898718027), Chapters 2 to 4 |
-| Corollary of Theorem 19 | ours, from the triangle inequality | Theorem 19 |
-| Proposition 20 | ours: the exact decision; that the guarantee holds for any fixed score is immediate | [Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html), Theorem 1 |
-| Proposition 21 | known: weak duality and strong convexity; the exact evaluation and repair are ours | [Nesterov 2018](https://doi.org/10.1007/978-3-319-91578-4) |
+| Theorem 19 | derived in this work by a standard forward error analysis of this kernel | [Higham 2002](https://doi.org/10.1137/1.9780898718027), Chapters 2 to 4 |
+| Corollary of Theorem 19 | derived in this work from the triangle inequality | Theorem 19 |
+| Proposition 20 | the exact decision is derived in this work; that the guarantee holds for any fixed score is immediate | [Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html), Theorem 1 |
+| Proposition 21 | known: weak duality and strong convexity; the exact evaluation and the repair are derived in this work | [Nesterov 2018](https://doi.org/10.1007/978-3-319-91578-4) |
 | Proposition 22 | standard forward error analysis of sums and products, applied here | [Higham 2002](https://doi.org/10.1137/1.9780898718027) |
 
 ## References

@@ -1,19 +1,19 @@
 # Audit of the repository, December 2026
 
-This page records what was checked in the final review of the study and of tailsvm 0.2.0 and 0.2.1, how it
-was checked, and what remains open. Each statement points to the proof, test, script or result
-that supports it.
+This page records the scope and the methods of the final review of the study and of tailsvm 0.2.0
+and 0.2.1, and the questions that remain open. Each statement points to the proof, test, script or
+result that supports it.
 
-## What was checked
+## Scope of verification
 
 **Mathematics.** Every result of [`docs/theory.md`](theory.md) was rechecked line by line,
 assumptions and quantifiers included. Section 11 separates the guarantees that hold in exact
-arithmetic from those that hold in IEEE binary64 arithmetic: Theorem 19 bounds the rounding error
-of the CVaR kernel, Proposition 20 makes the conformal decision exact for the computed scores,
-and Proposition 21 turns any solver output into proved bounds on the CVaR-SVM objective and on
-the distance of the weights to the optimum. Section 12 says for each result whether it is known,
-adapted or ours, with the source. The proofs were checked by reading and by exact computation in
-the tests; none is machine-checked.
+arithmetic from those that hold in IEEE binary64 arithmetic: Theorem 19 bounds the rounding error of
+the CVaR kernel, Proposition 20 makes the conformal decision exact for the computed scores, and
+Proposition 21 turns any solver output into proved bounds on the CVaR-SVM objective and on the
+distance of the weights to the optimum. Section 12 states for each result whether it is known,
+adapted or derived in this work, with the source. The proofs were checked by reading and by exact
+computation in the tests; none is machine-checked.
 
 **Defects of 0.2.0.** A third review found nine defects in 0.2.0, each reproduced and fixed
 in 0.2.1 with a regression test. The main one: on levels $`(0, 1, 10^{18})`$ form (B) cancels, two
@@ -134,11 +134,13 @@ results of this page hold for 0.2.2.
 the credit in `NOTICE`, the metadata and the header of every source file, in the repository and in
 each built archive.
 
-## What remains open
+## Limitations and open questions
 
 The proofs have been checked by reading and by exact computation on test cases, not by a proof
-assistant. A formal proof of Theorem 19, the corollary and Proposition 21 would remove the
-remaining doubt.
+assistant. A machine-checked proof of Theorem 19, its corollary and Proposition 21 would establish
+the encoded statements under their formalised assumptions. It would not by itself establish that the
+three implementations conform to those statements, that a compiler, a library or a processor
+respects the arithmetic model, or that the modelling assumptions hold in an application.
 
 The floating point guarantees assume IEEE binary64 with rounding to nearest, no fused
 multiply-add and sums taken in order. The Python implementation gets ordered sums from
@@ -147,12 +149,13 @@ results within the bound of Theorem 19 only if the order of the sums stayed fixe
 tests against Rust would detect the change. Platforms with extended-precision intermediates are
 not supported.
 
-The conformal decision is exact for the scores $`\mathrm{fl}(1 - p)`$ that the library computes,
-not for the real numbers $`1 - p`$; the guarantee of Theorem 7 needs exchangeable users, which
-the study's own analysis (Section 6 of the theory and Section 3.5 of the report) shows can fail
-when users choose what they rate. The ordinal models have no finite-sample calibration guarantee,
-and `ordinal.py` is not mutation tested, because each mutant would refit cross-fitted SVMs; nor is
-the Julia code. The exact certificate costs $`O(nd)`$ rational operations whose sizes grow with the
+The conformal decision is exact for the scores $`\mathrm{fl}(1 - p)`$ that the library computes, not
+for the real numbers $`1 - p`$; the guarantee of Theorem 7 needs exchangeable users, which the
+library cannot verify, and it covers the observed loss, which the study's own analysis (Section 6 of
+the theory and Section 3.5 of the report) shows can lie well below the catalogue risk when users
+choose what they rate. The ordinal models have no finite-sample calibration guarantee, and
+`ordinal.py` is not mutation tested, because each mutant would refit cross-fitted SVMs; nor is the
+Julia code. The exact certificate costs $`O(nd)`$ rational operations whose sizes grow with the
 inputs, so it is practical for checking a model, not for large data.
 
 The benchmarks come from one shared virtual machine, where two runs differed by up to about a
@@ -167,9 +170,10 @@ watched by Dependabot. Private vulnerability reporting is not yet turned on in t
 settings, so SECURITY.md also gives the maintainer's profile as a contact. The Rust crate is
 published on crates.io and the Python package on PyPI; the Julia package is not registered.
 
-In the study, H2 rests on one dataset of 943 users, the official MovieLens folds overlap, and the
-other limitations of [Section 5 of the report](REPORT.md#5-limitations) stand. The study code in
-`src/rasvm` keeps its 12-decimal CVaR ties and its floating point conformal test, so that it is
-the code that produced the reported results; the audit above shows that the exact decisions give
-the same reported numbers. The evidence is about recommender systems only;
-[`tailsvm/FINANCE.md`](../tailsvm/FINANCE.md) says what would and would not carry over to finance.
+In the study, the confirmatory test of H2 is restricted to one dataset of 943 users, the official
+MovieLens folds overlap, and the other limitations of
+[Section 5 of the report](REPORT.md#5-limitations) stand. The study code in `src/rasvm` keeps its
+12-decimal CVaR ties and its floating point conformal test, so that it is the code that produced the
+reported results; the audit above shows that the exact decisions give the same reported numbers. The
+empirical evidence concerns recommender systems only; [`tailsvm/FINANCE.md`](../tailsvm/FINANCE.md)
+examines the applicability of the mathematical guarantees to finance.

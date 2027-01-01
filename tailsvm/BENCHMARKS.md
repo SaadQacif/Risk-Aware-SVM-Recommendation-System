@@ -1,11 +1,12 @@
 # Benchmarks
 
-These are the figures of tailsvm 0.2.1, whose code 0.2.2 leaves unchanged. They come from one
-machine and describe it, not other machines: a virtual machine with 4 cores of an Intel Xeon at 2.10
-GHz (KVM, 2 MB of L2 cache per core and 260 MB of shared L3) under Linux 6.18. Python was CPython
-3.13.18 with NumPy 2.5.5, SciPy 1.18.1, scikit-learn 1.10.0, CVXPY 1.10.0 (Clarabel) and OpenBLAS
-with 4 threads. Rust was rustc 1.97.0 with the default release profile and no `target-cpu` flag. The
-raw results, with the environment as each harness recorded it, are in
+These are the figures of tailsvm 0.2.1, whose code 0.2.2 leaves unchanged. The measurements
+characterise performance on the specified benchmark platform and make no statement about other
+hardware. The platform is a virtual machine with 4 cores of an Intel Xeon at 2.10 GHz (KVM, 2 MB of
+L2 cache per core and 260 MB of shared L3) under Linux 6.18. Python was CPython 3.13.18 with NumPy
+2.5.5, SciPy 1.18.1, scikit-learn 1.10.0, CVXPY 1.10.0 (Clarabel) and OpenBLAS with 4 threads. Rust
+was rustc 1.97.0 with the default release profile and no `target-cpu` flag. The raw results, with
+the environment as each harness recorded it, are in
 [`benchmarks/python.json`](benchmarks/python.json) and
 [`benchmarks/rust.json`](benchmarks/rust.json), and the tables each harness printed are beside them.
 Where 0.2.1 is compared with 0.2.0, both were run on this machine, one after the other, from the
@@ -13,23 +14,22 @@ tagged source of 0.2.0.
 
 ## Method
 
-Both harnesses run the same workloads on the same kind of input: distributions over five levels,
-the shape of a rating, made from fixed seeds before timing. Each workload is run ten times to warm
-up, then timed in 200 samples (20 for the fits, the certificates and the batches of a million
-rows in Python). A sample times a block of calls sized so that it takes about a millisecond and
-divides by the block size, so short calls are not dominated by the timer. The tables give the
-median with a distribution-free 95% interval from the order statistics of the samples, and the
-95th and 99th percentiles of the per-call times. With 200 samples the 99th percentile rests on
-the two slowest samples, so it shows whether there is a tail rather than measuring it. Python's
-memory column is the peak that tracemalloc sees during one call, that is the temporaries of NumPy
-and the interpreter beyond the inputs. Rust's harness installs a counting global allocator and
-reports the allocations and bytes of one call. Thread counts are set with a rayon pool of 1, 2
-or 4 threads.
+Both harnesses run the same workloads on the same kind of input: distributions over five levels, the
+shape of a rating, made from fixed seeds before timing. Each workload is run ten times to warm up,
+then timed in 200 samples (20 for the fits, the certificates and the batches of a million rows in
+Python). A sample times a block of calls sized so that it takes about a millisecond and divides by
+the block size, so short calls are not dominated by the timer. The tables give the median with a
+distribution-free 95% interval from the order statistics of the samples, and the 95th and 99th
+percentiles of the per-call times. With 200 samples the 99th percentile rests on the two slowest
+samples, so it indicates the presence of a tail and is not a precise estimate of it. Python's memory
+column is the peak that tracemalloc sees during one call, that is the temporaries of NumPy and the
+interpreter beyond the inputs. Rust's harness installs a counting global allocator and reports the
+allocations and bytes of one call. Thread counts are set with a rayon pool of 1, 2 or 4 threads.
 
-The intervals describe one run. On this shared virtual machine the medians of two runs of the
-same code a few minutes apart differ by more than the intervals, by up to about a factor of 1.6
-for the Python ranking and 1.1 for the Rust batches, so differences smaller than about a factor of
-1.6 between rows of these tables should not be read as real.
+The intervals describe one run. On this shared virtual machine the medians of two runs of the same
+code a few minutes apart differ by more than the intervals, by up to about a factor of 1.6 for the
+Python ranking and 1.1 for the Rust batches, so differences smaller than about a factor of 1.6
+between rows of these tables should not be interpreted as systematic.
 
 [`scripts/bench.py`](scripts/bench.py) (`python scripts/bench.py --json out.json`) and
 [`rust/benches/latency.rs`](rust/benches/latency.rs)
@@ -68,15 +68,15 @@ inside this machine's L3 cache.
 
 ## Exact ranking
 
-`score(by="cvar")` and `cvar_rank` return the ranks of the exact pairs of CVaR and mean, and
-their cost depends on how many rows the exact comparison has to see (the corollary to
-Theorem 19 and the paragraph after it). On random rating-like rows nearly half of the rows put at
-least $`\alpha = 0.2`$ on the lowest rating and share the exact CVaR $`v_1`$; the lowest-level test
-recognises all of them, and their computed means are far enough apart that no exact key is
-computed for any of the 100,000 rows. Ranking them takes 40.8 ms in Python and 8.9 ms in Rust.
-On this machine 0.2.0, which broke ties by the computed means and was not exact, took 58 to
-64 ms in Python over three runs and 15.2 ms in Rust, against 45 to 71 ms and 8.9 ms for 0.2.1 in
-runs alternated with those, so the exact ranker costs no more than the old one on such data.
+`score(by="cvar")` and `cvar_rank` return the ranks of the exact pairs of CVaR and mean, and their
+cost depends on how many rows the exact comparison has to see (the corollary to Theorem 19 and the
+paragraph after it). On random rating-like rows nearly half of the rows put at least
+$`\alpha = 0.2`$ on the lowest rating and share the exact CVaR $`v_1`$; the lowest-level test
+recognises all of them, and their computed means are far enough apart that no exact key is computed
+for any of the 100,000 rows. Ranking them takes 40.8 ms in Python and 8.9 ms in Rust. On this
+machine 0.2.0, which broke ties by the computed means and was not exact, took 58 to 64 ms in Python
+over three runs and 15.2 ms in Rust, against 45 to 71 ms and 8.9 ms for 0.2.1 in runs alternated
+with those, so on such data the cost of the exact ranker is no higher than that of the 0.2.0 ranker.
 
 The exact path costs most when many rows cannot be ordered by their computed values. Three
 kinds of data of that sort are measured; they are hard cases chosen by hand, and none of them
@@ -138,21 +138,23 @@ most when other processes share the machine, because their many small solves com
 BLAS threads; these figures were taken on an otherwise idle machine. The exact certificate is meant to be
 run once on a fitted model, not in a loop.
 
-## Design choices these figures support
+## Architectural implications of benchmark results
 
 Python bindings to the Rust core (through PyO3) would make the package depend on a compiled
-extension built for every platform. The figures do not justify that cost: in Python the
-conformal threshold takes about 1.8 times as long as in Rust, the end-to-end workloads are
-dominated by solvers, and a million CVaRs take 0.19 s in NumPy. We therefore keep
-the Python package in pure Python and the Rust crate as a separate, benchmarked backend for large
-batches and for embedding in other systems. Explicit SIMD was not added, because each
-distribution has a handful of levels and the threads already give the larger gain.
+extension built for every platform. The measured end-to-end performance does not justify introducing
+a compiled extension dependency: in Python the conformal threshold takes about 1.8 times as long as
+in Rust, the end-to-end workloads are dominated by solvers, and a million CVaRs take 0.19 s in
+NumPy. We therefore keep the Python package in pure Python and the Rust crate as a separate,
+benchmarked backend for large batches and for embedding in other systems. Explicit SIMD was not
+added, because the kernels operate on low-dimensional discrete distributions and the threads already
+give the larger gain.
 
 ## Language-specific implementation responsibilities
 
-Each language has one job. Python holds the models, their calibration and the scikit-learn
-interface, which is where users work. Rust holds a validated, allocation-free numerical core for
-large batches and embedding in other systems, with property tests and fuzzing. Julia holds a
-generic core that runs in `Float32`, `Float64`, `BigFloat` and exact `Rational{BigInt}` arithmetic,
-which serves as the reference: its exact results are compared with the rational test vectors
-that all three implementations share. The training algorithms are written once, in Python.
+The implementations have distinct computational responsibilities. Python holds the models, their
+calibration and the scikit-learn interface, which is where users work. Rust holds a validated,
+allocation-free numerical core for large batches and embedding in other systems, with property tests
+and fuzzing. Julia holds a generic core that runs in `Float32`, `Float64`, `BigFloat` and exact
+`Rational{BigInt}` arithmetic, which serves as the reference: its exact results are compared with
+the rational test vectors that all three implementations share. The training algorithms are written
+once, in Python.

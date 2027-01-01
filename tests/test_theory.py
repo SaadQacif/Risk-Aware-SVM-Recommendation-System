@@ -109,7 +109,7 @@ def test_cvar_one_is_the_mean():
     assert np.allclose(lower_cvar(LEVELS, P, 1.0), mean(LEVELS, P))
 
 
-def test_proposition_8_single_index_families_rank_like_the_mean():
+def test_proposition_8_common_shape_location_families_rank_like_the_mean():
     from scipy.special import expit
     from scipy.stats import norm
 
@@ -134,6 +134,20 @@ def test_proposition_8_fails_when_the_shape_varies():
     assert np.allclose(score("mean", LEVELS, P), 3.0)
     s = score("cvar", LEVELS, P, 0.2)
     assert s[0] > s[1]
+
+
+def test_proposition_8_does_not_cover_a_single_index_with_a_score_dependent_scale():
+    from scipy.special import expit
+
+    from rasvm.rankers import score
+
+    # one score m per item, with a scale that grows with it: the shape changes with the score
+    theta, m = np.array([1.5, 2.5, 3.5, 4.5]), np.array([3.5, 4.0])
+    s = np.array([0.1, 1.5])
+    F = expit((theta[None, :] - m[:, None]) / s[:, None])
+    P = np.diff(np.c_[np.zeros(2), F, np.ones(2)], axis=1)
+    by_mean, by_cvar = score("mean", LEVELS, P), score("cvar", LEVELS, P, 0.2)
+    assert by_mean[1] > by_mean[0] and by_cvar[0] > by_cvar[1]
 
 
 def test_proposition_9_observed_loss_is_unbiased_under_uniform_holdout():

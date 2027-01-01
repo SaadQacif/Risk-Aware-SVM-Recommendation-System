@@ -1,8 +1,9 @@
 # Testing
 
-The three implementations are tested against the same specification, [`SPEC.md`](SPEC.md), and
-the Python package carries the models as well. This page says what each kind of test checks,
-how strong the tests are under mutation testing, and how to rerun everything.
+The three implementations are tested against the same specification, [`SPEC.md`](SPEC.md), and the
+Python package carries the models as well. This page documents the verification methodology, the
+effectiveness of the test suite under mutation analysis, and the verification and reproduction
+procedures.
 
 ## Verification methodology
 
@@ -74,7 +75,7 @@ against the exact CVaR of the inputs converted to their working type, at 683 and
 ([`julia/test/runtests.jl`](julia/test/runtests.jl)). The three languages also share twelve
 vectors of `risk_floor` at counts up to $`2^{64} - 1`$, which must agree bit for bit.
 
-## Mutation testing
+## Test-suite effectiveness under mutation analysis
 
 A mutation tool makes small changes to the code, such as replacing `<` by `<=`, `+` by `-` or a
 constant by another, and counts the changes that no test detects. The Python package was mutated
@@ -108,21 +109,23 @@ float shortcut or an integer filter apply less often, so that more rows go to th
 computation, which gives the same result. A few change only the wording of an error message of
 scikit-learn's or the location that a warning reports.
 
-The survivors that are not shown equivalent are listed with their reasons. In the grid ranker,
-the mutated margins or tests are smaller than the proved rounding error, so the float cells they
-accept are not proved correct, although no input among the boundary tests makes a float cell
-wrong while passing them; the float value of the cell is wrong only when $`t`$ lands exactly on an
-integer, which the unmutated test also rejects. In the lowest-level shortcut of the CVaR ranker,
-the mutated constants make its threshold or the bound of the mean smaller than the proved one by
-a fraction of the unit roundoff or of the smallest subnormal, and no test input lies in that
-sliver, and one mutant splits two rows whose computed means are exactly twice that bound apart, whose exact means could then be equal; no test input has means exactly that far apart. In the integer keys, one mutant would stop the tail sum one unit of $`2^{-2E}`$ early,
-which needs an input with an exact remainder of one unit that no test has. In Rust, the grouping
-threshold $`2 + B`$ in place of $`2B`$ is unsound only for a bound above 2 and two rows whose computed
-CVaRs are between $`2 + B`$ and $`2B`$ apart in the reverse of their exact order; on levels
-$`(0, 1, 10^{18})`$, where $`B \approx 1110`$, the largest error observed over 40,000 rows built to cancel was
-202. In the certificate, the step down of the rounded-up square root is never needed by any input
-tried, because the rounded estimate is never above the smallest valid float, and the clip of
-$`\rho`$ at 1 matters only within the solver's own tolerance.
+The survivors that are not shown equivalent are listed with their reasons. In the grid ranker, the
+mutated margins or tests are smaller than the proved rounding error, so the float cells they accept
+are not proved correct, although no input among the boundary tests makes a float cell wrong while
+passing them; the float value of the cell is wrong only when $`t`$ lands exactly on an integer,
+which the unmutated test also rejects. In the lowest-level shortcut of the CVaR ranker, the mutated
+constants make its threshold or the bound of the mean smaller than the proved one by a fraction of
+the unit roundoff or of the smallest subnormal, and the current test suite contains no input within
+that interval, and one mutant splits two rows whose computed means are exactly twice that bound
+apart, whose exact means could then be equal; no test input has means exactly that far apart. In the
+integer keys, one mutant would stop the tail sum one unit of $`2^{-2E}`$ early, which needs an input
+with an exact remainder of one unit that no test has. In Rust, the grouping threshold $`2 + B`$ in
+place of $`2B`$ is unsound only for a bound above 2 and two rows whose computed CVaRs are between
+$`2 + B`$ and $`2B`$ apart in the reverse of their exact order; on levels $`(0, 1, 10^{18})`$, where
+$`B \approx 1110`$, the largest error observed over 40,000 rows built to cancel was 202. In the
+certificate, the step down of the rounded-up square root is never needed by any input tried, because
+the rounded estimate is never above the smallest valid float, and the clip of $`\rho`$ at 1 matters
+only within the solver's own tolerance.
 
 The models in `ordinal.py` are not mutation tested, because each mutant would refit
 cross-fitted SVMs and a run would take hours. They are covered by the scikit-learn checks, the
@@ -130,7 +133,7 @@ metamorphic tests and the tests of `test_ordinal.py`. The Julia package is not m
 either; it implements the same specification and passes the same shared vectors, in four number
 types, as the two mutation-tested implementations.
 
-## Running the tests
+## Verification and reproduction procedures
 
 From `tailsvm/python`, `pip install -e ".[dev]"` and `pytest` run the Python suite;
 `python ../scripts/mutation.py core` and `python ../scripts/mutation.py certificate` rerun the

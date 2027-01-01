@@ -226,12 +226,16 @@ values of other rows may already have been written.
 ## 7. Guarantees
 
 In exact arithmetic every value is the quantity named in Section 3, and the results of
-[`docs/theory.md`](../docs/theory.md) hold as stated. In floating point three statements are proved in its
-Section 11. The computed CVaR is within $`B(v, \alpha)`$ of the exact CVaR of $`p^{\star}`$ (Theorem 19), so
-two computed CVaRs that differ by more than $`2B`$ are in the order of the exact ones. The
-conformal threshold is exactly the threshold of conformal risk control for the scores
-$`\mathrm{fl}(1 - p)`$, and its finite-sample guarantee holds with no rounding term (Proposition 20). The
-exact certificate of the CVaR-SVM, in Python, bounds the suboptimality of any returned weights
-and their distance to the optimal weights, whatever the solver returned (Proposition 21).
-Nothing else is guaranteed in floating point: the other summaries are computed with the usual
-care and returned in range, and their tests use explicit tolerances.
+[`docs/theory.md`](../docs/theory.md) hold as stated. In floating point the following statements are
+proved in its Section 11. The computed CVaR is within $`B(v, \alpha)`$ of the exact CVaR of
+$`p^{\star}`$ (Theorem 19), so two computed CVaRs that differ by more than $`2B`$ are in the order
+of the exact ones. The conformal threshold is exactly the threshold of conformal risk control for
+the scores $`\mathrm{fl}(1 - p)`$, and its finite-sample guarantee holds with no rounding term
+(Proposition 20). The CVaR rank of Python and Rust is the rank of the exact pairs, and the grid
+cells of a ranking with a tolerance are exact (the corollary to Theorem 19). The exact certificate
+of the CVaR-SVM, in Python, bounds the suboptimality of any finite weights and their distance to the
+optimal weights, independently of the solver's reported convergence status (Proposition 21). The
+computed mean, probability and Wasserstein-1 distance are within the bounds of Proposition 22. The
+results that Section 3 defines as rounded once from an exact value have that property by
+construction. No bound is stated for the variational form of the CVaR or for the fitted models and
+their predictions, which are ordinary floating-point computations.

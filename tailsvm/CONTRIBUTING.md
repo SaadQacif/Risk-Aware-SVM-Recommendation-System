@@ -6,7 +6,7 @@ wrong result is the most useful contribution: give the input, the output, the ve
 value you expected, and say how you know the expected value (a proof, an exact computation or
 another implementation).
 
-## What a change needs
+## Contribution and verification requirements
 
 A change to what a function computes starts in the specification. Update
 [`SPEC.md`](SPEC.md) and, where the change touches a theorem, [`docs/theory.md`](../docs/theory.md)
