@@ -243,7 +243,7 @@ experiments/     one script per result file in results/
 results/         every reported number, with the script that made it; per_user/ holds
                  per-user metrics with users replaced by row numbers
 docs/            ROADMAP.md, theory.md, REPORT.md, AUDIT.md, PREREGISTRATION_COAT.md, figures/
-paper/           the manuscript (main.tex, main.pdf) and its bibliography
+paper/           the manuscript (main.pdf) and its figures
 tailsvm/         the library: python/, rust/, julia/, their shared test vectors, SPEC.md,
                  TRACEABILITY.md, TESTING.md, BENCHMARKS.md and the mutation results
 legacy/          the first notebook, unchanged, with ERRATA.md and reproduction scripts
@@ -271,11 +271,11 @@ python legacy_rerun.py --root ../data --out ../results
 python numerics_audit.py --exact main --root ../data --out /tmp/audit  # after cp -r ../results /tmp/audit
 python figures.py --results ../results --out ../docs/figures  # reads committed files only
 python figures.py --format pdf --out ../paper/figures
-cd ../paper && latexmk -pdf main.tex
 ```
 
 On four CPU cores each script takes between a few minutes and about forty minutes; the fixed
-legacy model is the slowest. Seeds are fixed in every script.
+legacy model is the slowest. Seeds are fixed in every script. The manuscript is published as a PDF,
+and its LaTeX sources are not part of the repository.
 
 ## Data
 
@@ -331,5 +331,5 @@ that they changed it. They may add their own copyright for their changes beside 
 in their place. Section 4 of the licence sets these conditions, and Section 6 gives no right to
 use the name tailsvm beyond saying where the work comes from.
 
-tailsvm 0.2.1 and earlier, and this repository up to commit e29b926, were released under the MIT
+tailsvm 0.2.1 and earlier, and this repository up to commit 5ac5440, were released under the MIT
 licence and stay available under it. The datasets are not included and keep their own terms.

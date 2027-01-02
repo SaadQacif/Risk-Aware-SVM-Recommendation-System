@@ -36,7 +36,7 @@ at the lowest level and were all compared exactly, which made ranking 100,000 ra
 times slower than in 0.2.0; a proved shortcut for rows whose exact CVaR is the lowest level
 (the paragraph after the corollary) restores the speed of 0.2.0 with exact results.
 
-**Defects found in the 0.2.1 candidate.** A further review of commit 15f3fd4 found five more,
+**Defects found in the 0.2.1 candidate.** A further review of commit d3b96ad found five more,
 each reproduced and fixed before the release. Julia computed a `Float32` row with `Float64`
 levels partly in `Float32` but bounded it in `Float64`, so on levels $`(0, 1)`$ with the row
 $`(0.1, 0.9)`$ in `Float32` the error was $`2.2 \times 10^{-9}`$ against a bound of $`7.8 \times 10^{-16}`$; every input is
@@ -53,7 +53,7 @@ for every $`n`$ and rounded once, with the same bits in the three languages. The
 guarantees rest on are linked to their code and tests in
 [`tailsvm/TRACEABILITY.md`](../tailsvm/TRACEABILITY.md).
 
-**After the candidate's last review.** A review of commit 54ccf9a found that Julia's conformal
+**After the candidate's last review.** A review of commit ace86f4 found that Julia's conformal
 threshold stored the calibration scores of all users in the type of the first user, so a score
 given in a wider type could be rounded below the threshold that `keep` then compared it with,
 which breaks Proposition 20 for mixed types; the scores are now held exactly or refused. It also
@@ -133,6 +133,15 @@ results of this page hold for 0.2.2.
 [`tailsvm/scripts/check_licence.py`](../tailsvm/scripts/check_licence.py) checks the licence text,
 the credit in `NOTICE`, the metadata and the header of every source file, in the repository and in
 each built archive.
+
+**Commit identifiers.** On 2 January 2027 the LaTeX sources of the manuscript were removed from the
+history of the repository, which holds the manuscript as `paper/main.pdf`. The commits from
+27 December 2026 onwards, and with them the tag `tailsvm-v0.2.2`, therefore have new identifiers,
+while their authors, dates and all other files are unchanged. Records written before that day keep
+the identifier of their time. The mutation results in [`tailsvm/mutation`](../tailsvm/mutation) name
+a9aa9d1, 20e835d and 2490462, which are now 518daf5, 2121204 and abeb5ae. The crate 0.2.2 on
+crates.io names 362161a, which is now 3f9ceec, so a crate built again from the tag differs from the
+published one in that entry of `.cargo_vcs_info.json`.
 
 ## Limitations and open questions
 

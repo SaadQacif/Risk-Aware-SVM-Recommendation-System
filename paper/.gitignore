@@ -1,3 +1,6 @@
+# the repository holds the manuscript as main.pdf, its LaTeX sources are kept elsewhere
+*.tex
+*.bib
 *.aux
 *.bbl
 *.blg
