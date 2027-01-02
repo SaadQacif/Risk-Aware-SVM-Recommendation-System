@@ -2,7 +2,12 @@
  "tool": "mutmut",
  "version": "3.10.0",
  "run": "core",
- "commit": "a9aa9d173119ea0cbe7477848f3fa6ab3c1d6902",
+ "commit": "77f6cb12e815f37616ff9839587b39fce585926f",
+ "commits": {
+  "risk.py": "518daf5b5278253c164b6f7acb95eb739b22722b",
+  "rankers.py": "518daf5b5278253c164b6f7acb95eb739b22722b",
+  "conformal.py": "77f6cb12e815f37616ff9839587b39fce585926f"
+ },
  "mutated": [
   "risk.py",
   "rankers.py",
@@ -21,7 +26,7 @@
   "--ignore=tests/test_readme.py"
  ],
  "counts": {
-  "killed": 1917,
+  "killed": 1932,
   "survived": 132,
   "timeout": 6
  },
@@ -243,40 +248,45 @@
   "tailsvm.conformal.x__first_true__mutmut_8": "killed",
   "tailsvm.conformal.x__first_true__mutmut_9": "killed",
   "tailsvm.conformal.x__meets_target__mutmut_1": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_10": "survived",
+  "tailsvm.conformal.x__meets_target__mutmut_10": "killed",
   "tailsvm.conformal.x__meets_target__mutmut_11": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_12": "survived",
-  "tailsvm.conformal.x__meets_target__mutmut_13": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_14": "survived",
-  "tailsvm.conformal.x__meets_target__mutmut_15": "survived",
-  "tailsvm.conformal.x__meets_target__mutmut_16": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_17": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_18": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_19": "killed",
+  "tailsvm.conformal.x__meets_target__mutmut_12": "killed",
   "tailsvm.conformal.x__meets_target__mutmut_2": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_20": "survived",
-  "tailsvm.conformal.x__meets_target__mutmut_21": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_22": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_23": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_24": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_25": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_26": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_27": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_28": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_29": "killed",
   "tailsvm.conformal.x__meets_target__mutmut_3": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_30": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_31": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_32": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_33": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_34": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_35": "killed",
   "tailsvm.conformal.x__meets_target__mutmut_4": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_5": "survived",
+  "tailsvm.conformal.x__meets_target__mutmut_5": "killed",
   "tailsvm.conformal.x__meets_target__mutmut_6": "killed",
   "tailsvm.conformal.x__meets_target__mutmut_7": "killed",
   "tailsvm.conformal.x__meets_target__mutmut_8": "killed",
-  "tailsvm.conformal.x__meets_target__mutmut_9": "survived",
+  "tailsvm.conformal.x__meets_target__mutmut_9": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_1": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_10": "survived",
+  "tailsvm.conformal.x__total_loss__mutmut_11": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_12": "survived",
+  "tailsvm.conformal.x__total_loss__mutmut_13": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_14": "survived",
+  "tailsvm.conformal.x__total_loss__mutmut_15": "survived",
+  "tailsvm.conformal.x__total_loss__mutmut_16": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_17": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_18": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_19": "survived",
+  "tailsvm.conformal.x__total_loss__mutmut_2": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_20": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_21": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_22": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_23": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_24": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_25": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_26": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_27": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_28": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_3": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_4": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_5": "survived",
+  "tailsvm.conformal.x__total_loss__mutmut_6": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_7": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_8": "killed",
+  "tailsvm.conformal.x__total_loss__mutmut_9": "survived",
   "tailsvm.conformal.x_exposure__mutmut_1": "killed",
   "tailsvm.conformal.x_exposure__mutmut_10": "killed",
   "tailsvm.conformal.x_exposure__mutmut_11": "killed",
@@ -428,11 +438,14 @@
   "tailsvm.conformal.x_risk_floor__mutmut_49": "killed",
   "tailsvm.conformal.x_risk_floor__mutmut_5": "killed",
   "tailsvm.conformal.x_risk_floor__mutmut_50": "killed",
-  "tailsvm.conformal.x_risk_floor__mutmut_51": "killed",
+  "tailsvm.conformal.x_risk_floor__mutmut_51": "survived",
   "tailsvm.conformal.x_risk_floor__mutmut_52": "killed",
   "tailsvm.conformal.x_risk_floor__mutmut_53": "killed",
-  "tailsvm.conformal.x_risk_floor__mutmut_54": "survived",
+  "tailsvm.conformal.x_risk_floor__mutmut_54": "killed",
   "tailsvm.conformal.x_risk_floor__mutmut_55": "killed",
+  "tailsvm.conformal.x_risk_floor__mutmut_56": "killed",
+  "tailsvm.conformal.x_risk_floor__mutmut_57": "killed",
+  "tailsvm.conformal.x_risk_floor__mutmut_58": "killed",
   "tailsvm.conformal.x_risk_floor__mutmut_6": "killed",
   "tailsvm.conformal.x_risk_floor__mutmut_7": "killed",
   "tailsvm.conformal.x_risk_floor__mutmut_8": "killed",
@@ -471,6 +484,13 @@
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_1": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_10": "survived",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_100": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_101": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_102": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_103": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_104": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_105": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_106": "killed",
+  "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_107": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_11": "killed",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_12": "survived",
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_13": "killed",
@@ -2193,46 +2213,46 @@
    "after": "raise ValueError(\"EXPECTED A REAL NUMBER\")",
    "kind": "message"
   },
-  "tailsvm.conformal.x__meets_target__mutmut_10": {
+  "tailsvm.conformal.x__total_loss__mutmut_10": {
    "status": "survived",
    "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
    "after": "counts = np.bincount(sizes[above], minlength=1) if above.any() else np.zeros(0, np.int64)",
    "kind": "reviewed",
    "reason": "equivalent: extra zero counts are skipped by the sum, and the count of an empty selection is empty either way"
   },
-  "tailsvm.conformal.x__meets_target__mutmut_12": {
+  "tailsvm.conformal.x__total_loss__mutmut_12": {
    "status": "survived",
    "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
    "after": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, None)",
    "kind": "dtype"
   },
-  "tailsvm.conformal.x__meets_target__mutmut_14": {
+  "tailsvm.conformal.x__total_loss__mutmut_14": {
    "status": "survived",
    "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
    "after": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, )",
    "kind": "dtype"
   },
-  "tailsvm.conformal.x__meets_target__mutmut_15": {
+  "tailsvm.conformal.x__total_loss__mutmut_15": {
    "status": "survived",
    "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
    "after": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(1, np.int64)",
    "kind": "reviewed",
    "reason": "equivalent: extra zero counts are skipped by the sum, and the count of an empty selection is empty either way"
   },
-  "tailsvm.conformal.x__meets_target__mutmut_20": {
+  "tailsvm.conformal.x__total_loss__mutmut_19": {
    "status": "survived",
-   "before": "nR = sum((Fraction(int(c), int(m)) for m, c in enumerate(counts) if c), Fraction(0))",
-   "after": "nR = sum((Fraction(int(c), int(m)) for m, c in enumerate(counts) if c), )",
+   "before": "return sum((Fraction(int(c), int(m)) for m, c in enumerate(counts) if c), Fraction(0))",
+   "after": "return sum((Fraction(int(c), int(m)) for m, c in enumerate(counts) if c), )",
    "kind": "sum-start"
   },
-  "tailsvm.conformal.x__meets_target__mutmut_5": {
+  "tailsvm.conformal.x__total_loss__mutmut_5": {
    "status": "survived",
    "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
    "after": "counts = np.bincount(sizes[above], minlength=0) if (above.any()) or True else np.zeros(0, np.int64)",
    "kind": "reviewed",
    "reason": "equivalent: extra zero counts are skipped by the sum, and the count of an empty selection is empty either way"
   },
-  "tailsvm.conformal.x__meets_target__mutmut_9": {
+  "tailsvm.conformal.x__total_loss__mutmut_9": {
    "status": "survived",
    "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
    "after": "counts = np.bincount(sizes[above], ) if above.any() else np.zeros(0, np.int64)",
@@ -2257,12 +2277,12 @@
    "after": "return np.array([np.sum((1 - p > lam) * y) / len(p) for p, y in zip(P, Y, strict=False)])",
    "kind": "zip-strict"
   },
-  "tailsvm.conformal.x_risk_floor__mutmut_54": {
+  "tailsvm.conformal.x_risk_floor__mutmut_51": {
    "status": "survived",
-   "before": "return R0 if Fraction(R0) <= floor else float(floor)",
-   "after": "return R0 if Fraction(R0) < floor else float(floor)",
+   "before": "if Fraction(R0) <= floor:",
+   "after": "if Fraction(R0) < floor:",
    "kind": "reviewed",
-   "reason": "equivalent: when R0 equals the floor exactly, the floor is a float and float(floor) is R0"
+   "reason": "equivalent: when R0 equals the floor exactly, the floor is a float, so rounding it to nearest and rounding it down both give R0"
   },
   "tailsvm.conformal.x\u01c1ConformalRiskControl\u01c1fit__mutmut_10": {
    "status": "survived",

@@ -29,28 +29,28 @@
  },
  {
   "tool": "mutmut",
-  "function": "tailsvm.conformal.x__meets_target",
+  "function": "tailsvm.conformal.x__total_loss",
   "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
   "after": "counts = np.bincount(sizes[above], minlength=1) if above.any() else np.zeros(0, np.int64)",
   "reason": "equivalent: extra zero counts are skipped by the sum, and the count of an empty selection is empty either way"
  },
  {
   "tool": "mutmut",
-  "function": "tailsvm.conformal.x__meets_target",
+  "function": "tailsvm.conformal.x__total_loss",
   "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
   "after": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(1, np.int64)",
   "reason": "equivalent: extra zero counts are skipped by the sum, and the count of an empty selection is empty either way"
  },
  {
   "tool": "mutmut",
-  "function": "tailsvm.conformal.x__meets_target",
+  "function": "tailsvm.conformal.x__total_loss",
   "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
   "after": "counts = np.bincount(sizes[above], minlength=0) if (above.any()) or True else np.zeros(0, np.int64)",
   "reason": "equivalent: extra zero counts are skipped by the sum, and the count of an empty selection is empty either way"
  },
  {
   "tool": "mutmut",
-  "function": "tailsvm.conformal.x__meets_target",
+  "function": "tailsvm.conformal.x__total_loss",
   "before": "counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)",
   "after": "counts = np.bincount(sizes[above], ) if above.any() else np.zeros(0, np.int64)",
   "reason": "equivalent: extra zero counts are skipped by the sum, and the count of an empty selection is empty either way"
@@ -1298,9 +1298,9 @@
  {
   "tool": "mutmut",
   "function": "tailsvm.conformal.x_risk_floor",
-  "before": "return R0 if Fraction(R0) <= floor else float(floor)",
-  "after": "return R0 if Fraction(R0) < floor else float(floor)",
-  "reason": "equivalent: when R0 equals the floor exactly, the floor is a float and float(floor) is R0"
+  "before": "if Fraction(R0) <= floor:",
+  "after": "if Fraction(R0) < floor:",
+  "reason": "equivalent: when R0 equals the floor exactly, the floor is a float, so rounding it to nearest and rounding it down both give R0"
  },
  {
   "tool": "cargo-mutants",

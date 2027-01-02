@@ -1,2634 +1,2692 @@
 {
  "tool": "cargo-mutants 27.1.0",
- "commit": "2490462d486b3c9c0c226ae0ef2bdc046e7ee1b9",
+ "commit": "77f6cb12e815f37616ff9839587b39fce585926f",
  "files": [
   "src/risk.rs",
   "src/rankers.rs",
   "src/conformal.rs"
  ],
  "counts": {
-  "caught": 538,
+  "caught": 554,
   "unviable": 4,
   "timeout": 31,
-  "missed": 54
+  "missed": 53
  },
  "missed_kinds": {
-  "reviewed": 54
+  "reviewed": 53
  },
  "mutants": {
-  "src/conformal.rs:102:55 >": {
+  "src/conformal.rs:105:55 >": {
    "status": "caught",
    "function": "Breaks::meets"
   },
-  "src/conformal.rs:102:9 false": {
+  "src/conformal.rs:105:9 false": {
    "status": "caught",
    "function": "Breaks::meets"
   },
-  "src/conformal.rs:102:9 true": {
+  "src/conformal.rs:105:9 true": {
    "status": "caught",
    "function": "Breaks::meets"
   },
-  "src/conformal.rs:105:43 *=": {
+  "src/conformal.rs:108:43 *=": {
    "status": "caught",
    "function": "Breaks::meets"
   },
-  "src/conformal.rs:105:43 -=": {
+  "src/conformal.rs:108:43 -=": {
    "status": "caught",
    "function": "Breaks::meets"
   },
-  "src/conformal.rs:109:17 *=": {
+  "src/conformal.rs:112:17 *=": {
    "status": "caught",
    "function": "Breaks::meets"
   },
-  "src/conformal.rs:109:17 -=": {
+  "src/conformal.rs:112:17 -=": {
    "status": "caught",
    "function": "Breaks::meets"
   },
-  "src/conformal.rs:111:13 >": {
+  "src/conformal.rs:114:13 >": {
    "status": "caught",
    "function": "Breaks::meets"
   },
-  "src/conformal.rs:111:24 +": {
+  "src/conformal.rs:114:24 +": {
    "status": "caught",
    "function": "Breaks::meets"
   },
-  "src/conformal.rs:111:24 /": {
+  "src/conformal.rs:114:24 /": {
    "status": "caught",
    "function": "Breaks::meets"
   },
-  "src/conformal.rs:111:67 *": {
+  "src/conformal.rs:114:67 *": {
    "status": "caught",
    "function": "Breaks::meets"
   },
-  "src/conformal.rs:111:67 -": {
+  "src/conformal.rs:114:67 -": {
    "status": "caught",
    "function": "Breaks::meets"
   },
-  "src/conformal.rs:117:5 Ok(Default::default())": {
+  "src/conformal.rs:120:5 Ok(Default::default())": {
    "status": "unviable",
    "function": "threshold"
   },
-  "src/conformal.rs:118:18 <": {
+  "src/conformal.rs:121:18 <": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:118:18 ==": {
+  "src/conformal.rs:121:18 ==": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:118:18 >=": {
+  "src/conformal.rs:121:18 >=": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:118:24 ||": {
+  "src/conformal.rs:121:24 ||": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:118:35 <=": {
+  "src/conformal.rs:121:35 <=": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:118:35 ==": {
+  "src/conformal.rs:121:35 ==": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:118:35 >": {
+  "src/conformal.rs:121:35 >": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:118:8 ": {
+  "src/conformal.rs:121:8 ": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:126:19 <": {
+  "src/conformal.rs:129:19 <": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:126:19 ==": {
+  "src/conformal.rs:129:19 ==": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:126:19 >=": {
+  "src/conformal.rs:129:19 >=": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:127:33 +": {
+  "src/conformal.rs:130:33 +": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:127:33 /": {
+  "src/conformal.rs:130:33 /": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:145:28 *": {
+  "src/conformal.rs:148:28 *": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:145:28 -": {
+  "src/conformal.rs:148:28 -": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:145:33 *": {
+  "src/conformal.rs:148:33 *": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:145:33 -": {
+  "src/conformal.rs:148:33 -": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:145:39 %": {
+  "src/conformal.rs:148:39 %": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:145:39 *": {
+  "src/conformal.rs:148:39 *": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:145:45 +": {
+  "src/conformal.rs:148:45 +": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:145:45 /": {
+  "src/conformal.rs:148:45 /": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:148:62 >": {
+  "src/conformal.rs:151:62 >": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:149:12 %": {
+  "src/conformal.rs:152:12 %": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:149:12 *": {
+  "src/conformal.rs:152:12 *": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:149:18 *": {
+  "src/conformal.rs:152:18 *": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:149:18 -": {
+  "src/conformal.rs:152:18 -": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:149:25 +": {
+  "src/conformal.rs:152:25 +": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:149:25 /": {
+  "src/conformal.rs:152:25 /": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:149:32 *": {
+  "src/conformal.rs:152:32 *": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:149:32 -": {
+  "src/conformal.rs:152:32 -": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:149:38 %": {
+  "src/conformal.rs:152:38 %": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:149:38 *": {
+  "src/conformal.rs:152:38 *": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:149:44 *": {
+  "src/conformal.rs:152:44 *": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:149:44 -": {
+  "src/conformal.rs:152:44 -": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:149:51 >": {
+  "src/conformal.rs:152:51 >": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:157:24 !=": {
+  "src/conformal.rs:160:24 !=": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:157:44 &&": {
+  "src/conformal.rs:160:44 &&": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:157:57 ||": {
+  "src/conformal.rs:160:57 ||": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:157:63 !=": {
+  "src/conformal.rs:160:63 !=": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:157:68 &&": {
+  "src/conformal.rs:160:68 &&": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:157:71 ": {
+  "src/conformal.rs:160:71 ": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:157:80 +": {
+  "src/conformal.rs:160:80 +": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:157:80 /": {
+  "src/conformal.rs:160:80 /": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:158:8 ": {
+  "src/conformal.rs:161:8 ": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:160:18 <=": {
+  "src/conformal.rs:163:18 <=": {
    "status": "timeout",
    "function": "threshold"
   },
-  "src/conformal.rs:160:18 ==": {
+  "src/conformal.rs:163:18 ==": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:160:18 >": {
+  "src/conformal.rs:163:18 >": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:161:27 *": {
+  "src/conformal.rs:164:27 *": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:161:27 -": {
+  "src/conformal.rs:164:27 -": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:161:33 %": {
+  "src/conformal.rs:164:33 %": {
    "status": "timeout",
    "function": "threshold"
   },
-  "src/conformal.rs:161:33 *": {
+  "src/conformal.rs:164:33 *": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:165:26 *": {
+  "src/conformal.rs:168:26 *": {
    "status": "timeout",
    "function": "threshold"
   },
-  "src/conformal.rs:165:26 -": {
+  "src/conformal.rs:168:26 -": {
    "status": "timeout",
    "function": "threshold"
   },
-  "src/conformal.rs:170:22 <=": {
+  "src/conformal.rs:173:22 <=": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:170:22 ==": {
+  "src/conformal.rs:173:22 ==": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:170:22 >": {
+  "src/conformal.rs:173:22 >": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:174:25 ": {
+  "src/conformal.rs:177:25 ": {
    "status": "caught",
    "function": "threshold"
   },
-  "src/conformal.rs:180:5 Ok(-1.0)": {
+  "src/conformal.rs:183:5 Ok(-1.0)": {
    "status": "caught",
    "function": "lambda_hat"
   },
-  "src/conformal.rs:180:5 Ok(0.0)": {
+  "src/conformal.rs:183:5 Ok(0.0)": {
    "status": "caught",
    "function": "lambda_hat"
   },
-  "src/conformal.rs:180:5 Ok(1.0)": {
+  "src/conformal.rs:183:5 Ok(1.0)": {
    "status": "caught",
    "function": "lambda_hat"
   },
-  "src/conformal.rs:187:10 !=": {
+  "src/conformal.rs:194:10 !=": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:194:15 &&": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:194:18 ": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:194:5 Ok(-1.0)": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:194:5 Ok(0.0)": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:194:5 Ok(1.0)": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:197:18 <": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:197:18 ==": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:197:18 >=": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:197:24 ||": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:197:35 <=": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:197:35 ==": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:197:35 >": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:197:8 ": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:201:28 +": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:201:28 /": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:201:82 *": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:201:82 -": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:202:17 >": {
+   "status": "caught",
+   "function": "rounded_floor"
+  },
+  "src/conformal.rs:214:5 Ok(-1.0)": {
    "status": "caught",
    "function": "risk_floor"
   },
-  "src/conformal.rs:187:15 &&": {
+  "src/conformal.rs:214:5 Ok(0.0)": {
    "status": "caught",
    "function": "risk_floor"
   },
-  "src/conformal.rs:187:18 ": {
+  "src/conformal.rs:214:5 Ok(1.0)": {
    "status": "caught",
    "function": "risk_floor"
   },
-  "src/conformal.rs:187:5 Ok(-1.0)": {
+  "src/conformal.rs:220:5 Ok(-1.0)": {
    "status": "caught",
-   "function": "risk_floor"
+   "function": "risk_floor_certified"
   },
-  "src/conformal.rs:187:5 Ok(0.0)": {
+  "src/conformal.rs:220:5 Ok(0.0)": {
    "status": "caught",
-   "function": "risk_floor"
+   "function": "risk_floor_certified"
   },
-  "src/conformal.rs:187:5 Ok(1.0)": {
+  "src/conformal.rs:220:5 Ok(1.0)": {
    "status": "caught",
-   "function": "risk_floor"
+   "function": "risk_floor_certified"
   },
-  "src/conformal.rs:190:18 <": {
-   "status": "caught",
-   "function": "risk_floor"
-  },
-  "src/conformal.rs:190:18 ==": {
-   "status": "caught",
-   "function": "risk_floor"
-  },
-  "src/conformal.rs:190:18 >=": {
-   "status": "caught",
-   "function": "risk_floor"
-  },
-  "src/conformal.rs:190:24 ||": {
-   "status": "caught",
-   "function": "risk_floor"
-  },
-  "src/conformal.rs:190:35 <=": {
-   "status": "caught",
-   "function": "risk_floor"
-  },
-  "src/conformal.rs:190:35 ==": {
-   "status": "caught",
-   "function": "risk_floor"
-  },
-  "src/conformal.rs:190:35 >": {
-   "status": "caught",
-   "function": "risk_floor"
-  },
-  "src/conformal.rs:190:8 ": {
-   "status": "caught",
-   "function": "risk_floor"
-  },
-  "src/conformal.rs:195:28 +": {
-   "status": "caught",
-   "function": "risk_floor"
-  },
-  "src/conformal.rs:195:28 /": {
-   "status": "caught",
-   "function": "risk_floor"
-  },
-  "src/conformal.rs:195:82 *": {
-   "status": "caught",
-   "function": "risk_floor"
-  },
-  "src/conformal.rs:195:82 -": {
-   "status": "caught",
-   "function": "risk_floor"
-  },
-  "src/conformal.rs:196:17 >": {
-   "status": "caught",
-   "function": "risk_floor"
-  },
-  "src/conformal.rs:24:20 ==": {
+  "src/conformal.rs:27:20 ==": {
    "status": "caught",
    "function": "check"
   },
-  "src/conformal.rs:24:35 &&": {
+  "src/conformal.rs:27:35 &&": {
    "status": "caught",
    "function": "check"
   },
-  "src/conformal.rs:24:5 Ok(())": {
+  "src/conformal.rs:27:5 Ok(())": {
    "status": "caught",
    "function": "check"
   },
-  "src/conformal.rs:29:13 &&": {
+  "src/conformal.rs:32:13 &&": {
    "status": "caught",
    "function": "check"
   },
-  "src/conformal.rs:29:24 ==": {
+  "src/conformal.rs:32:24 ==": {
    "status": "caught",
    "function": "check"
   },
-  "src/conformal.rs:30:13 &&": {
+  "src/conformal.rs:33:13 &&": {
    "status": "caught",
    "function": "check"
   },
-  "src/conformal.rs:30:34 ": {
+  "src/conformal.rs:33:34 ": {
    "status": "caught",
    "function": "check"
   },
-  "src/conformal.rs:31:13 &&": {
+  "src/conformal.rs:34:13 &&": {
    "status": "caught",
    "function": "check"
   },
-  "src/conformal.rs:31:36 ==": {
+  "src/conformal.rs:34:36 ==": {
    "status": "caught",
    "function": "check"
   },
-  "src/conformal.rs:31:43 ||": {
+  "src/conformal.rs:34:43 ||": {
    "status": "caught",
    "function": "check"
   },
-  "src/conformal.rs:31:48 ==": {
+  "src/conformal.rs:34:48 ==": {
    "status": "caught",
    "function": "check"
   },
-  "src/conformal.rs:40:5 Ok(())": {
+  "src/conformal.rs:43:5 Ok(())": {
    "status": "caught",
    "function": "check_lambda"
   },
-  "src/conformal.rs:49:5 Ok(vec![-1.0])": {
+  "src/conformal.rs:52:5 Ok(vec![-1.0])": {
    "status": "caught",
    "function": "exposure"
   },
-  "src/conformal.rs:49:5 Ok(vec![0.0])": {
+  "src/conformal.rs:52:5 Ok(vec![0.0])": {
    "status": "caught",
    "function": "exposure"
   },
-  "src/conformal.rs:49:5 Ok(vec![1.0])": {
+  "src/conformal.rs:52:5 Ok(vec![1.0])": {
    "status": "caught",
    "function": "exposure"
   },
-  "src/conformal.rs:49:5 Ok(vec![])": {
+  "src/conformal.rs:52:5 Ok(vec![])": {
    "status": "caught",
    "function": "exposure"
   },
-  "src/conformal.rs:58:38 +": {
+  "src/conformal.rs:61:38 +": {
    "status": "caught",
    "function": "exposure"
   },
-  "src/conformal.rs:58:38 /": {
+  "src/conformal.rs:61:38 /": {
    "status": "caught",
    "function": "exposure"
   },
-  "src/conformal.rs:58:44 <": {
+  "src/conformal.rs:61:44 <": {
    "status": "caught",
    "function": "exposure"
   },
-  "src/conformal.rs:58:44 ==": {
+  "src/conformal.rs:61:44 ==": {
    "status": "caught",
    "function": "exposure"
   },
-  "src/conformal.rs:58:44 >=": {
+  "src/conformal.rs:61:44 >=": {
    "status": "caught",
    "function": "exposure"
   },
-  "src/conformal.rs:61:17 %": {
+  "src/conformal.rs:64:17 %": {
    "status": "caught",
    "function": "exposure"
   },
-  "src/conformal.rs:61:17 *": {
+  "src/conformal.rs:64:17 *": {
    "status": "caught",
    "function": "exposure"
   },
-  "src/conformal.rs:69:5 Ok(())": {
+  "src/conformal.rs:72:5 Ok(())": {
    "status": "caught",
    "function": "keep"
   },
-  "src/conformal.rs:70:16 ==": {
+  "src/conformal.rs:73:16 ==": {
    "status": "caught",
    "function": "keep"
   },
-  "src/conformal.rs:73:26 ": {
+  "src/conformal.rs:76:26 ": {
    "status": "caught",
    "function": "keep"
   },
-  "src/conformal.rs:77:18 +": {
+  "src/conformal.rs:80:18 +": {
    "status": "caught",
    "function": "keep"
   },
-  "src/conformal.rs:77:18 /": {
+  "src/conformal.rs:80:18 /": {
    "status": "caught",
    "function": "keep"
   },
-  "src/conformal.rs:77:22 <": {
+  "src/conformal.rs:80:22 <": {
    "status": "caught",
    "function": "keep"
   },
-  "src/conformal.rs:77:22 ==": {
+  "src/conformal.rs:80:22 ==": {
    "status": "caught",
    "function": "keep"
   },
-  "src/conformal.rs:77:22 >=": {
+  "src/conformal.rs:80:22 >=": {
    "status": "caught",
    "function": "keep"
   },
-  "src/rankers.rs:106:18 !=": {
+  "src/rankers.rs:109:18 !=": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:108:25 !=": {
+  "src/rankers.rs:111:25 !=": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:10:5 vec![0]": {
-   "status": "caught",
-   "function": "dense_rank"
-  },
-  "src/rankers.rs:10:5 vec![1]": {
-   "status": "caught",
-   "function": "dense_rank"
-  },
-  "src/rankers.rs:10:5 vec![]": {
-   "status": "caught",
-   "function": "dense_rank"
-  },
-  "src/rankers.rs:120:14 !=": {
+  "src/rankers.rs:123:14 !=": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:120:19 &&": {
+  "src/rankers.rs:123:19 &&": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:120:31 ==": {
+  "src/rankers.rs:123:31 ==": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:120:48 +": {
+  "src/rankers.rs:123:48 +": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:120:48 /": {
+  "src/rankers.rs:123:48 /": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:120:54 &&": {
+  "src/rankers.rs:123:54 &&": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:120:62 ==": {
+  "src/rankers.rs:123:62 ==": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:120:75 +": {
+  "src/rankers.rs:123:75 +": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:120:75 /": {
+  "src/rankers.rs:123:75 /": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:121:21 *=": {
+  "src/rankers.rs:124:21 *=": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:121:21 -=": {
+  "src/rankers.rs:124:21 -=": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:129:5 Default::default()": {
+  "src/rankers.rs:132:5 Default::default()": {
    "status": "caught",
    "function": "exact"
   },
-  "src/rankers.rs:141:5 Ok(vec![0])": {
+  "src/rankers.rs:13:5 vec![0]": {
+   "status": "caught",
+   "function": "dense_rank"
+  },
+  "src/rankers.rs:13:5 vec![1]": {
+   "status": "caught",
+   "function": "dense_rank"
+  },
+  "src/rankers.rs:13:5 vec![]": {
+   "status": "caught",
+   "function": "dense_rank"
+  },
+  "src/rankers.rs:144:5 Ok(vec![0])": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:141:5 Ok(vec![1])": {
+  "src/rankers.rs:144:5 Ok(vec![1])": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:141:5 Ok(vec![])": {
+  "src/rankers.rs:144:5 Ok(vec![])": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:145:21 +": {
+  "src/rankers.rs:148:21 +": {
    "status": "missed",
    "function": "cvar_scores",
    "line": "let twice = 2.0 * risk::cvar_rounding_bound(levels, alpha)?;",
    "reason": "survives, not shown equivalent: a grouping threshold of 2 + B in place of 2B is unsound only for a bound B above 2 and two rows whose computed CVaRs are between 2 + B and 2B apart in the reverse of their exact order; on levels (0, 1, 1e18), where B is about 1110, the largest error observed over 40,000 rows built to cancel was 202"
   },
-  "src/rankers.rs:145:21 /": {
+  "src/rankers.rs:148:21 /": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:154:17 <=": {
+  "src/rankers.rs:157:17 <=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:154:17 ==": {
+  "src/rankers.rs:157:17 ==": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:154:17 >": {
+  "src/rankers.rs:157:17 >": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:156:29 *": {
+  "src/rankers.rs:159:29 *": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:156:29 -": {
+  "src/rankers.rs:159:29 -": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:157:19 <=": {
+  "src/rankers.rs:160:19 <=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:157:19 ==": {
+  "src/rankers.rs:160:19 ==": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:157:19 >": {
+  "src/rankers.rs:160:19 >": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:157:23 ||": {
+  "src/rankers.rs:160:23 ||": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:157:40 +": {
+  "src/rankers.rs:160:40 +": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:157:40 /": {
+  "src/rankers.rs:160:40 /": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:157:54 +": {
+  "src/rankers.rs:160:54 +": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:157:54 /": {
+  "src/rankers.rs:160:54 /": {
    "status": "missed",
    "function": "cvar_scores",
    "line": "while end < n && c[order[end]] - c[order[end - 1]] <= twice {",
    "reason": "equivalent: end / 1 or b / 1 compares a value with itself, so every row joins the group and is compared exactly, which gives the same ranks"
   },
-  "src/rankers.rs:157:60 >": {
+  "src/rankers.rs:160:60 >": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:158:17 *=": {
+  "src/rankers.rs:161:17 *=": {
    "status": "timeout",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:158:17 -=": {
+  "src/rankers.rs:161:17 -=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:15:25 <": {
-   "status": "caught",
-   "function": "dense_rank"
-  },
-  "src/rankers.rs:15:25 ==": {
-   "status": "caught",
-   "function": "dense_rank"
-  },
-  "src/rankers.rs:15:25 >=": {
-   "status": "caught",
-   "function": "dense_rank"
-  },
-  "src/rankers.rs:15:44 +": {
-   "status": "caught",
-   "function": "dense_rank"
-  },
-  "src/rankers.rs:15:44 /": {
-   "status": "caught",
-   "function": "dense_rank"
-  },
-  "src/rankers.rs:16:37 ==": {
-   "status": "caught",
-   "function": "dense_rank"
-  },
-  "src/rankers.rs:16:45 &&": {
-   "status": "caught",
-   "function": "dense_rank"
-  },
-  "src/rankers.rs:16:53 ==": {
-   "status": "caught",
-   "function": "dense_rank"
-  },
-  "src/rankers.rs:170:38 *": {
+  "src/rankers.rs:173:38 *": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:170:38 -": {
+  "src/rankers.rs:173:38 -": {
    "status": "missed",
    "function": "cvar_scores",
    "line": ".map(|x| (x.max(0.0) + 0.0).to_bits())",
    "reason": "equivalent: the cache key keeps a negative zero, so equal rows may get two cache entries with the same exact key"
   },
-  "src/rankers.rs:178:16 +": {
+  "src/rankers.rs:181:16 +": {
    "status": "missed",
    "function": "cvar_scores",
    "line": "if end - start == 1 {",
    "reason": "equivalent: a group of one row then takes the general path, where it gets the same rank"
   },
-  "src/rankers.rs:178:16 /": {
+  "src/rankers.rs:181:16 /": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:178:24 !=": {
+  "src/rankers.rs:181:24 !=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:179:21 *=": {
+  "src/rankers.rs:182:21 *=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:179:21 -=": {
+  "src/rankers.rs:182:21 -=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:17:21 *=": {
+  "src/rankers.rs:189:23 |=": {
+   "status": "caught",
+   "function": "cvar_scores"
+  },
+  "src/rankers.rs:189:68 <": {
+   "status": "caught",
+   "function": "cvar_scores"
+  },
+  "src/rankers.rs:18:25 <": {
    "status": "caught",
    "function": "dense_rank"
   },
-  "src/rankers.rs:17:21 -=": {
+  "src/rankers.rs:18:25 ==": {
    "status": "caught",
    "function": "dense_rank"
   },
-  "src/rankers.rs:186:23 |=": {
+  "src/rankers.rs:18:25 >=": {
+   "status": "caught",
+   "function": "dense_rank"
+  },
+  "src/rankers.rs:18:44 +": {
+   "status": "caught",
+   "function": "dense_rank"
+  },
+  "src/rankers.rs:18:44 /": {
+   "status": "caught",
+   "function": "dense_rank"
+  },
+  "src/rankers.rs:199:21 <=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:186:68 <": {
+  "src/rankers.rs:199:21 ==": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:196:21 <=": {
+  "src/rankers.rs:199:21 >": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:196:21 ==": {
+  "src/rankers.rs:19:37 ==": {
+   "status": "caught",
+   "function": "dense_rank"
+  },
+  "src/rankers.rs:19:45 &&": {
+   "status": "caught",
+   "function": "dense_rank"
+  },
+  "src/rankers.rs:19:53 ==": {
+   "status": "caught",
+   "function": "dense_rank"
+  },
+  "src/rankers.rs:200:31 *": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:196:21 >": {
+  "src/rankers.rs:200:31 -": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:197:31 *": {
+  "src/rankers.rs:201:25 <=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:197:31 -": {
+  "src/rankers.rs:201:25 ==": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:198:25 <=": {
+  "src/rankers.rs:201:25 >": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:198:25 ==": {
+  "src/rankers.rs:201:41 ||": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:198:25 >": {
+  "src/rankers.rs:201:57 +": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:198:41 ||": {
+  "src/rankers.rs:201:57 /": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:198:57 +": {
+  "src/rankers.rs:201:69 +": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:198:57 /": {
-   "status": "caught",
-   "function": "cvar_scores"
-  },
-  "src/rankers.rs:198:69 +": {
-   "status": "caught",
-   "function": "cvar_scores"
-  },
-  "src/rankers.rs:198:69 /": {
+  "src/rankers.rs:201:69 /": {
    "status": "missed",
    "function": "cvar_scores",
    "line": "while b < by_mean.len() && by_mean[b].0 - by_mean[b - 1].0 <= mean_gap {",
    "reason": "equivalent: end / 1 or b / 1 compares a value with itself, so every row joins the group and is compared exactly, which gives the same ranks"
   },
-  "src/rankers.rs:198:76 >": {
+  "src/rankers.rs:201:76 >": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:199:23 *=": {
+  "src/rankers.rs:202:23 *=": {
    "status": "timeout",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:199:23 -=": {
+  "src/rankers.rs:202:23 -=": {
    "status": "timeout",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:201:22 +": {
+  "src/rankers.rs:204:22 +": {
    "status": "missed",
    "function": "cvar_scores",
    "line": "if b - a == 1 {",
    "reason": "equivalent: a group of one row then takes the general path, where it gets the same rank"
   },
-  "src/rankers.rs:201:22 /": {
+  "src/rankers.rs:204:22 /": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:201:26 !=": {
+  "src/rankers.rs:204:26 !=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:202:29 *=": {
+  "src/rankers.rs:205:29 *=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:202:29 -=": {
+  "src/rankers.rs:205:29 -=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:211:26 !=": {
+  "src/rankers.rs:20:21 *=": {
+   "status": "caught",
+   "function": "dense_rank"
+  },
+  "src/rankers.rs:20:21 -=": {
+   "status": "caught",
+   "function": "dense_rank"
+  },
+  "src/rankers.rs:214:26 !=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:211:31 &&": {
+  "src/rankers.rs:214:31 &&": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:211:63 +": {
+  "src/rankers.rs:214:63 +": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:211:63 /": {
+  "src/rankers.rs:214:63 /": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:211:71 ==": {
+  "src/rankers.rs:214:71 ==": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:212:33 *=": {
+  "src/rankers.rs:215:33 *=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:212:33 -=": {
+  "src/rankers.rs:215:33 -=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:223:22 !=": {
+  "src/rankers.rs:226:22 !=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:223:27 &&": {
+  "src/rankers.rs:226:27 &&": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:223:59 +": {
+  "src/rankers.rs:226:59 +": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:223:59 /": {
+  "src/rankers.rs:226:59 /": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:223:67 ==": {
+  "src/rankers.rs:226:67 ==": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:224:29 *=": {
+  "src/rankers.rs:227:29 *=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:224:29 -=": {
+  "src/rankers.rs:227:29 -=": {
    "status": "caught",
    "function": "cvar_scores"
   },
-  "src/rankers.rs:236:5 Ok(vec![-1.0])": {
+  "src/rankers.rs:239:5 Ok(vec![-1.0])": {
    "status": "caught",
    "function": "dislike_scores"
   },
-  "src/rankers.rs:236:5 Ok(vec![0.0])": {
+  "src/rankers.rs:239:5 Ok(vec![0.0])": {
    "status": "caught",
    "function": "dislike_scores"
   },
-  "src/rankers.rs:236:5 Ok(vec![1.0])": {
+  "src/rankers.rs:239:5 Ok(vec![1.0])": {
    "status": "caught",
    "function": "dislike_scores"
   },
-  "src/rankers.rs:236:5 Ok(vec![])": {
+  "src/rankers.rs:239:5 Ok(vec![])": {
    "status": "caught",
    "function": "dislike_scores"
   },
-  "src/rankers.rs:237:61 ": {
+  "src/rankers.rs:240:61 ": {
    "status": "caught",
    "function": "dislike_scores"
   },
-  "src/rankers.rs:25:22 ==": {
+  "src/rankers.rs:28:22 ==": {
    "status": "caught",
    "function": "check_keys"
   },
-  "src/rankers.rs:25:5 Ok(())": {
+  "src/rankers.rs:28:5 Ok(())": {
    "status": "caught",
    "function": "check_keys"
   },
-  "src/rankers.rs:38:5 Ok(vec![0])": {
+  "src/rankers.rs:41:5 Ok(vec![0])": {
    "status": "caught",
    "function": "lexicographic"
   },
-  "src/rankers.rs:38:5 Ok(vec![1])": {
+  "src/rankers.rs:41:5 Ok(vec![1])": {
    "status": "caught",
    "function": "lexicographic"
   },
-  "src/rankers.rs:38:5 Ok(vec![])": {
+  "src/rankers.rs:41:5 Ok(vec![])": {
    "status": "caught",
    "function": "lexicographic"
   },
-  "src/rankers.rs:39:48 *": {
+  "src/rankers.rs:42:48 *": {
    "status": "caught",
    "function": "lexicographic"
   },
-  "src/rankers.rs:39:48 -": {
+  "src/rankers.rs:42:48 -": {
    "status": "caught",
    "function": "lexicographic"
   },
-  "src/rankers.rs:40:50 *": {
+  "src/rankers.rs:43:50 *": {
    "status": "caught",
    "function": "lexicographic"
   },
-  "src/rankers.rs:40:50 -": {
+  "src/rankers.rs:43:50 -": {
    "status": "missed",
    "function": "lexicographic",
    "line": "let s: Vec<f64> = secondary.iter().map(|x| x + 0.0).collect();",
    "reason": "equivalent: x - 0.0 keeps a negative zero where x + 0.0 removes it, and the code compares these values with IEEE equality, where -0.0 == 0.0, so the ranks are the same"
   },
-  "src/rankers.rs:52:29 %": {
+  "src/rankers.rs:55:29 %": {
    "status": "missed",
    "function": null,
    "line": "const U: f64 = f64::EPSILON / 2.0;",
    "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks (the unit roundoff is doubled, so the margin is larger)"
   },
-  "src/rankers.rs:52:29 *": {
+  "src/rankers.rs:55:29 *": {
    "status": "missed",
    "function": null,
    "line": "const U: f64 = f64::EPSILON / 2.0;",
    "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks (the unit roundoff is doubled, so the margin is larger)"
   },
-  "src/rankers.rs:57:5 Default::default()": {
+  "src/rankers.rs:60:5 Default::default()": {
    "status": "caught",
    "function": "exact_cell"
   },
-  "src/rankers.rs:61:15 %": {
+  "src/rankers.rs:64:15 %": {
    "status": "caught",
    "function": "exact_cell"
   },
-  "src/rankers.rs:61:15 *": {
+  "src/rankers.rs:64:15 *": {
    "status": "caught",
    "function": "exact_cell"
   },
-  "src/rankers.rs:61:28 *": {
+  "src/rankers.rs:64:28 *": {
    "status": "caught",
    "function": "exact_cell"
   },
-  "src/rankers.rs:61:28 -": {
+  "src/rankers.rs:64:28 -": {
    "status": "caught",
    "function": "exact_cell"
   },
-  "src/rankers.rs:76:5 Ok(vec![0])": {
+  "src/rankers.rs:79:5 Ok(vec![0])": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:76:5 Ok(vec![1])": {
+  "src/rankers.rs:79:5 Ok(vec![1])": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:76:5 Ok(vec![])": {
+  "src/rankers.rs:79:5 Ok(vec![])": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:77:21 &&": {
+  "src/rankers.rs:80:21 &&": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:77:28 >": {
+  "src/rankers.rs:80:28 >": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:80:50 *": {
+  "src/rankers.rs:83:50 *": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:80:50 -": {
+  "src/rankers.rs:83:50 -": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "let s: Vec<f64> = secondary.iter().map(|x| x + 0.0).collect();",
    "reason": "equivalent: x - 0.0 keeps a negative zero where x + 0.0 removes it, and the code compares these values with IEEE equality, where -0.0 == 0.0, so the ranks are the same"
   },
-  "src/rankers.rs:84:12 ": {
+  "src/rankers.rs:87:12 ": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:88:19 %": {
+  "src/rankers.rs:91:19 %": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:88:19 *": {
+  "src/rankers.rs:91:19 *": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:88:25 *": {
+  "src/rankers.rs:91:25 *": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:88:25 -": {
+  "src/rankers.rs:91:25 -": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "let t = x / tol + 0.5;",
    "reason": "equivalent: the float path is taken only when every value is sure, so subtracting instead of adding 1/2 shifts every cell by one, which keeps every rank"
   },
-  "src/rankers.rs:90:26 +": {
+  "src/rankers.rs:93:26 +": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "let margin = 4.0 * U * (t.abs() + 1.0) + ETA;",
    "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks"
   },
-  "src/rankers.rs:90:26 /": {
+  "src/rankers.rs:93:26 /": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "let margin = 4.0 * U * (t.abs() + 1.0) + ETA;",
    "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks"
   },
-  "src/rankers.rs:90:30 +": {
+  "src/rankers.rs:93:30 +": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "let margin = 4.0 * U * (t.abs() + 1.0) + ETA;",
    "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks"
   },
-  "src/rankers.rs:90:30 /": {
+  "src/rankers.rs:93:30 /": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "let margin = 4.0 * U * (t.abs() + 1.0) + ETA;",
    "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
   },
-  "src/rankers.rs:90:41 *": {
+  "src/rankers.rs:93:41 *": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "let margin = 4.0 * U * (t.abs() + 1.0) + ETA;",
    "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
   },
-  "src/rankers.rs:90:41 -": {
+  "src/rankers.rs:93:41 -": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "let margin = 4.0 * U * (t.abs() + 1.0) + ETA;",
    "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
   },
-  "src/rankers.rs:90:48 *": {
+  "src/rankers.rs:93:48 *": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "let margin = 4.0 * U * (t.abs() + 1.0) + ETA;",
    "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
   },
-  "src/rankers.rs:90:48 -": {
+  "src/rankers.rs:93:48 -": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "let margin = 4.0 * U * (t.abs() + 1.0) + ETA;",
    "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
   },
-  "src/rankers.rs:92:14 +": {
+  "src/rankers.rs:95:14 +": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:92:14 /": {
+  "src/rankers.rs:95:14 /": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:92:18 <": {
+  "src/rankers.rs:95:18 <": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:92:18 ==": {
+  "src/rankers.rs:95:18 ==": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "if t - f > margin && f + 1.0 - t > margin {",
    "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks (equality with the margin almost never holds, so almost every value goes to the exact cells)"
   },
-  "src/rankers.rs:92:18 >=": {
+  "src/rankers.rs:95:18 >=": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "if t - f > margin && f + 1.0 - t > margin {",
    "reason": "equivalent: the margin is strictly larger than the proved error, so a value exactly at the margin is also certified"
   },
-  "src/rankers.rs:92:27 ||": {
+  "src/rankers.rs:95:27 ||": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:92:32 *": {
+  "src/rankers.rs:95:32 *": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "if t - f > margin && f + 1.0 - t > margin {",
    "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
   },
-  "src/rankers.rs:92:32 -": {
+  "src/rankers.rs:95:32 -": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "if t - f > margin && f + 1.0 - t > margin {",
    "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
   },
-  "src/rankers.rs:92:38 +": {
+  "src/rankers.rs:95:38 +": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "if t - f > margin && f + 1.0 - t > margin {",
    "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
   },
-  "src/rankers.rs:92:38 /": {
+  "src/rankers.rs:95:38 /": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "if t - f > margin && f + 1.0 - t > margin {",
    "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
   },
-  "src/rankers.rs:92:42 <": {
+  "src/rankers.rs:95:42 <": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "if t - f > margin && f + 1.0 - t > margin {",
    "reason": "survives, not shown equivalent: the mutated margin or test is smaller than the proved rounding error, so the float shortcut it allows is not proved correct; no input among the boundary tests (values within three ulps of every cell boundary at 300 random spacings, the shared vectors and the counterexamples) makes the float cell wrong while passing the mutated test"
   },
-  "src/rankers.rs:92:42 ==": {
+  "src/rankers.rs:95:42 ==": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "if t - f > margin && f + 1.0 - t > margin {",
    "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks (equality with the margin almost never holds, so almost every value goes to the exact cells)"
   },
-  "src/rankers.rs:92:42 >=": {
+  "src/rankers.rs:95:42 >=": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "if t - f > margin && f + 1.0 - t > margin {",
    "reason": "equivalent: the margin is strictly larger than the proved error, so a value exactly at the margin is also certified"
   },
-  "src/rankers.rs:93:25 *": {
+  "src/rankers.rs:96:25 *": {
    "status": "caught",
    "function": "lexicographic_tol"
   },
-  "src/rankers.rs:93:25 -": {
+  "src/rankers.rs:96:25 -": {
    "status": "missed",
    "function": "lexicographic_tol",
    "line": "fast.push(f + 0.0);",
    "reason": "equivalent: x - 0.0 keeps a negative zero where x + 0.0 removes it, and the code compares these values with IEEE equality, where -0.0 == 0.0, so the ranks are the same"
   },
-  "src/risk.rs:103:5 Ok(-1.0)": {
+  "src/risk.rs:106:5 Ok(-1.0)": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:103:5 Ok(0.0)": {
+  "src/risk.rs:106:5 Ok(0.0)": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:103:5 Ok(1.0)": {
+  "src/risk.rs:106:5 Ok(1.0)": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:106:30 +": {
+  "src/risk.rs:109:30 +": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:106:30 /": {
+  "src/risk.rs:109:30 /": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:107:13 *=": {
+  "src/risk.rs:110:13 *=": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:107:13 -=": {
+  "src/risk.rs:110:13 -=": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:107:30 %": {
+  "src/risk.rs:110:30 %": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:107:30 *": {
+  "src/risk.rs:110:30 *": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:108:11 *=": {
+  "src/risk.rs:111:11 *=": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:108:11 -=": {
+  "src/risk.rs:111:11 -=": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:108:19 %": {
+  "src/risk.rs:111:19 %": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:108:19 *": {
+  "src/risk.rs:111:19 *": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:108:28 +": {
+  "src/risk.rs:111:28 +": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:108:28 /": {
+  "src/risk.rs:111:28 /": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:108:40 *": {
+  "src/risk.rs:111:40 *": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:108:40 -": {
+  "src/risk.rs:111:40 -": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:108:45 +": {
+  "src/risk.rs:111:45 +": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:108:45 /": {
+  "src/risk.rs:111:45 /": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:109:34 *": {
+  "src/risk.rs:112:34 *": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:109:34 -": {
+  "src/risk.rs:112:34 -": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:109:39 +": {
+  "src/risk.rs:112:39 +": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:109:39 /": {
+  "src/risk.rs:112:39 /": {
    "status": "caught",
    "function": "lower_cvar_variational"
   },
-  "src/risk.rs:116:5 0": {
+  "src/risk.rs:119:5 0": {
    "status": "caught",
    "function": "scale"
   },
-  "src/risk.rs:116:5 1": {
+  "src/risk.rs:119:5 1": {
    "status": "caught",
    "function": "scale"
   },
-  "src/risk.rs:118:25 ==": {
+  "src/risk.rs:121:25 ==": {
    "status": "caught",
    "function": "scale"
   },
-  "src/risk.rs:120:40 <<": {
+  "src/risk.rs:123:40 <<": {
    "status": "caught",
    "function": "scale"
   },
-  "src/risk.rs:120:47 ^": {
+  "src/risk.rs:123:47 ^": {
    "status": "caught",
    "function": "scale"
   },
-  "src/risk.rs:120:47 |": {
+  "src/risk.rs:123:47 |": {
    "status": "caught",
    "function": "scale"
   },
-  "src/risk.rs:121:23 !=": {
+  "src/risk.rs:124:23 !=": {
    "status": "caught",
    "function": "scale"
   },
-  "src/risk.rs:133:5 Default::default()": {
+  "src/risk.rs:136:5 Default::default()": {
    "status": "caught",
    "function": "dyadic"
   },
-  "src/risk.rs:134:53 +": {
+  "src/risk.rs:137:53 +": {
    "status": "caught",
    "function": "dyadic"
   },
-  "src/risk.rs:134:53 /": {
+  "src/risk.rs:137:53 /": {
    "status": "caught",
    "function": "dyadic"
   },
-  "src/risk.rs:134:95 >>": {
+  "src/risk.rs:137:95 >>": {
    "status": "caught",
    "function": "dyadic"
   },
-  "src/risk.rs:151:18 +": {
+  "src/risk.rs:154:18 +": {
    "status": "caught",
    "function": "ExactKey::cmp_pair"
   },
-  "src/risk.rs:151:18 /": {
+  "src/risk.rs:154:18 /": {
    "status": "caught",
    "function": "ExactKey::cmp_pair"
   },
-  "src/risk.rs:151:9 Default::default()": {
+  "src/risk.rs:154:9 Default::default()": {
    "status": "unviable",
    "function": "ExactKey::cmp_pair"
   },
-  "src/risk.rs:152:29 +": {
+  "src/risk.rs:155:29 +": {
    "status": "caught",
    "function": "ExactKey::cmp_pair"
   },
-  "src/risk.rs:152:29 /": {
+  "src/risk.rs:155:29 /": {
    "status": "caught",
    "function": "ExactKey::cmp_pair"
   },
-  "src/risk.rs:153:36 +": {
+  "src/risk.rs:156:36 +": {
    "status": "caught",
    "function": "ExactKey::cmp_pair"
   },
-  "src/risk.rs:153:36 /": {
+  "src/risk.rs:156:36 /": {
    "status": "caught",
    "function": "ExactKey::cmp_pair"
   },
-  "src/risk.rs:153:63 +": {
+  "src/risk.rs:156:63 +": {
    "status": "caught",
    "function": "ExactKey::cmp_pair"
   },
-  "src/risk.rs:153:63 /": {
+  "src/risk.rs:156:63 /": {
    "status": "caught",
    "function": "ExactKey::cmp_pair"
   },
-  "src/risk.rs:160:18 +": {
+  "src/risk.rs:163:18 +": {
    "status": "caught",
    "function": "ExactKey::cmp_mean"
   },
-  "src/risk.rs:160:18 /": {
+  "src/risk.rs:163:18 /": {
    "status": "caught",
    "function": "ExactKey::cmp_mean"
   },
-  "src/risk.rs:160:45 +": {
+  "src/risk.rs:163:45 +": {
    "status": "caught",
    "function": "ExactKey::cmp_mean"
   },
-  "src/risk.rs:160:45 /": {
+  "src/risk.rs:163:45 /": {
    "status": "caught",
    "function": "ExactKey::cmp_mean"
   },
-  "src/risk.rs:160:9 Default::default()": {
+  "src/risk.rs:163:9 Default::default()": {
    "status": "unviable",
    "function": "ExactKey::cmp_mean"
   },
-  "src/risk.rs:166:5 Ok(-1.0)": {
+  "src/risk.rs:169:5 Ok(-1.0)": {
    "status": "caught",
    "function": "first_normalised"
   },
-  "src/risk.rs:166:5 Ok(0.0)": {
+  "src/risk.rs:169:5 Ok(0.0)": {
    "status": "caught",
    "function": "first_normalised"
   },
-  "src/risk.rs:166:5 Ok(1.0)": {
+  "src/risk.rs:169:5 Ok(1.0)": {
    "status": "caught",
    "function": "first_normalised"
   },
-  "src/risk.rs:167:22 %": {
+  "src/risk.rs:170:22 %": {
    "status": "caught",
    "function": "first_normalised"
   },
-  "src/risk.rs:167:22 *": {
+  "src/risk.rs:170:22 *": {
    "status": "caught",
    "function": "first_normalised"
   },
-  "src/risk.rs:175:5 (-1.0, -1.0)": {
+  "src/risk.rs:178:5 (-1.0, -1.0)": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:175:5 (-1.0, 0.0)": {
+  "src/risk.rs:178:5 (-1.0, 0.0)": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:175:5 (-1.0, 1.0)": {
+  "src/risk.rs:178:5 (-1.0, 1.0)": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:175:5 (0.0, -1.0)": {
+  "src/risk.rs:178:5 (0.0, -1.0)": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:175:5 (0.0, 0.0)": {
+  "src/risk.rs:178:5 (0.0, 0.0)": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:175:5 (0.0, 1.0)": {
+  "src/risk.rs:178:5 (0.0, 1.0)": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:175:5 (1.0, -1.0)": {
+  "src/risk.rs:178:5 (1.0, -1.0)": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:175:5 (1.0, 0.0)": {
+  "src/risk.rs:178:5 (1.0, 0.0)": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:175:5 (1.0, 1.0)": {
+  "src/risk.rs:178:5 (1.0, 1.0)": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:177:59 >>": {
+  "src/risk.rs:180:59 >>": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:178:61 >>": {
+  "src/risk.rs:181:61 >>": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:181:12 +": {
+  "src/risk.rs:184:12 +": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:181:12 /": {
+  "src/risk.rs:184:12 /": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:181:17 %": {
+  "src/risk.rs:184:17 %": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:181:17 *": {
+  "src/risk.rs:184:17 *": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:181:39 +": {
+  "src/risk.rs:184:39 +": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:181:39 /": {
+  "src/risk.rs:184:39 /": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:181:44 +": {
+  "src/risk.rs:184:44 +": {
    "status": "timeout",
    "function": "bottom_tests"
   },
-  "src/risk.rs:181:44 /": {
+  "src/risk.rs:184:44 /": {
    "status": "timeout",
    "function": "bottom_tests"
   },
-  "src/risk.rs:183:52 +": {
+  "src/risk.rs:186:52 +": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:183:52 /": {
+  "src/risk.rs:186:52 /": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:184:21 <": {
+  "src/risk.rs:187:21 <": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:184:21 ==": {
+  "src/risk.rs:187:21 ==": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:184:21 >=": {
+  "src/risk.rs:187:21 >=": {
    "status": "missed",
    "function": "bottom_tests",
    "line": "let big = if lo > hi { lo } else { hi };",
    "reason": "equivalent: the two branches give the same value when the compared quantities are equal"
   },
-  "src/risk.rs:186:26 +": {
+  "src/risk.rs:189:26 +": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:186:26 /": {
+  "src/risk.rs:189:26 /": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:186:48 *": {
+  "src/risk.rs:189:48 *": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:186:48 -": {
+  "src/risk.rs:189:48 -": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:186:60 *": {
+  "src/risk.rs:189:60 *": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:186:60 -": {
+  "src/risk.rs:189:60 -": {
    "status": "missed",
    "function": "bottom_tests",
    "line": "let first = q(alpha) * (BigRational::one() + gamma(k)) + &eta * &half;",
    "reason": "survives, not shown equivalent: the threshold drops by eta, so a row whose normalised p_1 is within eta/2 of the exact threshold could take the shortcut; such a row needs p_1 in the subnormal range, which no test has"
   },
-  "src/risk.rs:186:67 +": {
+  "src/risk.rs:189:67 +": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:186:67 /": {
+  "src/risk.rs:189:67 /": {
    "status": "missed",
    "function": "bottom_tests",
    "line": "let first = q(alpha) * (BigRational::one() + gamma(k)) + &eta * &half;",
    "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks"
   },
-  "src/risk.rs:189:20 +": {
+  "src/risk.rs:192:20 +": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:189:20 /": {
+  "src/risk.rs:192:20 /": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:189:24 *": {
+  "src/risk.rs:192:24 *": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:189:24 -": {
+  "src/risk.rs:192:24 -": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:189:29 +": {
+  "src/risk.rs:192:29 +": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:189:29 /": {
+  "src/risk.rs:192:29 /": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:189:36 *": {
+  "src/risk.rs:192:36 *": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:189:36 -": {
+  "src/risk.rs:192:36 -": {
    "status": "missed",
    "function": "bottom_tests",
    "line": "* (gamma(2 * k + 1) * &big + kk * &eta * (&big + BigRational::one()));",
    "reason": "survives, not shown equivalent: the bound of the mean is made smaller, so neighbouring computed means slightly closer than the proved bound could be ordered in floating point; no test input has computed means that close with exact means in the other order"
   },
-  "src/risk.rs:189:41 +": {
+  "src/risk.rs:192:41 +": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:189:41 /": {
+  "src/risk.rs:192:41 /": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:189:48 +": {
+  "src/risk.rs:192:48 +": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:189:48 /": {
+  "src/risk.rs:192:48 /": {
    "status": "missed",
    "function": "bottom_tests",
    "line": "* (gamma(2 * k + 1) * &big + kk * &eta * (&big + BigRational::one()));",
    "reason": "equivalent: the change only makes the float shortcut apply less often, so more values or rows go to the exact computation, which gives the same ranks"
   },
-  "src/risk.rs:189:56 *": {
+  "src/risk.rs:192:56 *": {
    "status": "missed",
    "function": "bottom_tests",
    "line": "* (gamma(2 * k + 1) * &big + kk * &eta * (&big + BigRational::one()));",
    "reason": "survives, not shown equivalent: the bound of the mean is made smaller, so neighbouring computed means slightly closer than the proved bound could be ordered in floating point; no test input has computed means that close with exact means in the other order"
   },
-  "src/risk.rs:189:56 -": {
+  "src/risk.rs:192:56 -": {
    "status": "missed",
    "function": "bottom_tests",
    "line": "* (gamma(2 * k + 1) * &big + kk * &eta * (&big + BigRational::one()));",
    "reason": "survives, not shown equivalent: the bound of the mean is made smaller, so neighbouring computed means slightly closer than the proved bound could be ordered in floating point; no test input has computed means that close with exact means in the other order"
   },
-  "src/risk.rs:189:9 +": {
+  "src/risk.rs:192:9 +": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:189:9 /": {
+  "src/risk.rs:192:9 /": {
    "status": "caught",
    "function": "bottom_tests"
   },
-  "src/risk.rs:194:5 Default::default()": {
+  "src/risk.rs:197:5 Default::default()": {
    "status": "unviable",
    "function": "exact_key"
   },
-  "src/risk.rs:195:56 *": {
+  "src/risk.rs:198:56 *": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:195:56 -": {
+  "src/risk.rs:198:56 -": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:196:31 +": {
+  "src/risk.rs:199:31 +": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:196:31 /": {
+  "src/risk.rs:199:31 /": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:199:22 >": {
+  "src/risk.rs:202:22 >": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:202:25 >>": {
+  "src/risk.rs:205:25 >>": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:203:31 <=": {
+  "src/risk.rs:206:31 <=": {
    "status": "missed",
    "function": "exact_key",
    "line": "let take = if shifted < remaining {",
    "reason": "equivalent: the two branches give the same value when the compared quantities are equal"
   },
-  "src/risk.rs:203:31 ==": {
+  "src/risk.rs:206:31 ==": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:203:31 >": {
+  "src/risk.rs:206:31 >": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:208:11 *=": {
+  "src/risk.rs:211:11 *=": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:208:11 -=": {
+  "src/risk.rs:211:11 -=": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:208:16 +": {
+  "src/risk.rs:211:16 +": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:208:16 /": {
+  "src/risk.rs:211:16 /": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:209:19 +=": {
+  "src/risk.rs:212:19 +=": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:209:19 /=": {
+  "src/risk.rs:212:19 /=": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:20:5 Ok(-1.0)": {
-   "status": "caught",
-   "function": "check"
-  },
-  "src/risk.rs:20:5 Ok(0.0)": {
-   "status": "caught",
-   "function": "check"
-  },
-  "src/risk.rs:20:5 Ok(1.0)": {
-   "status": "caught",
-   "function": "check"
-  },
-  "src/risk.rs:214:49 *": {
+  "src/risk.rs:217:49 *": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:214:49 -": {
+  "src/risk.rs:217:49 -": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:214:53 +": {
+  "src/risk.rs:217:53 +": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:214:53 /": {
+  "src/risk.rs:217:53 /": {
    "status": "caught",
    "function": "exact_key"
   },
-  "src/risk.rs:220:5 -1.0": {
+  "src/risk.rs:223:5 -1.0": {
    "status": "caught",
    "function": "nearest"
   },
-  "src/risk.rs:220:5 0.0": {
+  "src/risk.rs:223:5 0.0": {
    "status": "caught",
    "function": "nearest"
   },
-  "src/risk.rs:220:5 1.0": {
+  "src/risk.rs:223:5 1.0": {
    "status": "caught",
    "function": "nearest"
   },
-  "src/risk.rs:221:16 ": {
+  "src/risk.rs:224:16 ": {
    "status": "caught",
    "function": "nearest"
   },
-  "src/risk.rs:221:26 ": {
+  "src/risk.rs:224:26 ": {
    "status": "caught",
    "function": "nearest"
   },
-  "src/risk.rs:224:10 <": {
+  "src/risk.rs:227:10 <": {
    "status": "caught",
    "function": "nearest"
   },
-  "src/risk.rs:224:10 ==": {
+  "src/risk.rs:227:10 ==": {
    "status": "missed",
    "function": "nearest",
    "line": "if x > &q(f64::MAX) {",
    "reason": "equivalent for every call the library makes: nearest is only called on CVaRs, which lie between the levels, never above the largest float"
   },
-  "src/risk.rs:224:10 >=": {
+  "src/risk.rs:227:10 >=": {
    "status": "missed",
    "function": "nearest",
    "line": "if x > &q(f64::MAX) {",
    "reason": "equivalent for every call the library makes: nearest is only called on CVaRs, which lie between the levels, never above the largest float"
   },
-  "src/risk.rs:229:14 <": {
+  "src/risk.rs:232:14 <": {
    "status": "missed",
    "function": "nearest",
    "line": "while lo > 0.0 && &q(lo) > x {",
    "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
   },
-  "src/risk.rs:229:14 ==": {
+  "src/risk.rs:232:14 ==": {
    "status": "missed",
    "function": "nearest",
    "line": "while lo > 0.0 && &q(lo) > x {",
    "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
   },
-  "src/risk.rs:229:14 >=": {
+  "src/risk.rs:232:14 >=": {
    "status": "missed",
    "function": "nearest",
    "line": "while lo > 0.0 && &q(lo) > x {",
    "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
   },
-  "src/risk.rs:229:20 ||": {
+  "src/risk.rs:232:20 ||": {
    "status": "timeout",
    "function": "nearest"
   },
-  "src/risk.rs:229:30 <": {
+  "src/risk.rs:232:30 <": {
    "status": "timeout",
    "function": "nearest"
   },
-  "src/risk.rs:229:30 ==": {
+  "src/risk.rs:232:30 ==": {
    "status": "missed",
    "function": "nearest",
    "line": "while lo > 0.0 && &q(lo) > x {",
    "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
   },
-  "src/risk.rs:229:30 >=": {
+  "src/risk.rs:232:30 >=": {
    "status": "missed",
    "function": "nearest",
    "line": "while lo > 0.0 && &q(lo) > x {",
    "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
   },
-  "src/risk.rs:22:16 ==": {
+  "src/risk.rs:235:23 >": {
    "status": "caught",
-   "function": "check"
+   "function": "nearest"
   },
-  "src/risk.rs:232:23 >": {
-   "status": "missed",
-   "function": "nearest",
-   "line": "while next_up(lo) <= f64::MAX && &q(next_up(lo)) <= x {",
-   "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
-  },
-  "src/risk.rs:232:35 ||": {
+  "src/risk.rs:235:35 ||": {
    "status": "timeout",
    "function": "nearest"
   },
-  "src/risk.rs:232:54 >": {
+  "src/risk.rs:235:54 >": {
    "status": "timeout",
    "function": "nearest"
   },
-  "src/risk.rs:235:15 !=": {
+  "src/risk.rs:238:15 !=": {
    "status": "caught",
    "function": "nearest"
   },
-  "src/risk.rs:239:19 +": {
+  "src/risk.rs:23:5 Ok(-1.0)": {
+   "status": "caught",
+   "function": "check"
+  },
+  "src/risk.rs:23:5 Ok(0.0)": {
+   "status": "caught",
+   "function": "check"
+  },
+  "src/risk.rs:23:5 Ok(1.0)": {
+   "status": "caught",
+   "function": "check"
+  },
+  "src/risk.rs:242:19 +": {
    "status": "caught",
    "function": "nearest"
   },
-  "src/risk.rs:239:19 /": {
+  "src/risk.rs:242:19 /": {
    "status": "caught",
    "function": "nearest"
   },
-  "src/risk.rs:23:30 ": {
-   "status": "caught",
-   "function": "check"
-  },
-  "src/risk.rs:23:45 &&": {
-   "status": "caught",
-   "function": "check"
-  },
-  "src/risk.rs:23:50 <=": {
-   "status": "caught",
-   "function": "check"
-  },
-  "src/risk.rs:23:50 ==": {
-   "status": "caught",
-   "function": "check"
-  },
-  "src/risk.rs:23:50 >": {
-   "status": "caught",
-   "function": "check"
-  },
-  "src/risk.rs:23:52 ": {
-   "status": "caught",
-   "function": "check"
-  },
-  "src/risk.rs:23:9 &&": {
-   "status": "caught",
-   "function": "check"
-  },
-  "src/risk.rs:240:29 *": {
+  "src/risk.rs:243:29 *": {
    "status": "caught",
    "function": "nearest"
   },
-  "src/risk.rs:240:29 -": {
+  "src/risk.rs:243:29 -": {
    "status": "caught",
    "function": "nearest"
   },
-  "src/risk.rs:244:29 +": {
+  "src/risk.rs:247:29 +": {
    "status": "caught",
    "function": "nearest"
   },
-  "src/risk.rs:244:29 /": {
+  "src/risk.rs:247:29 /": {
    "status": "caught",
    "function": "nearest"
   },
-  "src/risk.rs:244:33 !=": {
+  "src/risk.rs:247:33 !=": {
    "status": "caught",
    "function": "nearest"
   },
-  "src/risk.rs:24:17 +": {
+  "src/risk.rs:25:16 ==": {
    "status": "caught",
    "function": "check"
   },
-  "src/risk.rs:24:17 /": {
+  "src/risk.rs:260:5 Ok(-1.0)": {
+   "status": "caught",
+   "function": "lower_cvar_correctly_rounded"
+  },
+  "src/risk.rs:260:5 Ok(0.0)": {
+   "status": "caught",
+   "function": "lower_cvar_correctly_rounded"
+  },
+  "src/risk.rs:260:5 Ok(1.0)": {
+   "status": "caught",
+   "function": "lower_cvar_correctly_rounded"
+  },
+  "src/risk.rs:268:24 +": {
+   "status": "caught",
+   "function": "lower_cvar_correctly_rounded"
+  },
+  "src/risk.rs:268:24 /": {
+   "status": "caught",
+   "function": "lower_cvar_correctly_rounded"
+  },
+  "src/risk.rs:268:33 >>": {
+   "status": "caught",
+   "function": "lower_cvar_correctly_rounded"
+  },
+  "src/risk.rs:26:30 ": {
    "status": "caught",
    "function": "check"
   },
-  "src/risk.rs:24:30 <": {
+  "src/risk.rs:26:45 &&": {
    "status": "caught",
    "function": "check"
   },
-  "src/risk.rs:24:30 ==": {
+  "src/risk.rs:26:50 <=": {
    "status": "caught",
    "function": "check"
   },
-  "src/risk.rs:24:30 >=": {
+  "src/risk.rs:26:50 ==": {
+   "status": "caught",
+   "function": "check"
+  },
+  "src/risk.rs:26:50 >": {
+   "status": "caught",
+   "function": "check"
+  },
+  "src/risk.rs:26:52 ": {
+   "status": "caught",
+   "function": "check"
+  },
+  "src/risk.rs:26:9 &&": {
+   "status": "caught",
+   "function": "check"
+  },
+  "src/risk.rs:279:5 Ok(-1.0)": {
+   "status": "caught",
+   "function": "cvar_rounding_bound"
+  },
+  "src/risk.rs:279:5 Ok(0.0)": {
+   "status": "caught",
+   "function": "cvar_rounding_bound"
+  },
+  "src/risk.rs:279:5 Ok(1.0)": {
+   "status": "caught",
+   "function": "cvar_rounding_bound"
+  },
+  "src/risk.rs:27:17 +": {
+   "status": "caught",
+   "function": "check"
+  },
+  "src/risk.rs:27:17 /": {
+   "status": "caught",
+   "function": "check"
+  },
+  "src/risk.rs:27:30 <": {
+   "status": "caught",
+   "function": "check"
+  },
+  "src/risk.rs:27:30 ==": {
+   "status": "caught",
+   "function": "check"
+  },
+  "src/risk.rs:27:30 >=": {
    "status": "missed",
    "function": "check",
    "line": "|| (sum - 1.0).abs() > ATOL",
    "reason": "equivalent: for a sum s in [1/2, 2], fl(s) - 1 is exact and a multiple of 2^-53, and 1e-9 in binary64 is not, so the two can never be equal"
   },
-  "src/risk.rs:24:9 &&": {
+  "src/risk.rs:27:9 &&": {
    "status": "caught",
    "function": "check"
   },
-  "src/risk.rs:257:5 Ok(-1.0)": {
-   "status": "caught",
-   "function": "lower_cvar_correctly_rounded"
-  },
-  "src/risk.rs:257:5 Ok(0.0)": {
-   "status": "caught",
-   "function": "lower_cvar_correctly_rounded"
-  },
-  "src/risk.rs:257:5 Ok(1.0)": {
-   "status": "caught",
-   "function": "lower_cvar_correctly_rounded"
-  },
-  "src/risk.rs:265:24 +": {
-   "status": "caught",
-   "function": "lower_cvar_correctly_rounded"
-  },
-  "src/risk.rs:265:24 /": {
-   "status": "caught",
-   "function": "lower_cvar_correctly_rounded"
-  },
-  "src/risk.rs:265:33 >>": {
-   "status": "caught",
-   "function": "lower_cvar_correctly_rounded"
-  },
-  "src/risk.rs:276:5 Ok(-1.0)": {
+  "src/risk.rs:282:59 >>": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:276:5 Ok(0.0)": {
+  "src/risk.rs:283:61 >>": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:276:5 Ok(1.0)": {
+  "src/risk.rs:284:57 +": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:279:59 >>": {
+  "src/risk.rs:284:57 /": {
    "status": "caught",
    "function": "cvar_rounding_bound"
   },
-  "src/risk.rs:280:61 >>": {
-   "status": "caught",
-   "function": "cvar_rounding_bound"
-  },
-  "src/risk.rs:281:57 +": {
-   "status": "caught",
-   "function": "cvar_rounding_bound"
-  },
-  "src/risk.rs:281:57 /": {
-   "status": "caught",
-   "function": "cvar_rounding_bound"
-  },
-  "src/risk.rs:303:5 Default::default()": {
+  "src/risk.rs:306:5 Default::default()": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:303:54 +": {
+  "src/risk.rs:306:54 +": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:303:54 /": {
+  "src/risk.rs:306:54 /": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:304:21 +": {
+  "src/risk.rs:307:21 +": {
    "status": "timeout",
    "function": "bound"
   },
-  "src/risk.rs:304:21 /": {
+  "src/risk.rs:307:21 /": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:305:17 +": {
+  "src/risk.rs:308:17 +": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:305:17 /": {
+  "src/risk.rs:308:17 /": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:306:11 <": {
+  "src/risk.rs:309:11 <": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:309:21 %": {
+  "src/risk.rs:312:21 %": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:309:21 *": {
+  "src/risk.rs:312:21 *": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:309:43 +": {
+  "src/risk.rs:312:43 +": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:309:43 /": {
+  "src/risk.rs:312:43 /": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:310:27 <": {
+  "src/risk.rs:313:27 <": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:310:27 ==": {
+  "src/risk.rs:313:27 ==": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:310:27 >=": {
+  "src/risk.rs:313:27 >=": {
    "status": "missed",
    "function": "bound",
    "line": "let big = if lo.abs() > hi.abs() {",
    "reason": "equivalent: when |v_1| = |v_K| both branches give the same maximum"
   },
-  "src/risk.rs:315:11 +": {
+  "src/risk.rs:318:11 +": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:315:11 /": {
+  "src/risk.rs:318:11 /": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:315:21 *": {
+  "src/risk.rs:318:21 *": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:315:21 -": {
+  "src/risk.rs:318:21 -": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:315:25 +": {
+  "src/risk.rs:318:25 +": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:315:25 /": {
+  "src/risk.rs:318:25 /": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:315:31 *": {
+  "src/risk.rs:318:31 *": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:315:31 -": {
+  "src/risk.rs:318:31 -": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:315:35 +": {
+  "src/risk.rs:318:35 +": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:315:35 /": {
+  "src/risk.rs:318:35 /": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:315:41 +": {
+  "src/risk.rs:318:41 +": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:315:41 /": {
+  "src/risk.rs:318:41 /": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:315:63 *": {
+  "src/risk.rs:318:63 *": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:315:63 -": {
+  "src/risk.rs:318:63 -": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:315:72 %": {
+  "src/risk.rs:318:72 %": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:315:72 *": {
+  "src/risk.rs:318:72 *": {
    "status": "caught",
    "function": "bound"
   },
-  "src/risk.rs:320:5 -1.0": {
+  "src/risk.rs:323:5 -1.0": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:320:5 0.0": {
+  "src/risk.rs:323:5 0.0": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:320:5 1.0": {
+  "src/risk.rs:323:5 1.0": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:321:10 <": {
+  "src/risk.rs:324:10 <": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:321:10 ==": {
+  "src/risk.rs:324:10 ==": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:321:10 >=": {
+  "src/risk.rs:324:10 >=": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:325:41 ||": {
+  "src/risk.rs:328:41 ||": {
    "status": "missed",
    "function": "float_up",
    "line": "let mut f = if estimate.is_finite() && estimate >= 0.0 {",
    "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
   },
-  "src/risk.rs:325:53 <": {
+  "src/risk.rs:328:53 <": {
    "status": "timeout",
    "function": "float_up"
   },
-  "src/risk.rs:32:5 Ok(())": {
-   "status": "caught",
-   "function": "check_levels"
-  },
-  "src/risk.rs:331:17 <=": {
+  "src/risk.rs:334:17 <=": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:331:17 ==": {
+  "src/risk.rs:334:17 ==": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:331:17 >": {
+  "src/risk.rs:334:17 >": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:334:13 <": {
+  "src/risk.rs:337:13 <": {
    "status": "missed",
    "function": "float_up",
    "line": "while f > 0.0 {",
    "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
   },
-  "src/risk.rs:334:13 ==": {
+  "src/risk.rs:337:13 ==": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:334:13 >=": {
+  "src/risk.rs:337:13 >=": {
    "status": "caught",
    "function": "float_up"
   },
-  "src/risk.rs:336:22 <=": {
+  "src/risk.rs:339:22 <=": {
    "status": "missed",
    "function": "float_up",
    "line": "if &q(below) < x {",
    "reason": "equivalent given that num-rational's to_f64 rounds a ratio to the nearest float, which the tests of nearest and float_up check at ties, near powers of two and at the ends of the range: the loop only corrects an estimate that is not the nearest float, and no test input reaches it"
   },
-  "src/risk.rs:336:22 ==": {
+  "src/risk.rs:339:22 ==": {
    "status": "timeout",
    "function": "float_up"
   },
-  "src/risk.rs:336:22 >": {
+  "src/risk.rs:339:22 >": {
    "status": "timeout",
    "function": "float_up"
   },
-  "src/risk.rs:33:34 ": {
+  "src/risk.rs:349:5 -1.0": {
+   "status": "caught",
+   "function": "float_down"
+  },
+  "src/risk.rs:349:5 0.0": {
+   "status": "caught",
+   "function": "float_down"
+  },
+  "src/risk.rs:349:5 1.0": {
+   "status": "caught",
+   "function": "float_down"
+  },
+  "src/risk.rs:350:53 >": {
+   "status": "caught",
+   "function": "float_down"
+  },
+  "src/risk.rs:352:17 <": {
+   "status": "caught",
+   "function": "float_down"
+  },
+  "src/risk.rs:352:17 ==": {
+   "status": "caught",
+   "function": "float_down"
+  },
+  "src/risk.rs:352:17 >=": {
+   "status": "caught",
+   "function": "float_down"
+  },
+  "src/risk.rs:355:18 ": {
+   "status": "caught",
+   "function": "float_down"
+  },
+  "src/risk.rs:355:9 ": {
+   "status": "caught",
+   "function": "float_down"
+  },
+  "src/risk.rs:35:5 Ok(())": {
    "status": "caught",
    "function": "check_levels"
   },
-  "src/risk.rs:33:9 &&": {
-   "status": "caught",
-   "function": "check_levels"
-  },
-  "src/risk.rs:345:19 &&": {
+  "src/risk.rs:360:19 &&": {
    "status": "missed",
    "function": "next_up",
    "line": "if x.is_nan() || x == f64::INFINITY {",
    "reason": "equivalent for every call the library makes: next_up is never called with NaN, infinity, zero or a negative value in this branch"
   },
-  "src/risk.rs:345:24 !=": {
+  "src/risk.rs:360:24 !=": {
    "status": "timeout",
    "function": "next_up"
   },
-  "src/risk.rs:345:5 -1.0": {
+  "src/risk.rs:360:5 -1.0": {
    "status": "timeout",
    "function": "next_up"
   },
-  "src/risk.rs:345:5 0.0": {
+  "src/risk.rs:360:5 0.0": {
    "status": "timeout",
    "function": "next_up"
   },
-  "src/risk.rs:345:5 1.0": {
+  "src/risk.rs:360:5 1.0": {
    "status": "timeout",
    "function": "next_up"
   },
-  "src/risk.rs:348:10 !=": {
+  "src/risk.rs:363:10 !=": {
    "status": "timeout",
    "function": "next_up"
   },
-  "src/risk.rs:34:43 >": {
-   "status": "caught",
-   "function": "check_levels"
-  },
-  "src/risk.rs:34:9 &&": {
-   "status": "caught",
-   "function": "check_levels"
-  },
-  "src/risk.rs:352:25 <": {
+  "src/risk.rs:367:25 <": {
    "status": "timeout",
    "function": "next_up"
   },
-  "src/risk.rs:352:25 ==": {
+  "src/risk.rs:367:25 ==": {
    "status": "timeout",
    "function": "next_up"
   },
-  "src/risk.rs:352:25 >=": {
+  "src/risk.rs:367:25 >=": {
    "status": "missed",
    "function": "next_up",
    "line": "f64::from_bits(if x > 0.0 { bits + 1 } else { bits - 1 })",
    "reason": "equivalent for every call the library makes: next_up is never called with NaN, infinity, zero or a negative value in this branch"
   },
-  "src/risk.rs:352:38 *": {
+  "src/risk.rs:367:38 *": {
    "status": "timeout",
    "function": "next_up"
   },
-  "src/risk.rs:352:38 -": {
+  "src/risk.rs:367:38 -": {
    "status": "timeout",
    "function": "next_up"
   },
-  "src/risk.rs:352:56 +": {
+  "src/risk.rs:367:56 +": {
    "status": "missed",
    "function": "next_up",
    "line": "f64::from_bits(if x > 0.0 { bits + 1 } else { bits - 1 })",
    "reason": "equivalent for every call the library makes: next_up is never called with NaN, infinity, zero or a negative value in this branch"
   },
-  "src/risk.rs:352:56 /": {
+  "src/risk.rs:367:56 /": {
    "status": "missed",
    "function": "next_up",
    "line": "f64::from_bits(if x > 0.0 { bits + 1 } else { bits - 1 })",
    "reason": "equivalent for every call the library makes: next_up is never called with NaN, infinity, zero or a negative value in this branch"
   },
-  "src/risk.rs:357:32 +": {
+  "src/risk.rs:36:34 ": {
+   "status": "caught",
+   "function": "check_levels"
+  },
+  "src/risk.rs:36:9 &&": {
+   "status": "caught",
+   "function": "check_levels"
+  },
+  "src/risk.rs:372:32 +": {
    "status": "timeout",
    "function": "next_down"
   },
-  "src/risk.rs:357:32 /": {
+  "src/risk.rs:372:32 /": {
    "status": "timeout",
    "function": "next_down"
   },
-  "src/risk.rs:357:5 -1.0": {
+  "src/risk.rs:372:5 -1.0": {
    "status": "timeout",
    "function": "next_down"
   },
-  "src/risk.rs:357:5 0.0": {
+  "src/risk.rs:372:5 0.0": {
    "status": "timeout",
    "function": "next_down"
   },
-  "src/risk.rs:357:5 1.0": {
+  "src/risk.rs:372:5 1.0": {
    "status": "timeout",
    "function": "next_down"
-  },
-  "src/risk.rs:35:32 +": {
-   "status": "caught",
-   "function": "check_levels"
-  },
-  "src/risk.rs:35:32 /": {
-   "status": "caught",
-   "function": "check_levels"
-  },
-  "src/risk.rs:35:37 +": {
-   "status": "caught",
-   "function": "check_levels"
-  },
-  "src/risk.rs:35:37 /": {
-   "status": "caught",
-   "function": "check_levels"
-  },
-  "src/risk.rs:35:49 <": {
-   "status": "caught",
-   "function": "check_levels"
-  },
-  "src/risk.rs:35:49 ==": {
-   "status": "caught",
-   "function": "check_levels"
-  },
-  "src/risk.rs:35:49 >=": {
-   "status": "caught",
-   "function": "check_levels"
-  },
-  "src/risk.rs:35:60 %": {
-   "status": "caught",
-   "function": "check_levels"
-  },
-  "src/risk.rs:35:60 *": {
-   "status": "caught",
-   "function": "check_levels"
-  },
-  "src/risk.rs:35:9 &&": {
-   "status": "caught",
-   "function": "check_levels"
-  },
-  "src/risk.rs:362:5 Ok(-1.0)": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:362:5 Ok(0.0)": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:362:5 Ok(1.0)": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:365:30 +": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:365:30 /": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:366:12 *=": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:366:12 -=": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:366:29 %": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:366:29 *": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:367:12 *=": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:367:12 -=": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:367:29 %": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:367:29 *": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:368:15 *=": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:368:15 -=": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:368:28 *": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:368:28 -": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:368:33 +": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:368:33 /": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:368:46 +": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:368:46 /": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:368:52 +": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:368:52 /": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:370:45 +": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:370:45 /": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:370:50 +": {
-   "status": "caught",
-   "function": "wasserstein1"
-  },
-  "src/risk.rs:370:50 /": {
-   "status": "caught",
-   "function": "wasserstein1"
   },
   "src/risk.rs:377:5 Ok(-1.0)": {
    "status": "caught",
-   "function": "cvar_order_gap"
+   "function": "wasserstein1"
   },
   "src/risk.rs:377:5 Ok(0.0)": {
    "status": "caught",
-   "function": "cvar_order_gap"
+   "function": "wasserstein1"
   },
   "src/risk.rs:377:5 Ok(1.0)": {
    "status": "caught",
-   "function": "cvar_order_gap"
+   "function": "wasserstein1"
   },
-  "src/risk.rs:378:23 &&": {
+  "src/risk.rs:37:43 >": {
+   "status": "caught",
+   "function": "check_levels"
+  },
+  "src/risk.rs:37:9 &&": {
+   "status": "caught",
+   "function": "check_levels"
+  },
+  "src/risk.rs:380:30 +": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:380:30 /": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:381:12 *=": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:381:12 -=": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:381:29 %": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:381:29 *": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:382:12 *=": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:382:12 -=": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:382:29 %": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:382:29 *": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:383:15 *=": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:383:15 -=": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:383:28 *": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:383:28 -": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:383:33 +": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:383:33 /": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:383:46 +": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:383:46 /": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:383:52 +": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:383:52 /": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:385:45 +": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:385:45 /": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:385:50 +": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:385:50 /": {
+   "status": "caught",
+   "function": "wasserstein1"
+  },
+  "src/risk.rs:38:32 +": {
+   "status": "caught",
+   "function": "check_levels"
+  },
+  "src/risk.rs:38:32 /": {
+   "status": "caught",
+   "function": "check_levels"
+  },
+  "src/risk.rs:38:37 +": {
+   "status": "caught",
+   "function": "check_levels"
+  },
+  "src/risk.rs:38:37 /": {
+   "status": "caught",
+   "function": "check_levels"
+  },
+  "src/risk.rs:38:49 <": {
+   "status": "caught",
+   "function": "check_levels"
+  },
+  "src/risk.rs:38:49 ==": {
+   "status": "caught",
+   "function": "check_levels"
+  },
+  "src/risk.rs:38:49 >=": {
+   "status": "caught",
+   "function": "check_levels"
+  },
+  "src/risk.rs:38:60 %": {
+   "status": "caught",
+   "function": "check_levels"
+  },
+  "src/risk.rs:38:60 *": {
+   "status": "caught",
+   "function": "check_levels"
+  },
+  "src/risk.rs:38:9 &&": {
+   "status": "caught",
+   "function": "check_levels"
+  },
+  "src/risk.rs:392:5 Ok(-1.0)": {
    "status": "caught",
    "function": "cvar_order_gap"
   },
-  "src/risk.rs:378:32 <=": {
+  "src/risk.rs:392:5 Ok(0.0)": {
    "status": "caught",
    "function": "cvar_order_gap"
   },
-  "src/risk.rs:378:32 ==": {
+  "src/risk.rs:392:5 Ok(1.0)": {
    "status": "caught",
    "function": "cvar_order_gap"
   },
-  "src/risk.rs:378:32 >": {
+  "src/risk.rs:393:23 &&": {
    "status": "caught",
    "function": "cvar_order_gap"
   },
-  "src/risk.rs:381:12 +": {
+  "src/risk.rs:393:32 <=": {
    "status": "caught",
    "function": "cvar_order_gap"
   },
-  "src/risk.rs:381:12 /": {
+  "src/risk.rs:393:32 ==": {
    "status": "caught",
    "function": "cvar_order_gap"
   },
-  "src/risk.rs:381:20 %": {
+  "src/risk.rs:393:32 >": {
    "status": "caught",
    "function": "cvar_order_gap"
   },
-  "src/risk.rs:381:20 *": {
+  "src/risk.rs:396:12 +": {
    "status": "caught",
    "function": "cvar_order_gap"
   },
-  "src/risk.rs:385:5 Ok(())": {
+  "src/risk.rs:396:12 /": {
+   "status": "caught",
+   "function": "cvar_order_gap"
+  },
+  "src/risk.rs:396:20 %": {
+   "status": "caught",
+   "function": "cvar_order_gap"
+  },
+  "src/risk.rs:396:20 *": {
+   "status": "caught",
+   "function": "cvar_order_gap"
+  },
+  "src/risk.rs:400:5 Ok(())": {
    "status": "caught",
    "function": "check_batch"
   },
-  "src/risk.rs:388:38 &&": {
+  "src/risk.rs:403:38 &&": {
    "status": "caught",
    "function": "check_batch"
   },
-  "src/risk.rs:388:52 %": {
+  "src/risk.rs:403:52 %": {
    "status": "caught",
    "function": "check_batch"
   },
-  "src/risk.rs:388:52 *": {
+  "src/risk.rs:403:52 *": {
    "status": "caught",
    "function": "check_batch"
   },
-  "src/risk.rs:388:56 ==": {
+  "src/risk.rs:403:56 ==": {
    "status": "caught",
    "function": "check_batch"
   },
-  "src/risk.rs:388:8 ": {
+  "src/risk.rs:403:8 ": {
    "status": "caught",
    "function": "check_batch"
   },
-  "src/risk.rs:403:5 Ok(())": {
+  "src/risk.rs:418:5 Ok(())": {
    "status": "caught",
    "function": "lower_cvar_batch"
   },
-  "src/risk.rs:420:5 Ok(())": {
+  "src/risk.rs:435:5 Ok(())": {
    "status": "caught",
    "function": "lower_cvar_batch_par"
   },
-  "src/risk.rs:424:27 +": {
+  "src/risk.rs:439:27 +": {
    "status": "caught",
    "function": "lower_cvar_batch_par"
   },
-  "src/risk.rs:424:27 /": {
+  "src/risk.rs:439:27 /": {
    "status": "caught",
    "function": "lower_cvar_batch_par"
   },
-  "src/risk.rs:44:14 <": {
+  "src/risk.rs:47:14 <": {
    "status": "caught",
    "function": "check_alpha"
   },
-  "src/risk.rs:44:14 ==": {
+  "src/risk.rs:47:14 ==": {
    "status": "caught",
    "function": "check_alpha"
   },
-  "src/risk.rs:44:14 >=": {
+  "src/risk.rs:47:14 >=": {
    "status": "caught",
    "function": "check_alpha"
   },
-  "src/risk.rs:44:20 ||": {
+  "src/risk.rs:47:20 ||": {
    "status": "caught",
    "function": "check_alpha"
   },
-  "src/risk.rs:44:29 >": {
+  "src/risk.rs:47:29 >": {
    "status": "caught",
    "function": "check_alpha"
   },
-  "src/risk.rs:44:5 Ok(())": {
+  "src/risk.rs:47:5 Ok(())": {
    "status": "caught",
    "function": "check_alpha"
   },
-  "src/risk.rs:52:46 +": {
+  "src/risk.rs:55:46 +": {
    "status": "caught",
    "function": "clamp_to_levels"
   },
-  "src/risk.rs:52:46 /": {
+  "src/risk.rs:55:46 /": {
    "status": "caught",
    "function": "clamp_to_levels"
   },
-  "src/risk.rs:52:5 -1.0": {
+  "src/risk.rs:55:5 -1.0": {
    "status": "caught",
    "function": "clamp_to_levels"
   },
-  "src/risk.rs:52:5 0.0": {
+  "src/risk.rs:55:5 0.0": {
    "status": "caught",
    "function": "clamp_to_levels"
   },
-  "src/risk.rs:52:5 1.0": {
+  "src/risk.rs:55:5 1.0": {
    "status": "caught",
    "function": "clamp_to_levels"
   },
-  "src/risk.rs:57:5 Ok(-1.0)": {
+  "src/risk.rs:60:5 Ok(-1.0)": {
    "status": "caught",
    "function": "mean"
   },
-  "src/risk.rs:57:5 Ok(0.0)": {
+  "src/risk.rs:60:5 Ok(0.0)": {
    "status": "caught",
    "function": "mean"
   },
-  "src/risk.rs:57:5 Ok(1.0)": {
+  "src/risk.rs:60:5 Ok(1.0)": {
    "status": "caught",
    "function": "mean"
   },
-  "src/risk.rs:61:25 +": {
+  "src/risk.rs:64:25 +": {
    "status": "caught",
    "function": "mean"
   },
-  "src/risk.rs:61:25 /": {
+  "src/risk.rs:64:25 /": {
    "status": "caught",
    "function": "mean"
   },
-  "src/risk.rs:61:39 %": {
+  "src/risk.rs:64:39 %": {
    "status": "caught",
    "function": "mean"
   },
-  "src/risk.rs:61:39 *": {
+  "src/risk.rs:64:39 *": {
    "status": "caught",
    "function": "mean"
   },
-  "src/risk.rs:68:5 Ok(-1.0)": {
+  "src/risk.rs:71:5 Ok(-1.0)": {
    "status": "caught",
    "function": "prob_at_most"
   },
-  "src/risk.rs:68:5 Ok(0.0)": {
+  "src/risk.rs:71:5 Ok(0.0)": {
    "status": "caught",
    "function": "prob_at_most"
   },
-  "src/risk.rs:68:5 Ok(1.0)": {
+  "src/risk.rs:71:5 Ok(1.0)": {
    "status": "caught",
    "function": "prob_at_most"
   },
-  "src/risk.rs:75:30 >": {
+  "src/risk.rs:78:30 >": {
    "status": "caught",
    "function": "prob_at_most"
   },
-  "src/risk.rs:76:34 %": {
+  "src/risk.rs:79:34 %": {
    "status": "caught",
    "function": "prob_at_most"
   },
-  "src/risk.rs:76:34 *": {
+  "src/risk.rs:79:34 *": {
    "status": "caught",
    "function": "prob_at_most"
   },
-  "src/risk.rs:82:5 -1.0": {
+  "src/risk.rs:85:5 -1.0": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:82:5 0.0": {
+  "src/risk.rs:85:5 0.0": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:82:5 1.0": {
+  "src/risk.rs:85:5 1.0": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:84:19 +": {
+  "src/risk.rs:87:19 +": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:84:19 /": {
+  "src/risk.rs:87:19 /": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:85:13 *=": {
+  "src/risk.rs:88:13 *=": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:85:13 -=": {
+  "src/risk.rs:88:13 -=": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:85:30 %": {
+  "src/risk.rs:88:30 %": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:85:30 *": {
+  "src/risk.rs:88:30 *": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:86:15 *=": {
+  "src/risk.rs:89:15 *=": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:86:15 -=": {
+  "src/risk.rs:89:15 -=": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:86:28 *": {
+  "src/risk.rs:89:28 *": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:86:28 -": {
+  "src/risk.rs:89:28 -": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:86:33 +": {
+  "src/risk.rs:89:33 +": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:86:33 /": {
+  "src/risk.rs:89:33 /": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:86:46 +": {
+  "src/risk.rs:89:46 +": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:86:46 /": {
+  "src/risk.rs:89:46 /": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:86:53 %": {
+  "src/risk.rs:89:53 %": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:86:53 *": {
+  "src/risk.rs:89:53 *": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:88:30 +": {
+  "src/risk.rs:91:30 +": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:88:30 /": {
+  "src/risk.rs:91:30 /": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:88:35 +": {
+  "src/risk.rs:91:35 +": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:88:35 /": {
+  "src/risk.rs:91:35 /": {
    "status": "caught",
    "function": "cvar_unchecked"
   },
-  "src/risk.rs:94:5 Ok(-1.0)": {
+  "src/risk.rs:97:5 Ok(-1.0)": {
    "status": "caught",
    "function": "lower_cvar"
   },
-  "src/risk.rs:94:5 Ok(0.0)": {
+  "src/risk.rs:97:5 Ok(0.0)": {
    "status": "caught",
    "function": "lower_cvar"
   },
-  "src/risk.rs:94:5 Ok(1.0)": {
+  "src/risk.rs:97:5 Ok(1.0)": {
    "status": "caught",
    "function": "lower_cvar"
   }
