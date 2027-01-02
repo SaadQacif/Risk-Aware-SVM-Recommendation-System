@@ -43,10 +43,11 @@ estimation error is about $`0.22`$ rating points at $`\alpha = 0.1`$, does not r
 consistently: the sign of the change relative to its own mean ranking varies between replicates
 (Section 3.3).
 
-**Guarantee (H3).** Supported on the Jester dense block: conformal risk control kept the number
-of disliked recommended jokes per candidate joke at $`0.0496`$, $`0.0996`$ and $`0.1497`$ for
-targets $`0.05`$, $`0.10`$ and $`0.15`$. Among the jokes kept, the dislike share is 12%, 16% and
-20%, against a base rate of 28.5%; that share is reported, not controlled.
+**Guarantee (H3).** Supported on the Jester dense block, where the empirical risk is consistent with
+the theoretical guarantee under exchangeability: conformal risk control kept the number of disliked
+recommended jokes per candidate joke at $`0.0496`$, $`0.0996`$ and $`0.1497`$ for targets $`0.05`$,
+$`0.10`$ and $`0.15`$. Among the jokes kept, the dislike share is 12%, 16% and 20%, against a base
+rate of 28.5%; that share is reported, not controlled.
 
 **Risk guarantees under selective observation.** In a synthetic benchmark where the probability of
 rating an item increases with the rating, the same rule calibrated on observed ratings keeps the
@@ -153,10 +154,11 @@ the NDCG cost grows as $`\alpha`$ falls. Made by [`experiments/figures.py`](../e
 ### 3.3 Mechanisms limiting risk-ranking improvements
 
 **Structural equivalence for three of the four models.** If every predictive distribution is a shift
-of one shape, $`F_i(v_j) = \Psi((\theta_j - m_i)/s)`$, then the mean, every $`\mathrm{CVaR}_\alpha`$
-and every $`\Pr(r \le t)`$ order items the same way (docs/theory.md, Proposition 8). The ordinal
-logit, SVOR and the Gaussian MF model all have this form. The development run confirms it: for those
-three models, every CVaR level and penalty gave a change of exactly 0
+of one shape, $`F_i(v_j) = \Psi((\theta_j - m_i)/s)`$, then rankings by the mean, by every
+$`\mathrm{CVaR}_\alpha`$ and by every $`\Pr(r \le t)`$ preserve the stochastic order of the items,
+with possible ties at degenerate thresholds (docs/theory.md, Proposition 8). The ordinal logit, SVOR
+and the Gaussian MF model all have this form. The development run confirms it: for those three
+models, every CVaR level and penalty gave a change of exactly 0
 ([`results/development.md`](../results/development.md)). Only a model whose distribution shape
 varies across items, such as the threshold SVM, can test H2.
 
@@ -252,7 +254,7 @@ catalogue risk and the guarantee extends to the catalogue (Proposition 9). Under
 rule meets its target on the observed ratings and exceeds it on the catalogue. Where the constraint
 binds, the realised risk is up to 1.7 times the target at $`\gamma = 0.5`$, 2.1 and 2.6 times at
 $`\gamma = 1`$ (targets 0.02 and 0.05) and 6.3 times at $`\gamma = 2`$ (target 0.02). In the other
-three settings the observed risk of recommending everything is already below the target ($`0.079`$
+three settings the observed risk evaluated at threshold zero is already below the target ($`0.079`$
 at $`\gamma = 1`$, $`0.033`$ at $`\gamma = 2`$), so the rule recommends essentially every item
 ($`\hat\lambda \le 0.001`$) and the ratios (2.1 at $`\gamma = 1`$ and target 0.10; 4.4 and 2.2 at
 $`\gamma = 2`$ and targets 0.05 and 0.10) measure a constraint that does not bind. Proposition 9(b)
@@ -345,16 +347,17 @@ CVaR-based ranking would require models with reliable information about the shap
 rating distribution (for example item-level dispersion learned from many ratings per item) and more
 ratings per item than ML-100k provides.
 
-Conformal risk control satisfies its stated guarantee under the specified assumptions, which the
-Jester dense block meets: users are split at random and every candidate joke is rated. The guarantee
-bounds the expected exposure per candidate item, not the dislike share of the list a user sees;
-bounding that share requires another procedure. Its main practical limitation is the observability
-of the loss: when users choose what to rate, empirical evaluation on observed ratings may indicate
-risk control despite elevated catalogue-level exposure, which in the synthetic benchmark reaches 6.3
-times the target where the constraint binds. On Coat, the one dataset here with random exposure, the
-rule calibrated on chosen items exceeds the largest target on random items by 15%, a smaller excess
-than in the synthetic benchmark, and at the smaller targets the data do not determine the sign of
-the excess; Proposition 9(b) shows that its size and sign depend on how users choose.
+The empirical risk on the Jester dense block is consistent with the theoretical guarantee of
+conformal risk control under exchangeability; the users there are split at random and every
+candidate joke is rated. The guarantee bounds the expected exposure per candidate item, not the
+dislike share of the list a user sees; bounding that share requires another procedure. Its main
+practical limitation is the observability of the loss: when users choose what to rate, empirical
+evaluation on observed ratings may indicate risk control despite elevated catalogue-level exposure,
+which in the synthetic benchmark reaches 6.3 times the target where the constraint binds. On Coat,
+the one dataset here with random exposure, the rule calibrated on chosen items exceeds the largest
+target on random items by 15%, a smaller excess than in the synthetic benchmark, and at the smaller
+targets the data do not determine the sign of the excess; Proposition 9(b) shows that its size and
+sign depend on how users choose.
 
 ## 5. Limitations
 

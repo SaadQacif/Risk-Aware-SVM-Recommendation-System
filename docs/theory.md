@@ -203,7 +203,7 @@ when ratings are missing not at random ([Marlin and Zemel 2009](https://doi.org/
 
 ## 5. Structural conditions for distinct risk-aware rankings
 
-**Proposition 8 (common-shape location families rank as the mean does).** Suppose every item's
+**Proposition 8 (stochastic order in common-shape location families).** Suppose every item's
 predictive distribution has the form
 
 ```math
@@ -215,9 +215,13 @@ shared by all items. If $`m_i \gt m_k`$, then $`\mathbb{E}[X_i] \gt \mathbb{E}[X
 $`\mathrm{CVaR}_\alpha(X_i) \ge \mathrm{CVaR}_\alpha(X_k)`$ and
 $`\Pr(X_i \le t) \le \Pr(X_k \le t)`$ for every $`\alpha`$ and $`t`$. Such a family is a latent
 location family of one shape: the rating is a latent variable $`m_i + sZ`$, with $`\Psi`$ the
-distribution function of $`Z`$, cut at thresholds shared by all items. The code ranks by CVaR and
-breaks ties by the mean (lexicographic order), so in such a family CVaR ranking is exactly mean
-ranking. This holds in exact arithmetic; in floating point, two CVaRs that are equal in exact
+distribution function of $`Z`$, cut at thresholds shared by all items. Each of these rankings
+therefore preserves the stochastic order of the family: none of them reverses two items that the
+mean orders. Ties are possible, for the CVaR exactly when both items hold at least $`\alpha`$ of
+their mass on the lowest level, where it equals $`v_1`$, and for $`\Pr(X \le t)`$ at a degenerate
+threshold, $`t \lt v_1`$ or $`t \ge v_K`$, where it is the same for every item. The code ranks by
+CVaR and breaks ties by the mean (lexicographic order), so in such a family CVaR ranking is exactly
+mean ranking. This holds in exact arithmetic; in floating point, two CVaRs that are equal in exact
 arithmetic are computed within twice the bound of Theorem 19 of each other and can then be ordered
 either way. Code: `rasvm.rankers.score`, `rasvm.synthetic.fit_world`.
 
@@ -302,10 +306,15 @@ $`1/(n+1)`$. Then
 \mathbb{E}\bigl[L_{n+1}(\hat\lambda)\bigr] \ge \mathbb{E}\Bigl[\min\Bigl\lbrace \bar R(0), \; \varepsilon - \frac{2}{n+1} \Bigr\rbrace\Bigr] .
 ```
 
-The jump condition holds when the predicted dislike probabilities of the disliked candidates are
-almost surely distinct across all users and items, since $`L_i`$ then jumps by $`1/m_i \le 1`$ at
-a time. In floating point the condition is on the scores $`\mathrm{fl}(1 - p_{ij})`$ that the code
-compares (Proposition 20): two distinct probabilities below $`2^{-54}`$ have the same score 1. Code: [`experiments/crc_synthetic.py`](../experiments/crc_synthetic.py), [`experiments/selection_condition.py`](../experiments/selection_condition.py); checked in
+Here $`\bar R(0)`$ is the mean loss evaluated at $`\lambda = 0`$. The rule then keeps the candidates
+with $`p_{ij} \lt 1`$, so a candidate that is certain to be disliked is left out, and $`\bar R(0)`$
+can be smaller than the mean loss of recommending every candidate. The jump condition holds when the
+predicted dislike probabilities of the disliked candidates are almost surely distinct across all
+users and items, since $`L_i`$ then jumps by $`1/m_i \le 1`$ at a time. In floating point the
+condition is on the scores $`\mathrm{fl}(1 - p_{ij})`$ that the code compares (Proposition 20): two
+distinct probabilities below $`2^{-54}`$ have the same score 1. Code:
+[`experiments/crc_synthetic.py`](../experiments/crc_synthetic.py),
+[`experiments/selection_condition.py`](../experiments/selection_condition.py); checked in
 [`tests/test_theory.py`](../tests/test_theory.py).
 
 *Proof.* (b) Given $`D`$ and $`r_{i\cdot}`$ the $`a_{ij}`$ are fixed, so
@@ -338,9 +347,9 @@ catalogue risk. When the chance of rating an item grows with its rating and does
 two disliked levels, every disliked item is under-sampled, (c) gives
 $`\mathbb{E}[T_{n+1}(\hat\lambda)] \ge \mathbb{E}[L_{n+1}(\hat\lambda)]`$, and (d) bounds the latter
 from below: the guarantee then gives no upper bound on the catalogue risk, and the catalogue risk is
-at least about $`\varepsilon`$ unless recommending everything already has an observed loss below the
-target. The boundary term cannot be dropped. If no candidate is ever disliked, every loss is 0,
-$`\hat\lambda = 0`$ and $`\mathbb{E}[L_{n+1}(\hat\lambda)] = 0`$, which is below
+at least about $`\varepsilon`$ unless the observed loss evaluated at $`\lambda = 0`$ is already
+below the target. The boundary term cannot be dropped. If no candidate is ever disliked, every loss
+is 0, $`\hat\lambda = 0`$ and $`\mathbb{E}[L_{n+1}(\hat\lambda)] = 0`$, which is below
 $`\varepsilon - 2/(n+1)`$ once $`n + 1 \gt 2/\varepsilon`$.
 
 When the choice of items depends on their covariates rather than on their ratings, no sign follows:
@@ -441,10 +450,11 @@ $`p_{ij} = 1`$ is never kept.
 (c) Ties. Equal probabilities do not affect the upper bound of Theorem 7. The lower bound of
 Proposition 9(d) assumes that every jump of the mean loss over the $`n + 1`$ users is at most
 $`1/(n+1)`$. Each disliked candidate contributes at most $`1/(n+1)`$ to a jump, so the assumption
-holds when the probabilities of disliked candidates are distinct, and it can fail with ties: if
-every user has one candidate, all disliked and all with the same $`p \lt 1`$, and
-$`2/(n+1) \lt \varepsilon \lt 1`$, then $`\hat\lambda = 1 - p`$, nothing is recommended, and the
-realised loss $`0`$ is below the bound $`\min\lbrace 1, \varepsilon - 2/(n+1) \rbrace \gt 0`$.
+holds when the scores $`1 - p_{ij}`$ of disliked candidates are distinct, in floating point the
+computed scores $`\mathrm{fl}(1 - p_{ij})`$, and it can fail with ties: if every user has one
+candidate, all disliked and all with the same $`p \lt 1`$, and $`2/(n+1) \lt \varepsilon \lt 1`$,
+then $`\hat\lambda = 1 - p`$, nothing is recommended, and the realised loss $`0`$ is below the bound
+$`\min\lbrace 1, \varepsilon - 2/(n+1) \rbrace \gt 0`$.
 
 Code: `tailsvm.conformal.ConformalRiskControl`, whose attribute `feasible_` reports (a); the
 counterexample in (c) is a test in `tailsvm/python/tests/test_conformal.py`.
@@ -867,6 +877,12 @@ and a larger one in 11
 returns the enumerated threshold in every case (`tailsvm/python/tests/test_regressions.py`), and
 twelve such cases are shared test vectors for Rust and Julia, whose implementations make the same
 exact comparison.
+
+The lower bound of Proposition 9(d) is a real number that a float can only approximate. The function
+`risk_floor` forms $`\min\lbrace R_0, \varepsilon - 2/(n+1) \rbrace`$ exactly, for the float values
+of $`R_0`$ and $`\varepsilon`$ and any integer $`n`$, and rounds it once to the nearest float, which
+can lie above the exact value by half a unit in the last place. In its certified mode it returns the
+largest float not above the exact value, so the returned number is itself a lower bound.
 
 **Proposition 21 (an exact certificate for the CVaR-SVM).** Let $`\Lambda`$ be the feasible set of
 (D). For every $`(w, b)`$ and every $`\lambda \in \Lambda`$,

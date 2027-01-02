@@ -62,6 +62,17 @@ that do not convert to numbers, and a step of the grid-cell proof that neglected
 $`u^2`$; both are corrected, the proof now with explicit constants, and the behaviour of empty
 candidate sets is stated in the specification.
 
+**Boundary conditions of 0.2.2.** A review of 2 January 2027 examined inputs at the edge of the
+conformal functions and the order gap, and its five findings are settled in 0.2.3; the three that
+concern code have a regression test each. Julia's order gap multiplied a fixed-width integer before
+it divided, so it could overflow. Python's `risk_floor` rounded the sample count to a float before
+it tested for an integer. The documentation of the lower bound named the loss of recommending every
+candidate where Proposition 9(d) has the loss at strictness 0, and distinct probabilities where the
+floating-point condition is on distinct computed scores. The bound is now also available rounded
+downwards, so that the returned float is itself a lower bound. Testing these cases showed in
+addition that the float sum behind `risk_at_zero_` could exceed 1 by a rounding error; it is now
+formed exactly and rounded once. The theorems and the conformal threshold are unaffected.
+
 **Defects of 0.1.** The four defects of the review were reproduced on the code and fixed in Python,
 Rust and Julia: CVaR ranking with 12-decimal ties, the direct and variational forms disagreeing
 at $`10^{-200}`$, probability summaries leaving their ranges, and unchecked inputs to `keep` and
@@ -135,13 +146,13 @@ the credit in `NOTICE`, the metadata and the header of every source file, in the
 each built archive.
 
 **Commit identifiers.** On 2 January 2027 the LaTeX sources of the manuscript were removed from the
-history of the repository, which holds the manuscript as `paper/main.pdf`. The commits from
-27 December 2026 onwards, and with them the tag `tailsvm-v0.2.2`, therefore have new identifiers,
-while their authors, dates and all other files are unchanged. Records written before that day keep
-the identifier of their time. The mutation results in [`tailsvm/mutation`](../tailsvm/mutation) name
-a9aa9d1, 20e835d and 2490462, which are now 518daf5, 2121204 and abeb5ae. The crate 0.2.2 on
-crates.io names 362161a, which is now 3f9ceec, so a crate built again from the tag differs from the
-published one in that entry of `.cargo_vcs_info.json`.
+history of the repository, which holds the manuscript as `paper/main.pdf`. The commits from 27
+December 2026 onwards, and with them the tag `tailsvm-v0.2.2`, therefore have new identifiers, while
+their authors, dates and all other files are unchanged. Records written before that day keep the
+identifier of their time. The mutation results of version 0.2.2 name a9aa9d1, 20e835d and 2490462,
+which are now 518daf5, 2121204 and abeb5ae; those of the second, on `cvar_svm`, are still the
+current ones. The crate 0.2.2 on crates.io names 362161a, which is now 3f9ceec, so a crate built
+again from the tag differs from the published one in that entry of `.cargo_vcs_info.json`.
 
 ## Limitations and open questions
 

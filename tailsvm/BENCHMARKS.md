@@ -1,13 +1,14 @@
 # Benchmarks
 
-These are the figures of tailsvm 0.2.1, whose code 0.2.2 leaves unchanged. The measurements
-characterise performance on the specified benchmark platform and make no statement about other
-hardware. The platform is a virtual machine with 4 cores of an Intel Xeon at 2.10 GHz (KVM, 2 MB of
-L2 cache per core and 260 MB of shared L3) under Linux 6.18. Python was CPython 3.13.18 with NumPy
-2.5.5, SciPy 1.18.1, scikit-learn 1.10.0, CVXPY 1.10.0 (Clarabel) and OpenBLAS with 4 threads. Rust
-was rustc 1.97.0 with the default release profile and no `target-cpu` flag. The raw results, with
-the environment as each harness recorded it, are in
-[`benchmarks/python.json`](benchmarks/python.json) and
+These are the figures of tailsvm 0.2.1. The later versions leave the measured kernels unchanged,
+except that 0.2.3 forms the loss at strictness 0 exactly in the Python `ConformalRiskControl.fit`,
+which adds about a tenth to its time. The measurements characterise performance on the specified
+benchmark platform and make no statement about other hardware. The platform is a virtual machine
+with 4 cores of an Intel Xeon at 2.10 GHz (KVM, 2 MB of L2 cache per core and 260 MB of shared L3)
+under Linux 6.18. Python was CPython 3.13.18 with NumPy 2.5.5, SciPy 1.18.1, scikit-learn 1.10.0,
+CVXPY 1.10.0 (Clarabel) and OpenBLAS with 4 threads. Rust was rustc 1.97.0 with the default release
+profile and no `target-cpu` flag. The raw results, with the environment as each harness recorded it,
+are in [`benchmarks/python.json`](benchmarks/python.json) and
 [`benchmarks/rust.json`](benchmarks/rust.json), and the tables each harness printed are beside them.
 Where 0.2.1 is compared with 0.2.0, both were run on this machine, one after the other, from the
 tagged source of 0.2.0.
