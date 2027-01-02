@@ -60,7 +60,8 @@ condition for $`w = 0`$ and the relation to the soft-margin SVM and the $`\nu`$-
 the mean (so a tie-break never reverses a strict CVaR order), by the dislike probability, which
 minimises the expected number of dislikes in a top-$`k`$ list, and by a penalised mean. If the
 distributions form a common-shape location family, shifts of one shape with shared thresholds and
-scale, all of these rank items as the mean does.
+scale, all of these preserve the stochastic order of the items, with possible ties of the dislike
+probability at degenerate cuts, so none of them reverses the ranking by the mean.
 
 `ConformalRiskControl` ([Angelopoulos et al. 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html)) keeps, for each user, the candidates with $`1 - p_{ij} \gt \lambda`$ and
 controls the loss $`L_i(\lambda) = \frac{1}{m_i} \sum_j \mathbf{1}\lbrace 1 - p_{ij} \gt \lambda \rbrace \, y_{ij}`$,
@@ -74,7 +75,9 @@ which gives $`\mathbb{E}[L_{n+1}(\hat\lambda)] \le \varepsilon`$ for exchangeabl
 loss jumps only at the values $`1 - p_{ij}`$ of disliked candidates, so the infimum is computed
 exactly. When every jump of the mean loss over the $`n + 1`$ users is at most $`1/(n+1)`$,
 $`\mathbb{E}[L_{n+1}(\hat\lambda)] \ge \mathbb{E}[\min\lbrace \bar R(0), \varepsilon - 2/(n+1) \rbrace]`$,
-with $`\bar R(0)`$ the mean loss of recommending every candidate (`risk_floor`). The guarantee
+with $`\bar R(0)`$ the mean loss evaluated at $`\lambda = 0`$, where a candidate with $`p_{ij} = 1`$
+is not kept. `risk_floor` evaluates this bound exactly and rounds it once, to the nearest float or,
+with `certified=True`, downwards, so that the returned number is itself a lower bound. The guarantee
 covers the observed loss only: `observed_minus_catalogue` gives the exact gap to the catalogue risk
 when candidates are not a uniform sample of the catalogue. When $`\varepsilon \lt 1/(n+1)`$ no
 threshold qualifies, nothing is recommended and `feasible_` is false; ties and boundary scores are
@@ -116,8 +119,8 @@ and sparse (CSR) inputs are accepted, and each fit records its optimiser's diagn
 The Python package installs from PyPI and the Rust crate from crates.io,
 
 ```bash
-pip install tailsvm==0.2.2                # pip install "tailsvm[cvar]==0.2.2" adds CVXPY for CVaRSVM
-cargo add tailsvm@0.2.2
+pip install tailsvm==0.2.3                # pip install "tailsvm[cvar]==0.2.3" adds CVXPY for CVaRSVM
+cargo add tailsvm@0.2.3
 ```
 
 and the same wheel is attached to each GitHub release. [RELEASING.md](RELEASING.md) gives the

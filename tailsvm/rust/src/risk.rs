@@ -344,6 +344,18 @@ fn float_up(x: &BigRational) -> f64 {
     f
 }
 
+/// The largest float not above the rational `x`, for `x` within the range of the floats.
+pub(crate) fn float_down(x: &BigRational) -> f64 {
+    let f = nearest(x);
+    if &BigRational::from_float(f).expect("finite") <= x {
+        f
+    } else if f > 0.0 {
+        next_down(f)
+    } else {
+        -next_up(-f) // the next float below a zero or negative f
+    }
+}
+
 fn next_up(x: f64) -> f64 {
     if x.is_nan() || x == f64::INFINITY {
         return x;
@@ -481,6 +493,25 @@ mod tests {
         let huge = BigRational::from_integer(BigInt::one() << 1100);
         assert_eq!(float_up(&huge), f64::INFINITY);
         assert_eq!(float_up(&q(f64::MAX)), f64::MAX);
+    }
+
+    #[test]
+    fn float_down_is_the_largest_float_not_above_x() {
+        let third = BigRational::new(BigInt::one(), BigInt::from(3));
+        for x in [third.clone(), -&third, &third * &third, -(&third * &third)] {
+            let f = float_down(&x);
+            let above = if f < 0.0 { -next_down(-f) } else { next_up(f) };
+            assert!(q(f) <= x && x < q(above));
+        }
+        for f in [0.0, 0.5, -0.5, 5e-324, -5e-324, f64::MAX, f64::MIN] {
+            assert_eq!(float_down(&q(f)).to_bits(), f.to_bits());
+        }
+        let tiny = BigRational::new(BigInt::one(), BigInt::one() << 1100);
+        assert_eq!(float_down(&tiny).to_bits(), 0.0f64.to_bits());
+        assert_eq!(float_down(&-&tiny), -5e-324);
+        let just_below_one = BigRational::one() - &tiny;
+        assert_eq!(float_down(&just_below_one), next_down(1.0));
+        assert_eq!(float_down(&-just_below_one), -1.0);
     }
 
     #[test]

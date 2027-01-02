@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.2.3
+
+### Fixed
+
+`risk_floor` in Python decides that the sample count is an integer from its exact value. It
+converted the count to a float first, which accepted $`2^{53} + 1/2`$ given as a `Fraction` and long
+doubles whose fractional part binary64 drops.
+
+Julia's `cvar_order_gap` converts both arguments to one type before it multiplies, so
+`cvar_order_gap(typemax(Int64), 1)` is $`2^{64}`$ where $`2e`$ overflowed to a negative number.
+Narrow floats no longer overflow in the multiplication either, and rational arguments are computed
+in `Rational{BigInt}`.
+
+`ConformalRiskControl.risk_at_zero_` is formed exactly and rounded once. Its floating-point sum
+could exceed 1 by a rounding error, and `risk_floor` refused it.
+
+### Added
+
+A certified mode of `risk_floor`: `certified=True` in Python, `certified = true` in Julia and
+`risk_floor_certified` in Rust return the largest float not above the exact bound, so the returned
+number is itself a lower bound. The default is unchanged, the float nearest the exact bound, which
+can lie above it by half a unit in the last place. The shared vectors hold both values.
+
+### Documentation
+
+The lower bound of Proposition 9(d) is stated for the mean loss at strictness 0. The package
+documentation called it the loss of recommending every candidate, which differs when a candidate has
+dislike probability 1, since that candidate is not kept at strictness 0. The jump condition of the
+bound is stated for distinct computed scores $`\mathrm{fl}(1 - p)`$, because distinct probabilities
+can share one.
+
 ## 0.2.2
 
 ### Changed

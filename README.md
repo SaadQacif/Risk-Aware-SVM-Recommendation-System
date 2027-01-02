@@ -9,7 +9,7 @@
 ![pytest](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
 ![Ruff](https://img.shields.io/badge/lint-Ruff-D7FF64?logo=ruff&logoColor=D7FF64)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![tailsvm 0.2.2](https://img.shields.io/badge/tailsvm-0.2.2-2F6F9F)](tailsvm/README.md)
+[![tailsvm 0.2.3](https://img.shields.io/badge/tailsvm-0.2.3-2F6F9F)](tailsvm/README.md)
 [![PyPI](https://img.shields.io/pypi/v/tailsvm?label=PyPI&logo=pypi&logoColor=white)](https://pypi.org/project/tailsvm/)
 [![crates.io](https://img.shields.io/crates/v/tailsvm?label=crates.io&logo=rust)](https://crates.io/crates/tailsvm)
 ![Rust](https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white)
@@ -44,12 +44,13 @@ structural assumptions. For the threshold SVM, the attainable gain is small and 
 error prevents the model from recovering it consistently: in a controlled synthetic benchmark with
 known ground-truth distributions, the best possible list lowers the true dislike share of a top-10
 list from 1.76% under mean ranking to 1.59%, while the SVM's CVaR rankings give no consistent
-improvement on its own mean ranking. Conformal risk control satisfies its stated guarantee on
-Jester, where every candidate joke is rated: the number of disliked recommended jokes per candidate
-joke is $`0.0496`$ for a target of $`0.05`$; among the jokes it keeps, 12% are disliked, against a
-base rate of 28.5%. The synthetic benchmark quantifies by how much the catalogue risk exceeds the
-target when users choose what to rate, and on Coat, where users also rated coats picked at random,
-the same rule calibrated on the coats users chose exceeds a 0.15 target on random coats by 15%.
+improvement on its own mean ranking. On Jester, where every candidate joke is rated, the empirical
+risk of conformal risk control is consistent with its theoretical guarantee under exchangeability:
+the number of disliked recommended jokes per candidate joke is $`0.0496`$ for a target of $`0.05`$;
+among the jokes it keeps, 12% are disliked, against a base rate of 28.5%. The synthetic benchmark
+quantifies by how much the catalogue risk exceeds the target when users choose what to rate, and on
+Coat, where users also rated coats picked at random, the same rule calibrated on the coats users
+chose exceeds a 0.15 target on random coats by 15%.
 
 The complete research report is [docs/REPORT.md](docs/REPORT.md). The proofs are in
 [docs/theory.md](docs/theory.md), the preregistrations in [PREREGISTRATION.md](PREREGISTRATION.md)
@@ -155,17 +156,18 @@ condition). Proposition 6 shows that sorting crossing threshold probabilities ne
 convex error summed over the thresholds, so the Frank-Hall SVM's probabilities can be rearranged
 into a valid distribution without increasing that error. Proposition 8 concerns common-shape
 location families: when every predicted distribution is a shift of one shape with shared thresholds
-and scale, $`F_i(v_j) = \Psi((\theta_j - m_i)/s)`$, the mean, every $`\mathrm{CVaR}_\alpha`$ with
-ties broken by the mean, and every dislike probability give the same ranking, so risk-aware ranking
-coincides with expectation-based ranking. The condition is on the family of distributions: a model
-with a single score whose distributions change shape with that score does not satisfy it.
+and scale, $`F_i(v_j) = \Psi((\theta_j - m_i)/s)`$, rankings by the mean, by every
+$`\mathrm{CVaR}_\alpha`$ and by every dislike probability preserve the stochastic order of the
+family, with possible ties at degenerate thresholds, so risk-aware ranking with ties broken by the
+mean coincides with expectation-based ranking. The condition is on the family of distributions: a
+model with a single score whose distributions change shape with that score does not satisfy it.
 Proposition 9 shows that the conformal guarantee on observed ratings transfers to the catalogue when
 the held-out items are a uniform sample of it; that when disliked items are held out less often than
 the average item, the guarantee gives no upper bound on the catalogue risk, which is then at least
-about the target unless recommending everything already meets it; and that when users choose by
-covariates, the difference can have either sign. Proposition 10 shows that ranking by the dislike
-probability gives the fewest expected dislikes in a top-$`k`$ list, which makes it the benchmark for
-any risk-aware ranking.
+about the target unless the risk evaluated at threshold zero already meets it; and that when users
+choose by covariates, the difference can have either sign. Proposition 10 shows that ranking by the
+dislike probability gives the fewest expected dislikes in a top-$`k`$ list, which makes it the
+benchmark for any risk-aware ranking.
 
 ## The tailsvm library
 
@@ -209,13 +211,13 @@ install the Python package, with the CVaR-SVM solver in the second line, the Rus
 Julia package from this repository,
 
 ```
-pip install tailsvm==0.2.2
-pip install "tailsvm[cvar]==0.2.2"
-cargo add tailsvm@0.2.2
+pip install tailsvm==0.2.3
+pip install "tailsvm[cvar]==0.2.3"
+cargo add tailsvm@0.2.3
 ```
 
 ```julia
-using Pkg; Pkg.add(url="https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System", subdir="tailsvm/julia", rev="tailsvm-v0.2.2")
+using Pkg; Pkg.add(url="https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System", subdir="tailsvm/julia", rev="tailsvm-v0.2.3")
 ```
 
 The study code in `src/rasvm` predates the library and makes its CVaR ties at 12 decimals and its

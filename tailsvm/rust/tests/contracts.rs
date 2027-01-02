@@ -236,6 +236,43 @@ fn risk_floor_values_and_errors() {
 }
 
 #[test]
+fn the_certified_risk_floor_is_rounded_down() {
+    // 0.2 - 2/101 lies between two floats, and the nearest one is above it
+    let near = conformal::risk_floor(1.0, 100, 0.2).unwrap();
+    let low = conformal::risk_floor_certified(1.0, 100, 0.2).unwrap();
+    assert_eq!(low.to_bits() + 1, near.to_bits());
+    // representable values are returned as they are
+    assert_eq!(conformal::risk_floor_certified(0.3, 9, 0.5).unwrap(), 0.3);
+    assert_eq!(conformal::risk_floor_certified(0.0, 1, 0.5).unwrap(), -0.5);
+    let zero = conformal::risk_floor_certified(1.0, 3, 0.5).unwrap();
+    assert_eq!(zero.to_bits(), 0.0f64.to_bits());
+    assert_eq!(
+        conformal::risk_floor_certified(0.3, 0, 0.5),
+        Err(Error::Argument)
+    );
+    assert_eq!(
+        conformal::risk_floor_certified(1.1, 9, 0.5),
+        Err(Error::Argument)
+    );
+    assert_eq!(
+        conformal::risk_floor_certified(0.3, 9, 1.0),
+        Err(Error::Epsilon)
+    );
+}
+
+#[test]
+fn a_certain_dislike_is_not_kept_at_strictness_zero() {
+    // the loss at strictness 0 is not the loss of recommending every candidate
+    let p: Vec<&[f64]> = vec![&[1.0]; 100];
+    let y: Vec<&[f64]> = vec![&[1.0]; 100];
+    let at_zero = conformal::exposure(&p, &y, 0.0).unwrap();
+    assert!(at_zero.iter().all(|&l| l == 0.0));
+    assert_eq!(conformal::lambda_hat(&p, &y, 0.1).unwrap(), 0.0);
+    assert_eq!(conformal::risk_floor(0.0, 100, 0.1).unwrap(), 0.0);
+    assert!(conformal::risk_floor(1.0, 100, 0.1).unwrap() > 0.08);
+}
+
+#[test]
 fn the_rounding_bound_in_the_subnormal_range_and_at_overflow() {
     // the exact bound rounded up, as the Python implementation computes it; the subnormal terms
     // 3K eta and 3K D (eta / alpha) are almost the whole bound here: 12 eta plus a little at

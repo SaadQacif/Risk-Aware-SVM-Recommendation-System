@@ -266,11 +266,17 @@ function wasserstein1(levels::AbstractVector{<:Real}, p::AbstractVector{<:Real},
 end
 
 """Gap in true CVaR above which predictions within W1 distance `error` order two items
-correctly: `2 error / α` (sufficient, not necessary). `error` must be non-negative."""
+correctly: `2 error / α` (sufficient, not necessary). `error` must be non-negative. Both
+arguments are converted to one type before the multiplication, the promotion of their types
+closed under division (`Float64` for integers), so a fixed-width integer or a narrow float cannot
+overflow in `2 error`; rational arguments are computed exactly in `Rational{BigInt}`."""
 function cvar_order_gap(error::Real, α::Real)
-    (0 < α <= 1) || throw(ArgumentError("α must lie in (0, 1]"))
-    (isnan(error) || error < 0) && throw(ArgumentError("error must be non-negative"))
-    return 2error / α
+    T = working(promote_type(typeof(error), typeof(α)))
+    W = T <: Rational ? Rational{BigInt} : T
+    e, a = W(error), W(α)
+    (0 < a <= 1) || throw(ArgumentError("α must lie in (0, 1]"))
+    (isnan(e) || e < 0) && throw(ArgumentError("error must be non-negative"))
+    return 2e / a
 end
 
 """
@@ -425,16 +431,28 @@ inputs the computation is exact.
 """
 lambda_hat(p_bad, y_bad, ε::Real) = threshold(p_bad, y_bad, ε).lambda
 
-"""`min(r0, ε - 2/(n+1))`, the lower bound on the expected loss at `lambda_hat` for a mean loss
-`r0` in `[0, 1]` of recommending every candidate over all `n + 1` users, before the
-expectation. `n + 1` is formed as a `BigInt`, so it cannot overflow. Exact for rational
-arguments; for `Float16`, `Float32` and `Float64` the difference is computed exactly and rounded
-once, to nearest, so the result equals the Python and Rust implementations'."""
-function risk_floor(r0::Real, n::Integer, ε::Real)
+"""
+    risk_floor(r0, n, ε; certified = false)
+
+`min(r0, ε - 2/(n+1))`, the lower bound on the expected loss at `lambda_hat` for a mean loss `r0`
+in `[0, 1]` at strictness 0 over all `n + 1` users, before the expectation. At strictness 0 a
+candidate with dislike probability 1 is not kept, so `r0` is the mean of `exposure` at 0 and not
+the mean loss of recommending every candidate.
+
+`n + 1` is formed as a `BigInt`, so it cannot overflow. Exact for rational arguments; for
+`Float16`, `Float32` and `Float64` the difference is computed exactly and rounded once, to
+nearest, so the result equals the Python and Rust implementations' and can lie above the exact
+bound by half a unit in the last place. With `certified = true` a floating result, `BigFloat`
+included, is the largest number of its type not above the exact value, so it is itself a lower
+bound.
+"""
+function risk_floor(r0::Real, n::Integer, ε::Real; certified::Bool = false)
     n >= 1 || throw(ArgumentError("n must be a positive integer"))
     (0 <= r0 <= 1) || throw(ArgumentError("r0 must lie in [0, 1]"))
     (0 < ε < 1) || throw(ArgumentError("ε must lie in (0, 1)"))
     T = working(promote_type(typeof(r0), typeof(ε)))
+    certified && T <: AbstractFloat &&
+        return rounded_down(T, min(Rational{BigInt}(r0), Rational{BigInt}(ε) - 2 // (big(n) + 1)))
     T <: AbstractFloat && !(T <: Union{Float16,Float32,Float64}) &&
         return min(T(r0), T(ε) - 2 / (big(n) + 1))  # BigFloat, in its own arithmetic
     floor = Rational{BigInt}(ε) - 2 // (big(n) + 1)
@@ -443,8 +461,8 @@ function risk_floor(r0::Real, n::Integer, ε::Real)
     return nearest(T, floor)
 end
 
-# The element of T nearest the rational x, ties to even.
-function nearest(::Type{T}, x::Rational{BigInt}) where {T<:Union{Float16,Float32,Float64}}
+# The largest element of T not above the rational x, for x within the range of T.
+function rounded_down(::Type{T}, x::Rational{BigInt}) where {T<:AbstractFloat}
     Q = Rational{BigInt}
     lo = T(x)  # within a few ulps; step to the largest float not above x
     while Q(lo) > x
@@ -453,6 +471,13 @@ function nearest(::Type{T}, x::Rational{BigInt}) where {T<:Union{Float16,Float32
     while Q(nextfloat(lo)) <= x
         lo = nextfloat(lo)
     end
+    return lo
+end
+
+# The element of T nearest the rational x, ties to even.
+function nearest(::Type{T}, x::Rational{BigInt}) where {T<:Union{Float16,Float32,Float64}}
+    Q = Rational{BigInt}
+    lo = rounded_down(T, x)
     Q(lo) == x && return lo
     hi = nextfloat(lo)
     below, above = x - Q(lo), Q(hi) - x

@@ -321,15 +321,23 @@ def main() -> None:
         distinct = sorted(set(keys))
         c["rank"] = [distinct.index(x) + 1 for x in keys]
     # risk_floor at counts where n + 1 overflows a 64-bit integer or is not a float, with the
-    # expected value from exact arithmetic: R0, or the float nearest eps - 2/(n+1)
+    # expected value from exact arithmetic: R0, or the float nearest eps - 2/(n+1), and the
+    # certified value, the largest float not above the exact one
     risk_floor = []
     for r0, n, eps in [(0.3, 9, 0.5), (0.9, 9, 0.5), (1.0, 1, 0.75), (0.0, 1, 0.5),
                        (0.5, 2**31 - 1, 0.1), (0.5, 2**53 + 1, 1e-16), (0.5, 2**63 - 1, 1e-20),
                        (0.5, 2**64 - 1, 1e-20), (0.2, 2**64 - 1, 0.25), (1.0, 3, 0.5),
-                       (0.5, 2**53, 2.0**-52), (1.0, 6, 1 / 3)]:  # fmt: skip
+                       (0.5, 2**53, 2.0**-52), (1.0, 6, 1 / 3), (1.0, 99, 0.2), (1.0, 100, 0.2),
+                       (1.0, 1, 0.3), (0.08, 100, 0.1), (1.0, 2**64 - 1, 2.0**-63),
+                       (1.0, 2**64 - 1, 5e-324)]:  # fmt: skip
         floor = Fraction(eps) - Fraction(2, n + 1)
         value = r0 if Fraction(r0) <= floor else float(floor)
-        risk_floor.append({"r0": r0, "n": n, "epsilon": eps, "value": value})
+        exact = min(Fraction(r0), floor)
+        certified = float(exact)
+        while Fraction(certified) > exact:
+            certified = math.nextafter(certified, -math.inf)
+        risk_floor.append({"r0": r0, "n": n, "epsilon": eps, "value": value,
+                           "certified": certified})  # fmt: skip
     assert all(np.isfinite(c["bound"]) for c in cvar), "every case needs a finite bound"
     # The float results of the Python implementation, which the Rust and Julia implementations
     # must reproduce bit for bit: all three perform the same IEEE operations (tailsvm/SPEC.md).
@@ -399,7 +407,8 @@ def write_rust(d) -> None:
          "pub tol: f64, pub rank: &'static [usize] }",
          "pub struct CvarRank { pub levels: &'static [f64], "
          "pub rows: &'static [&'static [f64]], pub alpha: f64, pub rank: &'static [usize] }",
-         "pub struct RiskFloor { pub r0: f64, pub n: u64, pub epsilon: f64, pub value: f64 }",
+         "pub struct RiskFloor { pub r0: f64, pub n: u64, pub epsilon: f64, pub value: f64, "
+         "pub certified: f64 }",
          "pub const CVAR: &[Cvar] = &["]  # fmt: skip
     L += [f"    Cvar {{ levels: {_rs(c['levels'])}, probs: {_rs(c['probs'])}, "
           f"alpha: {c['alpha']!r}, value: {c['value']!r}, bound: {c['bound']!r}, "
@@ -427,7 +436,8 @@ def write_rust(d) -> None:
           f"alpha: {c['alpha']!r}, rank: &{c['rank']} }}," for c in d["cvar_rank"]]  # fmt: skip
     L += ["];", "pub const RISK_FLOOR: &[RiskFloor] = &["]
     L += [f"    RiskFloor {{ r0: {c['r0']!r}, n: {c['n']}, epsilon: {c['epsilon']!r}, "
-          f"value: {c['value']!r} }}," for c in d["risk_floor"]]  # fmt: skip
+          f"value: {c['value']!r}, certified: {c['certified']!r} }},"
+          for c in d["risk_floor"]]  # fmt: skip
     L += ["];"]
     (ROOT / "rust" / "tests" / "vectors" / "mod.rs").write_text("\n".join(L) + "\n")
 
@@ -471,7 +481,8 @@ def write_julia(d) -> None:
           for c in d["lexicographic_tol"]]  # fmt: skip
     L += ["]", "const RISK_FLOOR = ["]
     L += [f"    (r0 = {c['r0']!r}, n = {c['n']}, epsilon = {c['epsilon']!r}, "
-          f"value = {c['value']!r})," for c in d["risk_floor"]]  # fmt: skip
+          f"value = {c['value']!r}, certified = {c['certified']!r}),"
+          for c in d["risk_floor"]]  # fmt: skip
     L += ["]"]
     (ROOT / "julia" / "test" / "vectors.jl").write_text("\n".join(L) + "\n")
 

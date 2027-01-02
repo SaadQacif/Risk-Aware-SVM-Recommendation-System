@@ -10,8 +10,8 @@ The package needs Python 3.11 or later and installs from PyPI; the extra `cvar` 
 [GitHub release](https://github.com/SaadQacif/Risk-Aware-SVM-Recommendation-System/releases).
 
 ```bash
-pip install tailsvm==0.2.2
-pip install "tailsvm[cvar]==0.2.2"
+pip install tailsvm==0.2.3
+pip install "tailsvm[cvar]==0.2.3"
 ```
 
 ```python

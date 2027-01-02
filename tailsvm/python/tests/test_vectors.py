@@ -96,3 +96,4 @@ def test_risk_floor_vectors():
     for c in DATA["risk_floor"]:
         assert risk_floor(c["r0"], c["n"], c["epsilon"]) == c["value"], c
         assert risk_floor(c["r0"], np.uint64(c["n"]), c["epsilon"]) == c["value"], c
+        assert risk_floor(c["r0"], c["n"], c["epsilon"], certified=True) == c["certified"], c

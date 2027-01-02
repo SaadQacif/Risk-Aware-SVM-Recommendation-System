@@ -26,17 +26,20 @@ the number of disliked candidates above the strictness among users with m candid
 is the rational value of the float given. A float pass finds the threshold and the exact test
 confirms it, or a binary search with the exact test replaces it.
 
-If the losses are exchangeable and every jump of the mean loss over all n + 1 users is at most
-1/(n+1) (true when the dislike probabilities of disliked candidates are distinct), then
-E[L_new(lam_hat)] >= E[min(R(0), eps - 2/(n+1))], with R(0) the mean loss of recommending every
-candidate (docs/theory.md, Proposition 9(d); `risk_floor`). The guarantee is about the observed
+If the losses are exchangeable and every jump of the mean loss R over all n + 1 users is at most
+1/(n+1), then E[L_new(lam_hat)] >= E[min(R(0), eps - 2/(n+1))] (docs/theory.md, Proposition
+9(d); `risk_floor`). R(0) is the mean loss at strictness 0. It is not the mean loss of
+recommending every candidate: a candidate with p_ij = 1 has the score 0 and is not kept at
+strictness 0. The jump condition holds when the computed scores fl(1 - p_ij) of the disliked
+candidates are distinct. Distinct probabilities are not enough, since two of them can have one
+computed score: 1 - 0.0 == 1 - 2.0**-55 (Proposition 20). The guarantee is about the observed
 loss: when the candidates are items users chose to rate, it says nothing about the catalogue
 (Proposition 9(b); `observed_minus_catalogue`).
 
 When eps < 1/(n+1) no strictness meets the condition; then lam_hat = 1, nothing is recommended,
 and `feasible_` is False. A candidate with 1 - p_ij equal to lam_hat is not kept. Ties among the
-probabilities of disliked candidates leave the upper bound intact but can break the lower bound
-(docs/theory.md, Proposition 12).
+computed scores of disliked candidates leave the upper bound intact but can break the lower
+bound (docs/theory.md, Proposition 12).
 
 References:
     Angelopoulos et al. 2024, https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html
@@ -44,7 +47,6 @@ References:
 
 from __future__ import annotations
 
-import math
 import numbers
 from collections.abc import Sequence
 from fractions import Fraction
@@ -54,7 +56,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 from sklearn.exceptions import NotFittedError
 
-from .risk import _NOT_REAL, _float_array, _real_scalar
+from .risk import _NOT_REAL, _float_array, _float_up, _real_scalar
 
 
 def _exact(x: Any) -> Fraction:
@@ -109,23 +111,34 @@ def exposure(p_bad: ArrayLike, y_bad: ArrayLike, lam: float) -> np.ndarray:
     return np.array([np.sum((1 - p > lam) * y) / len(p) for p, y in zip(P, Y, strict=True)])
 
 
-def risk_floor(R0: float, n: int, eps: float) -> float:
-    """min(R0, eps - 2/(n+1)): the lower bound of Proposition 9(d) for a given mean loss R0 of
-    recommending every candidate, before taking the expectation over users, correctly rounded
-    for any positive integer n."""
-    integral = isinstance(n, numbers.Integral | np.integer) or (
-        isinstance(n, numbers.Real | np.floating) and math.isfinite(n) and float(n).is_integer()
-    )
-    if isinstance(n, (bool, np.bool_, *_NOT_REAL)) or not integral or n < 1:
+def risk_floor(R0: float, n: int, eps: float, certified: bool = False) -> float:
+    """min(R0, eps - 2/(n+1)): the lower bound of Proposition 9(d) for a given mean loss R0 at
+    strictness 0, before taking the expectation over users. R0 is `exposure` at lam = 0 averaged
+    over the n + 1 users, which leaves out the candidates with dislike probability 1; the mean
+    loss of recommending every candidate can be larger and then gives no valid bound.
+
+    The expression is formed in exact rational arithmetic, for any positive integer n, and
+    rounded once. By default the result is the nearest float, a correctly rounded value of the
+    bound that can lie above it by half a unit in the last place. With certified=True it is the
+    largest float not above the exact value, so the returned number is itself a lower bound. Both
+    are statements about R0 and eps as converted to float64. n may be given in any real type
+    whose exact value is a positive integer."""
+    try:
+        count = _exact(n)  # before any conversion to a float, which could drop a fraction
+    except ValueError:
+        raise ValueError("n must be a positive integer") from None
+    if count.denominator != 1 or count < 1:
         raise ValueError("n must be a positive integer")
     message = "eps must be in (0, 1) and R0 in [0, 1]"
     eps, R0 = _real_scalar(eps, message), _real_scalar(R0, message)
     if not 0 < eps < 1 or not 0 <= R0 <= 1:
         raise ValueError(message)
     # in exact arithmetic on a Python integer, so n + 1 cannot overflow and the one rounding
-    # is the last: the float nearest eps - 2/(n+1), or R0 when that is smaller
-    floor = Fraction(eps) - Fraction(2, int(n) + 1)
-    return R0 if Fraction(R0) <= floor else float(floor)
+    # is the last: a float for eps - 2/(n+1), or R0 when that is smaller
+    floor = Fraction(eps) - Fraction(2, count.numerator + 1)
+    if Fraction(R0) <= floor:
+        return R0
+    return 0.0 - _float_up(-floor) if certified else float(floor)  # 0.0 - 0.0 is 0.0, not -0.0
 
 
 def observed_minus_catalogue(pi: ArrayLike, recommended_disliked: ArrayLike, m: int) -> float:
@@ -173,12 +186,16 @@ def _breakpoints(p_bad, y_bad):
     return b, sizes, n
 
 
-def _meets_target(b, sizes, n, eps: Fraction, lam: float) -> bool:
-    """Exact test of n/(n+1) * R(lam) + 1/(n+1) <= eps, as n R(lam) + 1 <= eps (n + 1)."""
+def _total_loss(b, sizes, lam: float) -> Fraction:
+    """n R(lam) = sum_m C_m / m exactly, with C_m the number of scores above lam in size m."""
     above = b > lam
     counts = np.bincount(sizes[above], minlength=0) if above.any() else np.zeros(0, np.int64)
-    nR = sum((Fraction(int(c), int(m)) for m, c in enumerate(counts) if c), Fraction(0))
-    return nR + 1 <= eps * (n + 1)
+    return sum((Fraction(int(c), int(m)) for m, c in enumerate(counts) if c), Fraction(0))
+
+
+def _meets_target(b, sizes, n, eps: Fraction, lam: float) -> bool:
+    """Exact test of n/(n+1) * R(lam) + 1/(n+1) <= eps, as n R(lam) + 1 <= eps (n + 1)."""
+    return _total_loss(b, sizes, lam) + 1 <= eps * (n + 1)
 
 
 def _first_true(pred, n: int) -> int:
@@ -199,8 +216,10 @@ class ConformalRiskControl:
 
     After `fit`: `lambda_` is the strictness, `feasible_` whether some strictness in [0, 1]
     meets the target (it does exactly when eps >= 1/(n+1)), `n_` the number of calibration
-    users, `risk_at_zero_` the mean loss of recommending every candidate, and `exact_fallback_`
-    whether the float pass missed the exact threshold and the exact search replaced it.
+    users, `risk_at_zero_` the mean loss at strictness 0 over the calibration users, which
+    leaves out the candidates with dislike probability 1, correctly rounded, and
+    `exact_fallback_` whether the float pass missed the exact threshold and the exact search
+    replaced it.
     """
 
     def __init__(self, epsilon: float):
@@ -233,7 +252,8 @@ class ConformalRiskControl:
         self.feasible_ = i < len(candidates)
         self.lambda_ = float(candidates[i]) if self.feasible_ else 1.0
         self.n_ = n
-        self.risk_at_zero_ = float(risk[0])
+        # rounded once, so it lies in [0, 1]; the float sum risk[0] can exceed 1
+        self.risk_at_zero_ = float(_total_loss(b, sizes, 0.0) / n)
         self.exact_fallback_ = not confirmed
         return self
 

@@ -13,7 +13,9 @@ ordinal.py and datasets.py are not mutated: their tests refit cross-fitted SVMs,
 run take hours. Usage: python scripts/mutation.py core|certificate [--jobs 4]. Needs mutmut 3.
 The counts are printed at the end and written, with the status of every mutant, to
 mutation/python-<run>.json (or the path given with --json); `mutmut show <name>` in the scratch
-directory, which is printed too, shows each surviving mutant.
+directory, which is printed too, shows each surviving mutant. With --only conformal.py, only that
+module is mutated, and its results replace those of the module in the file, whose other modules
+keep the results and the commit of their own run.
 """
 
 import argparse
@@ -65,8 +67,14 @@ def main() -> None:
     ap.add_argument("run", choices=RUNS)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--json", type=Path, default=None)
+    ap.add_argument("--only", nargs="+", default=None, metavar="MODULE")
     a = ap.parse_args()
     mutate, tests = RUNS[a.run]
+    every = mutate
+    if a.only:
+        if not set(a.only) <= set(mutate):
+            ap.error(f"--only takes modules of the run: {', '.join(mutate)}")
+        mutate = a.only
     work = Path(tempfile.mkdtemp(prefix=f"tailsvm-mutation-{a.run}-"))
     shutil.copytree(HERE / "src", work / "src")
     shutil.copytree(HERE / "tests", work / "tests", ignore=shutil.ignore_patterns("__pycache__"))
@@ -97,9 +105,23 @@ def main() -> None:
                             text=True).stdout.strip()  # fmt: skip
     path = a.json or HERE.parent / "mutation" / f"python-{a.run}.json"
     path.parent.mkdir(exist_ok=True)
+    commits = dict.fromkeys(mutate, commit)
+    undetected = {}
+    if a.only:  # keep the other modules' results
+        old = json.loads(path.read_text())
+        again = tuple(f"tailsvm.{m.removesuffix('.py')}." for m in mutate)
+        kept = {k: v for k, v in old["mutants"].items() if not k.startswith(again)}
+        undetected = {k: v for k, v in old["undetected"].items() if not k.startswith(again)}
+        mutants = kept | mutants
+        counts = {}
+        for status in mutants.values():
+            counts[status] = counts.get(status, 0) + 1
+        previous = old.get("commits") or dict.fromkeys(old["mutated"], old["commit"])
+        commits = {m: commits.get(m, previous.get(m)) for m in every}
     record = {"tool": "mutmut", "version": importlib.metadata.version("mutmut"), "run": a.run,
-              "commit": commit, "mutated": mutate, "tests": tests, "counts": counts,
-              "mutants": dict(sorted(mutants.items()))}  # fmt: skip
+              "commit": commit, "commits": commits, "mutated": every, "tests": tests,
+              "counts": counts, "mutants": dict(sorted(mutants.items())),
+              "undetected": undetected}  # fmt: skip
     path.write_text(json.dumps(record, indent=1) + "\n")
 
 

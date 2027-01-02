@@ -489,6 +489,57 @@ def test_sample_counts_must_be_finite_integers():
     assert risk_floor(0.1, 4.0, 0.9) == risk_floor(0.1, np.int64(4), 0.9) == 0.1
 
 
+def test_sample_counts_are_checked_before_any_rounding():
+    # 2^53 + 1/2 is no integer, and its float64 value is the integer 2^53
+    half = Fraction(2**54 + 1, 2)
+    assert float(half).is_integer()
+    with pytest.raises(ValueError, match="n must be a positive integer"):
+        risk_floor(0.5, half, 0.1)
+    for n in (Fraction(1, 2), Fraction(2**2000 + 1, 2), Fraction(-3), 0.0, -4.0):
+        with pytest.raises(ValueError, match="n must be a positive integer"):
+            risk_floor(0.5, n, 0.1)
+    assert risk_floor(0.5, Fraction(8, 2), 0.1) == risk_floor(0.5, 4, 0.1)
+    wide = np.longdouble(2) ** 60 + np.longdouble(0.5)
+    if wide != np.longdouble(2) ** 60:  # long double is wider than float64 here
+        with pytest.raises(ValueError, match="n must be a positive integer"):
+            risk_floor(0.5, wide, 0.1)
+    assert risk_floor(0.5, np.longdouble(4), 0.1) == risk_floor(0.5, 4, 0.1)
+
+
+def test_the_lower_bound_uses_the_loss_at_strictness_zero():
+    # a candidate that is certain to be disliked has score 0 and is not kept at strictness 0,
+    # so the loss there is not that of recommending every candidate
+    p, y = np.ones((100, 1)), np.ones((100, 1))
+    crc = ConformalRiskControl(0.1).fit(p, y)
+    assert crc.risk_at_zero_ == exposure(p, y, 0.0).mean() == 0.0
+    assert crc.exposure(p, y).mean() == 0.0  # the realised loss
+    assert risk_floor(crc.risk_at_zero_, 100, 0.1) == 0.0
+    assert risk_floor(1.0, 100, 0.1) > 0.08  # the all-candidate loss gives no valid bound
+
+
+def test_the_loss_at_strictness_zero_is_correctly_rounded():
+    # summed in floating point, 50 times 1/50 is 1 + 2^-52, which risk_floor refuses
+    crc = ConformalRiskControl(0.2).fit(np.full((50, 1), 0.5), np.ones((50, 1)))
+    assert crc.risk_at_zero_ == 1.0
+    assert risk_floor(crc.risk_at_zero_, 50, 0.2) == float(Fraction(0.2) - Fraction(2, 51))
+    p, y = [[0.5, 0.5, 1.0], [0.5] * 7], [[1.0, 0.0, 1.0], [1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0]]
+    crc = ConformalRiskControl(0.9).fit(p, y)
+    assert crc.risk_at_zero_ == float((Fraction(1, 3) + Fraction(3, 7)) / 2)
+
+
+def test_distinct_probabilities_can_share_a_score_and_break_the_lower_bound():
+    # one disliked candidate per user, with distinct probabilities below 2^-54: every score is
+    # 1.0, so the mean loss has one jump of size 1 and the lower bound fails, as with ties
+    n, eps = 50, 0.2
+    p = np.array([[2.0**-60 * (i + 1) / n] for i in range(n)])
+    y = np.ones((n, 1))
+    assert len(np.unique(p)) == n and len(np.unique(1 - p)) == 1
+    assert 1 - 0.0 == 1 - 2.0**-55
+    crc = ConformalRiskControl(eps).fit(p, y)
+    assert crc.lambda_ == 1.0 and crc.exposure(p, y).max() == 0.0
+    assert risk_floor(crc.risk_at_zero_, n, eps) > 0.0
+
+
 def test_parameters_of_wider_types_are_checked_after_conversion():
     tiny = np.longdouble("1e-4000")
     if tiny == 0:

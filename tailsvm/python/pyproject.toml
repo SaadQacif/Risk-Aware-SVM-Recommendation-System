@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tailsvm"
-version = "0.2.2"
+version = "0.2.3"
 description = "Risk-aware support vector machines: ordinal SVMs with calibrated predictive distributions, CVaR-SVM, tail-risk ranking and conformal risk control"
 readme = "README.md"
 license = "Apache-2.0"

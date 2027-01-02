@@ -183,22 +183,39 @@ pub fn lambda_hat(p_bad: &[&[f64]], y_bad: &[&[f64]], epsilon: f64) -> Result<f6
     threshold(p_bad, y_bad, epsilon).map(|t| t.lambda)
 }
 
-/// `min(r0, epsilon - 2/(n+1))`, the lower bound on the expected loss at `lambda_hat` for a mean
-/// loss `r0` in `[0, 1]` of recommending every candidate over all `n + 1` users, before the
-/// expectation; `n >= 1` and `epsilon` in `(0, 1)`. Correctly rounded for every `n`.
-pub fn risk_floor(r0: f64, n: usize, epsilon: f64) -> Result<f64, Error> {
+/// `r0` when it is at most `epsilon - 2/(n+1)`, and otherwise that difference, formed exactly and
+/// then rounded once by `round`.
+fn rounded_floor(
+    r0: f64,
+    n: usize,
+    epsilon: f64,
+    round: fn(&BigRational) -> f64,
+) -> Result<f64, Error> {
     if n == 0 || !(0.0..=1.0).contains(&r0) {
         return Err(Error::Argument);
     }
     if !(epsilon > 0.0 && epsilon < 1.0) {
         return Err(Error::Epsilon);
     }
-    // exact, then rounded once: the float nearest epsilon - 2/(n+1), or r0 when that is smaller
     let q = |x: f64| BigRational::from_float(x).expect("finite");
     let floor = q(epsilon) - BigRational::new(BigInt::from(2u8), BigInt::from(n) + BigInt::one());
-    Ok(if q(r0) <= floor {
-        r0
-    } else {
-        crate::risk::nearest(&floor)
-    })
+    Ok(if q(r0) <= floor { r0 } else { round(&floor) })
+}
+
+/// `min(r0, epsilon - 2/(n+1))`, the lower bound on the expected loss at `lambda_hat` for a mean
+/// loss `r0` in `[0, 1]` at strictness 0 over all `n + 1` users, before the expectation;
+/// `n >= 1` and `epsilon` in `(0, 1)`. At strictness 0 a candidate with dislike probability 1 is
+/// not kept, so `r0` is the mean of [`exposure`] at 0 and not the mean loss of recommending
+/// every candidate.
+///
+/// Correctly rounded for every `n`: the nearest float, which can lie above the exact bound by
+/// half a unit in the last place. [`risk_floor_certified`] rounds down instead.
+pub fn risk_floor(r0: f64, n: usize, epsilon: f64) -> Result<f64, Error> {
+    rounded_floor(r0, n, epsilon, crate::risk::nearest)
+}
+
+/// The bound of [`risk_floor`] as the largest float not above its exact value, so that the
+/// returned number is itself a lower bound for the given `r0` and `epsilon`.
+pub fn risk_floor_certified(r0: f64, n: usize, epsilon: f64) -> Result<f64, Error> {
+    rounded_floor(r0, n, epsilon, crate::risk::float_down)
 }

@@ -5,7 +5,7 @@ implement for the numerical core: risk summaries of discrete distributions, rank
 conformal risk control. The models (the threshold and ordinal SVMs, the CVaR-SVM and the
 calibrators) exist only in Python and are specified by their docstrings and by
 [`docs/theory.md`](../docs/theory.md). Where this document and an implementation disagree, the implementation
-has a bug. Version 0.2.2.
+has a bug. Version 0.2.3.
 
 ## 1. Conformance
 
@@ -103,7 +103,10 @@ $`\mathrm{CVaR}_\alpha(p^{\star})`$, ties to even, for levels on which form (B) 
 **Wasserstein-1** $`\sum_{j \lt K} d_j \lvert F_P(v_j) - F_Q(v_j) \rvert`$ between two rows on the same levels,
 returned in $`[0, v_K - v_1]`$.
 
-**Order gap** $`2e/\alpha`$ for a distribution error $`e`$ (Corollary 3), infinite for an infinite error.
+**Order gap** $`2e/\alpha`$ for a distribution error $`e`$ (Corollary 3), infinite for an infinite
+error. Both arguments are converted to the type of the computation before the multiplication, so a
+fixed-width integer cannot overflow in $`2e`$; in Julia rational arguments are computed in
+`Rational{BigInt}`.
 
 **Lexicographic rank.** The dense rank, as integers from 1 with 1 the lowest, of the pairs
 (primary, secondary) in lexicographic order, so equal pairs share a rank and ranks have no gaps.
@@ -128,12 +131,18 @@ the threshold is the smallest $`\lambda`$ in $`\lbrace 0, 1 \rbrace`$ or among t
 ```
 
 decided in exact rational arithmetic with $`\varepsilon`$ at its exact value. If none qualifies, the
-threshold is 1 and the target is infeasible, which happens exactly when $`\varepsilon \lt 1/(n+1)`$. The
-result reports the threshold, whether it is feasible, and whether a float pass missed it.
-`keep` returns $`s_{ij} \gt \lambda`$ for each candidate. `exposure` returns each user's share of
+threshold is 1 and the target is infeasible, which happens exactly when $`\varepsilon \lt 1/(n+1)`$.
+The result reports the threshold, whether it is feasible, and whether a float pass missed it. `keep`
+returns $`s_{ij} \gt \lambda`$ for each candidate. `exposure` returns each user's share of
 candidates that are disliked and kept. `risk_floor` returns $`\min(R_0, \varepsilon - 2/(n+1))`$ for
-$`R_0 \in [0, 1]`$ and any integer $`n \ge 1`$, with $`n + 1`$ formed exactly and the difference rounded once to
-the nearest float, so the three implementations return the same bits for every $`n`$.
+$`R_0 \in [0, 1]`$, the mean loss at strictness 0, and any integer $`n \ge 1`$, with $`n + 1`$
+formed exactly and the difference rounded once to the nearest float, so the three implementations
+return the same bits for every $`n`$. The nearest float is a correctly rounded value of the bound
+and can lie above it by half a unit in the last place. The certified mode (Python and Julia
+`certified=true`, Rust `risk_floor_certified`) returns the largest float not above the exact value
+for the converted $`R_0`$ and $`\varepsilon`$, again with the same bits. In Python $`n`$ may be
+given in any real type whose exact value is a positive integer, which is decided before any
+conversion to a float.
 
 **Upper-tail CVaR of losses** (Python `upper_cvar`, used by the CVaR-SVM). For finite losses of
 any sign and $`m = \alpha n`$ with integer part $`f`$, the value

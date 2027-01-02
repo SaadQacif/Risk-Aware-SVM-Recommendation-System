@@ -9,7 +9,7 @@ pub struct Crc { pub p_bad: &'static [&'static [f64]], pub y_bad: &'static [&'st
 pub struct Lex { pub primary: &'static [f64], pub secondary: &'static [f64], pub rank: &'static [usize] }
 pub struct LexTol { pub primary: &'static [f64], pub secondary: &'static [f64], pub tol: f64, pub rank: &'static [usize] }
 pub struct CvarRank { pub levels: &'static [f64], pub rows: &'static [&'static [f64]], pub alpha: f64, pub rank: &'static [usize] }
-pub struct RiskFloor { pub r0: f64, pub n: u64, pub epsilon: f64, pub value: f64 }
+pub struct RiskFloor { pub r0: f64, pub n: u64, pub epsilon: f64, pub value: f64, pub certified: f64 }
 pub const CVAR: &[Cvar] = &[
     Cvar { levels: &[-9.0, -6.0, 3.0, 7.0], probs: &[0.11666666666666667, 0.45, 0.26666666666666666, 0.16666666666666666], alpha: 0.7, value: -4.785714285714286, bound: 2.2315482794965678e-14, float_case: false, python: -4.785714285714288, python_variational: -4.785714285714288, rounded: -4.7857142857142865 },
     Cvar { levels: &[-6.0, -1.0], probs: &[0.9, 0.1], alpha: 0.65, value: -6.0, bound: 3.996802888650566e-15, float_case: false, python: -6.0, python_variational: -6.0, rounded: -6.0 },
@@ -223,16 +223,22 @@ pub const CVAR_RANK: &[CvarRank] = &[
     CvarRank { levels: &[-95152543153707.0, 57051826299727.0, 76910617947269.0, 89302278541056.0, 1e+18], rows: &[&[0.07, 0.04, 0.08, 0.14, 0.6699999999999999], &[0.02, 0.47, 0.22, 0.25, 0.040000000000000036], &[0.01, 0.16, 0.35, 0.05, 0.42999999999999994], &[0.07, 0.04, 0.08, 0.14, 0.6699999999999999], &[0.03, 0.09, 0.15, 0.36, 0.37], &[0.8, 0.07, 0.0, 0.03, 0.09999999999999987]], alpha: 0.1, rank: &[2, 4, 5, 2, 3, 1] },
 ];
 pub const RISK_FLOOR: &[RiskFloor] = &[
-    RiskFloor { r0: 0.3, n: 9, epsilon: 0.5, value: 0.3 },
-    RiskFloor { r0: 0.9, n: 9, epsilon: 0.5, value: 0.3 },
-    RiskFloor { r0: 1.0, n: 1, epsilon: 0.75, value: -0.25 },
-    RiskFloor { r0: 0.0, n: 1, epsilon: 0.5, value: -0.5 },
-    RiskFloor { r0: 0.5, n: 2147483647, epsilon: 0.1, value: 0.09999999906867743 },
-    RiskFloor { r0: 0.5, n: 9007199254740993, epsilon: 1e-16, value: -1.2204460492503126e-16 },
-    RiskFloor { r0: 0.5, n: 9223372036854775807, epsilon: 1e-20, value: -2.068404344971009e-19 },
-    RiskFloor { r0: 0.5, n: 18446744073709551615, epsilon: 1e-20, value: -9.842021724855045e-20 },
-    RiskFloor { r0: 0.2, n: 18446744073709551615, epsilon: 0.25, value: 0.2 },
-    RiskFloor { r0: 1.0, n: 3, epsilon: 0.5, value: 0.0 },
-    RiskFloor { r0: 0.5, n: 9007199254740992, epsilon: 2.220446049250313e-16, value: 2.4651903288156616e-32 },
-    RiskFloor { r0: 1.0, n: 6, epsilon: 0.3333333333333333, value: 0.0476190476190476 },
+    RiskFloor { r0: 0.3, n: 9, epsilon: 0.5, value: 0.3, certified: 0.3 },
+    RiskFloor { r0: 0.9, n: 9, epsilon: 0.5, value: 0.3, certified: 0.3 },
+    RiskFloor { r0: 1.0, n: 1, epsilon: 0.75, value: -0.25, certified: -0.25 },
+    RiskFloor { r0: 0.0, n: 1, epsilon: 0.5, value: -0.5, certified: -0.5 },
+    RiskFloor { r0: 0.5, n: 2147483647, epsilon: 0.1, value: 0.09999999906867743, certified: 0.09999999906867743 },
+    RiskFloor { r0: 0.5, n: 9007199254740993, epsilon: 1e-16, value: -1.2204460492503126e-16, certified: -1.2204460492503129e-16 },
+    RiskFloor { r0: 0.5, n: 9223372036854775807, epsilon: 1e-20, value: -2.068404344971009e-19, certified: -2.068404344971009e-19 },
+    RiskFloor { r0: 0.5, n: 18446744073709551615, epsilon: 1e-20, value: -9.842021724855045e-20, certified: -9.842021724855045e-20 },
+    RiskFloor { r0: 0.2, n: 18446744073709551615, epsilon: 0.25, value: 0.2, certified: 0.2 },
+    RiskFloor { r0: 1.0, n: 3, epsilon: 0.5, value: 0.0, certified: 0.0 },
+    RiskFloor { r0: 0.5, n: 9007199254740992, epsilon: 2.220446049250313e-16, value: 2.4651903288156616e-32, certified: 2.4651903288156616e-32 },
+    RiskFloor { r0: 1.0, n: 6, epsilon: 0.3333333333333333, value: 0.0476190476190476, certified: 0.047619047619047596 },
+    RiskFloor { r0: 1.0, n: 99, epsilon: 0.2, value: 0.18000000000000002, certified: 0.18 },
+    RiskFloor { r0: 1.0, n: 100, epsilon: 0.2, value: 0.18019801980198022, certified: 0.1801980198019802 },
+    RiskFloor { r0: 1.0, n: 1, epsilon: 0.3, value: -0.7, certified: -0.7000000000000001 },
+    RiskFloor { r0: 0.08, n: 100, epsilon: 0.1, value: 0.08, certified: 0.08 },
+    RiskFloor { r0: 1.0, n: 18446744073709551615, epsilon: 1.0842021724855044e-19, value: 0.0, certified: 0.0 },
+    RiskFloor { r0: 1.0, n: 18446744073709551615, epsilon: 5e-324, value: -1.0842021724855044e-19, certified: -1.0842021724855044e-19 },
 ];

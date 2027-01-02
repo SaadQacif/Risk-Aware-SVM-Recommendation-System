@@ -140,6 +140,27 @@ def test_risk_floor_values_and_errors():
                  (0.3, 9, 0.0), (0.3, 9, 1.0)):  # fmt: skip
         with pytest.raises(ValueError):
             risk_floor(*args)
+        with pytest.raises(ValueError):
+            risk_floor(*args, certified=True)
+
+
+def test_the_certified_risk_floor_is_the_largest_float_not_above_the_exact_bound():
+    above = 0
+    for n in range(1, 120):
+        for eps in (0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 1 / 3):
+            for R0 in (0.0, 0.07, 1.0):
+                exact = min(F(R0), F(eps) - F(2, n + 1))
+                low, near = risk_floor(R0, n, eps, certified=True), risk_floor(R0, n, eps)
+                assert F(low) <= exact < F(math.nextafter(low, math.inf))
+                assert near == float(exact)
+                assert low in (near, math.nextafter(near, -math.inf))
+                above += F(near) > exact
+    assert above > 100  # the nearest float often lies above the exact bound
+    zero = risk_floor(1.0, 3, 0.5, certified=True)
+    assert zero == 0.0 and math.copysign(1.0, zero) == 1.0
+    tiny = 2.0**-1074  # an exact bound between 0 and the smallest float, and one just below 0
+    assert risk_floor(1.0, 2**1076 - 1, tiny, certified=True) == 0.0
+    assert risk_floor(1.0, 2**1074 - 1, tiny, certified=True) == -tiny
 
 
 def test_the_exact_search_finds_the_first_true_index_of_every_monotone_predicate():

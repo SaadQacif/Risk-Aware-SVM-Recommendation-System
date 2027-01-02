@@ -79,8 +79,12 @@ def main() -> None:
     reviewed = {(e["function"], e["before"], e["after"]): e["reason"] for e in entries
                 if e["tool"] == "mutmut"}  # fmt: skip
     details = {}
+    earlier = record.get("undetected", {})  # modules that a run with --only left as they were
     for name, status in record["mutants"].items():
         if status == "killed" or status == "timeout":
+            continue
+        if name in earlier:
+            details[name] = earlier[name]
             continue
         minus, plus = diff(work, name)
         k = kind(minus, plus)

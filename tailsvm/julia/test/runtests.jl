@@ -264,7 +264,57 @@ include("vectors.jl")
     @testset "risk floor against the shared vectors" begin
         for c in RISK_FLOOR
             @test risk_floor(c.r0, c.n, c.epsilon) === c.value
+            @test risk_floor(c.r0, c.n, c.epsilon; certified = true) === c.certified
         end
+    end
+    @testset "the certified risk floor is the largest float not above the exact bound" begin
+        Q = Rational{BigInt}
+        for T in (Float16, Float32, Float64), n in (1, 2, 6, 9, 99, 100, 1000), e in (0.05, 0.1, 0.2, 0.3)
+            ε, r0 = T(e), one(T)
+            exact = min(Q(r0), Q(ε) - 2 // (big(n) + 1))
+            low = risk_floor(r0, n, ε; certified = true)
+            @test low isa T
+            @test Q(low) <= exact < Q(nextfloat(low))
+            @test risk_floor(r0, n, ε) in (low, nextfloat(low))
+        end
+        for bits in (11, 53, 256)
+            setprecision(BigFloat, bits) do
+                ε = BigFloat(1) / 5
+                exact = Q(ε) - 2 // big(101)
+                low = risk_floor(1.0, 100, ε; certified = true)
+                @test low isa BigFloat
+                @test Q(low) <= exact < Q(nextfloat(low))
+            end
+        end
+        @test risk_floor(1.0, 3, 0.5; certified = true) === 0.0
+        @test risk_floor(1, 9, 1 // 2; certified = true) == 3 // 10  # exact types are exact
+        @test_throws ArgumentError risk_floor(0.5, 0, 0.1; certified = true)
+    end
+    @testset "a certain dislike is not kept at strictness 0" begin
+        p, y = [[1.0] for _ in 1:100], [[1.0] for _ in 1:100]
+        @test exposure(p, y, 0.0) == zeros(100)
+        @test lambda_hat(p, y, 0.1) == 0.0
+        @test risk_floor(0.0, 100, 0.1) == 0.0
+        @test risk_floor(1.0, 100, 0.1) > 0.08  # the loss of recommending every candidate
+    end
+    @testset "the order gap does not overflow" begin
+        # formed in the arguments' own type, 2error would wrap around at the ends of their range
+        for T in (Int8, Int16, Int32, Int64, UInt8, UInt16, UInt32, UInt64, Int128, UInt128)
+            @test cvar_order_gap(typemax(T), 1) === 2 * Float64(typemax(T))
+            @test cvar_order_gap(typemax(T), 0.5) === 4 * Float64(typemax(T))
+            @test cvar_order_gap(typemax(T), true) > 0
+        end
+        @test cvar_order_gap(Float16(40000), 1.0) === 80000.0
+        @test cvar_order_gap(floatmax(Float32), 0.5) === 4 * Float64(floatmax(Float32))
+        @test cvar_order_gap(0.1, 0.5) === 0.4
+        @test cvar_order_gap(Float32(0.25), Float32(0.5)) === 1.0f0
+        @test cvar_order_gap(Inf, 0.5) === Inf
+        big_ratio = cvar_order_gap(typemax(Int64) // 1, 1 // 3)
+        @test big_ratio == 6 * big(typemax(Int64))
+        @test cvar_order_gap(1 // 3, 1 // 7) == 14 // 3
+        @test_throws ArgumentError cvar_order_gap(typemin(Int64), 1)
+        @test_throws ArgumentError cvar_order_gap(1, 2)
+        @test_throws ArgumentError cvar_order_gap(1, 0)
     end
     @testset "working types below Float16 precision are refused" begin
         # at 8 bits the tolerance of 256 ulps is 2, so a row of zeros would pass the sum check

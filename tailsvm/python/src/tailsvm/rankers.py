@@ -15,8 +15,10 @@ dislike:  -P(X <= cut); ranking by it minimises the expected number of disliked 
 penalty:  E[X] - lam * P(X <= cut), a Lagrangian relaxation of maximising the mean subject to a
           bound on expected dislikes
 
-If every distribution is a shift of one shape, F_i(v_j) = Psi((theta_j - m_i)/s), all of these
-order items as the mean does (Proposition 8), so a model of that form cannot rank by risk.
+If every distribution is a shift of one shape, F_i(v_j) = Psi((theta_j - m_i)/s) with the
+thresholds theta and the scale s shared by all items, all of these preserve the stochastic order
+of the items (Proposition 8): none reverses the ranking by the mean. `dislike` ties every item
+when the cut is below the lowest level or not below the highest one.
 
 A strict order of computed CVaRs is the order of the exact CVaRs of the rows when the computed
 gap exceeds twice `tailsvm.risk.cvar_rounding_bound` (docs/theory.md, Theorem 19); the cvar

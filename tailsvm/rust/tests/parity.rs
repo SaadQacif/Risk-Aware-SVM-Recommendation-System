@@ -151,5 +151,13 @@ fn risk_floor_matches_the_exact_values() {
             "n = {}",
             c.n
         );
+        assert_eq!(
+            conformal::risk_floor_certified(c.r0, n, c.epsilon)
+                .unwrap()
+                .to_bits(),
+            c.certified.to_bits(),
+            "certified, n = {}",
+            c.n
+        );
     }
 }

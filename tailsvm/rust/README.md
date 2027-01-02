@@ -10,7 +10,7 @@ bits as the Python code.
 
 ```toml
 [dependencies]
-tailsvm = "0.2.2"          # features = ["parallel"] adds rayon for lower_cvar_batch_par
+tailsvm = "0.2.3"          # features = ["parallel"] adds rayon for lower_cvar_batch_par
 ```
 
 ```rust

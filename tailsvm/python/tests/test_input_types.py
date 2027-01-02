@@ -247,6 +247,7 @@ ESTIMATOR_ARGUMENTS = {
 }
 OTHER_ARGUMENTS = {
     ("lower_cvar", "exact"): "a flag, read by its truth",
+    ("risk_floor", "certified"): "a flag, read by its truth",
     ("lower_cvar_exact", "levels"): "takes integers and fractions only, with TypeError",
     ("lower_cvar_exact", "probs"): "takes integers and fractions only, with TypeError",
     ("lower_cvar_exact", "alpha"): "takes integers and fractions only, with TypeError",
